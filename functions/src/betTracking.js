@@ -8,6 +8,7 @@ const {onSchedule} = require("firebase-functions/v2/scheduler");
 const {onRequest} = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
 const admin = require("firebase-admin");
+const { settledMoneyline, mainSlug, gameFromSettlement } = require("./polymarketSettle");
 
 const ABBREV_MAP = {
   bos: "BOS", tor: "TOR", mtl: "MTL", ott: "OTT", buf: "BUF", det: "DET",
@@ -1156,6 +1157,69 @@ function isGradableEsportsMainML(pos) {
 
 const BO3_DISC = { CS2: 1, LOL: 3 };
 
+const settledSlugCache = new Map();
+const settledEventCache = new Map();
+
+async function slugForBooklessPick(pick) {
+  const own = mainSlug(pick.sport, pick.slug || pick.eventSlug);
+  if (own) return own;
+  const raw = String(pick.gameKey || "").replace(/^(ATP|CS2|LOL):/, "");
+  if (!raw || !pick.date) return "";
+  const key = `${pick.sport}|${pick.date}|${raw}`;
+  if (settledSlugCache.has(key)) return settledSlugCache.get(key);
+  let slug = "";
+  try {
+    const snap = await admin.firestore()
+      .collection("sharp_action_positions")
+      .where("gameKey", "==", raw)
+      .limit(25)
+      .get();
+    for (const doc of snap.docs) {
+      const d = doc.data() || {};
+      if (d.sport !== pick.sport || String(d.date) !== String(pick.date)) continue;
+      const found = mainSlug(pick.sport, d.slug || d.eventSlug);
+      if (found) { slug = found; break; }
+    }
+  } catch (e) {
+    logger.warn(`slug lookup ${key}: ${e.message}`);
+  }
+  settledSlugCache.set(key, slug);
+  return slug;
+}
+
+async function polymarketGameForPick(pick) {
+  const sport = String(pick?.sport || "");
+  if (sport !== "ATP" && sport !== "CS2" && sport !== "LOL") return null;
+  const tip = Number(pick.commenceTime);
+  if (Number.isFinite(tip) && tip > Date.now()) return null;
+  const slug = await slugForBooklessPick(pick);
+  if (!slug) return null;
+  if (!settledEventCache.has(slug)) {
+    settledEventCache.set(slug, (async () => {
+      try {
+        const res = await fetch(`https://gamma-api.polymarket.com/events?slug=${encodeURIComponent(slug)}`, {
+          headers: { Accept: "application/json", "User-Agent": "nhl-savant" },
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const event = Array.isArray(data) ? data[0] : data;
+        return settledMoneyline(event);
+      } catch (e) {
+        logger.warn(`Polymarket settled ${slug}: ${e.message}`);
+        return null;
+      }
+    })());
+  }
+  const settlement = await settledEventCache.get(slug);
+  const game = gameFromSettlement(pick, settlement);
+  if (game) {
+    logger.info(settlement.voided
+      ? `Polymarket voided ${slug}`
+      : `Polymarket settled ${slug} → ${settlement.winner}`);
+  }
+  return game;
+}
+
 async function fetchEsportsFinalMatches(sport, dateStr) {
   const disc = BO3_DISC[sport];
   if (!disc || !dateStr) return [];
@@ -1450,6 +1514,7 @@ exports.updateBetResults = onSchedule({
           if (pick.commenceTime && pick.commenceTime > Date.now()) continue;
 
           let matchingGame = null;
+          let settledOnPolymarket = false;
 
           if (sport === "NHL") {
             // Strip sport prefix if present
@@ -1708,6 +1773,11 @@ exports.updateBetResults = onSchedule({
             matchingGame = matchCfbGame(pick, cfbFinalGames);
           }
 
+          if (!matchingGame && (sport === "ATP" || sport === "CS2" || sport === "LOL")) {
+            matchingGame = await polymarketGameForPick(pick);
+            settledOnPolymarket = !!matchingGame;
+          }
+
           if (!matchingGame) continue;
 
           // SOC knockout: a match that reached extra time / penalties was a
@@ -1728,7 +1798,8 @@ exports.updateBetResults = onSchedule({
               "result.awayScore": matchingGame.awayScore,
               "result.homeScore": matchingGame.homeScore,
               "result.winner": winner,
-              "result.source": sport === "NHL" ? "NHL_API" :
+              "result.source": settledOnPolymarket ? "POLYMARKET" :
+                sport === "NHL" ? "NHL_API" :
                 sport === "CBB" ? "NCAA_API" :
                 sport === "NBA" ? "ESPN_NBA_API" :
                 sport === "WNBA" ? "ESPN_WNBA_API" :
@@ -1747,7 +1818,7 @@ exports.updateBetResults = onSchedule({
 
               const sideUpper = side === "away" ? "AWAY" :
                 side === "draw" ? "DRAW" : "HOME";
-              const outcome = calculateOutcome(matchingGame, {
+              const outcome = matchingGame.voided ? "PUSH" : calculateOutcome(matchingGame, {
                 market: "MONEYLINE",
                 side: sideUpper,
               });
