@@ -1,10 +1,10 @@
 # Wallet Profiles Summary
 
-Generated: 11/29/2026, 12:01:44 PM ET · V8 cutover: 2026-04-18 · whitelistVersion: 5
+Generated: 11/29/2026, 12:35:19 PM ET · V8 cutover: 2026-04-18 · whitelistVersion: 5
 
 Monitoring artifact for the nightly `sharpWalletProfiles` rebuild. Shows how many wallets qualify for each whitelist tier per sport, who the top performers are, and what changed since the last run.
 
-**Population**: 1645 wallets · 47589 graded picks · 90094 graded positions.
+**Population**: 1645 wallets · 47589 graded picks · 90096 graded positions.
 
 ## Population by verdict
 
@@ -266,132 +266,7 @@ Definition: `causalPctPos` from `src/lib/walletClvSkill.js` — % of graded posi
 
 ## Churn since last run
 
-**122** wallet-sport tier changes since the prior run.
-
-| Wallet | Sport | From | To | Notes |
-|---|---|---|---|---|
-| 06d0e4 | NBA | WR50 | — |  |
-| 0cebbc | SOC | WR50 | CONFIRMED |  |
-| 0d51f3 | CS2 | — | WR50 |  |
-| 0d827f | NBA | WR50 | — |  |
-| 10395c | CS2 | — | WR50 |  |
-| 1895dc | CBB | WR50 | CONFIRMED |  |
-| 1ae2e0 | SOC | — | WR50 |  |
-| 232080 | CS2 | — | WR50 |  |
-| 234030 | CS2 | — | WR50 |  |
-| 241915 | CS2 | WR50 | — |  |
-| 24aff5 | NBA | WR50 | — |  |
-| 2d1d68 | NBA | — | WR50 |  |
-| 2dc4f6 | CFB | CONFIRMED | WR50 |  |
-| 30935c | CFB | CONFIRMED | WR50 |  |
-| 3102d7 | CFB | WR50 | — |  |
-| 3171dc | NBA | — | WR50 |  |
-| 388d4c | ATP | CONFIRMED | WR50 |  |
-| 388d4c | CBB | — | WR50 |  |
-| 388d4c | CFB | — | WR50 |  |
-| 3bdd7e | CFB | WR50 | — |  |
-| 3bdd7e | CS2 | WR50 | CONFIRMED |  |
-| 3bdd7e | NHL | WR50 | CONFIRMED |  |
-| 410fee | SOC | — | WR50 |  |
-| 417b88 | NHL | CONFIRMED | — |  |
-| 42014a | CFB | — | WR50 |  |
-| 434826 | SOC | WR50 | CONFIRMED |  |
-| 450fb5 | NBA | — | WR50 |  |
-| 45fc26 | CFB | — | WR50 |  |
-| 472ee7 | NBA | — | WR50 |  |
-| 487b8b | ATP | CONFIRMED | WR50 |  |
-| 4a1eeb | SOC | CONFIRMED | WR50 |  |
-| 4a7808 | SOC | CONFIRMED | WR50 |  |
-| 4dd3c7 | CS2 | CONFIRMED | WR50 |  |
-| 4f6f16 | CFB | — | WR50 |  |
-| 51176e | NHL | WR50 | CONFIRMED |  |
-| 512eb3 | CFB | — | WR50 |  |
-| 59475b | CFB | — | WR50 |  |
-| 59475b | NBA | — | WR50 |  |
-| 5b1e50 | CFB | WR50 | — |  |
-| 5c32f2 | SOC | WR50 | — |  |
-| 5e69b5 | CS2 | — | WR50 |  |
-| 60606b | SOC | CONFIRMED | WR50 |  |
-| 63672a | CFB | — | WR50 |  |
-| 67fe71 | SOC | WR50 | — |  |
-| 6c66f2 | CFB | — | WR50 |  |
-| 70be3f | CBB | — | WR50 |  |
-| 74087f | CS2 | WR50 | — |  |
-| 74087f | SOC | — | WR50 |  |
-| 755cfd | CS2 | WR50 | — |  |
-| 7b44b4 | CFB | WR50 | CONFIRMED |  |
-| 7c5bf1 | CFB | — | WR50 |  |
-| 7d395d | CBB | CONFIRMED | WR50 |  |
-| 806291 | CS2 | — | WR50 | new wallet |
-| 839105 | NBA | CONFIRMED | WR50 |  |
-| 852c28 | NBA | — | WR50 |  |
-| 85aa98 | ATP | WR50 | — |  |
-| 889edf | CS2 | — | WR50 |  |
-| 8b5fed | CS2 | — | WR50 |  |
-| 8bbab3 | CFB | WR50 | CONFIRMED |  |
-| 8cdee1 | CFB | — | WR50 |  |
-| 8ec926 | ATP | WR50 | — |  |
-| 8fda40 | NBA | CONFIRMED | WR50 |  |
-| 905ee3 | CFB | CONFIRMED | WR50 |  |
-| 912c16 | CS2 | — | WR50 | new wallet |
-| 958882 | NHL | — | WR50 |  |
-| 97f826 | CFB | WR50 | — |  |
-| 97f826 | SOC | — | WR50 |  |
-| 9e01fc | CS2 | — | WR50 | new wallet |
-| a85031 | CFB | — | WR50 |  |
-| abe2d0 | CBB | WR50 | CONFIRMED |  |
-| abe2d0 | NHL | WR50 | CONFIRMED |  |
-| aeb90a | CBB | WR50 | — |  |
-| af9367 | CS2 | — | CONFIRMED |  |
-| af9367 | NBA | CONFIRMED | WR50 |  |
-| afcaf7 | CBB | — | WR50 |  |
-| afcaf7 | NBA | — | WR50 |  |
-| b09ba2 | CS2 | — | WR50 |  |
-| b49d81 | SOC | — | WR50 |  |
-| b839b3 | CS2 | WR50 | — |  |
-| b9eede | CS2 | — | WR50 |  |
-| bc35e3 | CBB | — | WR50 |  |
-| bc44b0 | CFB | CONFIRMED | WR50 |  |
-| bc44b0 | CS2 | WR50 | — |  |
-| bf28eb | CBB | WR50 | — |  |
-| bfd591 | NBA | — | WR50 |  |
-| c19b3c | NBA | CONFIRMED | WR50 |  |
-| c20b9e | SOC | — | WR50 |  |
-| c36c00 | CFB | WR50 | CONFIRMED |  |
-| c4d2b1 | SOC | CONFIRMED | WR50 |  |
-| c65a1c | NBA | WR50 | CONFIRMED |  |
-| c8bcc2 | NBA | CONFIRMED | WR50 |  |
-| c94998 | CS2 | WR50 | CONFIRMED |  |
-| c9a4eb | CS2 | — | WR50 |  |
-| ccc63a | ATP | CONFIRMED | — |  |
-| ce056f | CFB | — | WR50 |  |
-| ce5c8c | NBA | WR50 | CONFIRMED |  |
-| ce7883 | NBA | — | WR50 |  |
-| d3567c | NBA | WR50 | CONFIRMED |  |
-| d3948b | CFB | CONFIRMED | WR50 |  |
-| dd1be6 | NBA | WR50 | — |  |
-| dfbdea | NHL | — | WR50 |  |
-| e05134 | NBA | WR50 | — |  |
-| e11302 | NHL | CONFIRMED | WR50 |  |
-| e2e904 | NBA | — | WR50 |  |
-| e3ca79 | CFB | — | WR50 |  |
-| e9563d | CS2 | CONFIRMED | WR50 |  |
-| eaaba7 | NBA | WR50 | CONFIRMED |  |
-| eba48d | CS2 | — | WR50 |  |
-| ee60d6 | NBA | CONFIRMED | WR50 |  |
-| eeb218 | CS2 | — | WR50 |  |
-| f10782 | NBA | — | WR50 |  |
-| f23633 | ATP | CONFIRMED | WR50 |  |
-| f2f960 | CFB | WR50 | — |  |
-| f3b109 | SOC | WR50 | CONFIRMED |  |
-| f5d0a2 | NBA | — | WR50 |  |
-| fb00c9 | CFB | WR50 | CONFIRMED |  |
-| fb954a | CFB | — | WR50 |  |
-| fbc1f1 | ATP | — | WR50 |  |
-| fdd34f | ATP | — | WR50 |  |
-| fdd34f | NBA | — | WR50 |  |
-| fdd34f | SOC | CONFIRMED | WR50 |  |
-| fe0f5d | CS2 | WR50 | CONFIRMED |  |
+_No whitelist-tier changes vs. the prior run._
 
 ---
 *Generated by `scripts/exportWalletProfiles.js`.*
