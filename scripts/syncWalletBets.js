@@ -15,9 +15,17 @@
  * Both sources upsert with `merge: true`, so running this repeatedly
  * layers new info (e.g. a pending pick becomes graded on a later run).
  *
+ * 2026-11-29 — only rows that changed are written. Every run still builds
+ * every row; each stored row carries a signature of what the sync last
+ * wrote to it, and a row whose signature matches is skipped. A changed row
+ * gets all of its writes again, in the same order, so it ends as a full run
+ * would leave it. See scripts/lib/walletBetsChanged.js.
+ *
  * Usage:
- *   node scripts/syncWalletBets.js                 # dry run (prints counts)
- *   node scripts/syncWalletBets.js --write         # commit to Firestore
+ *   node scripts/syncWalletBets.js                 # dry run (prints counts and what would be written)
+ *   node scripts/syncWalletBets.js --write         # write new and changed rows
+ *   node scripts/syncWalletBets.js --write --full  # write every row, as before 2026-11-29
+ *   node scripts/syncWalletBets.js --verify        # read-only: is every stored row as a full run would leave it?
  *   node scripts/syncWalletBets.js --write --since=2026-04-17
  *   node scripts/syncWalletBets.js --write --collection=walletBetsDev
  */
@@ -27,12 +35,19 @@ import admin from 'firebase-admin';
 import { readFileSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import {
+  WALLET_BETS_SIG_FIELD,
+  planWalletBetWrites,
+  rowMismatch,
+} from './lib/walletBetsChanged.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 // ── CLI args ───────────────────────────────────────────────────────
 const argv = process.argv.slice(2);
 const WRITE = argv.includes('--write');
+const FULL = argv.includes('--full');
+const VERIFY = argv.includes('--verify');
 const sinceArg = argv.find(a => a.startsWith('--since='));
 const SINCE = sinceArg ? sinceArg.split('=')[1] : '2026-04-17';
 const collectionArg = argv.find(a => a.startsWith('--collection='));
@@ -108,6 +123,7 @@ async function pullFromPositions() {
 
     rows.push({
       id: betDocId({ date: d.date, gameKey, market: d.marketType, side: d.side, walletShort }),
+      source: 'positions',
       data: {
         walletShort,
         walletAddress: d.wallet,
@@ -146,11 +162,9 @@ async function pullFromPositions() {
           qualificationTier: d.qualificationTier || (d.vaultQualified === false ? 'SHADOW' : 'VAULT'),
           vaultQualified: d.vaultQualified !== false,
         },
-        sources: admin.firestore.FieldValue.arrayUnion('positions'),
         sourceDocs: {
           positionsDocId: doc.id,
         },
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       },
     });
   });
@@ -207,6 +221,7 @@ async function pullFromWalletDetails() {
 
           rows.push({
             id: betDocId({ date: d.date, gameKey, market, side: w.side, walletShort: w.wallet }),
+            source: 'walletDetails',
             data: {
               walletShort: w.wallet,
               date: d.date,
@@ -233,11 +248,9 @@ async function pullFromWalletDetails() {
                 isConsensusSide: w.side === consensusSide,
                 capturedAt: d.date,
               },
-              sources: admin.firestore.FieldValue.arrayUnion('walletDetails'),
               sourceDocs: {
                 [`walletDetailsDocId_${col}`]: doc.id,
               },
-              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
             },
           });
         }
@@ -248,13 +261,20 @@ async function pullFromWalletDetails() {
 }
 
 // ── Upsert with merge, chunked in batches of 400 ───────────────────
-async function upsertAll(rows) {
+// Each write adds its source to `sources` and stamps updatedAt, as before.
+// The signature goes on a row's last write only (sig is null otherwise).
+async function upsertAll(writes) {
   let count = 0;
   let batch = db.batch();
   let batchSize = 0;
-  for (const { id, data } of rows) {
+  for (const { id, source, data, sig } of writes) {
     const ref = db.collection(TARGET).doc(id);
-    batch.set(ref, data, { merge: true });
+    batch.set(ref, {
+      ...data,
+      sources: admin.firestore.FieldValue.arrayUnion(source),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      ...(sig ? { [WALLET_BETS_SIG_FIELD]: sig } : {}),
+    }, { merge: true });
     batchSize++;
     count++;
     if (batchSize >= 400) {
@@ -266,6 +286,58 @@ async function upsertAll(rows) {
   }
   if (batchSize > 0) await batch.commit();
   return count;
+}
+
+// Stored signatures, one small read per row. Any failure returns null and
+// the caller writes every row, as the sync always did.
+async function readStoredSigs() {
+  try {
+    const snap = await db.collection(TARGET).select(WALLET_BETS_SIG_FIELD).get();
+    const sigs = new Map();
+    snap.forEach((d) => {
+      const sig = d.get(WALLET_BETS_SIG_FIELD);
+      if (typeof sig === 'string' && sig) sigs.set(d.id, sig);
+    });
+    return { sigs, stored: snap.size };
+  } catch (err) {
+    console.warn(`::warning::could not read stored signatures (${err.message}); writing every row`);
+    return null;
+  }
+}
+
+// Read-only: every stored row against the writes a full run would make.
+async function verifyAll(allRows) {
+  const opsById = new Map();
+  for (const r of allRows) {
+    if (!opsById.has(r.id)) opsById.set(r.id, []);
+    opsById.get(r.id).push({ source: r.source, data: r.data });
+  }
+  const snap = await db.collection(TARGET).get();
+  const stored = new Map();
+  snap.forEach((d) => stored.set(d.id, d.data()));
+  let ok = 0;
+  const bad = [];
+  for (const [id, ops] of opsById) {
+    const why = rowMismatch(stored.get(id), ops);
+    if (why) bad.push(`${id}: ${why}`);
+    else ok += 1;
+  }
+  console.log(`\nVerify (read-only): ${opsById.size} rows built, ${stored.size} rows stored.`);
+  console.log(`  as a full run would leave them: ${ok}`);
+  console.log(`  different:                      ${bad.length}`);
+  // What kind of difference, and on which bet dates. A run that has just
+  // finished should leave only bets that moved in the minutes since.
+  const tally = (key) => {
+    const m = new Map();
+    for (const line of bad) { const k = key(line); m.set(k, (m.get(k) || 0) + 1); }
+    return [...m].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k} ${n}`).join(' · ');
+  };
+  if (bad.length) {
+    console.log(`  by reason:   ${tally((l) => l.slice(l.lastIndexOf(': ') + 2))}`);
+    console.log(`  by bet date: ${tally((l) => l.slice(0, 10))}`);
+  }
+  for (const line of bad.slice(0, 15)) console.log(`    ${line}`);
+  return bad.length;
 }
 
 (async () => {
@@ -310,13 +382,33 @@ async function upsertAll(rows) {
     .reduce((s, r) => s + (r.data.settledPnl || 0), 0);
   console.log(`  settled dollar PnL: $${totalSettled.toLocaleString(undefined, { maximumFractionDigits: 0 })} across ${withSettled} positions`);
 
+  if (VERIFY) {
+    const different = await verifyAll(allRows);
+    process.exit(different ? 2 : 0);
+  }
+
+  // Which rows changed since the last run wrote them.
+  const storedSigs = FULL ? null : await readStoredSigs();
+  const full = FULL || !storedSigs;
+  const plan = planWalletBetWrites(allRows, storedSigs?.sigs ?? new Map(), { full });
+  console.log('');
+  if (full) {
+    console.log(`  writing every row (${FULL ? '--full' : 'signatures unreadable'}): ${plan.writes.length} writes`);
+  } else {
+    console.log(`  stored rows read:  ${storedSigs.stored} (${storedSigs.sigs.size} with a signature)`);
+    console.log(`  rows unchanged:    ${plan.unchangedRows}`);
+    console.log(`  rows changed:      ${plan.changedRows}`);
+    console.log(`  rows new or unsigned: ${plan.newRows}`);
+    console.log(`  writes this run:   ${plan.writes.length} of ${allRows.length}`);
+  }
+
   if (!WRITE) {
     console.log('\n(Dry run — pass --write to upsert into Firestore.)');
     process.exit(0);
   }
 
   console.log(`\nUpserting into \`${TARGET}\`…`);
-  const n = await upsertAll(allRows);
-  console.log(`✓ Upserted ${n} docs into \`${TARGET}\` (unique: ${uniqueDocs.size}).`);
+  const n = await upsertAll(plan.writes);
+  console.log(`✓ Upserted ${n} docs into \`${TARGET}\` (rows: ${plan.rowCount}, unchanged and skipped: ${plan.unchangedRows}).`);
   process.exit(0);
 })();
