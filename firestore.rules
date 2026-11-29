@@ -54,6 +54,20 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // The same wallet profiles, gzipped into a few documents, and the stamp
+    // of the last export. The page reads these instead of every
+    // sharpWalletProfiles document and falls back to that collection when
+    // they are missing or behind. Written only by the grade job via the
+    // Admin SDK, which bypasses rules.
+    match /walletProfilesPacked/{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /walletProfilesMeta/{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Sharp Flow total (O/U) picks - same rules as sharpFlowPicks
     match /sharpFlowTotals/{document=**} {
       allow read: if true;

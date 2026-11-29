@@ -88,6 +88,12 @@ import { sportsWithActionPositions } from '../lib/confirmedActionDesk.js';
 import { buildWalletPriorStatsFn } from '../lib/marketProvenCarve.js';
 import { oddsCap } from '../lib/oddsCap.js';
 import { createProfileRefresher } from '../lib/profileRefresh.js';
+import { WALLET_PROFILES_PACK_COLLECTION, WALLET_PROFILES_PACK_POINTER_ID } from '../lib/walletProfilesPack.js';
+import {
+  WALLET_PROFILES_STAMP_COLLECTION,
+  WALLET_PROFILES_STAMP_DOC_ID,
+  createPackedProfilesLoader,
+} from '../lib/walletProfilesPackReader.js';
 // Browser-side mirror of cron v12 priors (Door 2 sport book).
 // Used by SharpPositionCard for UNLOCKED game cards so the chip/banner
 // match cron before the stamp. LOCKED cards continue to mirror the
@@ -1208,6 +1214,21 @@ function getWalletProfile(walletShort) {
   if (!WALLET_PROFILES_CACHE || !walletShort) return null;
   return WALLET_PROFILES_CACHE.get(walletShort) || null;
 }
+
+// The packed copy of the wallet profiles: the same export in a few gzipped
+// documents (src/lib/walletProfilesPackReader.js). One loader for the whole
+// tab, so a route change or a remount keeps the copy already downloaded.
+// Each load reads the pointer and the export stamp (2 documents) and
+// downloads the parts only when the grade job has published a new export.
+const readDocData = async (collectionName, id) => {
+  const snap = await getDoc(doc(db, collectionName, id));
+  return snap.exists() ? snap.data() : null;
+};
+const loadPackedWalletProfiles = createPackedProfilesLoader({
+  readPointer: () => readDocData(WALLET_PROFILES_PACK_COLLECTION, WALLET_PROFILES_PACK_POINTER_ID),
+  readStamp: () => readDocData(WALLET_PROFILES_STAMP_COLLECTION, WALLET_PROFILES_STAMP_DOC_ID),
+  readPart: (id) => readDocData(WALLET_PROFILES_PACK_COLLECTION, id),
+});
 
 // A wallet "counts" toward forW / agW only if it's profitable in the current
 // sport — whitelistTier ∈ {CONFIRMED, FLAT}. WR50 is LODO-noise, excluded.
@@ -3178,14 +3199,30 @@ function useMarketData() {
     const loadProfiles = async () => {
       let profilesLoaded = false;
       try {
-        const snap = await getDocs(collection(db, 'sharpWalletProfiles'));
+        // 2026-11-29 — the packed copy first: 2 small documents per load,
+        // plus 6 documents (4.6 MB) only when the export has changed. When
+        // the packed copy is missing, behind the profile documents, or does
+        // not check out, read every profile document as before.
+        const packed = await loadPackedWalletProfiles();
         if (cancelled) return false;
-        const m = new Map();
-        snap.forEach(d => { m.set(d.id, d.data()); });
+        let m;
+        if (packed.ok) {
+          m = packed.profiles;
+          console.log(
+            `[walletProfiles] ${packed.downloaded ? 'Loaded' : 'Kept'} ${m.size} profiles `
+            + `(packed copy, export ${packed.generatedAt})`,
+          );
+        } else {
+          console.warn(`[walletProfiles] packed copy not used (${packed.reason}); reading every profile document`);
+          const snap = await getDocs(collection(db, 'sharpWalletProfiles'));
+          if (cancelled) return false;
+          m = new Map();
+          snap.forEach(d => { m.set(d.id, d.data()); });
+          console.log(`[walletProfiles] Loaded ${m.size} profiles into Phase-2 cache`);
+        }
         setWalletProfiles(m);
         setWalletProfilesCache(m);
         profilesLoaded = true;
-        console.log(`[walletProfiles] Loaded ${m.size} profiles into Phase-2 cache`);
       } catch (err) {
         console.warn('[walletProfiles] fetch failed:', err.message);
       }
