@@ -61,6 +61,7 @@ import {
   isTapeSizingLive,
   isQConvMuteLive,
 } from '../src/lib/walletClvSkill.js';
+import { unpackClvLedgerDoc } from './lib/clvLedgerStore.js';
 
 /** Tape / side-profile analysis window (EDGE+TAPE stamps). */
 const SIDE_PROFILE_FROM = TAPE_SIZING_LIVE_FROM;
@@ -2199,7 +2200,7 @@ async function computeSkillBandWindows(allRows) {
   let clvLedger = new Map();
   try {
     const snap = await db.collection(CLV_LEDGER_COLLECTION).doc(CLV_LEDGER_DOC_ID).get();
-    if (snap.exists) clvLedger = hydrateClvLedger(snap.data() || {});
+    if (snap.exists) clvLedger = hydrateClvLedger(unpackClvLedgerDoc(snap.data() || {}));
   } catch (_) { /* degrade to stamps-only for net/tape as-of */ }
 
   const enriched = [];

@@ -197,6 +197,7 @@ import {
   fitExpWinLambda,
 } from '../src/lib/expectedWin.js';
 import { loadWalletProfilesMap } from './lib/loadWalletProfiles.js';
+import { unpackClvLedgerDoc } from './lib/clvLedgerStore.js';
 import { cleanStoredTeam, stripPlayerPropsSuffix } from './lib/playerPropsEvent.js';
 import { adoptedCommenceMs, commenceMoveReopensLock } from './lib/commenceFollow.js';
 import { acceptFullGameSidePosition, splitFullGameTotalPositions } from './lib/totalMarketFilter.js';
@@ -10821,7 +10822,13 @@ async function main() {
     const ledgerDoc = await db.collection(CLV_LEDGER_COLLECTION).doc(CLV_LEDGER_DOC_ID).get();
     if (ledgerDoc.exists) {
       const data = ledgerDoc.data() || {};
-      clvLedger = hydrateClvLedger(data);
+      // Gzipped since 2026-11-29 (scripts/lib/clvLedgerStore.js); the
+      // document written before that still reads as it did.
+      const ledgerSource = unpackClvLedgerDoc(data);
+      clvLedger = hydrateClvLedger(ledgerSource);
+      if (ledgerSource?.unpackError) {
+        console.warn(`[clv] stored ledger could not be opened (fail-open): ${ledgerSource.unpackError}`);
+      }
       const updated = data.updatedAt?.toDate?.()?.toISOString?.() || data.generatedAt || '?';
       console.log(
         `CLV skill ledger: ${clvLedger.size} wallets · ${data.eventCount ?? '?'} events`
