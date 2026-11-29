@@ -1,15 +1,15 @@
 {
   "CBB": {
     "merrimack_colgate": {
-      "awayProb": 51.5,
-      "homeProb": 48.5,
-      "awayBid": 51,
-      "awayAsk": 52,
-      "homeBid": 48,
-      "homeAsk": 49,
-      "awayLast": 51,
-      "homeLast": 48,
-      "priceMove24h": 6,
+      "awayProb": 1,
+      "homeProb": 99.5,
+      "awayBid": 0,
+      "awayAsk": 1,
+      "homeBid": 99,
+      "homeAsk": 100,
+      "awayLast": 1,
+      "homeLast": 99,
+      "priceMove24h": -44,
       "priceHistory": {
         "points": [
           0,
@@ -32,19 +32,19 @@
         "low": 43,
         "change": 64
       },
-      "volume24h": 727089,
+      "volume24h": 923864,
       "tradeFlow": {
-        "awayTicketPct": 47,
-        "homeTicketPct": 53,
-        "awayMoneyPct": 59.2,
-        "homeMoneyPct": 40.8,
-        "tradeCount": 9505,
-        "sampleCash": 377948
+        "awayTicketPct": 48.4,
+        "homeTicketPct": 51.6,
+        "awayMoneyPct": 46.6,
+        "homeMoneyPct": 53.4,
+        "tradeCount": 14252,
+        "sampleCash": 562916
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 854,
-        "totalCash": 268732,
+        "count": 1142,
+        "totalCash": 410892,
         "largest": 10185,
         "topTrades": [
           {
@@ -55,6 +55,13 @@
             "ts": 1795963412919
           },
           {
+            "amount": 7091,
+            "side": "BUY",
+            "outcome": "Colgate",
+            "price": 96,
+            "ts": 1795978183872
+          },
+          {
             "amount": 6445,
             "side": "BUY",
             "outcome": "Colgate",
@@ -62,11 +69,32 @@
             "ts": 1795977017377
           },
           {
+            "amount": 5256,
+            "side": "BUY",
+            "outcome": "Colgate",
+            "price": 96,
+            "ts": 1795978211041
+          },
+          {
+            "amount": 5256,
+            "side": "BUY",
+            "outcome": "Colgate",
+            "price": 96,
+            "ts": 1795978196969
+          },
+          {
             "amount": 4112,
             "side": "BUY",
             "outcome": "Merrimack",
             "price": 77,
             "ts": 1795973640173
+          },
+          {
+            "amount": 3781,
+            "side": "BUY",
+            "outcome": "Colgate",
+            "price": 96,
+            "ts": 1795978211041
           },
           {
             "amount": 3470,
@@ -83,70 +111,42 @@
             "ts": 1795972861224
           },
           {
-            "amount": 2684,
-            "side": "BUY",
-            "outcome": "Merrimack",
-            "price": 67,
-            "ts": 1795972861226
-          },
-          {
-            "amount": 1576,
+            "amount": 3200,
             "side": "BUY",
             "outcome": "Colgate",
-            "price": 52,
-            "ts": 1795970752262
-          },
-          {
-            "amount": 1480,
-            "side": "BUY",
-            "outcome": "Colgate",
-            "price": 37,
-            "ts": 1795975186069
-          },
-          {
-            "amount": 1432,
-            "side": "BUY",
-            "outcome": "Merrimack",
-            "price": 87,
-            "ts": 1795976805595
-          },
-          {
-            "amount": 1348,
-            "side": "BUY",
-            "outcome": "Colgate",
-            "price": 31,
-            "ts": 1795972948919
+            "price": 98,
+            "ts": 1795978553574
           }
         ]
       },
       "spreads": [
         {
-          "label": "Merrimack wins by over 1.5 points",
-          "prob": 45.5,
-          "volume": 39662,
-          "ticker": "KXNCAAMBSPREAD-26NOV29COLGMRMK-MRMK2",
-          "line": 1.5
-        },
-        {
           "label": "Colgate wins by over 3.5 points",
-          "prob": 22,
-          "volume": 26173,
+          "prob": 99.5,
+          "volume": 37185,
           "ticker": "KXNCAAMBSPREAD-26NOV29COLGMRMK-COLG4",
           "line": 3.5
         },
         {
-          "label": "Merrimack wins by over 6.5 points",
-          "prob": 7.5,
-          "volume": 41239,
-          "ticker": "KXNCAAMBSPREAD-26NOV29COLGMRMK-MRMK7",
+          "label": "Colgate wins by over 6.5 points",
+          "prob": 99.5,
+          "volume": 2552,
+          "ticker": "KXNCAAMBSPREAD-26NOV29COLGMRMK-COLG7",
           "line": 6.5
         },
         {
-          "label": "Colgate wins by over 6.5 points",
-          "prob": 7.5,
-          "volume": 1332,
-          "ticker": "KXNCAAMBSPREAD-26NOV29COLGMRMK-COLG7",
-          "line": 6.5
+          "label": "Colgate wins by over 28.5 points",
+          "prob": 5,
+          "volume": 343,
+          "ticker": "KXNCAAMBSPREAD-26NOV29COLGMRMK-COLG29",
+          "line": 28.5
+        },
+        {
+          "label": "Merrimack wins by over 23.5 points",
+          "prob": 1,
+          "volume": 0,
+          "ticker": "KXNCAAMBSPREAD-26NOV29COLGMRMK-MRMK24",
+          "line": 23.5
         }
       ],
       "totals": null,
@@ -158,14 +158,14 @@
       "title": "Colgate vs Merrimack"
     },
     "niagara_maine": {
-      "awayProb": 97.5,
-      "homeProb": 2.5,
-      "awayBid": 97,
-      "awayAsk": 98,
-      "homeBid": 2,
-      "homeAsk": 3,
-      "awayLast": 97,
-      "homeLast": 2,
+      "awayProb": 99.5,
+      "homeProb": 1,
+      "awayBid": 99,
+      "awayAsk": 100,
+      "homeBid": 0,
+      "homeAsk": 1,
+      "awayLast": 99,
+      "homeLast": 1,
       "priceMove24h": null,
       "priceHistory": {
         "points": [
@@ -198,21 +198,35 @@
         "low": 41,
         "change": 55
       },
-      "volume24h": 608050,
+      "volume24h": 750879,
       "tradeFlow": {
         "awayTicketPct": 47.7,
         "homeTicketPct": 52.3,
-        "awayMoneyPct": 59.2,
-        "homeMoneyPct": 40.8,
-        "tradeCount": 8976,
-        "sampleCash": 418608
+        "awayMoneyPct": 63.3,
+        "homeMoneyPct": 36.7,
+        "tradeCount": 9569,
+        "sampleCash": 472389
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 909,
-        "totalCash": 313453,
-        "largest": 10200,
+        "count": 945,
+        "totalCash": 361462,
+        "largest": 20066,
         "topTrades": [
+          {
+            "amount": 20066,
+            "side": "BUY",
+            "outcome": "Niagara",
+            "price": 98,
+            "ts": 1795977852168
+          },
+          {
+            "amount": 14783,
+            "side": "BUY",
+            "outcome": "Niagara",
+            "price": 98,
+            "ts": 1795977804679
+          },
           {
             "amount": 10200,
             "side": "BUY",
@@ -268,49 +282,35 @@
             "outcome": "Niagara",
             "price": 51,
             "ts": 1795974562335
-          },
-          {
-            "amount": 2207,
-            "side": "BUY",
-            "outcome": "Maine",
-            "price": 59,
-            "ts": 1795969688250
-          },
-          {
-            "amount": 1918,
-            "side": "BUY",
-            "outcome": "Niagara",
-            "price": 39,
-            "ts": 1795971880570
           }
         ]
       },
       "spreads": [
         {
-          "label": "Niagara wins by over 1.5 points",
-          "prob": 97,
-          "volume": 21059,
-          "ticker": "KXNCAAMBSPREAD-26NOV29MENIAG-NIAG2",
-          "line": 1.5
-        },
-        {
           "label": "Niagara wins by over 5.5 points",
-          "prob": 86.5,
-          "volume": 6748,
+          "prob": 99.5,
+          "volume": 12511,
           "ticker": "KXNCAAMBSPREAD-26NOV29MENIAG-NIAG6",
           "line": 5.5
         },
         {
+          "label": "Niagara wins by over 1.5 points",
+          "prob": 99.5,
+          "volume": 24435,
+          "ticker": "KXNCAAMBSPREAD-26NOV29MENIAG-NIAG2",
+          "line": 1.5
+        },
+        {
           "label": "Niagara wins by over 10.5 points",
-          "prob": 53,
-          "volume": 4311,
+          "prob": 68.5,
+          "volume": 14125,
           "ticker": "KXNCAAMBSPREAD-26NOV29MENIAG-NIAG11",
           "line": 10.5
         },
         {
           "label": "Niagara wins by over 15.5 points",
-          "prob": 18.5,
-          "volume": 5728,
+          "prob": 3,
+          "volume": 10544,
           "ticker": "KXNCAAMBSPREAD-26NOV29MENIAG-NIAG16",
           "line": 15.5
         }
@@ -330,9 +330,9 @@
       "awayAsk": 8,
       "homeBid": 92,
       "homeAsk": 93,
-      "awayLast": 7,
+      "awayLast": 8,
       "homeLast": 93,
-      "priceMove24h": -9,
+      "priceMove24h": -8,
       "priceHistory": {
         "points": [
           0,
@@ -355,19 +355,19 @@
         "low": 15,
         "change": 24
       },
-      "volume24h": 50439,
+      "volume24h": 61316,
       "tradeFlow": {
-        "awayTicketPct": 60.7,
-        "homeTicketPct": 39.3,
-        "awayMoneyPct": 60.7,
-        "homeMoneyPct": 39.3,
-        "tradeCount": 1430,
-        "sampleCash": 32471
+        "awayTicketPct": 58.8,
+        "homeTicketPct": 41.2,
+        "awayMoneyPct": 56.7,
+        "homeMoneyPct": 43.3,
+        "tradeCount": 1621,
+        "sampleCash": 36429
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 69,
-        "totalCash": 19039,
+        "count": 78,
+        "totalCash": 21228,
         "largest": 1470,
         "topTrades": [
           {
@@ -383,6 +383,13 @@
             "outcome": "Appalachian St.",
             "price": 75,
             "ts": 1795975412016
+          },
+          {
+            "amount": 626,
+            "side": "BUY",
+            "outcome": "Appalachian St.",
+            "price": 93,
+            "ts": 1795978346733
           },
           {
             "amount": 552,
@@ -432,42 +439,35 @@
             "outcome": "Dartmouth",
             "price": 97,
             "ts": 1795975406158
-          },
-          {
-            "amount": 485,
-            "side": "BUY",
-            "outcome": "Dartmouth",
-            "price": 97,
-            "ts": 1795975400802
           }
         ]
       },
       "spreads": [
         {
           "label": "Appalachian St. wins by over 3.5 points",
-          "prob": 84.5,
-          "volume": 1162,
+          "prob": 85.5,
+          "volume": 1205,
           "ticker": "KXNCAAMBSPREAD-26NOV29DARTAPP-APP4",
           "line": 3.5
         },
         {
           "label": "Appalachian St. wins by over 8.5 points",
-          "prob": 66.5,
-          "volume": 11944,
+          "prob": 67.5,
+          "volume": 12068,
           "ticker": "KXNCAAMBSPREAD-26NOV29DARTAPP-APP9",
           "line": 8.5
         },
         {
           "label": "Appalachian St. wins by over 12.5 points",
-          "prob": 49.5,
-          "volume": 1917,
+          "prob": 51.5,
+          "volume": 2685,
           "ticker": "KXNCAAMBSPREAD-26NOV29DARTAPP-APP13",
           "line": 12.5
         },
         {
           "label": "Appalachian St. wins by over 15.5 points",
-          "prob": 37,
-          "volume": 687,
+          "prob": 37.5,
+          "volume": 692,
           "ticker": "KXNCAAMBSPREAD-26NOV29DARTAPP-APP16",
           "line": 15.5
         }
@@ -481,14 +481,14 @@
       "title": "Dartmouth vs Appalachian St."
     },
     "loyolachicago_massachusetts": {
-      "awayProb": 79.5,
-      "homeProb": 20.5,
-      "awayBid": 79,
-      "awayAsk": 80,
-      "homeBid": 20,
-      "homeAsk": 21,
-      "awayLast": 80,
-      "homeLast": 22,
+      "awayProb": 64.5,
+      "homeProb": 35.5,
+      "awayBid": 64,
+      "awayAsk": 65,
+      "homeBid": 35,
+      "homeAsk": 36,
+      "awayLast": 65,
+      "homeLast": 36,
       "priceMove24h": null,
       "priceHistory": {
         "points": [
@@ -511,19 +511,19 @@
         "low": 52,
         "change": 56
       },
-      "volume24h": 100450,
+      "volume24h": 116769,
       "tradeFlow": {
-        "awayTicketPct": 53.9,
-        "homeTicketPct": 46.1,
-        "awayMoneyPct": 85.2,
-        "homeMoneyPct": 14.8,
-        "tradeCount": 1506,
-        "sampleCash": 59957
+        "awayTicketPct": 49.6,
+        "homeTicketPct": 50.4,
+        "awayMoneyPct": 82.3,
+        "homeMoneyPct": 17.7,
+        "tradeCount": 2069,
+        "sampleCash": 65378
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 98,
-        "totalCash": 41316,
+        "count": 105,
+        "totalCash": 43267,
         "largest": 4851,
         "topTrades": [
           {
@@ -601,31 +601,31 @@
       "spreads": [
         {
           "label": "Loyola Chicago wins by over 1.5 points",
-          "prob": 72.5,
-          "volume": 7518,
+          "prob": 61.5,
+          "volume": 7544,
           "ticker": "KXNCAAMBSPREAD-26NOV29LCHIMASS-LCHI2",
           "line": 1.5
         },
         {
           "label": "Loyola Chicago wins by over 4.5 points",
-          "prob": 64.5,
-          "volume": 13362,
+          "prob": 46.5,
+          "volume": 15916,
           "ticker": "KXNCAAMBSPREAD-26NOV29LCHIMASS-LCHI5",
           "line": 4.5
         },
         {
-          "label": "Loyola Chicago wins by over 8.5 points",
-          "prob": 50.5,
-          "volume": 76,
-          "ticker": "KXNCAAMBSPREAD-26NOV29LCHIMASS-LCHI9",
-          "line": 8.5
+          "label": "UMass wins by over 1.5 points",
+          "prob": 31.5,
+          "volume": 2456,
+          "ticker": "KXNCAAMBSPREAD-26NOV29LCHIMASS-MASS2",
+          "line": 1.5
         },
         {
-          "label": "Loyola Chicago wins by over 13.5 points",
-          "prob": 30,
-          "volume": 1,
-          "ticker": "KXNCAAMBSPREAD-26NOV29LCHIMASS-LCHI14",
-          "line": 13.5
+          "label": "Loyola Chicago wins by over 8.5 points",
+          "prob": 28,
+          "volume": 256,
+          "ticker": "KXNCAAMBSPREAD-26NOV29LCHIMASS-LCHI9",
+          "line": 8.5
         }
       ],
       "totals": null,
@@ -637,15 +637,15 @@
       "title": "Loyola Chicago vs UMass"
     },
     "memphis_dayton": {
-      "awayProb": 83.5,
-      "homeProb": 16.5,
-      "awayBid": 83,
-      "awayAsk": 84,
-      "homeBid": 16,
-      "homeAsk": 17,
-      "awayLast": 84,
-      "homeLast": 16,
-      "priceMove24h": 11,
+      "awayProb": 76.5,
+      "homeProb": 23.5,
+      "awayBid": 76,
+      "awayAsk": 77,
+      "homeBid": 23,
+      "homeAsk": 24,
+      "awayLast": 77,
+      "homeLast": 24,
+      "priceMove24h": 4,
       "priceHistory": {
         "points": [
           72,
@@ -668,19 +668,19 @@
         "low": 69,
         "change": -1
       },
-      "volume24h": 388241,
+      "volume24h": 461311,
       "tradeFlow": {
-        "awayTicketPct": 61.1,
-        "homeTicketPct": 38.9,
-        "awayMoneyPct": 77.2,
-        "homeMoneyPct": 22.8,
-        "tradeCount": 4361,
-        "sampleCash": 262743
+        "awayTicketPct": 58.4,
+        "homeTicketPct": 41.6,
+        "awayMoneyPct": 76,
+        "homeMoneyPct": 24,
+        "tradeCount": 5213,
+        "sampleCash": 287376
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 498,
-        "totalCash": 204754,
+        "count": 560,
+        "totalCash": 222237,
         "largest": 10779,
         "topTrades": [
           {
@@ -758,29 +758,29 @@
       "spreads": [
         {
           "label": "Memphis wins by over 1.5 points",
-          "prob": 80,
-          "volume": 1788,
+          "prob": 72,
+          "volume": 2815,
           "ticker": "KXNCAAMBSPREAD-26NOV29MEMDAY-MEM2",
           "line": 1.5
         },
         {
           "label": "Memphis wins by over 3.5 points",
-          "prob": 72.5,
-          "volume": 21494,
+          "prob": 62.5,
+          "volume": 24803,
           "ticker": "KXNCAAMBSPREAD-26NOV29MEMDAY-MEM4",
           "line": 3.5
         },
         {
           "label": "Memphis wins by over 6.5 points",
-          "prob": 61.5,
-          "volume": 120272,
+          "prob": 49.5,
+          "volume": 130372,
           "ticker": "KXNCAAMBSPREAD-26NOV29MEMDAY-MEM7",
           "line": 6.5
         },
         {
           "label": "Memphis wins by over 8.5 points",
-          "prob": 51.5,
-          "volume": 15277,
+          "prob": 38.5,
+          "volume": 18649,
           "ticker": "KXNCAAMBSPREAD-26NOV29MEMDAY-MEM9",
           "line": 8.5
         }
@@ -794,21 +794,20 @@
       "title": "Memphis vs Dayton"
     },
     "canisius_uic": {
-      "awayProb": 1.5,
-      "homeProb": 98.5,
-      "awayBid": 1,
-      "awayAsk": 2,
-      "homeBid": 98,
-      "homeAsk": 99,
-      "awayLast": 2,
+      "awayProb": 1,
+      "homeProb": 99.5,
+      "awayBid": 0,
+      "awayAsk": 1,
+      "homeBid": 99,
+      "homeAsk": 100,
+      "awayLast": 1,
       "homeLast": 99,
-      "priceMove24h": -3,
+      "priceMove24h": -4,
       "priceHistory": {
         "points": [
           5,
           0,
           5,
-          5,
           3,
           3,
           4,
@@ -816,27 +815,29 @@
           4,
           4,
           4,
-          4
+          4,
+          4,
+          1
         ],
         "open": 5,
-        "current": 4,
+        "current": 1,
         "high": 5,
-        "low": 3,
-        "change": -1
+        "low": 1,
+        "change": -4
       },
-      "volume24h": 146218,
+      "volume24h": 184949,
       "tradeFlow": {
-        "awayTicketPct": 74.7,
-        "homeTicketPct": 25.3,
-        "awayMoneyPct": 25.6,
-        "homeMoneyPct": 74.4,
-        "tradeCount": 1031,
-        "sampleCash": 34372
+        "awayTicketPct": 72.6,
+        "homeTicketPct": 27.4,
+        "awayMoneyPct": 29.5,
+        "homeMoneyPct": 70.5,
+        "tradeCount": 1287,
+        "sampleCash": 36513
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 64,
-        "totalCash": 23972,
+        "count": 69,
+        "totalCash": 25199,
         "largest": 2018,
         "topTrades": [
           {
@@ -914,29 +915,29 @@
       "spreads": [
         {
           "label": "UIC wins by over 2.5 points",
-          "prob": 98,
-          "volume": 0,
+          "prob": 99.5,
+          "volume": 1322,
           "ticker": "KXNCAAMBSPREAD-26NOV29CANUIC-UIC3",
           "line": 2.5
         },
         {
           "label": "UIC wins by over 7.5 points",
-          "prob": 94.5,
-          "volume": 760,
+          "prob": 98.5,
+          "volume": 837,
           "ticker": "KXNCAAMBSPREAD-26NOV29CANUIC-UIC8",
           "line": 7.5
         },
         {
           "label": "UIC wins by over 12.5 points",
-          "prob": 87,
+          "prob": 96,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV29CANUIC-UIC13",
           "line": 12.5
         },
         {
           "label": "UIC wins by over 16.5 points",
-          "prob": 78,
-          "volume": 24,
+          "prob": 92,
+          "volume": 37,
           "ticker": "KXNCAAMBSPREAD-26NOV29CANUIC-UIC17",
           "line": 16.5
         }
@@ -982,6 +983,7 @@
           23,
           23,
           23,
+          23,
           23
         ],
         "open": 0,
@@ -990,21 +992,35 @@
         "low": 21,
         "change": 23
       },
-      "volume24h": 5497,
+      "volume24h": 8675,
       "tradeFlow": {
-        "awayTicketPct": 70.6,
-        "homeTicketPct": 29.4,
-        "awayMoneyPct": 84.7,
-        "homeMoneyPct": 15.3,
-        "tradeCount": 109,
-        "sampleCash": 2890
+        "awayTicketPct": 38.6,
+        "homeTicketPct": 61.4,
+        "awayMoneyPct": 34.5,
+        "homeMoneyPct": 65.5,
+        "tradeCount": 215,
+        "sampleCash": 8514
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 6,
-        "totalCash": 1246,
-        "largest": 388,
+        "count": 9,
+        "totalCash": 2354,
+        "largest": 500,
         "topTrades": [
+          {
+            "amount": 500,
+            "side": "BUY",
+            "outcome": "Fairfield",
+            "price": 78,
+            "ts": 1795978538583
+          },
+          {
+            "amount": 429,
+            "side": "BUY",
+            "outcome": "Central Connecticut St.",
+            "price": 55,
+            "ts": 1795978016590
+          },
           {
             "amount": 388,
             "side": "BUY",
@@ -1025,6 +1041,13 @@
             "outcome": "Central Connecticut St.",
             "price": 23,
             "ts": 1795969128605
+          },
+          {
+            "amount": 179,
+            "side": "BUY",
+            "outcome": "Fairfield",
+            "price": 57,
+            "ts": 1795978181538
           },
           {
             "amount": 143,
@@ -1052,28 +1075,28 @@
       "spreads": [
         {
           "label": "Fairfield wins by over 2.5 points",
-          "prob": 71,
+          "prob": 70,
           "volume": 3,
           "ticker": "KXNCAAMBSPREAD-26NOV29CCSUFAIR-FAIR3",
           "line": 2.5
         },
         {
           "label": "Fairfield wins by over 6.5 points",
-          "prob": 56.5,
-          "volume": 571,
+          "prob": 58.5,
+          "volume": 1053,
           "ticker": "KXNCAAMBSPREAD-26NOV29CCSUFAIR-FAIR7",
           "line": 6.5
         },
         {
           "label": "Fairfield wins by over 9.5 points",
-          "prob": 44.5,
-          "volume": 1323,
+          "prob": 45.5,
+          "volume": 3851,
           "ticker": "KXNCAAMBSPREAD-26NOV29CCSUFAIR-FAIR10",
           "line": 9.5
         },
         {
           "label": "Fairfield wins by over 12.5 points",
-          "prob": 32.5,
+          "prob": 34.5,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV29CCSUFAIR-FAIR13",
           "line": 12.5
@@ -1104,12 +1127,12 @@
           0,
           57,
           0,
-          0,
           55,
           56,
           56,
-          56,
+          0,
           54,
+          53,
           51
         ],
         "open": 0,
@@ -1118,19 +1141,19 @@
         "low": 51,
         "change": 51
       },
-      "volume24h": 18219,
+      "volume24h": 21584,
       "tradeFlow": {
-        "awayTicketPct": 44.7,
-        "homeTicketPct": 55.3,
-        "awayMoneyPct": 41.4,
-        "homeMoneyPct": 58.6,
-        "tradeCount": 255,
-        "sampleCash": 9936
+        "awayTicketPct": 43.4,
+        "homeTicketPct": 56.6,
+        "awayMoneyPct": 36.8,
+        "homeMoneyPct": 63.2,
+        "tradeCount": 290,
+        "sampleCash": 12143
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 28,
-        "totalCash": 5978,
+        "count": 34,
+        "totalCash": 7451,
         "largest": 624,
         "topTrades": [
           {
@@ -1155,6 +1178,13 @@
             "ts": 1795936992767
           },
           {
+            "amount": 416,
+            "side": "BUY",
+            "outcome": "Florida Atlantic",
+            "price": 56,
+            "ts": 1795978192907
+          },
+          {
             "amount": 358,
             "side": "BUY",
             "outcome": "Florida Atlantic",
@@ -1169,6 +1199,20 @@
             "ts": 1795971461862
           },
           {
+            "amount": 280,
+            "side": "BUY",
+            "outcome": "Florida Atlantic",
+            "price": 56,
+            "ts": 1795978192907
+          },
+          {
+            "amount": 280,
+            "side": "BUY",
+            "outcome": "Florida Atlantic",
+            "price": 56,
+            "ts": 1795977903449
+          },
+          {
             "amount": 270,
             "side": "BUY",
             "outcome": "Florida Atlantic",
@@ -1178,30 +1222,9 @@
           {
             "amount": 241,
             "side": "BUY",
-            "outcome": "Davidson",
-            "price": 55,
-            "ts": 1795977498153
-          },
-          {
-            "amount": 233,
-            "side": "BUY",
             "outcome": "Florida Atlantic",
-            "price": 56,
-            "ts": 1795936209019
-          },
-          {
-            "amount": 232,
-            "side": "BUY",
-            "outcome": "Florida Atlantic",
-            "price": 50,
-            "ts": 1795971461862
-          },
-          {
-            "amount": 224,
-            "side": "BUY",
-            "outcome": "Davidson",
-            "price": 51,
-            "ts": 1795971552148
+            "price": 46,
+            "ts": 1795978767536
           }
         ]
       },
@@ -1209,14 +1232,14 @@
         {
           "label": "Florida Atlantic wins by over 1.5 points",
           "prob": 45.5,
-          "volume": 543,
+          "volume": 1244,
           "ticker": "KXNCAAMBSPREAD-26NOV29DAVFAU-FAU2",
           "line": 1.5
         },
         {
           "label": "Davidson wins by over 2.5 points",
           "prob": 44.5,
-          "volume": 6082,
+          "volume": 8336,
           "ticker": "KXNCAAMBSPREAD-26NOV29DAVFAU-DAV3",
           "line": 2.5
         },
@@ -1244,14 +1267,14 @@
       "title": "Davidson vs Florida Atlantic"
     },
     "howard_charleston": {
-      "awayProb": 23.5,
-      "homeProb": 76.5,
-      "awayBid": 23,
-      "awayAsk": 24,
-      "homeBid": 76,
-      "homeAsk": 77,
+      "awayProb": 24.5,
+      "homeProb": 75.5,
+      "awayBid": 24,
+      "awayAsk": 25,
+      "homeBid": 75,
+      "homeAsk": 76,
       "awayLast": 24,
-      "homeLast": 77,
+      "homeLast": 76,
       "priceMove24h": null,
       "priceHistory": {
         "points": [
@@ -1259,22 +1282,11 @@
           0,
           0,
           0,
-          0,
-          0,
-          0,
-          27,
           26,
           0,
           0,
-          25,
-          0,
-          24,
           0,
           0,
-          0,
-          24,
-          24,
-          23,
           24,
           24,
           24
@@ -1285,21 +1297,28 @@
         "low": 23,
         "change": 24
       },
-      "volume24h": 3468,
+      "volume24h": 8796,
       "tradeFlow": {
-        "awayTicketPct": 63,
-        "homeTicketPct": 37,
-        "awayMoneyPct": 80,
-        "homeMoneyPct": 20,
-        "tradeCount": 184,
-        "sampleCash": 5100
+        "awayTicketPct": 71.7,
+        "homeTicketPct": 28.3,
+        "awayMoneyPct": 88.4,
+        "homeMoneyPct": 11.6,
+        "tradeCount": 254,
+        "sampleCash": 13329
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 8,
-        "totalCash": 1952,
-        "largest": 632,
+        "count": 33,
+        "totalCash": 9227,
+        "largest": 735,
         "topTrades": [
+          {
+            "amount": 735,
+            "side": "BUY",
+            "outcome": "Howard",
+            "price": 49,
+            "ts": 1795978396727
+          },
           {
             "amount": 632,
             "side": "BUY",
@@ -1308,82 +1327,89 @@
             "ts": 1795977461277
           },
           {
+            "amount": 620,
+            "side": "BUY",
+            "outcome": "Howard",
+            "price": 62,
+            "ts": 1795978666931
+          },
+          {
+            "amount": 512,
+            "side": "BUY",
+            "outcome": "Howard",
+            "price": 73,
+            "ts": 1795978701301
+          },
+          {
+            "amount": 500,
+            "side": "BUY",
+            "outcome": "Charleston",
+            "price": 77,
+            "ts": 1795978516502
+          },
+          {
+            "amount": 420,
+            "side": "BUY",
+            "outcome": "Howard",
+            "price": 84,
+            "ts": 1795978516225
+          },
+          {
+            "amount": 397,
+            "side": "BUY",
+            "outcome": "Howard",
+            "price": 84,
+            "ts": 1795978536214
+          },
+          {
+            "amount": 393,
+            "side": "BUY",
+            "outcome": "Howard",
+            "price": 84,
+            "ts": 1795978526954
+          },
+          {
+            "amount": 392,
+            "side": "BUY",
+            "outcome": "Howard",
+            "price": 84,
+            "ts": 1795978398407
+          },
+          {
             "amount": 352,
             "side": "BUY",
             "outcome": "Howard",
             "price": 84,
             "ts": 1795977461277
-          },
-          {
-            "amount": 225,
-            "side": "BUY",
-            "outcome": "Howard",
-            "price": 47,
-            "ts": 1795970937090
-          },
-          {
-            "amount": 181,
-            "side": "BUY",
-            "outcome": "Howard",
-            "price": 47,
-            "ts": 1795976724759
-          },
-          {
-            "amount": 171,
-            "side": "BUY",
-            "outcome": "Charleston",
-            "price": 78,
-            "ts": 1795977200096
-          },
-          {
-            "amount": 148,
-            "side": "BUY",
-            "outcome": "Howard",
-            "price": 47,
-            "ts": 1795976724759
-          },
-          {
-            "amount": 131,
-            "side": "BUY",
-            "outcome": "Howard",
-            "price": 57,
-            "ts": 1795970945106
-          },
-          {
-            "amount": 112,
-            "side": "BUY",
-            "outcome": "Howard",
-            "price": 58,
-            "ts": 1795970945106
           }
         ]
       },
       "spreads": [
         {
           "label": "Charleston wins by over 1.5 points",
-          "prob": 74.5,
+          "prob": 72,
           "volume": 123,
           "ticker": "KXNCAAMBSPREAD-26NOV29HOWCOFC-COFC2",
           "line": 1.5
         },
         {
           "label": "Charleston wins by over 4.5 points",
-          "prob": 63.5,
-          "volume": 191,
+          "prob": 60.5,
+          "volume": 591,
           "ticker": "KXNCAAMBSPREAD-26NOV29HOWCOFC-COFC5",
           "line": 4.5
         },
         {
           "label": "Charleston wins by over 7.5 points",
-          "prob": 52.5,
-          "volume": 1883,
+          "prob": 48.5,
+          "volume": 3917,
           "ticker": "KXNCAAMBSPREAD-26NOV29HOWCOFC-COFC8",
           "line": 7.5
         },
         {
           "label": "Charleston wins by over 10.5 points",
-          "prob": 39.5,
-          "volume": 606,
+          "prob": 37.5,
+          "volume": 2914,
           "ticker": "KXNCAAMBSPREAD-26NOV29HOWCOFC-COFC11",
           "line": 10.5
         }
@@ -1411,13 +1437,13 @@
           0,
           0,
           0,
+          0,
           9,
-          8,
-          9,
-          11,
-          11,
           10,
-          12,
+          11,
+          11,
+          11,
+          11,
           10,
           10
         ],
@@ -1427,19 +1453,19 @@
         "low": 8,
         "change": 10
       },
-      "volume24h": 36709,
+      "volume24h": 38265,
       "tradeFlow": {
-        "awayTicketPct": 77.4,
-        "homeTicketPct": 22.6,
-        "awayMoneyPct": 75.4,
-        "homeMoneyPct": 24.6,
-        "tradeCount": 337,
-        "sampleCash": 11224
+        "awayTicketPct": 77.2,
+        "homeTicketPct": 22.8,
+        "awayMoneyPct": 75,
+        "homeMoneyPct": 25,
+        "tradeCount": 359,
+        "sampleCash": 13422
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 26,
-        "totalCash": 7941,
+        "count": 32,
+        "totalCash": 9813,
         "largest": 745,
         "topTrades": [
           {
@@ -1448,6 +1474,13 @@
             "outcome": "Tulsa",
             "price": 50,
             "ts": 1795919403653
+          },
+          {
+            "amount": 677,
+            "side": "BUY",
+            "outcome": "IU Indy",
+            "price": 59,
+            "ts": 1795978418861
           },
           {
             "amount": 676,
@@ -1492,32 +1525,25 @@
             "ts": 1795974481485
           },
           {
+            "amount": 424,
+            "side": "BUY",
+            "outcome": "Tulsa",
+            "price": 91,
+            "ts": 1795978515347
+          },
+          {
             "amount": 395,
             "side": "BUY",
             "outcome": "IU Indy",
             "price": 79,
             "ts": 1795958736621
-          },
-          {
-            "amount": 377,
-            "side": "BUY",
-            "outcome": "IU Indy",
-            "price": 58,
-            "ts": 1795976812601
-          },
-          {
-            "amount": 288,
-            "side": "BUY",
-            "outcome": "IU Indy",
-            "price": 58,
-            "ts": 1795972786740
           }
         ]
       },
       "spreads": [
         {
           "label": "Tulsa wins by over 2.5 points",
-          "prob": 86.5,
+          "prob": 85,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV29IUINTLSA-TLSA3",
           "line": 2.5
@@ -1531,15 +1557,15 @@
         },
         {
           "label": "Tulsa wins by over 12.5 points",
-          "prob": 56.5,
-          "volume": 3706,
+          "prob": 57.5,
+          "volume": 3851,
           "ticker": "KXNCAAMBSPREAD-26NOV29IUINTLSA-TLSA13",
           "line": 12.5
         },
         {
           "label": "Tulsa wins by over 16.5 points",
           "prob": 41.5,
-          "volume": 4359,
+          "volume": 4615,
           "ticker": "KXNCAAMBSPREAD-26NOV29IUINTLSA-TLSA17",
           "line": 16.5
         }
@@ -1566,7 +1592,6 @@
         "points": [
           0,
           0,
-          0,
           3,
           0,
           0,
@@ -1586,6 +1611,7 @@
           6,
           6,
           6,
+          6,
           6
         ],
         "open": 0,
@@ -1594,14 +1620,14 @@
         "low": 3,
         "change": 6
       },
-      "volume24h": 9717,
+      "volume24h": 10100,
       "tradeFlow": {
-        "awayTicketPct": 63.5,
-        "homeTicketPct": 36.5,
-        "awayMoneyPct": 85.1,
-        "homeMoneyPct": 14.9,
-        "tradeCount": 307,
-        "sampleCash": 19818
+        "awayTicketPct": 62.7,
+        "homeTicketPct": 37.3,
+        "awayMoneyPct": 84.6,
+        "homeMoneyPct": 15.4,
+        "tradeCount": 316,
+        "sampleCash": 19960
       },
       "totalTradeFlow": null,
       "whales": {
@@ -1706,7 +1732,7 @@
         {
           "label": "Oregon St. wins by over 16.5 points",
           "prob": 52.5,
-          "volume": 1947,
+          "volume": 2048,
           "ticker": "KXNCAAMBSPREAD-26NOV29MILWORST-ORST17",
           "line": 16.5
         }
@@ -1720,14 +1746,14 @@
       "title": "Milwaukee vs Oregon St."
     },
     "njit_sacredheart": {
-      "awayProb": 27.5,
-      "homeProb": 72.5,
-      "awayBid": 27,
-      "awayAsk": 28,
-      "homeBid": 72,
-      "homeAsk": 73,
-      "awayLast": 28,
-      "homeLast": 73,
+      "awayProb": 29.5,
+      "homeProb": 70.5,
+      "awayBid": 29,
+      "awayAsk": 30,
+      "homeBid": 70,
+      "homeAsk": 71,
+      "awayLast": 30,
+      "homeLast": 71,
       "priceMove24h": null,
       "priceHistory": {
         "points": [
@@ -1735,53 +1761,64 @@
           0,
           0,
           0,
-          0,
+          22,
+          22,
           0,
           0,
           23,
-          22,
-          0,
-          22,
-          22,
-          0,
-          22,
-          0,
-          23,
-          23,
-          24,
-          24,
           24,
           0,
           28,
-          28
+          30
         ],
         "open": 0,
-        "current": 28,
-        "high": 28,
+        "current": 30,
+        "high": 30,
         "low": 22,
-        "change": 28
+        "change": 30
       },
-      "volume24h": 10011,
+      "volume24h": 13335,
       "tradeFlow": {
-        "awayTicketPct": 62.8,
-        "homeTicketPct": 37.2,
-        "awayMoneyPct": 44.4,
-        "homeMoneyPct": 55.6,
-        "tradeCount": 113,
-        "sampleCash": 3423
+        "awayTicketPct": 75.9,
+        "homeTicketPct": 24.1,
+        "awayMoneyPct": 68.6,
+        "homeMoneyPct": 31.4,
+        "tradeCount": 195,
+        "sampleCash": 10816
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 10,
-        "totalCash": 2382,
-        "largest": 530,
+        "count": 29,
+        "totalCash": 7854,
+        "largest": 1035,
         "topTrades": [
+          {
+            "amount": 1035,
+            "side": "BUY",
+            "outcome": "NJIT",
+            "price": 69,
+            "ts": 1795978525564
+          },
+          {
+            "amount": 810,
+            "side": "BUY",
+            "outcome": "Sacred Heart",
+            "price": 54,
+            "ts": 1795978153843
+          },
           {
             "amount": 530,
             "side": "BUY",
             "outcome": "Sacred Heart",
             "price": 32,
             "ts": 1795976032192
+          },
+          {
+            "amount": 464,
+            "side": "BUY",
+            "outcome": "NJIT",
+            "price": 89,
+            "ts": 1795978153122
           },
           {
             "amount": 419,
@@ -1791,6 +1828,20 @@
             "ts": 1795976038179
           },
           {
+            "amount": 413,
+            "side": "BUY",
+            "outcome": "NJIT",
+            "price": 88,
+            "ts": 1795978178114
+          },
+          {
+            "amount": 360,
+            "side": "BUY",
+            "outcome": "Sacred Heart",
+            "price": 72,
+            "ts": 1795978514785
+          },
+          {
             "amount": 328,
             "side": "BUY",
             "outcome": "Sacred Heart",
@@ -1798,81 +1849,46 @@
             "ts": 1795976038179
           },
           {
+            "amount": 276,
+            "side": "BUY",
+            "outcome": "NJIT",
+            "price": 69,
+            "ts": 1795978525564
+          },
+          {
             "amount": 260,
             "side": "BUY",
             "outcome": "Sacred Heart",
             "price": 55,
             "ts": 1795972339186
-          },
-          {
-            "amount": 178,
-            "side": "BUY",
-            "outcome": "NJIT",
-            "price": 57,
-            "ts": 1795972344544
-          },
-          {
-            "amount": 160,
-            "side": "BUY",
-            "outcome": "NJIT",
-            "price": 24,
-            "ts": 1795962372534
-          },
-          {
-            "amount": 138,
-            "side": "BUY",
-            "outcome": "NJIT",
-            "price": 23,
-            "ts": 1795948778939
-          },
-          {
-            "amount": 138,
-            "side": "BUY",
-            "outcome": "NJIT",
-            "price": 23,
-            "ts": 1795948778938
-          },
-          {
-            "amount": 124,
-            "side": "BUY",
-            "outcome": "NJIT",
-            "price": 22,
-            "ts": 1795948606257
-          },
-          {
-            "amount": 107,
-            "side": "BUY",
-            "outcome": "NJIT",
-            "price": 22,
-            "ts": 1795948752715
           }
         ]
       },
       "spreads": [
         {
           "label": "Sacred Heart wins by over 1.5 points",
-          "prob": 69.5,
+          "prob": 68.5,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV29NJITSHU-SHU2",
           "line": 1.5
         },
         {
           "label": "Sacred Heart wins by over 5.5 points",
-          "prob": 54.5,
-          "volume": 579,
+          "prob": 52.5,
+          "volume": 3867,
           "ticker": "KXNCAAMBSPREAD-26NOV29NJITSHU-SHU6",
           "line": 5.5
         },
         {
           "label": "Sacred Heart wins by over 8.5 points",
-          "prob": 42.5,
+          "prob": 40.5,
           "volume": 2311,
           "ticker": "KXNCAAMBSPREAD-26NOV29NJITSHU-SHU9",
           "line": 8.5
         },
         {
           "label": "Sacred Heart wins by over 11.5 points",
-          "prob": 31.5,
+          "prob": 30.5,
           "volume": 1656,
           "ticker": "KXNCAAMBSPREAD-26NOV29NJITSHU-SHU12",
           "line": 11.5
@@ -1887,18 +1903,17 @@
       "title": "NJIT vs Sacred Heart"
     },
     "quinnipiac_yale": {
-      "awayProb": 18.5,
+      "awayProb": 19.5,
       "homeProb": 80.5,
-      "awayBid": 18,
-      "awayAsk": 19,
+      "awayBid": 19,
+      "awayAsk": 20,
       "homeBid": 80,
       "homeAsk": 81,
-      "awayLast": 19,
+      "awayLast": 20,
       "homeLast": 81,
       "priceMove24h": null,
       "priceHistory": {
         "points": [
-          0,
           0,
           0,
           0,
@@ -1920,29 +1935,51 @@
           18,
           19,
           19,
-          19
+          19,
+          20
         ],
         "open": 0,
-        "current": 19,
+        "current": 20,
         "high": 20,
         "low": 17,
-        "change": 19
+        "change": 20
       },
-      "volume24h": 9431,
+      "volume24h": 11606,
       "tradeFlow": {
-        "awayTicketPct": 59.8,
-        "homeTicketPct": 40.2,
-        "awayMoneyPct": 76.1,
-        "homeMoneyPct": 23.9,
-        "tradeCount": 174,
-        "sampleCash": 5515
+        "awayTicketPct": 59.3,
+        "homeTicketPct": 40.7,
+        "awayMoneyPct": 60.3,
+        "homeMoneyPct": 39.7,
+        "tradeCount": 189,
+        "sampleCash": 7208
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 14,
-        "totalCash": 3513,
-        "largest": 438,
+        "count": 17,
+        "totalCash": 4977,
+        "largest": 500,
         "topTrades": [
+          {
+            "amount": 500,
+            "side": "BUY",
+            "outcome": "Yale",
+            "price": 81,
+            "ts": 1795978515034
+          },
+          {
+            "amount": 487,
+            "side": "BUY",
+            "outcome": "Yale",
+            "price": 61,
+            "ts": 1795978685570
+          },
+          {
+            "amount": 477,
+            "side": "BUY",
+            "outcome": "Yale",
+            "price": 61,
+            "ts": 1795978046001
+          },
           {
             "amount": 438,
             "side": "BUY",
@@ -1991,27 +2028,6 @@
             "outcome": "Quinnipiac",
             "price": 50,
             "ts": 1795968579139
-          },
-          {
-            "amount": 210,
-            "side": "BUY",
-            "outcome": "Yale",
-            "price": 83,
-            "ts": 1795953192015
-          },
-          {
-            "amount": 209,
-            "side": "BUY",
-            "outcome": "Quinnipiac",
-            "price": 61,
-            "ts": 1795976625793
-          },
-          {
-            "amount": 198,
-            "side": "BUY",
-            "outcome": "Yale",
-            "price": 82,
-            "ts": 1795975191491
           }
         ]
       },
@@ -2019,28 +2035,28 @@
         {
           "label": "Yale wins by over 2.5 points",
           "prob": 75,
-          "volume": 176,
+          "volume": 521,
           "ticker": "KXNCAAMBSPREAD-26NOV29QUINYALE-YALE3",
           "line": 2.5
         },
         {
           "label": "Yale wins by over 6.5 points",
-          "prob": 60.5,
-          "volume": 635,
+          "prob": 60,
+          "volume": 1644,
           "ticker": "KXNCAAMBSPREAD-26NOV29QUINYALE-YALE7",
           "line": 6.5
         },
         {
           "label": "Yale wins by over 9.5 points",
-          "prob": 49.5,
-          "volume": 3193,
+          "prob": 48.5,
+          "volume": 3253,
           "ticker": "KXNCAAMBSPREAD-26NOV29QUINYALE-YALE10",
           "line": 9.5
         },
         {
           "label": "Yale wins by over 12.5 points",
           "prob": 37.5,
-          "volume": 2165,
+          "volume": 2873,
           "ticker": "KXNCAAMBSPREAD-26NOV29QUINYALE-YALE13",
           "line": 12.5
         }
@@ -2055,59 +2071,49 @@
     },
     "rice_arkansasstate": {
       "awayProb": 30.5,
-      "homeProb": 70.5,
+      "homeProb": 69.5,
       "awayBid": 30,
       "awayAsk": 31,
-      "homeBid": 70,
-      "homeAsk": 71,
+      "homeBid": 69,
+      "homeAsk": 70,
       "awayLast": 31,
-      "homeLast": 71,
+      "homeLast": 70,
       "priceMove24h": 4,
       "priceHistory": {
         "points": [
           30,
           0,
           0,
-          31,
-          0,
-          0,
           30,
           31,
-          31,
           30,
           30,
           30,
           30,
           30,
           30,
-          0,
           30,
-          30,
-          30,
-          30,
-          30,
-          30,
-          30
+          31
         ],
         "open": 30,
-        "current": 30,
+        "current": 31,
         "high": 31,
         "low": 30,
-        "change": 0
+        "change": 1
       },
-      "volume24h": 16820,
+      "volume24h": 19929,
       "tradeFlow": {
-        "awayTicketPct": 67.8,
-        "homeTicketPct": 32.2,
-        "awayMoneyPct": 58.2,
-        "homeMoneyPct": 41.8,
-        "tradeCount": 236,
-        "sampleCash": 10926
+        "awayTicketPct": 67.1,
+        "homeTicketPct": 32.9,
+        "awayMoneyPct": 54.8,
+        "homeMoneyPct": 45.2,
+        "tradeCount": 249,
+        "sampleCash": 12195
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 36,
-        "totalCash": 7718,
+        "count": 39,
+        "totalCash": 8511,
         "largest": 499,
         "topTrades": [
           {
@@ -2125,11 +2131,25 @@
             "ts": 1795964440224
           },
           {
+            "amount": 352,
+            "side": "BUY",
+            "outcome": "Arkansas St.",
+            "price": 71,
+            "ts": 1795978206253
+          },
+          {
             "amount": 342,
             "side": "BUY",
             "outcome": "Arkansas St.",
             "price": 50,
             "ts": 1795964440224
+          },
+          {
+            "amount": 326,
+            "side": "BUY",
+            "outcome": "Arkansas St.",
+            "price": 70,
+            "ts": 1795978514574
           },
           {
             "amount": 324,
@@ -2165,35 +2185,21 @@
             "outcome": "Arkansas St.",
             "price": 70,
             "ts": 1795926628349
-          },
-          {
-            "amount": 250,
-            "side": "BUY",
-            "outcome": "Arkansas St.",
-            "price": 50,
-            "ts": 1795964440224
-          },
-          {
-            "amount": 249,
-            "side": "BUY",
-            "outcome": "Rice",
-            "price": 30,
-            "ts": 1795975780767
           }
         ]
       },
       "spreads": [
         {
           "label": "Arkansas St. wins by over 3.5 points",
-          "prob": 59.5,
-          "volume": 2253,
+          "prob": 58.5,
+          "volume": 2420,
           "ticker": "KXNCAAMBSPREAD-26NOV29RICEARST-ARST4",
           "line": 3.5
         },
         {
           "label": "Arkansas St. wins by over 6.5 points",
           "prob": 45.5,
-          "volume": 10217,
+          "volume": 12417,
           "ticker": "KXNCAAMBSPREAD-26NOV29RICEARST-ARST7",
           "line": 6.5
         },
@@ -2234,13 +2240,13 @@
         "points": [
           0,
           0,
-          18,
           0,
-          18,
+          0,
           18,
           17,
           17,
-          0,
+          17,
+          16,
           17,
           19,
           19
@@ -2251,19 +2257,19 @@
         "low": 16,
         "change": 19
       },
-      "volume24h": 37801,
+      "volume24h": 41835,
       "tradeFlow": {
-        "awayTicketPct": 75.7,
-        "homeTicketPct": 24.3,
-        "awayMoneyPct": 78.6,
-        "homeMoneyPct": 21.4,
-        "tradeCount": 280,
-        "sampleCash": 22693
+        "awayTicketPct": 75.5,
+        "homeTicketPct": 24.5,
+        "awayMoneyPct": 77.2,
+        "homeMoneyPct": 22.8,
+        "tradeCount": 294,
+        "sampleCash": 23547
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 59,
-        "totalCash": 18133,
+        "count": 63,
+        "totalCash": 18874,
         "largest": 1833,
         "topTrades": [
           {
@@ -2342,14 +2348,14 @@
         {
           "label": "Tulane wins by over 3.5 points",
           "prob": 71.5,
-          "volume": 1117,
+          "volume": 1149,
           "ticker": "KXNCAAMBSPREAD-26NOV29ULMTULN-TULN4",
           "line": 3.5
         },
         {
           "label": "Tulane wins by over 8.5 points",
-          "prob": 55,
-          "volume": 8702,
+          "prob": 54.5,
+          "volume": 12664,
           "ticker": "KXNCAAMBSPREAD-26NOV29ULMTULN-TULN9",
           "line": 8.5
         },
@@ -2389,14 +2395,14 @@
       "priceHistory": {
         "points": [
           0,
+          22,
           0,
           0,
-          0,
+          21,
           20,
-          0,
           20,
+          21,
           20,
-          0,
           21,
           20,
           21
@@ -2407,27 +2413,41 @@
         "low": 20,
         "change": 21
       },
-      "volume24h": 12609,
+      "volume24h": 12891,
       "tradeFlow": {
-        "awayTicketPct": 61.8,
-        "homeTicketPct": 38.2,
-        "awayMoneyPct": 32.2,
-        "homeMoneyPct": 67.8,
-        "tradeCount": 204,
-        "sampleCash": 5666
+        "awayTicketPct": 57.6,
+        "homeTicketPct": 42.4,
+        "awayMoneyPct": 28.3,
+        "homeMoneyPct": 71.7,
+        "tradeCount": 243,
+        "sampleCash": 10969
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 13,
-        "totalCash": 3558,
-        "largest": 1266,
+        "count": 27,
+        "totalCash": 8341,
+        "largest": 1499,
         "topTrades": [
+          {
+            "amount": 1499,
+            "side": "BUY",
+            "outcome": "Green Bay",
+            "price": 53,
+            "ts": 1795978755649
+          },
           {
             "amount": 1266,
             "side": "BUY",
             "outcome": "Green Bay",
             "price": 53,
             "ts": 1795964464123
+          },
+          {
+            "amount": 674,
+            "side": "BUY",
+            "outcome": "Green Bay",
+            "price": 52,
+            "ts": 1795978501789
           },
           {
             "amount": 369,
@@ -2437,6 +2457,20 @@
             "ts": 1795962520144
           },
           {
+            "amount": 348,
+            "side": "BUY",
+            "outcome": "North Dakota",
+            "price": 49,
+            "ts": 1795978735604
+          },
+          {
+            "amount": 338,
+            "side": "BUY",
+            "outcome": "North Dakota",
+            "price": 49,
+            "ts": 1795978735604
+          },
+          {
             "amount": 265,
             "side": "BUY",
             "outcome": "Green Bay",
@@ -2444,53 +2478,25 @@
             "ts": 1795964464123
           },
           {
+            "amount": 260,
+            "side": "BUY",
+            "outcome": "Green Bay",
+            "price": 52,
+            "ts": 1795978791959
+          },
+          {
+            "amount": 260,
+            "side": "BUY",
+            "outcome": "Green Bay",
+            "price": 52,
+            "ts": 1795978755649
+          },
+          {
             "amount": 255,
             "side": "BUY",
             "outcome": "North Dakota",
             "price": 49,
             "ts": 1795976904217
-          },
-          {
-            "amount": 212,
-            "side": "BUY",
-            "outcome": "Green Bay",
-            "price": 53,
-            "ts": 1795964464123
-          },
-          {
-            "amount": 203,
-            "side": "BUY",
-            "outcome": "Green Bay",
-            "price": 81,
-            "ts": 1795927469183
-          },
-          {
-            "amount": 201,
-            "side": "BUY",
-            "outcome": "Green Bay",
-            "price": 49,
-            "ts": 1795962389993
-          },
-          {
-            "amount": 150,
-            "side": "BUY",
-            "outcome": "Green Bay",
-            "price": 50,
-            "ts": 1795963554523
-          },
-          {
-            "amount": 144,
-            "side": "BUY",
-            "outcome": "Green Bay",
-            "price": 80,
-            "ts": 1795927469183
-          },
-          {
-            "amount": 133,
-            "side": "BUY",
-            "outcome": "Green Bay",
-            "price": 53,
-            "ts": 1795964464123
           }
         ]
       },
@@ -2498,7 +2504,7 @@
         {
           "label": "Green Bay wins by over 2.5 points",
           "prob": 74.5,
-          "volume": 208,
+          "volume": 213,
           "ticker": "KXNCAAMBSPREAD-26NOV29UNDGB-GB3",
           "line": 2.5
         },
@@ -2512,14 +2518,14 @@
         {
           "label": "Green Bay wins by over 9.5 points",
           "prob": 51.5,
-          "volume": 7162,
+          "volume": 7260,
           "ticker": "KXNCAAMBSPREAD-26NOV29UNDGB-GB10",
           "line": 9.5
         },
         {
           "label": "Green Bay wins by over 12.5 points",
           "prob": 39.5,
-          "volume": 46,
+          "volume": 51,
           "ticker": "KXNCAAMBSPREAD-26NOV29UNDGB-GB13",
           "line": 12.5
         }
@@ -2547,13 +2553,12 @@
           0,
           0,
           0,
+          62,
+          0,
+          64,
           0,
           0,
           64,
-          0,
-          64,
-          64,
-          0,
           62,
           62,
           63
@@ -2564,19 +2569,19 @@
         "low": 62,
         "change": 63
       },
-      "volume24h": 13465,
+      "volume24h": 13714,
       "tradeFlow": {
-        "awayTicketPct": 46.1,
-        "homeTicketPct": 53.9,
-        "awayMoneyPct": 27.4,
-        "homeMoneyPct": 72.6,
-        "tradeCount": 141,
-        "sampleCash": 5945
+        "awayTicketPct": 46,
+        "homeTicketPct": 54,
+        "awayMoneyPct": 29.8,
+        "homeMoneyPct": 70.2,
+        "tradeCount": 150,
+        "sampleCash": 6150
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 18,
-        "totalCash": 3731,
+        "count": 19,
+        "totalCash": 3877,
         "largest": 589,
         "topTrades": [
           {
@@ -2690,49 +2695,50 @@
       "title": "New Hampshire vs Holy Cross"
     },
     "utahstate_newmexico": {
-      "awayProb": 46.5,
-      "homeProb": 53.5,
-      "awayBid": 46,
-      "awayAsk": 47,
-      "homeBid": 53,
-      "homeAsk": 54,
-      "awayLast": 47,
-      "homeLast": 54,
-      "priceMove24h": -17,
+      "awayProb": 44.5,
+      "homeProb": 56.5,
+      "awayBid": 44,
+      "awayAsk": 45,
+      "homeBid": 56,
+      "homeAsk": 57,
+      "awayLast": 45,
+      "homeLast": 57,
+      "priceMove24h": -19,
       "priceHistory": {
         "points": [
-          0,
+          64,
           61,
           60,
-          59,
-          57,
+          58,
           56,
           56,
+          55,
+          55,
           55,
           53,
-          55,
-          52,
-          47
+          51,
+          47,
+          45
         ],
-        "open": 0,
-        "current": 47,
+        "open": 64,
+        "current": 45,
         "high": 64,
-        "low": 47,
-        "change": 47
+        "low": 45,
+        "change": -19
       },
-      "volume24h": 154429,
+      "volume24h": 206513,
       "tradeFlow": {
-        "awayTicketPct": 59.9,
-        "homeTicketPct": 40.1,
-        "awayMoneyPct": 43.9,
-        "homeMoneyPct": 56.1,
-        "tradeCount": 1255,
-        "sampleCash": 102262
+        "awayTicketPct": 60.5,
+        "homeTicketPct": 39.5,
+        "awayMoneyPct": 47.1,
+        "homeMoneyPct": 52.9,
+        "tradeCount": 1497,
+        "sampleCash": 121283
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 218,
-        "totalCash": 80460,
+        "count": 263,
+        "totalCash": 94521,
         "largest": 2700,
         "topTrades": [
           {
@@ -2810,28 +2816,28 @@
       "spreads": [
         {
           "label": "New Mexico wins by over 2.5 points",
-          "prob": 46.5,
-          "volume": 14600,
+          "prob": 48.5,
+          "volume": 17686,
           "ticker": "KXNCAAMBSPREAD-26NOV29USUUNM-UNM3",
           "line": 2.5
         },
         {
           "label": "Utah St. wins by over 1.5 points",
           "prob": 42.5,
-          "volume": 49880,
+          "volume": 54727,
           "ticker": "KXNCAAMBSPREAD-26NOV29USUUNM-USU2",
           "line": 1.5
         },
         {
           "label": "Utah St. wins by over 4.5 points",
-          "prob": 32.5,
-          "volume": 765,
+          "prob": 31.5,
+          "volume": 1514,
           "ticker": "KXNCAAMBSPREAD-26NOV29USUUNM-USU5",
           "line": 4.5
         },
         {
           "label": "New Mexico wins by over 7.5 points",
-          "prob": 29,
+          "prob": 30.5,
           "volume": 197,
           "ticker": "KXNCAAMBSPREAD-26NOV29USUUNM-UNM8",
           "line": 7.5
@@ -2847,17 +2853,16 @@
     },
     "westgeorgia_uscupstate": {
       "awayProb": 51.5,
-      "homeProb": 49.5,
+      "homeProb": 48.5,
       "awayBid": 51,
       "awayAsk": 52,
-      "homeBid": 49,
-      "homeAsk": 50,
+      "homeBid": 48,
+      "homeAsk": 49,
       "awayLast": 52,
-      "homeLast": 50,
+      "homeLast": 49,
       "priceMove24h": null,
       "priceHistory": {
         "points": [
-          0,
           0,
           0,
           0,
@@ -2879,27 +2884,28 @@
           49,
           51,
           51,
-          50
+          50,
+          52
         ],
         "open": 0,
-        "current": 50,
+        "current": 52,
         "high": 52,
         "low": 49,
-        "change": 50
+        "change": 52
       },
-      "volume24h": 25541,
+      "volume24h": 32989,
       "tradeFlow": {
-        "awayTicketPct": 76.8,
-        "homeTicketPct": 23.2,
-        "awayMoneyPct": 88.1,
-        "homeMoneyPct": 11.9,
-        "tradeCount": 276,
-        "sampleCash": 17077
+        "awayTicketPct": 75.2,
+        "homeTicketPct": 24.8,
+        "awayMoneyPct": 88.3,
+        "homeMoneyPct": 11.7,
+        "tradeCount": 303,
+        "sampleCash": 19483
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 37,
-        "totalCash": 12545,
+        "count": 42,
+        "totalCash": 14432,
         "largest": 2340,
         "topTrades": [
           {
@@ -2952,33 +2958,33 @@
             "ts": 1795966112854
           },
           {
+            "amount": 490,
+            "side": "BUY",
+            "outcome": "West Georgia",
+            "price": 49,
+            "ts": 1795978673138
+          },
+          {
+            "amount": 476,
+            "side": "BUY",
+            "outcome": "West Georgia",
+            "price": 49,
+            "ts": 1795978673138
+          },
+          {
             "amount": 469,
             "side": "BUY",
             "outcome": "USC Upstate",
             "price": 53,
             "ts": 1795970158527
-          },
-          {
-            "amount": 435,
-            "side": "BUY",
-            "outcome": "West Georgia",
-            "price": 51,
-            "ts": 1795970840847
-          },
-          {
-            "amount": 322,
-            "side": "BUY",
-            "outcome": "West Georgia",
-            "price": 52,
-            "ts": 1795966112854
           }
         ]
       },
       "spreads": [
         {
           "label": "West Georgia wins by over 1.5 points",
-          "prob": 48.5,
-          "volume": 2043,
+          "prob": 49.5,
+          "volume": 2297,
           "ticker": "KXNCAAMBSPREAD-26NOV29UWGASCUS-UWGA2",
           "line": 1.5
         },
@@ -2991,7 +2997,7 @@
         },
         {
           "label": "West Georgia wins by over 4.5 points",
-          "prob": 35.5,
+          "prob": 36,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV29UWGASCUS-UWGA5",
           "line": 4.5
@@ -3025,17 +3031,16 @@
       "priceHistory": {
         "points": [
           0,
-          0,
-          0,
           28,
+          0,
+          0,
           29,
           0,
+          0,
+          0,
           30,
           0,
-          0,
-          31,
-          30,
-          0,
+          29,
           29
         ],
         "open": 0,
@@ -3044,14 +3049,14 @@
         "low": 28,
         "change": 29
       },
-      "volume24h": 15216,
+      "volume24h": 15248,
       "tradeFlow": {
-        "awayTicketPct": 35.2,
-        "homeTicketPct": 64.8,
+        "awayTicketPct": 35.5,
+        "homeTicketPct": 64.5,
         "awayMoneyPct": 4,
         "homeMoneyPct": 96,
-        "tradeCount": 105,
-        "sampleCash": 8024
+        "tradeCount": 107,
+        "sampleCash": 8034
       },
       "totalTradeFlow": null,
       "whales": {
@@ -3134,7 +3139,7 @@
       "spreads": [
         {
           "label": "Lafayette wins by over 3.5 points",
-          "prob": 61,
+          "prob": 61.5,
           "volume": 145,
           "ticker": "KXNCAAMBSPREAD-26NOV29LMCLAF-LAF4",
           "line": 3.5
@@ -3187,12 +3192,11 @@
           0,
           0,
           0,
-          49,
-          49,
+          0,
+          0,
           49,
           49,
           48,
-          49,
           48
         ],
         "open": 0,
@@ -3201,19 +3205,19 @@
         "low": 48,
         "change": 48
       },
-      "volume24h": 35884,
+      "volume24h": 36210,
       "tradeFlow": {
-        "awayTicketPct": 64.2,
-        "homeTicketPct": 35.8,
-        "awayMoneyPct": 93.1,
-        "homeMoneyPct": 6.9,
-        "tradeCount": 137,
-        "sampleCash": 20345
+        "awayTicketPct": 64.3,
+        "homeTicketPct": 35.7,
+        "awayMoneyPct": 93.2,
+        "homeMoneyPct": 6.8,
+        "tradeCount": 140,
+        "sampleCash": 20472
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 36,
-        "totalCash": 18127,
+        "count": 37,
+        "totalCash": 18248,
         "largest": 1737,
         "topTrades": [
           {
@@ -3292,7 +3296,7 @@
         {
           "label": "Hofstra wins by over 2.5 points",
           "prob": 43.5,
-          "volume": 30619,
+          "volume": 30842,
           "ticker": "KXNCAAMBSPREAD-26NOV29UVMHOF-HOF3",
           "line": 2.5
         },
@@ -3313,7 +3317,7 @@
         {
           "label": "Vermont wins by over 5.5 points",
           "prob": 29.5,
-          "volume": 0,
+          "volume": 4,
           "ticker": "KXNCAAMBSPREAD-26NOV29UVMHOF-UVM6",
           "line": 5.5
         }
@@ -3359,6 +3363,7 @@
           0,
           12,
           12,
+          12,
           12
         ],
         "open": 0,
@@ -3367,14 +3372,14 @@
         "low": 12,
         "change": 12
       },
-      "volume24h": 5417,
+      "volume24h": 5454,
       "tradeFlow": {
-        "awayTicketPct": 50,
-        "homeTicketPct": 50,
-        "awayMoneyPct": 43.5,
-        "homeMoneyPct": 56.5,
-        "tradeCount": 146,
-        "sampleCash": 3467
+        "awayTicketPct": 50.7,
+        "homeTicketPct": 49.3,
+        "awayMoneyPct": 44.1,
+        "homeMoneyPct": 55.9,
+        "tradeCount": 148,
+        "sampleCash": 3501
       },
       "totalTradeFlow": null,
       "whales": {
@@ -3465,7 +3470,7 @@
         {
           "label": "Wyoming wins by over 13.5 points",
           "prob": 47.5,
-          "volume": 1292,
+          "volume": 1329,
           "ticker": "KXNCAAMBSPREAD-26NOV29EWUWYO-WYO14",
           "line": 13.5
         }
@@ -3492,47 +3497,37 @@
         "points": [
           0,
           0,
-          0,
-          3,
           3,
           0,
-          0,
           3,
           3,
           3,
           3,
-          3,
-          3,
-          3,
-          3,
-          2,
           0,
           3,
           3,
           3,
-          3,
-          3,
-          3
+          2
         ],
         "open": 0,
-        "current": 3,
+        "current": 2,
         "high": 3,
         "low": 2,
-        "change": 3
+        "change": 2
       },
-      "volume24h": 47877,
+      "volume24h": 48537,
       "tradeFlow": {
-        "awayTicketPct": 57.9,
-        "homeTicketPct": 42.1,
-        "awayMoneyPct": 6,
-        "homeMoneyPct": 94,
-        "tradeCount": 266,
-        "sampleCash": 19361
+        "awayTicketPct": 59.2,
+        "homeTicketPct": 40.8,
+        "awayMoneyPct": 10.8,
+        "homeMoneyPct": 89.2,
+        "tradeCount": 277,
+        "sampleCash": 20468
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 38,
-        "totalCash": 16894,
+        "count": 39,
+        "totalCash": 17837,
         "largest": 1233,
         "topTrades": [
           {
@@ -3578,6 +3573,13 @@
             "ts": 1795975777089
           },
           {
+            "amount": 943,
+            "side": "BUY",
+            "outcome": "Tennessee St.",
+            "price": 2,
+            "ts": 1795978737239
+          },
+          {
             "amount": 911,
             "side": "BUY",
             "outcome": "Oklahoma St.",
@@ -3593,13 +3595,6 @@
           },
           {
             "amount": 627,
-            "side": "BUY",
-            "outcome": "Oklahoma St.",
-            "price": 98,
-            "ts": 1795975777089
-          },
-          {
-            "amount": 540,
             "side": "BUY",
             "outcome": "Oklahoma St.",
             "price": 98,
@@ -3678,6 +3673,7 @@
           9,
           10,
           10,
+          10,
           10
         ],
         "open": 0,
@@ -3686,7 +3682,7 @@
         "low": 9,
         "change": 10
       },
-      "volume24h": 4613,
+      "volume24h": 4678,
       "tradeFlow": {
         "awayTicketPct": 55.7,
         "homeTicketPct": 44.3,
@@ -3777,7 +3773,7 @@
         {
           "label": "Longwood wins by over 16.5 points",
           "prob": 41.5,
-          "volume": 25,
+          "volume": 79,
           "ticker": "KXNCAAMBSPREAD-26NOV29UMESLONG-LONG17",
           "line": 16.5
         }
@@ -3807,39 +3803,29 @@
           0,
           0,
           0,
-          0,
-          0,
-          14,
-          0,
-          0,
-          14,
-          14,
           14,
           14,
           0,
-          14,
           0,
           14,
           14,
-          0,
           14,
-          14,
-          14
+          15
         ],
         "open": 0,
-        "current": 14,
-        "high": 14,
+        "current": 15,
+        "high": 15,
         "low": 14,
-        "change": 14
+        "change": 15
       },
-      "volume24h": 4034,
+      "volume24h": 4100,
       "tradeFlow": {
-        "awayTicketPct": 72,
-        "homeTicketPct": 28,
-        "awayMoneyPct": 86,
-        "homeMoneyPct": 14,
-        "tradeCount": 93,
-        "sampleCash": 1866
+        "awayTicketPct": 73.2,
+        "homeTicketPct": 26.8,
+        "awayMoneyPct": 86.2,
+        "homeMoneyPct": 13.8,
+        "tradeCount": 97,
+        "sampleCash": 1881
       },
       "totalTradeFlow": null,
       "whales": {
@@ -3895,14 +3881,14 @@
         {
           "label": "Charlotte wins by over 10.5 points",
           "prob": 51.5,
-          "volume": 2218,
+          "volume": 2228,
           "ticker": "KXNCAAMBSPREAD-26NOV29WCUCHAR-CHAR11",
           "line": 10.5
         },
         {
           "label": "Charlotte wins by over 13.5 points",
           "prob": 40.5,
-          "volume": 566,
+          "volume": 622,
           "ticker": "KXNCAAMBSPREAD-26NOV29WCUCHAR-CHAR14",
           "line": 13.5
         }
@@ -3928,7 +3914,6 @@
       "priceHistory": {
         "points": [
           0,
-          0,
           36,
           36,
           0,
@@ -3947,6 +3932,7 @@
           35,
           35,
           34,
+          33,
           33,
           33,
           33
@@ -3957,14 +3943,14 @@
         "low": 33,
         "change": 33
       },
-      "volume24h": 17843,
+      "volume24h": 18278,
       "tradeFlow": {
-        "awayTicketPct": 39.7,
-        "homeTicketPct": 60.3,
-        "awayMoneyPct": 21.9,
-        "homeMoneyPct": 78.1,
-        "tradeCount": 209,
-        "sampleCash": 9628
+        "awayTicketPct": 40.2,
+        "homeTicketPct": 59.8,
+        "awayMoneyPct": 21.8,
+        "homeMoneyPct": 78.2,
+        "tradeCount": 214,
+        "sampleCash": 9698
       },
       "totalTradeFlow": null,
       "whales": {
@@ -4055,7 +4041,7 @@
         {
           "label": "Saint Louis wins by over 4.5 points",
           "prob": 54.5,
-          "volume": 11259,
+          "volume": 11266,
           "ticker": "KXNCAAMBSPREAD-26NOV29SLUUSF-SLU5",
           "line": 4.5
         },
@@ -4089,12 +4075,11 @@
       "awayAsk": 25,
       "homeBid": 75,
       "homeAsk": 76,
-      "awayLast": 25,
+      "awayLast": 24,
       "homeLast": 76,
       "priceMove24h": null,
       "priceHistory": {
         "points": [
-          0,
           0,
           0,
           0,
@@ -4115,22 +4100,23 @@
           23,
           22,
           24,
-          25
+          25,
+          24
         ],
         "open": 0,
-        "current": 25,
+        "current": 24,
         "high": 26,
         "low": 22,
-        "change": 25
+        "change": 24
       },
-      "volume24h": 91348,
+      "volume24h": 91352,
       "tradeFlow": {
         "awayTicketPct": 52.2,
         "homeTicketPct": 47.8,
         "awayMoneyPct": 34.8,
         "homeMoneyPct": 65.2,
-        "tradeCount": 341,
-        "sampleCash": 47192
+        "tradeCount": 343,
+        "sampleCash": 47273
       },
       "totalTradeFlow": null,
       "whales": {
@@ -4281,6 +4267,7 @@
           0,
           23,
           0,
+          23,
           23
         ],
         "open": 0,
@@ -4289,14 +4276,14 @@
         "low": 21,
         "change": 23
       },
-      "volume24h": 5091,
+      "volume24h": 5151,
       "tradeFlow": {
-        "awayTicketPct": 48.1,
-        "homeTicketPct": 51.9,
-        "awayMoneyPct": 12,
-        "homeMoneyPct": 88,
-        "tradeCount": 81,
-        "sampleCash": 1880
+        "awayTicketPct": 46.4,
+        "homeTicketPct": 53.6,
+        "awayMoneyPct": 11.5,
+        "homeMoneyPct": 88.5,
+        "tradeCount": 84,
+        "sampleCash": 1957
       },
       "totalTradeFlow": null,
       "whales": {
@@ -4331,7 +4318,7 @@
         {
           "label": "American wins by over 8.5 points",
           "prob": 47.5,
-          "volume": 688,
+          "volume": 748,
           "ticker": "KXNCAAMBSPREAD-26NOV29HAMPAMER-AMER9",
           "line": 8.5
         },
@@ -4388,22 +4375,23 @@
           49,
           0,
           50,
-          50
+          50,
+          51
         ],
         "open": 0,
-        "current": 50,
-        "high": 50,
+        "current": 51,
+        "high": 51,
         "low": 49,
-        "change": 50
+        "change": 51
       },
-      "volume24h": 11519,
+      "volume24h": 13142,
       "tradeFlow": {
-        "awayTicketPct": 46.2,
-        "homeTicketPct": 53.8,
-        "awayMoneyPct": 24.3,
-        "homeMoneyPct": 75.7,
-        "tradeCount": 104,
-        "sampleCash": 6880
+        "awayTicketPct": 47.2,
+        "homeTicketPct": 52.8,
+        "awayMoneyPct": 25.2,
+        "homeMoneyPct": 74.8,
+        "tradeCount": 108,
+        "sampleCash": 6980
       },
       "totalTradeFlow": null,
       "whales": {
@@ -4487,7 +4475,7 @@
         {
           "label": "Bryant wins by over 1.5 points",
           "prob": 48.5,
-          "volume": 2496,
+          "volume": 4119,
           "ticker": "KXNCAAMBSPREAD-26NOV29IONABRY-BRY2",
           "line": 1.5
         },
@@ -4552,6 +4540,7 @@
           11,
           11,
           11,
+          11,
           11
         ],
         "open": 0,
@@ -4560,14 +4549,14 @@
         "low": 11,
         "change": 11
       },
-      "volume24h": 31919,
+      "volume24h": 31975,
       "tradeFlow": {
-        "awayTicketPct": 58.8,
-        "homeTicketPct": 41.2,
+        "awayTicketPct": 59.1,
+        "homeTicketPct": 40.9,
         "awayMoneyPct": 50.1,
         "homeMoneyPct": 49.9,
-        "tradeCount": 153,
-        "sampleCash": 16028
+        "tradeCount": 154,
+        "sampleCash": 16029
       },
       "totalTradeFlow": null,
       "whales": {
@@ -4658,7 +4647,7 @@
         {
           "label": "East Tennessee St. wins by over 6.5 points",
           "prob": 73.5,
-          "volume": 252,
+          "volume": 253,
           "ticker": "KXNCAAMBSPREAD-26NOV29MOREETSU-ETSU7",
           "line": 6.5
         },
@@ -4672,7 +4661,7 @@
         {
           "label": "East Tennessee St. wins by over 13.5 points",
           "prob": 49.5,
-          "volume": 29559,
+          "volume": 29597,
           "ticker": "KXNCAAMBSPREAD-26NOV29MOREETSU-ETSU14",
           "line": 13.5
         }
@@ -4699,17 +4688,8 @@
         "points": [
           0,
           0,
-          0,
-          0,
           18,
           0,
-          0,
-          0,
-          16,
-          16,
-          0,
-          0,
-          0,
           16,
           0,
           0,
@@ -4717,8 +4697,6 @@
           0,
           16,
           16,
-          16,
-          15,
           15
         ],
         "open": 0,
@@ -4727,14 +4705,14 @@
         "low": 15,
         "change": 15
       },
-      "volume24h": 17291,
+      "volume24h": 17878,
       "tradeFlow": {
-        "awayTicketPct": 25.3,
-        "homeTicketPct": 74.7,
+        "awayTicketPct": 25,
+        "homeTicketPct": 75,
         "awayMoneyPct": 5.7,
         "homeMoneyPct": 94.3,
-        "tradeCount": 158,
-        "sampleCash": 9931
+        "tradeCount": 160,
+        "sampleCash": 9986
       },
       "totalTradeFlow": null,
       "whales": {
@@ -4832,14 +4810,14 @@
         {
           "label": "Boise St. wins by over 10.5 points",
           "prob": 55.5,
-          "volume": 15056,
+          "volume": 15102,
           "ticker": "KXNCAAMBSPREAD-26NOV29NDSUBSU-BSU11",
           "line": 10.5
         },
         {
           "label": "Boise St. wins by over 13.5 points",
           "prob": 43.5,
-          "volume": 482,
+          "volume": 502,
           "ticker": "KXNCAAMBSPREAD-26NOV29NDSUBSU-BSU14",
           "line": 13.5
         }
@@ -4865,14 +4843,14 @@
       "priceHistory": {
         "points": [
           0,
+          9,
           0,
-          0,
-          0,
-          0,
+          5,
           6,
           6,
           6,
           6,
+          7,
           7,
           7,
           7
@@ -4883,14 +4861,14 @@
         "low": 5,
         "change": 7
       },
-      "volume24h": 26947,
+      "volume24h": 27015,
       "tradeFlow": {
-        "awayTicketPct": 85,
-        "homeTicketPct": 15,
-        "awayMoneyPct": 62,
-        "homeMoneyPct": 38,
-        "tradeCount": 321,
-        "sampleCash": 5195
+        "awayTicketPct": 85.1,
+        "homeTicketPct": 14.9,
+        "awayMoneyPct": 62.3,
+        "homeMoneyPct": 37.7,
+        "tradeCount": 323,
+        "sampleCash": 5244
       },
       "totalTradeFlow": null,
       "whales": {
@@ -4988,7 +4966,7 @@
         {
           "label": "Stanford wins by over 16.5 points",
           "prob": 51.5,
-          "volume": 2485,
+          "volume": 2525,
           "ticker": "KXNCAAMBSPREAD-26NOV29PORTSTAN-STAN17",
           "line": 16.5
         }
@@ -5034,6 +5012,7 @@
           1,
           1,
           1,
+          1,
           1
         ],
         "open": 0,
@@ -5042,19 +5021,19 @@
         "low": 1,
         "change": 1
       },
-      "volume24h": 22941,
+      "volume24h": 23792,
       "tradeFlow": {
-        "awayTicketPct": 69.4,
-        "homeTicketPct": 30.6,
-        "awayMoneyPct": 42.7,
-        "homeMoneyPct": 57.3,
-        "tradeCount": 219,
-        "sampleCash": 13614
+        "awayTicketPct": 72.5,
+        "homeTicketPct": 27.5,
+        "awayMoneyPct": 62.4,
+        "homeMoneyPct": 37.6,
+        "tradeCount": 258,
+        "sampleCash": 21294
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 25,
-        "totalCash": 11815,
+        "count": 38,
+        "totalCash": 18750,
         "largest": 2554,
         "topTrades": [
           {
@@ -5070,6 +5049,34 @@
             "outcome": "Queens University",
             "price": 50,
             "ts": 1795964651967
+          },
+          {
+            "amount": 1138,
+            "side": "BUY",
+            "outcome": "Queens University",
+            "price": 69,
+            "ts": 1795978059259
+          },
+          {
+            "amount": 1121,
+            "side": "BUY",
+            "outcome": "Queens University",
+            "price": 68,
+            "ts": 1795978048645
+          },
+          {
+            "amount": 1105,
+            "side": "BUY",
+            "outcome": "Queens University",
+            "price": 67,
+            "ts": 1795978039418
+          },
+          {
+            "amount": 1088,
+            "side": "BUY",
+            "outcome": "Queens University",
+            "price": 66,
+            "ts": 1795978039418
           },
           {
             "amount": 990,
@@ -5098,34 +5105,6 @@
             "outcome": "Queens University",
             "price": 48,
             "ts": 1795964637950
-          },
-          {
-            "amount": 367,
-            "side": "BUY",
-            "outcome": "Queens University",
-            "price": 48,
-            "ts": 1795964637950
-          },
-          {
-            "amount": 364,
-            "side": "BUY",
-            "outcome": "Queens University",
-            "price": 48,
-            "ts": 1795964637950
-          },
-          {
-            "amount": 341,
-            "side": "BUY",
-            "outcome": "Queens University",
-            "price": 48,
-            "ts": 1795964637950
-          },
-          {
-            "amount": 335,
-            "side": "BUY",
-            "outcome": "Houston",
-            "price": 68,
-            "ts": 1795968211287
           }
         ]
       },
@@ -5182,38 +5161,66 @@
           0,
           0,
           0,
-          0,
-          0,
           69,
-          71,
-          70,
-          70,
+          0,
+          0,
+          0,
+          0,
           0,
           70,
-          68,
-          66
+          69,
+          66,
+          65
         ],
         "open": 0,
-        "current": 66,
+        "current": 65,
         "high": 71,
-        "low": 66,
-        "change": 66
+        "low": 65,
+        "change": 65
       },
-      "volume24h": 9672,
+      "volume24h": 32574,
       "tradeFlow": {
-        "awayTicketPct": 31.9,
-        "homeTicketPct": 68.1,
-        "awayMoneyPct": 20.4,
-        "homeMoneyPct": 79.6,
-        "tradeCount": 135,
-        "sampleCash": 10095
+        "awayTicketPct": 22.8,
+        "homeTicketPct": 77.2,
+        "awayMoneyPct": 8.9,
+        "homeMoneyPct": 91.1,
+        "tradeCount": 202,
+        "sampleCash": 23736
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 25,
-        "totalCash": 7973,
-        "largest": 690,
+        "count": 65,
+        "totalCash": 20961,
+        "largest": 1125,
         "topTrades": [
+          {
+            "amount": 1125,
+            "side": "BUY",
+            "outcome": "Texas Southern",
+            "price": 60,
+            "ts": 1795978131301
+          },
+          {
+            "amount": 1106,
+            "side": "BUY",
+            "outcome": "Texas Southern",
+            "price": 59,
+            "ts": 1795978112401
+          },
+          {
+            "amount": 1088,
+            "side": "BUY",
+            "outcome": "Texas Southern",
+            "price": 58,
+            "ts": 1795978091845
+          },
+          {
+            "amount": 811,
+            "side": "BUY",
+            "outcome": "Texas Southern",
+            "price": 58,
+            "ts": 1795978091845
+          },
           {
             "amount": 690,
             "side": "BUY",
@@ -5236,53 +5243,25 @@
             "ts": 1795974369665
           },
           {
-            "amount": 413,
+            "amount": 612,
             "side": "BUY",
             "outcome": "Texas Southern",
-            "price": 88,
-            "ts": 1795974519988
+            "price": 60,
+            "ts": 1795978122893
           },
           {
-            "amount": 413,
+            "amount": 581,
             "side": "BUY",
             "outcome": "Texas Southern",
-            "price": 88,
-            "ts": 1795972734694
+            "price": 59,
+            "ts": 1795978091845
           },
           {
-            "amount": 407,
+            "amount": 572,
             "side": "BUY",
             "outcome": "Texas Southern",
-            "price": 88,
-            "ts": 1795975882039
-          },
-          {
-            "amount": 403,
-            "side": "BUY",
-            "outcome": "Texas Southern",
-            "price": 88,
-            "ts": 1795975151220
-          },
-          {
-            "amount": 402,
-            "side": "BUY",
-            "outcome": "Texas Southern",
-            "price": 88,
-            "ts": 1795974364461
-          },
-          {
-            "amount": 394,
-            "side": "BUY",
-            "outcome": "Texas Southern",
-            "price": 88,
-            "ts": 1795975155427
-          },
-          {
-            "amount": 386,
-            "side": "BUY",
-            "outcome": "Texas Southern",
-            "price": 88,
-            "ts": 1795975166843
+            "price": 60,
+            "ts": 1795978112401
           }
         ]
       },
@@ -5296,8 +5275,8 @@
         },
         {
           "label": "Tarleton St. wins by over 5.5 points",
-          "prob": 43.5,
-          "volume": 1702,
+          "prob": 40.5,
+          "volume": 24604,
           "ticker": "KXNCAAMBSPREAD-26NOV29TARLTXSO-TARL6",
           "line": 5.5
         },
@@ -5310,7 +5289,7 @@
         },
         {
           "label": "Tarleton St. wins by over 8.5 points",
-          "prob": 33,
+          "prob": 32,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV29TARLTXSO-TARL9",
           "line": 8.5
@@ -5339,14 +5318,6 @@
           0,
           0,
           0,
-          51,
-          0,
-          50,
-          50,
-          50,
-          0,
-          0,
-          0,
           50,
           0,
           0,
@@ -5355,9 +5326,6 @@
           50,
           52,
           52,
-          52,
-          52,
-          53,
           53
         ],
         "open": 0,
@@ -5366,14 +5334,14 @@
         "low": 50,
         "change": 53
       },
-      "volume24h": 9131,
+      "volume24h": 9203,
       "tradeFlow": {
-        "awayTicketPct": 58.7,
-        "homeTicketPct": 41.3,
-        "awayMoneyPct": 40.8,
-        "homeMoneyPct": 59.2,
-        "tradeCount": 196,
-        "sampleCash": 5528
+        "awayTicketPct": 60,
+        "homeTicketPct": 40,
+        "awayMoneyPct": 42.2,
+        "homeMoneyPct": 57.8,
+        "tradeCount": 205,
+        "sampleCash": 5665
       },
       "totalTradeFlow": null,
       "whales": {
@@ -5471,7 +5439,7 @@
         {
           "label": "UTSA wins by over 5.5 points",
           "prob": 35,
-          "volume": 746,
+          "volume": 772,
           "ticker": "KXNCAAMBSPREAD-26NOV29UTSASIUE-UTSA6",
           "line": 5.5
         },
@@ -5507,14 +5475,13 @@
           0,
           0,
           0,
-          28,
+          0,
+          0,
           0,
           29,
           29,
+          28,
           29,
-          29,
-          29,
-          30,
           32
         ],
         "open": 0,
@@ -5523,19 +5490,19 @@
         "low": 28,
         "change": 32
       },
-      "volume24h": 22970,
+      "volume24h": 23044,
       "tradeFlow": {
-        "awayTicketPct": 46.3,
-        "homeTicketPct": 53.8,
-        "awayMoneyPct": 36.1,
-        "homeMoneyPct": 63.9,
-        "tradeCount": 160,
-        "sampleCash": 13597
+        "awayTicketPct": 48.8,
+        "homeTicketPct": 51.2,
+        "awayMoneyPct": 40,
+        "homeMoneyPct": 60,
+        "tradeCount": 170,
+        "sampleCash": 14480
       },
       "totalTradeFlow": null,
       "whales": {
-        "count": 30,
-        "totalCash": 10946,
+        "count": 32,
+        "totalCash": 11598,
         "largest": 1382,
         "topTrades": [
           {
@@ -5581,6 +5548,13 @@
             "ts": 1795974645516
           },
           {
+            "amount": 378,
+            "side": "BUY",
+            "outcome": "William & Mary",
+            "price": 87,
+            "ts": 1795978814445
+          },
+          {
             "amount": 371,
             "side": "BUY",
             "outcome": "William & Mary",
@@ -5600,28 +5574,21 @@
             "outcome": "William & Mary",
             "price": 51,
             "ts": 1795970424234
-          },
-          {
-            "amount": 333,
-            "side": "BUY",
-            "outcome": "William & Mary",
-            "price": 87,
-            "ts": 1795974693838
           }
         ]
       },
       "spreads": [
         {
           "label": "James Madison wins by over 3.5 points",
-          "prob": 59.5,
-          "volume": 48,
+          "prob": 57.5,
+          "volume": 60,
           "ticker": "KXNCAAMBSPREAD-26NOV29WMJMU-JMU4",
           "line": 3.5
         },
         {
           "label": "James Madison wins by over 6.5 points",
           "prob": 46.5,
-          "volume": 21652,
+          "volume": 21714,
           "ticker": "KXNCAAMBSPREAD-26NOV29WMJMU-JMU7",
           "line": 6.5
         },
@@ -5663,14 +5630,14 @@
           0,
           0,
           0,
-          0,
+          57,
           54,
           54,
           56,
           0,
-          0,
           56,
-          59,
+          0,
+          60,
           60
         ],
         "open": 0,
@@ -5679,7 +5646,7 @@
         "low": 54,
         "change": 60
       },
-      "volume24h": 13670,
+      "volume24h": 14959,
       "tradeFlow": {
         "awayTicketPct": 68.1,
         "homeTicketPct": 31.9,
@@ -5776,8 +5743,8 @@
         },
         {
           "label": "Florida Gulf Coast wins by over 5.5 points",
-          "prob": 42.5,
-          "volume": 216,
+          "prob": 41.5,
+          "volume": 1497,
           "ticker": "KXNCAAMBSPREAD-26NOV29FGCUUNO-FGCU6",
           "line": 5.5
         },
@@ -5836,22 +5803,23 @@
           4,
           4,
           4,
-          3
+          3,
+          4
         ],
         "open": 0,
-        "current": 3,
+        "current": 4,
         "high": 4,
         "low": 3,
-        "change": 3
+        "change": 4
       },
-      "volume24h": 4420,
+      "volume24h": 4467,
       "tradeFlow": {
-        "awayTicketPct": 75.5,
-        "homeTicketPct": 24.5,
-        "awayMoneyPct": 32.4,
-        "homeMoneyPct": 67.6,
-        "tradeCount": 139,
-        "sampleCash": 1485
+        "awayTicketPct": 75.4,
+        "homeTicketPct": 24.6,
+        "awayMoneyPct": 33,
+        "homeMoneyPct": 67,
+        "tradeCount": 142,
+        "sampleCash": 1501
       },
       "totalTradeFlow": null,
       "whales": {
@@ -5906,7 +5874,7 @@
         },
         {
           "label": "Texas St. wins by over 16.5 points",
-          "prob": 59.5,
+          "prob": 60,
           "volume": 36,
           "ticker": "KXNCAAMBSPREAD-26NOV29NICHTXST-TXST17",
           "line": 16.5
@@ -5932,7 +5900,6 @@
       "priceMove24h": 0,
       "priceHistory": {
         "points": [
-          0,
           3,
           2,
           0,
@@ -5954,22 +5921,23 @@
           3,
           3,
           3,
+          3,
           3
         ],
-        "open": 0,
+        "open": 3,
         "current": 3,
         "high": 3,
         "low": 2,
-        "change": 3
+        "change": 0
       },
-      "volume24h": 11513,
+      "volume24h": 12203,
       "tradeFlow": {
-        "awayTicketPct": 52.4,
-        "homeTicketPct": 47.6,
-        "awayMoneyPct": 4.8,
-        "homeMoneyPct": 95.2,
-        "tradeCount": 231,
-        "sampleCash": 12069
+        "awayTicketPct": 52.8,
+        "homeTicketPct": 47.2,
+        "awayMoneyPct": 5,
+        "homeMoneyPct": 95,
+        "tradeCount": 233,
+        "sampleCash": 12088
       },
       "totalTradeFlow": null,
       "whales": {
@@ -6105,11 +6073,11 @@
           0,
           0,
           0,
-          46,
-          46,
-          45,
-          45,
           0,
+          46,
+          45,
+          45,
+          46,
           46
         ],
         "open": 0,
@@ -6118,14 +6086,14 @@
         "low": 45,
         "change": 46
       },
-      "volume24h": 7215,
+      "volume24h": 7269,
       "tradeFlow": {
-        "awayTicketPct": 48.2,
-        "homeTicketPct": 51.8,
-        "awayMoneyPct": 40.2,
-        "homeMoneyPct": 59.8,
-        "tradeCount": 139,
-        "sampleCash": 3847
+        "awayTicketPct": 47.9,
+        "homeTicketPct": 52.1,
+        "awayMoneyPct": 40.3,
+        "homeMoneyPct": 59.7,
+        "tradeCount": 142,
+        "sampleCash": 3886
       },
       "totalTradeFlow": null,
       "whales": {
@@ -6256,8 +6224,7 @@
       "priceHistory": {
         "points": [
           0,
-          48,
-          0,
+          47,
           0,
           48,
           0,
@@ -6265,7 +6232,8 @@
           0,
           0,
           49,
-          49,
+          0,
+          0,
           49
         ],
         "open": 0,
@@ -6274,14 +6242,14 @@
         "low": 47,
         "change": 49
       },
-      "volume24h": 3500,
+      "volume24h": 3810,
       "tradeFlow": {
-        "awayTicketPct": 28.8,
-        "homeTicketPct": 71.2,
-        "awayMoneyPct": 16.6,
-        "homeMoneyPct": 83.4,
-        "tradeCount": 118,
-        "sampleCash": 2493
+        "awayTicketPct": 29.2,
+        "homeTicketPct": 70.8,
+        "awayMoneyPct": 16.8,
+        "homeMoneyPct": 83.2,
+        "tradeCount": 120,
+        "sampleCash": 2513
       },
       "totalTradeFlow": null,
       "whales": {
@@ -6386,7 +6354,6 @@
           0,
           0,
           0,
-          0,
           3,
           0,
           3,
@@ -6402,6 +6369,7 @@
           0,
           3,
           3,
+          3,
           3
         ],
         "open": 0,
@@ -6410,14 +6378,14 @@
         "low": 2,
         "change": 3
       },
-      "volume24h": 6345,
+      "volume24h": 6536,
       "tradeFlow": {
-        "awayTicketPct": 79,
-        "homeTicketPct": 21,
+        "awayTicketPct": 79.3,
+        "homeTicketPct": 20.7,
         "awayMoneyPct": 95,
         "homeMoneyPct": 5,
-        "tradeCount": 162,
-        "sampleCash": 46089
+        "tradeCount": 164,
+        "sampleCash": 46092
       },
       "totalTradeFlow": null,
       "whales": {
@@ -6566,6 +6534,7 @@
           1,
           1,
           1,
+          1,
           1
         ],
         "open": 0,
@@ -6574,14 +6543,14 @@
         "low": 1,
         "change": 1
       },
-      "volume24h": 29193,
+      "volume24h": 30652,
       "tradeFlow": {
-        "awayTicketPct": 84.6,
-        "homeTicketPct": 15.4,
+        "awayTicketPct": 84.3,
+        "homeTicketPct": 15.7,
         "awayMoneyPct": 18.8,
         "homeMoneyPct": 81.2,
-        "tradeCount": 169,
-        "sampleCash": 5592
+        "tradeCount": 172,
+        "sampleCash": 5595
       },
       "totalTradeFlow": null,
       "whales": {
@@ -6635,6 +6604,13 @@
       },
       "spreads": [
         {
+          "label": "Grand Canyon wins by over 10.5 points",
+          "prob": 96,
+          "volume": 0,
+          "ticker": "KXNCAAMBSPREAD-26NOV29IWGC-GC11",
+          "line": 10.5
+        },
+        {
           "label": "Grand Canyon wins by over 9.5 points",
           "prob": 95.5,
           "volume": 0,
@@ -6647,13 +6623,6 @@
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV29IWGC-GC9",
           "line": 8.5
-        },
-        {
-          "label": "Grand Canyon wins by over 10.5 points",
-          "prob": 95,
-          "volume": 0,
-          "ticker": "KXNCAAMBSPREAD-26NOV29IWGC-GC11",
-          "line": 10.5
         },
         {
           "label": "Grand Canyon wins by over 15.5 points",
@@ -6695,13 +6664,14 @@
           0,
           0,
           1,
-          1
+          1,
+          0
         ],
         "open": 1,
-        "current": 1,
+        "current": 0,
         "high": 1,
         "low": 1,
-        "change": 0
+        "change": -1
       },
       "volume24h": 909,
       "tradeFlow": {
@@ -6772,7 +6742,7 @@
         },
         {
           "label": "UConn wins by over 26.5 points",
-          "prob": 86,
+          "prob": 88.5,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV30RIDCONN-CONN27",
           "line": 26.5
@@ -6821,13 +6791,14 @@
           0,
           0,
           5,
-          5
+          5,
+          0
         ],
         "open": 3,
-        "current": 5,
+        "current": 0,
         "high": 5,
         "low": 3,
-        "change": 2
+        "change": -3
       },
       "volume24h": 137,
       "tradeFlow": {
@@ -6843,7 +6814,7 @@
       "spreads": [
         {
           "label": "Wichita St. wins by over 2.5 points",
-          "prob": 88.5,
+          "prob": 90.5,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV30SEMOWICH-WICH3",
           "line": 2.5
@@ -6857,14 +6828,14 @@
         },
         {
           "label": "Wichita St. wins by over 12.5 points",
-          "prob": 80,
+          "prob": 74,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV30SEMOWICH-WICH13",
           "line": 12.5
         },
         {
           "label": "Wichita St. wins by over 16.5 points",
-          "prob": 66,
+          "prob": 61.5,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV30SEMOWICH-WICH17",
           "line": 16.5
@@ -6903,21 +6874,21 @@
       "spreads": [
         {
           "label": "Missouri St. wins by over 1.5 points",
-          "prob": 72.5,
+          "prob": 71,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV30LINWMOSU-MOSU2",
           "line": 1.5
         },
         {
           "label": "Missouri St. wins by over 5.5 points",
-          "prob": 60,
+          "prob": 61.5,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV30LINWMOSU-MOSU6",
           "line": 5.5
         },
         {
           "label": "Missouri St. wins by over 8.5 points",
-          "prob": 45.5,
+          "prob": 49.5,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV30LINWMOSU-MOSU9",
           "line": 8.5
@@ -6939,13 +6910,13 @@
       "title": "Lindenwood vs Missouri St."
     },
     "montanastate_southdakota": {
-      "awayProb": 65.5,
-      "homeProb": 36,
-      "awayBid": 65,
-      "awayAsk": 66,
+      "awayProb": 63.5,
+      "homeProb": 35.5,
+      "awayBid": 62,
+      "awayAsk": 65,
       "homeBid": 34,
-      "homeAsk": 38,
-      "awayLast": 65,
+      "homeAsk": 37,
+      "awayLast": 62,
       "homeLast": 38,
       "priceMove24h": null,
       "priceHistory": {
@@ -6959,27 +6930,27 @@
           0,
           0,
           0,
-          0,
           72,
           0,
           0,
           65,
-          65
+          65,
+          62
         ],
         "open": 0,
-        "current": 65,
+        "current": 62,
         "high": 72,
-        "low": 65,
-        "change": 65
+        "low": 62,
+        "change": 62
       },
       "volume24h": 54,
       "tradeFlow": {
-        "awayTicketPct": 7.1,
-        "homeTicketPct": 92.9,
-        "awayMoneyPct": 46.7,
-        "homeMoneyPct": 53.3,
-        "tradeCount": 14,
-        "sampleCash": 29
+        "awayTicketPct": 4.5,
+        "homeTicketPct": 95.5,
+        "awayMoneyPct": 28.1,
+        "homeMoneyPct": 71.9,
+        "tradeCount": 22,
+        "sampleCash": 49
       },
       "totalTradeFlow": null,
       "whales": null,
@@ -6993,7 +6964,7 @@
         },
         {
           "label": "Montana St. wins by over 4.5 points",
-          "prob": 50.5,
+          "prob": 50,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV30MTSTSDAK-MTST5",
           "line": 4.5
@@ -7007,7 +6978,7 @@
         },
         {
           "label": "Montana St. wins by over 11.5 points",
-          "prob": 32.5,
+          "prob": 28.5,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV30MTSTSDAK-MTST12",
           "line": 11.5
@@ -7043,7 +7014,6 @@
           0,
           0,
           0,
-          0,
           5,
           0,
           5,
@@ -7053,6 +7023,7 @@
           0,
           0,
           0,
+          5,
           5
         ],
         "open": 0,
@@ -7089,7 +7060,7 @@
         },
         {
           "label": "Arizona St. wins by over 10.5 points",
-          "prob": 78.5,
+          "prob": 82.5,
           "volume": 0,
           "ticker": "KXNCAAMBSPREAD-26NOV30MONTASU-ASU11",
           "line": 10.5
@@ -7113,15 +7084,15 @@
   },
   "NHL": {
     "min_chi": {
-      "awayProb": 69.5,
-      "homeProb": 31.5,
-      "awayBid": 69,
-      "awayAsk": 70,
+      "awayProb": 68.5,
+      "homeProb": 32,
+      "awayBid": 68,
+      "awayAsk": 69,
       "homeBid": 31,
-      "homeAsk": 32,
-      "awayLast": 70,
-      "homeLast": 32,
-      "priceMove24h": -1,
+      "homeAsk": 33,
+      "awayLast": 69,
+      "homeLast": 33,
+      "priceMove24h": -2,
       "priceHistory": {
         "points": [
           71,
@@ -7129,10 +7100,10 @@
           71,
           71,
           71,
-          71,
+          70,
           71,
           70,
-          70,
+          71,
           71,
           70,
           69
@@ -7143,26 +7114,26 @@
         "low": 69,
         "change": -2
       },
-      "volume24h": 73433,
+      "volume24h": 158796,
       "tradeFlow": {
-        "awayTicketPct": 68.9,
-        "homeTicketPct": 31.1,
-        "awayMoneyPct": 65,
-        "homeMoneyPct": 35,
-        "tradeCount": 1412,
-        "sampleCash": 74653
+        "awayTicketPct": 68.6,
+        "homeTicketPct": 31.4,
+        "awayMoneyPct": 67.6,
+        "homeMoneyPct": 32.4,
+        "tradeCount": 1622,
+        "sampleCash": 83100
       },
       "totalTradeFlow": {
-        "overTicketPct": 45.9,
-        "underTicketPct": 54.1,
-        "overMoneyPct": 13.5,
-        "underMoneyPct": 86.5,
-        "tradeCount": 266,
-        "sampleCash": 50494
+        "overTicketPct": 46,
+        "underTicketPct": 54,
+        "overMoneyPct": 16.3,
+        "underMoneyPct": 83.7,
+        "tradeCount": 311,
+        "sampleCash": 52884
       },
       "whales": {
-        "count": 116,
-        "totalCash": 104031,
+        "count": 137,
+        "totalCash": 111391,
         "largest": 9695,
         "topTrades": [
           {
@@ -7223,6 +7194,13 @@
             "outcome": "Minnesota",
             "price": 71,
             "ts": 1795962514647
+          },
+          {
+            "amount": 2290,
+            "side": "BUY",
+            "outcome": "Minnesota",
+            "price": 70,
+            "ts": 1795978220374
           },
           {
             "amount": 2261,
@@ -7307,27 +7285,20 @@
             "price": 58,
             "ts": 1795974256464,
             "marketType": "total"
-          },
-          {
-            "amount": 1128,
-            "side": "BUY",
-            "outcome": "Minnesota",
-            "price": 69,
-            "ts": 1795970648686
           }
         ]
       },
       "spreads": [
         {
           "label": "Minnesota wins by over 1.5 goals",
-          "prob": 46.5,
-          "volume": 12257,
+          "prob": 46,
+          "volume": 20454,
           "ticker": "KXNHLSPREAD-26NOV29MINCHI-MIN2",
           "line": 1.5
         },
         {
           "label": "Minnesota wins by over 2.5 goals",
-          "prob": 33.5,
+          "prob": 32.5,
           "volume": 785,
           "ticker": "KXNHLSPREAD-26NOV29MINCHI-MIN3",
           "line": 2.5
@@ -7372,7 +7343,7 @@
         {
           "label": "Over 4.5 goals scored",
           "prob": 76.5,
-          "volume": 126,
+          "volume": 164,
           "ticker": "KXNHLTOTAL-26NOV29MINCHI-5",
           "line": 4.5
         }
@@ -7393,10 +7364,9 @@
       "homeAsk": 74,
       "awayLast": 27,
       "homeLast": 74,
-      "priceMove24h": 0,
+      "priceMove24h": -2,
       "priceHistory": {
         "points": [
-          29,
           0,
           29,
           29,
@@ -7418,36 +7388,65 @@
           28,
           28,
           28,
+          27,
           27
         ],
-        "open": 29,
+        "open": 0,
         "current": 27,
         "high": 29,
         "low": 26,
-        "change": -2
+        "change": 27
       },
-      "volume24h": 17097,
+      "volume24h": 38985,
       "tradeFlow": {
-        "awayTicketPct": 25.4,
-        "homeTicketPct": 74.6,
-        "awayMoneyPct": 14.5,
-        "homeMoneyPct": 85.5,
-        "tradeCount": 528,
-        "sampleCash": 11364
+        "awayTicketPct": 25,
+        "homeTicketPct": 75,
+        "awayMoneyPct": 6.5,
+        "homeMoneyPct": 93.5,
+        "tradeCount": 559,
+        "sampleCash": 26706
       },
       "totalTradeFlow": {
-        "overTicketPct": 52.5,
-        "underTicketPct": 47.5,
-        "overMoneyPct": 49.4,
-        "underMoneyPct": 50.6,
-        "tradeCount": 101,
-        "sampleCash": 2466
+        "overTicketPct": 52.4,
+        "underTicketPct": 47.6,
+        "overMoneyPct": 49.7,
+        "underMoneyPct": 50.3,
+        "tradeCount": 105,
+        "sampleCash": 2542
       },
       "whales": {
-        "count": 22,
-        "totalCash": 6890,
-        "largest": 771,
+        "count": 28,
+        "totalCash": 21869,
+        "largest": 4176,
         "topTrades": [
+          {
+            "amount": 4176,
+            "side": "BUY",
+            "outcome": "Boston",
+            "price": 74,
+            "ts": 1795978163835
+          },
+          {
+            "amount": 4063,
+            "side": "BUY",
+            "outcome": "Boston",
+            "price": 74,
+            "ts": 1795978163835
+          },
+          {
+            "amount": 3700,
+            "side": "BUY",
+            "outcome": "Boston",
+            "price": 74,
+            "ts": 1795978163835
+          },
+          {
+            "amount": 2262,
+            "side": "BUY",
+            "outcome": "Boston",
+            "price": 74,
+            "ts": 1795978163835
+          },
           {
             "amount": 771,
             "side": "BUY",
@@ -7484,11 +7483,11 @@
             "ts": 1795946282703
           },
           {
-            "amount": 479,
+            "amount": 508,
             "side": "BUY",
             "outcome": "Boston",
-            "price": 73,
-            "ts": 1795973670393
+            "price": 74,
+            "ts": 1795978163835
           },
           {
             "amount": 438,
@@ -7497,34 +7496,6 @@
             "price": 51,
             "ts": 1795964497372,
             "marketType": "total"
-          },
-          {
-            "amount": 286,
-            "side": "BUY",
-            "outcome": "Boston",
-            "price": 74,
-            "ts": 1795975087931
-          },
-          {
-            "amount": 251,
-            "side": "BUY",
-            "outcome": "Boston",
-            "price": 53,
-            "ts": 1795977828029
-          },
-          {
-            "amount": 250,
-            "side": "BUY",
-            "outcome": "Boston",
-            "price": 73,
-            "ts": 1795968079120
-          },
-          {
-            "amount": 233,
-            "side": "BUY",
-            "outcome": "Boston",
-            "price": 53,
-            "ts": 1795977828029
           },
           {
             "amount": 185,
@@ -7556,7 +7527,7 @@
         {
           "label": "Boston wins by over 1.5 goals",
           "prob": 52.5,
-          "volume": 4963,
+          "volume": 5879,
           "ticker": "KXNHLSPREAD-26NOV29VANBOS-BOS2",
           "line": 1.5
         },
@@ -7634,38 +7605,39 @@
           0,
           0,
           0,
-          0,
-          56,
-          53,
+          54,
           55,
-          0,
-          0,
-          0,
+          54,
+          54,
           56,
-          56
+          0,
+          55,
+          55,
+          56,
+          54
         ],
         "open": 0,
-        "current": 56,
+        "current": 54,
         "high": 56,
         "low": 53,
-        "change": 56
+        "change": 54
       },
-      "volume24h": 4413,
+      "volume24h": 4415,
       "tradeFlow": {
-        "awayTicketPct": 38.4,
-        "homeTicketPct": 61.6,
-        "awayMoneyPct": 32.7,
-        "homeMoneyPct": 67.3,
-        "tradeCount": 177,
-        "sampleCash": 2535
+        "awayTicketPct": 38.9,
+        "homeTicketPct": 61.1,
+        "awayMoneyPct": 32.9,
+        "homeMoneyPct": 67.1,
+        "tradeCount": 185,
+        "sampleCash": 2588
       },
       "totalTradeFlow": {
-        "overTicketPct": 100,
-        "underTicketPct": 0,
-        "overMoneyPct": 100,
-        "underMoneyPct": 0,
-        "tradeCount": 1,
-        "sampleCash": 1
+        "overTicketPct": 66.7,
+        "underTicketPct": 33.3,
+        "overMoneyPct": 86.4,
+        "underMoneyPct": 13.6,
+        "tradeCount": 3,
+        "sampleCash": 2
       },
       "whales": {
         "count": 2,
@@ -7742,7 +7714,7 @@
         },
         {
           "label": "Over 4.5 goals scored",
-          "prob": 77,
+          "prob": 76,
           "volume": 0,
           "ticker": "KXNHLTOTAL-26NOV30OTTNSH-5",
           "line": 4.5
@@ -7767,33 +7739,33 @@
       "priceMove24h": 1,
       "priceHistory": {
         "points": [
-          67,
+          0,
+          0,
           68,
           0,
           68,
           68,
           68,
           68,
-          68,
-          68,
           0,
+          68,
           68,
           68
         ],
-        "open": 67,
+        "open": 0,
         "current": 68,
         "high": 68,
-        "low": 67,
-        "change": 1
+        "low": 68,
+        "change": 68
       },
-      "volume24h": 2786,
+      "volume24h": 2840,
       "tradeFlow": {
-        "awayTicketPct": 63.8,
-        "homeTicketPct": 36.2,
-        "awayMoneyPct": 67.9,
-        "homeMoneyPct": 32.1,
-        "tradeCount": 260,
-        "sampleCash": 3262
+        "awayTicketPct": 64,
+        "homeTicketPct": 36,
+        "awayMoneyPct": 68.1,
+        "homeMoneyPct": 31.9,
+        "tradeCount": 264,
+        "sampleCash": 3277
       },
       "totalTradeFlow": null,
       "whales": {
@@ -7841,7 +7813,7 @@
         },
         {
           "label": "Carolina wins by over 2.5 goals",
-          "prob": 30.5,
+          "prob": 30,
           "volume": 0,
           "ticker": "KXNHLSPREAD-26NOV30CARNYR-CAR3",
           "line": 2.5
@@ -7882,17 +7854,16 @@
       "priceHistory": {
         "points": [
           0,
+          47,
+          0,
+          0,
+          50,
+          50,
+          0,
           50,
           0,
           0,
           0,
-          51,
-          0,
-          0,
-          0,
-          0,
-          0,
-          50,
           49
         ],
         "open": 0,
@@ -7901,7 +7872,7 @@
         "low": 47,
         "change": 49
       },
-      "volume24h": 1308,
+      "volume24h": 1396,
       "tradeFlow": {
         "awayTicketPct": 47.6,
         "homeTicketPct": 52.4,
@@ -7937,13 +7908,13 @@
         {
           "label": "Pittsburgh wins by over 1.5 goals",
           "prob": 30.5,
-          "volume": 0,
+          "volume": 8,
           "ticker": "KXNHLSPREAD-26NOV30CBJPIT-PIT2",
           "line": 1.5
         },
         {
           "label": "Columbus wins by over 1.5 goals",
-          "prob": 27.5,
+          "prob": 28.5,
           "volume": 0,
           "ticker": "KXNHLSPREAD-26NOV30CBJPIT-CBJ2",
           "line": 1.5
@@ -8010,15 +7981,44 @@
       "awayLast": 30,
       "homeLast": 71,
       "priceMove24h": -4,
-      "priceHistory": null,
-      "volume24h": 218,
+      "priceHistory": {
+        "points": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          30,
+          30,
+          30,
+          0,
+          0,
+          0,
+          30,
+          0,
+          0,
+          30,
+          0,
+          30
+        ],
+        "open": 0,
+        "current": 30,
+        "high": 30,
+        "low": 30,
+        "change": 30
+      },
+      "volume24h": 250,
       "tradeFlow": {
-        "awayTicketPct": 35.5,
-        "homeTicketPct": 64.5,
-        "awayMoneyPct": 22.6,
-        "homeMoneyPct": 77.4,
-        "tradeCount": 31,
-        "sampleCash": 157
+        "awayTicketPct": 36.4,
+        "homeTicketPct": 63.6,
+        "awayMoneyPct": 26.9,
+        "homeMoneyPct": 73.1,
+        "tradeCount": 33,
+        "sampleCash": 168
       },
       "totalTradeFlow": {
         "overTicketPct": 75,
@@ -8105,10 +8105,9 @@
       "homeAsk": 56,
       "awayLast": 44,
       "homeLast": 56,
-      "priceMove24h": 1,
+      "priceMove24h": -3,
       "priceHistory": {
         "points": [
-          47,
           49,
           0,
           0,
@@ -8130,15 +8129,16 @@
           0,
           0,
           47,
-          0
+          0,
+          44
         ],
-        "open": 47,
-        "current": 0,
+        "open": 49,
+        "current": 44,
         "high": 49,
-        "low": 47,
-        "change": -47
+        "low": 44,
+        "change": -5
       },
-      "volume24h": 1338,
+      "volume24h": 1315,
       "tradeFlow": {
         "awayTicketPct": 47.9,
         "homeTicketPct": 52.1,
@@ -8186,14 +8186,14 @@
         },
         {
           "label": "Toronto wins by over 2.5 goals",
-          "prob": 21.5,
+          "prob": 21,
           "volume": 0,
           "ticker": "KXNHLSPREAD-26NOV30PHITOR-TOR3",
           "line": 2.5
         },
         {
           "label": "Philadelphia wins by over 2.5 goals",
-          "prob": 19,
+          "prob": 16.5,
           "volume": 0,
           "ticker": "KXNHLSPREAD-26NOV30PHITOR-PHI3",
           "line": 2.5
@@ -8248,7 +8248,6 @@
       "priceMove24h": 0,
       "priceHistory": {
         "points": [
-          0,
           48,
           0,
           0,
@@ -8268,22 +8267,23 @@
           51,
           51,
           51,
-          52
+          52,
+          50
         ],
-        "open": 0,
-        "current": 52,
+        "open": 48,
+        "current": 50,
         "high": 52,
         "low": 48,
-        "change": 52
+        "change": 2
       },
       "volume24h": 6626,
       "tradeFlow": {
-        "awayTicketPct": 69.4,
-        "homeTicketPct": 30.6,
+        "awayTicketPct": 69.7,
+        "homeTicketPct": 30.3,
         "awayMoneyPct": 85.9,
         "homeMoneyPct": 14.1,
-        "tradeCount": 121,
-        "sampleCash": 3481
+        "tradeCount": 122,
+        "sampleCash": 3482
       },
       "totalTradeFlow": {
         "overTicketPct": 100,
@@ -8429,26 +8429,26 @@
   "NBA": {
     "mia_cle": {
       "awayProb": 50.5,
-      "homeProb": 49.5,
+      "homeProb": 50.5,
       "awayBid": 50,
       "awayAsk": 51,
-      "homeBid": 49,
-      "homeAsk": 50,
-      "awayLast": 50,
-      "homeLast": 50,
-      "priceMove24h": 0,
+      "homeBid": 50,
+      "homeAsk": 51,
+      "awayLast": 51,
+      "homeLast": 51,
+      "priceMove24h": 1,
       "priceHistory": {
         "points": [
           50,
           50,
-          49,
           48,
-          49,
-          51,
-          52,
+          47,
           50,
           51,
+          52,
           51,
+          51,
+          52,
           51,
           51
         ],
@@ -8458,26 +8458,26 @@
         "low": 47,
         "change": 1
       },
-      "volume24h": 233252,
+      "volume24h": 255639,
       "tradeFlow": {
-        "awayTicketPct": 73,
-        "homeTicketPct": 27,
-        "awayMoneyPct": 80.9,
-        "homeMoneyPct": 19.1,
-        "tradeCount": 4203,
-        "sampleCash": 141778
+        "awayTicketPct": 72.8,
+        "homeTicketPct": 27.2,
+        "awayMoneyPct": 79.1,
+        "homeMoneyPct": 20.9,
+        "tradeCount": 4353,
+        "sampleCash": 152374
       },
       "totalTradeFlow": {
-        "overTicketPct": 58.5,
-        "underTicketPct": 41.5,
-        "overMoneyPct": 79.5,
-        "underMoneyPct": 20.5,
-        "tradeCount": 234,
-        "sampleCash": 11279
+        "overTicketPct": 59.9,
+        "underTicketPct": 40.1,
+        "overMoneyPct": 77.4,
+        "underMoneyPct": 22.6,
+        "tradeCount": 252,
+        "sampleCash": 11659
       },
       "whales": {
-        "count": 232,
-        "totalCash": 95339,
+        "count": 245,
+        "totalCash": 104176,
         "largest": 8641,
         "topTrades": [
           {
@@ -8509,6 +8509,13 @@
             "ts": 1795977276882
           },
           {
+            "amount": 2417,
+            "side": "BUY",
+            "outcome": "Miami",
+            "price": 51,
+            "ts": 1795978282782
+          },
+          {
             "amount": 2224,
             "side": "BUY",
             "outcome": "Miami",
@@ -8537,11 +8544,11 @@
             "ts": 1795935370079
           },
           {
-            "amount": 1451,
+            "amount": 1500,
             "side": "BUY",
-            "outcome": "Miami",
-            "price": 52,
-            "ts": 1795937843782
+            "outcome": "Cleveland",
+            "price": 50,
+            "ts": 1795978910080
           },
           {
             "amount": 1419,
@@ -8550,13 +8557,6 @@
             "price": 62,
             "ts": 1795937840691,
             "marketType": "total"
-          },
-          {
-            "amount": 1160,
-            "side": "BUY",
-            "outcome": "Miami",
-            "price": 51,
-            "ts": 1795966752260
           },
           {
             "amount": 845,
@@ -8615,19 +8615,19 @@
             "marketType": "total"
           },
           {
+            "amount": 255,
+            "side": "BUY",
+            "outcome": "Under",
+            "price": 51,
+            "ts": 1795978676711,
+            "marketType": "total"
+          },
+          {
             "amount": 194,
             "side": "BUY",
             "outcome": "Over",
             "price": 55,
             "ts": 1795976390560,
-            "marketType": "total"
-          },
-          {
-            "amount": 184,
-            "side": "BUY",
-            "outcome": "Over",
-            "price": 61,
-            "ts": 1795937840691,
             "marketType": "total"
           }
         ]
@@ -8636,14 +8636,14 @@
         {
           "label": "Cleveland wins by over 1.5 points",
           "prob": 47.5,
-          "volume": 2737,
+          "volume": 5522,
           "ticker": "KXNBASPREAD-26NOV29MIACLE-CLE2",
           "line": 1.5
         },
         {
           "label": "Miami wins by over 1.5 points",
           "prob": 47.5,
-          "volume": 6056,
+          "volume": 8382,
           "ticker": "KXNBASPREAD-26NOV29MIACLE-MIA2",
           "line": 1.5
         },
@@ -8657,7 +8657,7 @@
         {
           "label": "Miami wins by over 2.5 points",
           "prob": 44.5,
-          "volume": 7376,
+          "volume": 7390,
           "ticker": "KXNBASPREAD-26NOV29MIACLE-MIA3",
           "line": 2.5
         }
@@ -8679,7 +8679,7 @@
         },
         {
           "label": "Over 214.5 points",
-          "prob": 92,
+          "prob": 91.5,
           "volume": 0,
           "ticker": "KXNBATOTAL-26NOV29MIACLE-215",
           "line": 214.5
@@ -8700,56 +8700,57 @@
       "title": "Miami vs Cleveland"
     },
     "bos_sas": {
-      "awayProb": 37.5,
+      "awayProb": 38.5,
       "homeProb": 61.5,
-      "awayBid": 37,
-      "awayAsk": 38,
+      "awayBid": 38,
+      "awayAsk": 39,
       "homeBid": 61,
       "homeAsk": 62,
-      "awayLast": 37,
+      "awayLast": 39,
       "homeLast": 62,
-      "priceMove24h": -1,
+      "priceMove24h": 1,
       "priceHistory": {
         "points": [
-          38,
+          37,
           37,
           38,
           38,
+          37,
+          37,
+          37,
+          37,
           36,
-          37,
-          37,
-          37,
-          36,
-          37,
-          37,
-          38
+          35,
+          38,
+          38,
+          39
         ],
-        "open": 38,
-        "current": 38,
-        "high": 38,
+        "open": 37,
+        "current": 39,
+        "high": 39,
         "low": 35,
-        "change": 0
+        "change": 2
       },
-      "volume24h": 150847,
+      "volume24h": 165965,
       "tradeFlow": {
         "awayTicketPct": 41.6,
         "homeTicketPct": 58.4,
-        "awayMoneyPct": 45.4,
-        "homeMoneyPct": 54.6,
-        "tradeCount": 3912,
-        "sampleCash": 121568
+        "awayMoneyPct": 49,
+        "homeMoneyPct": 51,
+        "tradeCount": 4043,
+        "sampleCash": 133408
       },
       "totalTradeFlow": {
-        "overTicketPct": 70.8,
-        "underTicketPct": 29.2,
-        "overMoneyPct": 84.6,
-        "underMoneyPct": 15.4,
-        "tradeCount": 178,
-        "sampleCash": 5054
+        "overTicketPct": 71.7,
+        "underTicketPct": 28.3,
+        "overMoneyPct": 84.9,
+        "underMoneyPct": 15.1,
+        "tradeCount": 191,
+        "sampleCash": 5777
       },
       "whales": {
-        "count": 182,
-        "totalCash": 76393,
+        "count": 193,
+        "totalCash": 86566,
         "largest": 4877,
         "topTrades": [
           {
@@ -8758,6 +8759,20 @@
             "outcome": "San Antonio",
             "price": 64,
             "ts": 1795968850742
+          },
+          {
+            "amount": 3729,
+            "side": "BUY",
+            "outcome": "Boston",
+            "price": 50,
+            "ts": 1795978307288
+          },
+          {
+            "amount": 3685,
+            "side": "BUY",
+            "outcome": "Boston",
+            "price": 50,
+            "ts": 1795978123967
           },
           {
             "amount": 1867,
@@ -8809,20 +8824,6 @@
             "ts": 1795971253062
           },
           {
-            "amount": 1773,
-            "side": "BUY",
-            "outcome": "Boston",
-            "price": 97,
-            "ts": 1795928804253
-          },
-          {
-            "amount": 1766,
-            "side": "BUY",
-            "outcome": "Boston",
-            "price": 97,
-            "ts": 1795928814314
-          },
-          {
             "amount": 471,
             "side": "BUY",
             "outcome": "Over",
@@ -8852,6 +8853,14 @@
             "outcome": "Over",
             "price": 55,
             "ts": 1795967598832,
+            "marketType": "total"
+          },
+          {
+            "amount": 346,
+            "side": "BUY",
+            "outcome": "Over",
+            "price": 80,
+            "ts": 1795978976106,
             "marketType": "total"
           },
           {
@@ -8893,14 +8902,6 @@
             "price": 63,
             "ts": 1795973558653,
             "marketType": "total"
-          },
-          {
-            "amount": 128,
-            "side": "BUY",
-            "outcome": "Over",
-            "price": 51,
-            "ts": 1795963442699,
-            "marketType": "total"
           }
         ]
       },
@@ -8915,21 +8916,21 @@
         {
           "label": "San Antonio wins by over 2.5 points",
           "prob": 57.5,
-          "volume": 382,
+          "volume": 383,
           "ticker": "KXNBASPREAD-26NOV29BOSSAS-SAS3",
           "line": 2.5
         },
         {
           "label": "San Antonio wins by over 3.5 points",
-          "prob": 52.5,
+          "prob": 51.5,
           "volume": 3395,
           "ticker": "KXNBASPREAD-26NOV29BOSSAS-SAS4",
           "line": 3.5
         },
         {
           "label": "San Antonio wins by over 4.5 points",
-          "prob": 50.5,
-          "volume": 20186,
+          "prob": 48.5,
+          "volume": 28703,
           "ticker": "KXNBASPREAD-26NOV29BOSSAS-SAS5",
           "line": 4.5
         }
@@ -8937,7 +8938,7 @@
       "totals": [
         {
           "label": "Over 184.5 points",
-          "prob": 97.5,
+          "prob": 97,
           "volume": 0,
           "ticker": "KXNBATOTAL-26NOV29BOSSAS-185",
           "line": 184.5
@@ -8986,13 +8987,12 @@
           61,
           61,
           61,
-          62,
-          62,
+          63,
           61,
+          62,
+          62,
           60,
           62,
-          62,
-          64,
           65,
           66,
           65
@@ -9003,26 +9003,26 @@
         "low": 60,
         "change": 4
       },
-      "volume24h": 250389,
+      "volume24h": 267287,
       "tradeFlow": {
-        "awayTicketPct": 78.7,
-        "homeTicketPct": 21.3,
-        "awayMoneyPct": 86.8,
-        "homeMoneyPct": 13.2,
-        "tradeCount": 6405,
-        "sampleCash": 191591
+        "awayTicketPct": 78.4,
+        "homeTicketPct": 21.6,
+        "awayMoneyPct": 82.6,
+        "homeMoneyPct": 17.4,
+        "tradeCount": 6599,
+        "sampleCash": 205078
       },
       "totalTradeFlow": {
-        "overTicketPct": 67.5,
-        "underTicketPct": 32.5,
-        "overMoneyPct": 45.8,
-        "underMoneyPct": 54.2,
-        "tradeCount": 169,
-        "sampleCash": 10272
+        "overTicketPct": 66.7,
+        "underTicketPct": 33.3,
+        "overMoneyPct": 45.6,
+        "underMoneyPct": 54.4,
+        "tradeCount": 171,
+        "sampleCash": 10301
       },
       "whales": {
-        "count": 331,
-        "totalCash": 135841,
+        "count": 341,
+        "totalCash": 146578,
         "largest": 5197,
         "topTrades": [
           {
@@ -9077,39 +9077,39 @@
             "marketType": "total"
           },
           {
-            "amount": 1751,
+            "amount": 1895,
             "side": "BUY",
             "outcome": "Memphis",
             "price": 95,
-            "ts": 1795977150881
+            "ts": 1795978931043
           },
           {
-            "amount": 1641,
+            "amount": 1873,
             "side": "BUY",
-            "outcome": "Los Angeles L",
-            "price": 85,
-            "ts": 1795923204245
+            "outcome": "Memphis",
+            "price": 95,
+            "ts": 1795978920010
           },
           {
-            "amount": 1600,
+            "amount": 1868,
             "side": "BUY",
-            "outcome": "Los Angeles L",
-            "price": 85,
-            "ts": 1795923194102
+            "outcome": "Memphis",
+            "price": 95,
+            "ts": 1795978952010
           },
           {
-            "amount": 1541,
+            "amount": 1861,
             "side": "BUY",
-            "outcome": "Los Angeles L",
-            "price": 62,
-            "ts": 1795931131681
+            "outcome": "Memphis",
+            "price": 95,
+            "ts": 1795978941081
           },
           {
-            "amount": 1439,
+            "amount": 1804,
             "side": "BUY",
-            "outcome": "Los Angeles L",
-            "price": 61,
-            "ts": 1795946519516
+            "outcome": "Memphis",
+            "price": 95,
+            "ts": 1795978909546
           },
           {
             "amount": 540,
@@ -9180,14 +9180,14 @@
       "spreads": [
         {
           "label": "Los Angeles L wins by over 1.5 points",
-          "prob": 60.5,
-          "volume": 18488,
+          "prob": 61.5,
+          "volume": 18622,
           "ticker": "KXNBASPREAD-26NOV29LALMEM-LAL2",
           "line": 1.5
         },
         {
           "label": "Los Angeles L wins by over 2.5 points",
-          "prob": 57,
+          "prob": 57.5,
           "volume": 8705,
           "ticker": "KXNBASPREAD-26NOV29LALMEM-LAL3",
           "line": 2.5
@@ -9195,14 +9195,14 @@
         {
           "label": "Los Angeles L wins by over 3.5 points",
           "prob": 54.5,
-          "volume": 21693,
+          "volume": 21697,
           "ticker": "KXNBASPREAD-26NOV29LALMEM-LAL4",
           "line": 3.5
         },
         {
           "label": "Los Angeles L wins by over 4.5 points",
-          "prob": 49.5,
-          "volume": 20244,
+          "prob": 50.5,
+          "volume": 22642,
           "ticker": "KXNBASPREAD-26NOV29LALMEM-LAL5",
           "line": 4.5
         }
@@ -9245,44 +9245,45 @@
       "title": "Los Angeles L vs Memphis"
     },
     "phx_uth": {
-      "awayProb": 64.5,
+      "awayProb": 63.5,
       "homeProb": 35.5,
-      "awayBid": 64,
-      "awayAsk": 65,
+      "awayBid": 63,
+      "awayAsk": 64,
       "homeBid": 35,
       "homeAsk": 36,
-      "awayLast": 65,
+      "awayLast": 64,
       "homeLast": 36,
-      "priceMove24h": -2,
+      "priceMove24h": -3,
       "priceHistory": {
         "points": [
           67,
           67,
-          67,
-          66,
-          66,
-          66,
           66,
           66,
           66,
           66,
           65,
-          65
+          66,
+          66,
+          66,
+          65,
+          65,
+          64
         ],
         "open": 67,
-        "current": 65,
+        "current": 64,
         "high": 67,
-        "low": 65,
-        "change": -2
+        "low": 64,
+        "change": -3
       },
-      "volume24h": 48547,
+      "volume24h": 54527,
       "tradeFlow": {
-        "awayTicketPct": 67.1,
-        "homeTicketPct": 32.9,
-        "awayMoneyPct": 71.5,
-        "homeMoneyPct": 28.5,
-        "tradeCount": 1092,
-        "sampleCash": 40264
+        "awayTicketPct": 66.5,
+        "homeTicketPct": 33.5,
+        "awayMoneyPct": 71.1,
+        "homeMoneyPct": 28.9,
+        "tradeCount": 1135,
+        "sampleCash": 41671
       },
       "totalTradeFlow": {
         "overTicketPct": 61.1,
@@ -9293,8 +9294,8 @@
         "sampleCash": 1652
       },
       "whales": {
-        "count": 69,
-        "totalCash": 29967,
+        "count": 73,
+        "totalCash": 30760,
         "largest": 4802,
         "topTrades": [
           {
@@ -9425,8 +9426,8 @@
         },
         {
           "label": "Phoenix wins by over 4.5 points",
-          "prob": 52.5,
-          "volume": 1660,
+          "prob": 51.5,
+          "volume": 4485,
           "ticker": "KXNBASPREAD-26NOV29PHXUTA-PHX5",
           "line": 4.5
         }
@@ -9441,7 +9442,7 @@
         },
         {
           "label": "Over 199.5 points",
-          "prob": 89.5,
+          "prob": 90.5,
           "volume": 0,
           "ticker": "KXNBATOTAL-26NOV29PHXUTA-200",
           "line": 199.5
@@ -9477,48 +9478,49 @@
       "homeAsk": 66,
       "awayLast": 36,
       "homeLast": 66,
-      "priceMove24h": 4,
+      "priceMove24h": 3,
       "priceHistory": {
         "points": [
-          33,
+          32,
           34,
           34,
-          33,
           32,
           32,
+          32,
           33,
           34,
           34,
           34,
-          34,
-          35
+          35,
+          35,
+          36
         ],
-        "open": 33,
-        "current": 35,
-        "high": 35,
+        "open": 32,
+        "current": 36,
+        "high": 36,
         "low": 32,
-        "change": 2
+        "change": 4
       },
-      "volume24h": 54865,
+      "volume24h": 52651,
       "tradeFlow": {
-        "awayTicketPct": 54.1,
-        "homeTicketPct": 45.9,
-        "awayMoneyPct": 56.1,
-        "homeMoneyPct": 43.9,
-        "tradeCount": 1678,
-        "sampleCash": 35377
+        "awayTicketPct": 54.3,
+        "homeTicketPct": 45.7,
+        "awayMoneyPct": 56.4,
+        "homeMoneyPct": 43.6,
+        "tradeCount": 1725,
+        "sampleCash": 36115
       },
       "totalTradeFlow": {
-        "overTicketPct": 46.1,
-        "underTicketPct": 53.9,
+        "overTicketPct": 46.6,
+        "underTicketPct": 53.4,
         "overMoneyPct": 65.4,
         "underMoneyPct": 34.6,
-        "tradeCount": 115,
-        "sampleCash": 8596
+        "tradeCount": 116,
+        "sampleCash": 8599
       },
       "whales": {
-        "count": 56,
-        "totalCash": 23388,
+        "count": 57,
+        "totalCash": 23665,
         "largest": 1903,
         "topTrades": [
           {
@@ -9676,8 +9678,8 @@
       "spreads": [
         {
           "label": "New York wins by over 1.5 points",
-          "prob": 62,
-          "volume": 17,
+          "prob": 63,
+          "volume": 125,
           "ticker": "KXNBASPREAD-26NOV29ATLNYK-NYK2",
           "line": 1.5
         },
@@ -9753,7 +9755,6 @@
       "priceHistory": {
         "points": [
           61,
-          60,
           61,
           62,
           62,
@@ -9762,8 +9763,8 @@
           62,
           62,
           62,
+          62,
           60,
-          59,
           58
         ],
         "open": 61,
@@ -9772,26 +9773,26 @@
         "low": 58,
         "change": -3
       },
-      "volume24h": 55098,
+      "volume24h": 55746,
       "tradeFlow": {
-        "awayTicketPct": 63.2,
-        "homeTicketPct": 36.8,
-        "awayMoneyPct": 47.4,
-        "homeMoneyPct": 52.6,
-        "tradeCount": 1010,
-        "sampleCash": 37772
+        "awayTicketPct": 63.7,
+        "homeTicketPct": 36.3,
+        "awayMoneyPct": 49.8,
+        "homeMoneyPct": 50.2,
+        "tradeCount": 1035,
+        "sampleCash": 39678
       },
       "totalTradeFlow": {
-        "overTicketPct": 52.1,
-        "underTicketPct": 47.9,
+        "overTicketPct": 51,
+        "underTicketPct": 49,
         "overMoneyPct": 47,
         "underMoneyPct": 53,
-        "tradeCount": 48,
+        "tradeCount": 49,
         "sampleCash": 2065
       },
       "whales": {
-        "count": 76,
-        "totalCash": 26248,
+        "count": 78,
+        "totalCash": 27958,
         "largest": 2618,
         "topTrades": [
           {
@@ -9800,6 +9801,13 @@
             "outcome": "Denver",
             "price": 59,
             "ts": 1795976985072
+          },
+          {
+            "amount": 1564,
+            "side": "BUY",
+            "outcome": "Denver",
+            "price": 83,
+            "ts": 1795978625474
           },
           {
             "amount": 1100,
@@ -9856,13 +9864,6 @@
             "outcome": "Denver",
             "price": 52,
             "ts": 1795926839937
-          },
-          {
-            "amount": 740,
-            "side": "BUY",
-            "outcome": "Toronto",
-            "price": 41,
-            "ts": 1795968798015
           },
           {
             "amount": 305,
@@ -9925,20 +9926,20 @@
         {
           "label": "Denver wins by over 2.5 points",
           "prob": 51.5,
-          "volume": 3776,
+          "volume": 3798,
           "ticker": "KXNBASPREAD-26NOV29DENTOR-DEN3",
           "line": 2.5
         },
         {
           "label": "Denver wins by over 3.5 points",
           "prob": 47.5,
-          "volume": 12398,
+          "volume": 12434,
           "ticker": "KXNBASPREAD-26NOV29DENTOR-DEN4",
           "line": 3.5
         },
         {
           "label": "Denver wins by over 4.5 points",
-          "prob": 44,
+          "prob": 43.5,
           "volume": 2265,
           "ticker": "KXNBASPREAD-26NOV29DENTOR-DEN5",
           "line": 4.5
@@ -9989,17 +9990,17 @@
       "homeBid": 78,
       "homeAsk": 79,
       "awayLast": 22,
-      "homeLast": 79,
+      "homeLast": 78,
       "priceMove24h": 4,
       "priceHistory": {
         "points": [
           18,
           19,
           19,
-          18,
-          23,
+          24,
           22,
-          21,
+          22,
+          22,
           22,
           22,
           22,
@@ -10012,14 +10013,14 @@
         "low": 18,
         "change": 4
       },
-      "volume24h": 43367,
+      "volume24h": 44758,
       "tradeFlow": {
         "awayTicketPct": 44.5,
         "homeTicketPct": 55.5,
-        "awayMoneyPct": 57.6,
-        "homeMoneyPct": 42.4,
-        "tradeCount": 1421,
-        "sampleCash": 50444
+        "awayMoneyPct": 57.5,
+        "homeMoneyPct": 42.5,
+        "tradeCount": 1447,
+        "sampleCash": 50657
       },
       "totalTradeFlow": {
         "overTicketPct": 52.8,
@@ -10166,14 +10167,14 @@
         {
           "label": "Portland wins by over 1.5 points",
           "prob": 77.5,
-          "volume": 98,
+          "volume": 161,
           "ticker": "KXNBASPREAD-26NOV29NOPPOR-POR2",
           "line": 1.5
         },
         {
           "label": "Portland wins by over 3.5 points",
-          "prob": 72,
-          "volume": 19,
+          "prob": 72.5,
+          "volume": 38,
           "ticker": "KXNBASPREAD-26NOV29NOPPOR-POR4",
           "line": 3.5
         },
@@ -10241,46 +10242,45 @@
       "priceMove24h": 7,
       "priceHistory": {
         "points": [
-          0,
           30,
-          0,
           35,
+          35,
+          37,
           38,
           37,
-          37,
+          36,
           37,
           37,
           36,
-          36,
-          36,
+          37,
           37
         ],
-        "open": 0,
+        "open": 30,
         "current": 37,
         "high": 38,
         "low": 30,
-        "change": 37
+        "change": 7
       },
-      "volume24h": 64152,
+      "volume24h": 67828,
       "tradeFlow": {
-        "awayTicketPct": 54.6,
-        "homeTicketPct": 45.4,
-        "awayMoneyPct": 81.7,
-        "homeMoneyPct": 18.3,
-        "tradeCount": 1077,
-        "sampleCash": 51462
+        "awayTicketPct": 54,
+        "homeTicketPct": 46,
+        "awayMoneyPct": 81.5,
+        "homeMoneyPct": 18.5,
+        "tradeCount": 1101,
+        "sampleCash": 52040
       },
       "totalTradeFlow": {
-        "overTicketPct": 55.8,
-        "underTicketPct": 44.2,
-        "overMoneyPct": 30.4,
-        "underMoneyPct": 69.6,
-        "tradeCount": 104,
-        "sampleCash": 2383
+        "overTicketPct": 54.7,
+        "underTicketPct": 45.3,
+        "overMoneyPct": 28.1,
+        "underMoneyPct": 71.9,
+        "tradeCount": 106,
+        "sampleCash": 2584
       },
       "whales": {
-        "count": 113,
-        "totalCash": 38699,
+        "count": 115,
+        "totalCash": 39090,
         "largest": 2227,
         "topTrades": [
           {
@@ -10392,6 +10392,14 @@
             "price": 53,
             "ts": 1795966645235,
             "marketType": "total"
+          },
+          {
+            "amount": 104,
+            "side": "BUY",
+            "outcome": "Under",
+            "price": 52,
+            "ts": 1795979122230,
+            "marketType": "total"
           }
         ]
       },
@@ -10399,14 +10407,14 @@
         {
           "label": "Detroit wins by over 1.5 points",
           "prob": 61.5,
-          "volume": 25,
+          "volume": 574,
           "ticker": "KXNBASPREAD-26NOV29ORLDET-DET2",
           "line": 1.5
         },
         {
           "label": "Detroit wins by over 2.5 points",
           "prob": 58.5,
-          "volume": 179,
+          "volume": 220,
           "ticker": "KXNBASPREAD-26NOV29ORLDET-DET3",
           "line": 2.5
         },
@@ -10420,7 +10428,7 @@
         {
           "label": "Detroit wins by over 4.5 points",
           "prob": 50.5,
-          "volume": 11616,
+          "volume": 11769,
           "ticker": "KXNBASPREAD-26NOV29ORLDET-DET5",
           "line": 4.5
         }
@@ -10442,7 +10450,7 @@
         },
         {
           "label": "Over 183.5 points",
-          "prob": 89.5,
+          "prob": 91,
           "volume": 0,
           "ticker": "KXNBATOTAL-26NOV29ORLDET-184",
           "line": 183.5
@@ -10474,7 +10482,6 @@
       "priceMove24h": 5,
       "priceHistory": {
         "points": [
-          0,
           42,
           0,
           42,
@@ -10496,34 +10503,35 @@
           43,
           43,
           43,
-          43
+          43,
+          44
         ],
-        "open": 0,
-        "current": 43,
+        "open": 42,
+        "current": 44,
         "high": 44,
         "low": 42,
-        "change": 43
+        "change": 2
       },
-      "volume24h": 25081,
+      "volume24h": 26174,
       "tradeFlow": {
-        "awayTicketPct": 32.5,
-        "homeTicketPct": 67.5,
-        "awayMoneyPct": 45.1,
-        "homeMoneyPct": 54.9,
-        "tradeCount": 948,
-        "sampleCash": 15113
+        "awayTicketPct": 32.9,
+        "homeTicketPct": 67.1,
+        "awayMoneyPct": 43.7,
+        "homeMoneyPct": 56.3,
+        "tradeCount": 979,
+        "sampleCash": 15919
       },
       "totalTradeFlow": {
-        "overTicketPct": 37.7,
-        "underTicketPct": 62.3,
-        "overMoneyPct": 46.6,
-        "underMoneyPct": 53.4,
-        "tradeCount": 69,
-        "sampleCash": 2223
+        "overTicketPct": 36.6,
+        "underTicketPct": 63.4,
+        "overMoneyPct": 44.6,
+        "underMoneyPct": 55.4,
+        "tradeCount": 71,
+        "sampleCash": 2321
       },
       "whales": {
-        "count": 20,
-        "totalCash": 6114,
+        "count": 21,
+        "totalCash": 6600,
         "largest": 1925,
         "topTrades": [
           {
@@ -10539,6 +10547,13 @@
             "outcome": "Los Angeles C",
             "price": 53,
             "ts": 1795973525745
+          },
+          {
+            "amount": 486,
+            "side": "BUY",
+            "outcome": "Golden State",
+            "price": 58,
+            "ts": 1795978598303
           },
           {
             "amount": 484,
@@ -10598,13 +10613,6 @@
             "ts": 1795932168779
           },
           {
-            "amount": 175,
-            "side": "BUY",
-            "outcome": "Golden State",
-            "price": 60,
-            "ts": 1795903661590
-          },
-          {
             "amount": 162,
             "side": "BUY",
             "outcome": "Over",
@@ -10649,22 +10657,22 @@
       "spreads": [
         {
           "label": "Golden State wins by over 1.5 points",
-          "prob": 55,
-          "volume": 22,
+          "prob": 55.5,
+          "volume": 126,
           "ticker": "KXNBASPREAD-26NOV29LACGSW-GSW2",
           "line": 1.5
         },
         {
           "label": "Golden State wins by over 2.5 points",
-          "prob": 51,
-          "volume": 555,
+          "prob": 52,
+          "volume": 564,
           "ticker": "KXNBASPREAD-26NOV29LACGSW-GSW3",
           "line": 2.5
         },
         {
           "label": "Golden State wins by over 3.5 points",
           "prob": 47.5,
-          "volume": 1838,
+          "volume": 1949,
           "ticker": "KXNBASPREAD-26NOV29LACGSW-GSW4",
           "line": 3.5
         },
@@ -10726,44 +10734,45 @@
       "priceHistory": {
         "points": [
           81,
+          80,
           81,
-          81,
-          81,
+          78,
+          75,
+          74,
+          74,
+          74,
+          74,
           76,
-          75,
-          74,
-          75,
-          75,
-          74,
           77,
-          77
+          77,
+          76
         ],
         "open": 81,
-        "current": 77,
+        "current": 76,
         "high": 81,
         "low": 74,
-        "change": -4
+        "change": -5
       },
-      "volume24h": 30332,
+      "volume24h": 30995,
       "tradeFlow": {
-        "awayTicketPct": 58.3,
-        "homeTicketPct": 41.7,
-        "awayMoneyPct": 65.5,
-        "homeMoneyPct": 34.5,
-        "tradeCount": 1660,
-        "sampleCash": 27687
+        "awayTicketPct": 58.5,
+        "homeTicketPct": 41.5,
+        "awayMoneyPct": 66.1,
+        "homeMoneyPct": 33.9,
+        "tradeCount": 1693,
+        "sampleCash": 28467
       },
       "totalTradeFlow": {
-        "overTicketPct": 63.4,
-        "underTicketPct": 36.6,
-        "overMoneyPct": 57.5,
-        "underMoneyPct": 42.5,
-        "tradeCount": 41,
-        "sampleCash": 680
+        "overTicketPct": 65.1,
+        "underTicketPct": 34.9,
+        "overMoneyPct": 59.5,
+        "underMoneyPct": 40.5,
+        "tradeCount": 43,
+        "sampleCash": 714
       },
       "whales": {
-        "count": 44,
-        "totalCash": 12256,
+        "count": 46,
+        "totalCash": 12742,
         "largest": 1753,
         "topTrades": [
           {
@@ -10909,56 +10918,57 @@
   "MLB": {},
   "NFL": {
     "atl_min": {
-      "awayProb": 14.5,
-      "homeProb": 85.5,
-      "awayBid": 14,
-      "awayAsk": 15,
-      "homeBid": 85,
-      "homeAsk": 86,
-      "awayLast": 14,
-      "homeLast": 86,
-      "priceMove24h": -12,
+      "awayProb": 17.5,
+      "homeProb": 82.5,
+      "awayBid": 17,
+      "awayAsk": 18,
+      "homeBid": 82,
+      "homeAsk": 83,
+      "awayLast": 18,
+      "homeLast": 82,
+      "priceMove24h": -8,
       "priceHistory": {
         "points": [
           26,
           26,
           26,
-          26,
           25,
           26,
+          26,
           27,
           27,
           27,
           27,
           27,
-          27
+          27,
+          18
         ],
         "open": 26,
-        "current": 27,
+        "current": 18,
         "high": 27,
-        "low": 25,
-        "change": 1
+        "low": 18,
+        "change": -8
       },
-      "volume24h": 3154864,
+      "volume24h": 3853811,
       "tradeFlow": {
-        "awayTicketPct": 41.3,
-        "homeTicketPct": 58.7,
-        "awayMoneyPct": 30.7,
-        "homeMoneyPct": 69.3,
-        "tradeCount": 48680,
-        "sampleCash": 3642510
+        "awayTicketPct": 42.6,
+        "homeTicketPct": 57.4,
+        "awayMoneyPct": 31.3,
+        "homeMoneyPct": 68.7,
+        "tradeCount": 52444,
+        "sampleCash": 3820256
       },
       "totalTradeFlow": {
-        "overTicketPct": 55.8,
-        "underTicketPct": 44.2,
-        "overMoneyPct": 60.5,
-        "underMoneyPct": 39.5,
-        "tradeCount": 4665,
-        "sampleCash": 835221
+        "overTicketPct": 55,
+        "underTicketPct": 45,
+        "overMoneyPct": 60.2,
+        "underMoneyPct": 39.8,
+        "tradeCount": 5019,
+        "sampleCash": 854611
       },
       "whales": {
-        "count": 4529,
-        "totalCash": 3710934,
+        "count": 4870,
+        "totalCash": 3860990,
         "largest": 153000,
         "topTrades": [
           {
@@ -11116,29 +11126,29 @@
       "spreads": [
         {
           "label": "Minnesota wins by over 1.5 points",
-          "prob": 81.5,
-          "volume": 7214,
+          "prob": 79.5,
+          "volume": 8790,
           "ticker": "KXNFLSPREAD-26NOV29ATLMIN-MIN2",
           "line": 1.5
         },
         {
           "label": "Minnesota wins by over 2.5 points",
-          "prob": 79,
-          "volume": 70297,
+          "prob": 76.5,
+          "volume": 72561,
           "ticker": "KXNFLSPREAD-26NOV29ATLMIN-MIN3",
           "line": 2.5
         },
         {
           "label": "Minnesota wins by over 3.5 points",
-          "prob": 72.5,
-          "volume": 48656,
+          "prob": 69.5,
+          "volume": 48880,
           "ticker": "KXNFLSPREAD-26NOV29ATLMIN-MIN4",
           "line": 3.5
         },
         {
           "label": "Minnesota wins by over 4.5 points",
-          "prob": 69,
-          "volume": 25047,
+          "prob": 65.5,
+          "volume": 26731,
           "ticker": "KXNFLSPREAD-26NOV29ATLMIN-MIN5",
           "line": 4.5
         }
@@ -11154,21 +11164,21 @@
         {
           "label": "Over 24.5 points",
           "prob": 99.5,
-          "volume": 1035,
+          "volume": 1332,
           "ticker": "KXNFLTOTAL-26NOV29ATLMIN-25",
           "line": 24.5
         },
         {
           "label": "Over 27.5 points",
-          "prob": 99.5,
-          "volume": 2318,
+          "prob": 99,
+          "volume": 4338,
           "ticker": "KXNFLTOTAL-26NOV29ATLMIN-28",
           "line": 27.5
         },
         {
           "label": "Over 30.5 points",
-          "prob": 99,
-          "volume": 1857,
+          "prob": 97.5,
+          "volume": 3533,
           "ticker": "KXNFLTOTAL-26NOV29ATLMIN-31",
           "line": 30.5
         }
@@ -11181,15 +11191,15 @@
       "title": "Atlanta vs Minnesota"
     },
     "bal_hou": {
-      "awayProb": 52.5,
-      "homeProb": 47.5,
-      "awayBid": 52,
-      "awayAsk": 53,
-      "homeBid": 47,
-      "homeAsk": 48,
-      "awayLast": 52,
-      "homeLast": 48,
-      "priceMove24h": 25,
+      "awayProb": 53.5,
+      "homeProb": 46.5,
+      "awayBid": 53,
+      "awayAsk": 54,
+      "homeBid": 46,
+      "homeAsk": 47,
+      "awayLast": 53,
+      "homeLast": 47,
+      "priceMove24h": 26,
       "priceHistory": {
         "points": [
           27,
@@ -11198,39 +11208,40 @@
           27,
           27,
           27,
-          27,
           28,
           28,
           28,
           28,
-          28
+          28,
+          28,
+          54
         ],
         "open": 27,
-        "current": 28,
-        "high": 28,
+        "current": 54,
+        "high": 54,
         "low": 27,
-        "change": 1
+        "change": 27
       },
-      "volume24h": 2263686,
+      "volume24h": 3195783,
       "tradeFlow": {
-        "awayTicketPct": 57.6,
-        "homeTicketPct": 42.4,
-        "awayMoneyPct": 40.8,
-        "homeMoneyPct": 59.2,
-        "tradeCount": 36028,
-        "sampleCash": 2531350
+        "awayTicketPct": 55.3,
+        "homeTicketPct": 44.7,
+        "awayMoneyPct": 41,
+        "homeMoneyPct": 59,
+        "tradeCount": 41767,
+        "sampleCash": 3130519
       },
       "totalTradeFlow": {
-        "overTicketPct": 65.6,
-        "underTicketPct": 34.4,
-        "overMoneyPct": 89.9,
-        "underMoneyPct": 10.1,
-        "tradeCount": 4335,
-        "sampleCash": 782352
+        "overTicketPct": 62.1,
+        "underTicketPct": 37.9,
+        "overMoneyPct": 87.4,
+        "underMoneyPct": 12.6,
+        "tradeCount": 5002,
+        "sampleCash": 812986
       },
       "whales": {
-        "count": 3343,
-        "totalCash": 2764930,
+        "count": 4106,
+        "totalCash": 3309896,
         "largest": 156000,
         "topTrades": [
           {
@@ -11314,18 +11325,18 @@
             "ts": 1795973713817
           },
           {
-            "amount": 19749,
+            "amount": 23500,
             "side": "BUY",
             "outcome": "Houston",
-            "price": 73,
-            "ts": 1795973774669
+            "price": 47,
+            "ts": 1795978943817
           },
           {
-            "amount": 18929,
+            "amount": 23500,
             "side": "BUY",
             "outcome": "Houston",
-            "price": 73,
-            "ts": 1795973774669
+            "price": 47,
+            "ts": 1795978943817
           },
           {
             "amount": 13283,
@@ -11388,29 +11399,29 @@
       "spreads": [
         {
           "label": "Baltimore wins by over 1.5 points",
-          "prob": 49.5,
-          "volume": 2644,
+          "prob": 50.5,
+          "volume": 6448,
           "ticker": "KXNFLSPREAD-26NOV29BALHOU-BAL2",
           "line": 1.5
         },
         {
           "label": "Baltimore wins by over 2.5 points",
-          "prob": 45.5,
-          "volume": 5764,
+          "prob": 47.5,
+          "volume": 11047,
           "ticker": "KXNFLSPREAD-26NOV29BALHOU-BAL3",
           "line": 2.5
         },
         {
           "label": "Houston wins by over 1.5 points",
-          "prob": 44.5,
-          "volume": 2712,
+          "prob": 42.5,
+          "volume": 40486,
           "ticker": "KXNFLSPREAD-26NOV29BALHOU-HOU2",
           "line": 1.5
         },
         {
           "label": "Houston wins by over 2.5 points",
-          "prob": 41.5,
-          "volume": 66404,
+          "prob": 40.5,
+          "volume": 83373,
           "ticker": "KXNFLSPREAD-26NOV29BALHOU-HOU3",
           "line": 2.5
         }
@@ -11418,22 +11429,22 @@
       "totals": [
         {
           "label": "Over 24.5 points",
-          "prob": 98.5,
-          "volume": 7490,
+          "prob": 99,
+          "volume": 7507,
           "ticker": "KXNFLTOTAL-26NOV29BALHOU-25",
           "line": 24.5
         },
         {
           "label": "Over 27.5 points",
-          "prob": 97.5,
-          "volume": 372,
+          "prob": 98.5,
+          "volume": 380,
           "ticker": "KXNFLTOTAL-26NOV29BALHOU-28",
           "line": 27.5
         },
         {
           "label": "Over 30.5 points",
-          "prob": 95.5,
-          "volume": 287,
+          "prob": 94.5,
+          "volume": 782,
           "ticker": "KXNFLTOTAL-26NOV29BALHOU-31",
           "line": 30.5
         },
@@ -11471,7 +11482,7 @@
           31,
           31,
           31,
-          30,
+          31,
           31,
           31,
           31,
@@ -11483,26 +11494,26 @@
         "low": 30,
         "change": -2
       },
-      "volume24h": 430288,
+      "volume24h": 442732,
       "tradeFlow": {
         "awayTicketPct": 68.1,
         "homeTicketPct": 31.9,
         "awayMoneyPct": 63.2,
         "homeMoneyPct": 36.8,
-        "tradeCount": 15006,
-        "sampleCash": 343239
+        "tradeCount": 15327,
+        "sampleCash": 349591
       },
       "totalTradeFlow": {
         "overTicketPct": 34.1,
         "underTicketPct": 65.9,
-        "overMoneyPct": 16.9,
-        "underMoneyPct": 83.1,
-        "tradeCount": 1379,
-        "sampleCash": 759240
+        "overMoneyPct": 16.7,
+        "underMoneyPct": 83.3,
+        "tradeCount": 1391,
+        "sampleCash": 772194
       },
       "whales": {
-        "count": 616,
-        "totalCash": 887146,
+        "count": 628,
+        "totalCash": 902238,
         "largest": 135000,
         "topTrades": [
           {
@@ -11675,14 +11686,14 @@
         {
           "label": "Cleveland wins by over 3.5 points",
           "prob": 57.5,
-          "volume": 6139,
+          "volume": 6176,
           "ticker": "KXNFLSPREAD-26NOV29LVCLE-CLE4",
           "line": 3.5
         },
         {
           "label": "Cleveland wins by over 4.5 points",
           "prob": 54.5,
-          "volume": 9754,
+          "volume": 9713,
           "ticker": "KXNFLSPREAD-26NOV29LVCLE-CLE5",
           "line": 4.5
         }
@@ -11725,15 +11736,15 @@
       "title": "Las Vegas vs Cleveland"
     },
     "no_cin": {
-      "awayProb": 14.5,
-      "homeProb": 85.5,
-      "awayBid": 14,
-      "awayAsk": 15,
-      "homeBid": 85,
-      "homeAsk": 86,
-      "awayLast": 15,
-      "homeLast": 86,
-      "priceMove24h": -2,
+      "awayProb": 17.5,
+      "homeProb": 82.5,
+      "awayBid": 17,
+      "awayAsk": 18,
+      "homeBid": 82,
+      "homeAsk": 83,
+      "awayLast": 18,
+      "homeLast": 83,
+      "priceMove24h": 2,
       "priceHistory": {
         "points": [
           17,
@@ -11741,41 +11752,41 @@
           17,
           17,
           17,
-          17,
           18,
           18,
           18,
           18,
           18,
-          19,
-          20
+          18,
+          20,
+          15
         ],
         "open": 17,
-        "current": 20,
+        "current": 15,
         "high": 20,
-        "low": 17,
-        "change": 3
+        "low": 15,
+        "change": -2
       },
-      "volume24h": 1820450,
+      "volume24h": 2800275,
       "tradeFlow": {
-        "awayTicketPct": 48.2,
-        "homeTicketPct": 51.8,
-        "awayMoneyPct": 27.7,
-        "homeMoneyPct": 72.3,
-        "tradeCount": 29126,
-        "sampleCash": 2506053
+        "awayTicketPct": 49.1,
+        "homeTicketPct": 50.9,
+        "awayMoneyPct": 26.7,
+        "homeMoneyPct": 73.3,
+        "tradeCount": 31678,
+        "sampleCash": 2803910
       },
       "totalTradeFlow": {
-        "overTicketPct": 34.2,
-        "underTicketPct": 65.8,
-        "overMoneyPct": 30.6,
-        "underMoneyPct": 69.4,
-        "tradeCount": 6364,
-        "sampleCash": 696604
+        "overTicketPct": 33.7,
+        "underTicketPct": 66.3,
+        "overMoneyPct": 29.4,
+        "underMoneyPct": 70.6,
+        "tradeCount": 7109,
+        "sampleCash": 756817
       },
       "whales": {
-        "count": 3132,
-        "totalCash": 2730611,
+        "count": 3499,
+        "totalCash": 3052153,
         "largest": 153000,
         "topTrades": [
           {
@@ -11933,61 +11944,61 @@
       "spreads": [
         {
           "label": "Cincinnati wins by over 1.5 points",
-          "prob": 83.5,
-          "volume": 2095,
+          "prob": 79.5,
+          "volume": 2329,
           "ticker": "KXNFLSPREAD-26NOV29NOCIN-CIN2",
           "line": 1.5
         },
         {
           "label": "Cincinnati wins by over 2.5 points",
-          "prob": 79.5,
-          "volume": 27365,
+          "prob": 74.5,
+          "volume": 30165,
           "ticker": "KXNFLSPREAD-26NOV29NOCIN-CIN3",
           "line": 2.5
         },
         {
           "label": "Cincinnati wins by over 3.5 points",
-          "prob": 73.5,
-          "volume": 6607,
+          "prob": 66.5,
+          "volume": 11198,
           "ticker": "KXNFLSPREAD-26NOV29NOCIN-CIN4",
           "line": 3.5
         },
         {
           "label": "Cincinnati wins by over 4.5 points",
-          "prob": 71.5,
-          "volume": 7641,
+          "prob": 65.5,
+          "volume": 16938,
           "ticker": "KXNFLSPREAD-26NOV29NOCIN-CIN5",
           "line": 4.5
         }
       ],
       "totals": [
         {
+          "label": "Over 24.5 points",
+          "prob": 85.5,
+          "volume": 0,
+          "ticker": "KXNFLTOTAL-26NOV29NOCIN-25",
+          "line": 24.5
+        },
+        {
+          "label": "Over 27.5 points",
+          "prob": 76.5,
+          "volume": 0,
+          "ticker": "KXNFLTOTAL-26NOV29NOCIN-28",
+          "line": 27.5
+        },
+        {
           "label": "Over 30.5 points",
-          "prob": 82.5,
-          "volume": 3362,
+          "prob": 65.5,
+          "volume": 4714,
           "ticker": "KXNFLTOTAL-26NOV29NOCIN-31",
           "line": 30.5
         },
         {
           "label": "Over 33.5 points",
-          "prob": 73.5,
-          "volume": 2315,
+          "prob": 52.5,
+          "volume": 2693,
           "ticker": "KXNFLTOTAL-26NOV29NOCIN-34",
           "line": 33.5
-        },
-        {
-          "label": "Over 36.5 points",
-          "prob": 64.5,
-          "volume": 6322,
-          "ticker": "KXNFLTOTAL-26NOV29NOCIN-37",
-          "line": 36.5
-        },
-        {
-          "label": "Over 39.5 points",
-          "prob": 54.5,
-          "volume": 7751,
-          "ticker": "KXNFLTOTAL-26NOV29NOCIN-40",
-          "line": 39.5
         }
       ],
       "awayTicker": "KXNFLGAME-26NOV29NOCIN-NO",
@@ -11998,56 +12009,57 @@
       "title": "New Orleans vs Cincinnati"
     },
     "ten_jax": {
-      "awayProb": 10.5,
-      "homeProb": 89.5,
-      "awayBid": 10,
-      "awayAsk": 11,
-      "homeBid": 89,
-      "homeAsk": 90,
-      "awayLast": 11,
-      "homeLast": 90,
-      "priceMove24h": -1,
+      "awayProb": 3.5,
+      "homeProb": 96.5,
+      "awayBid": 3,
+      "awayAsk": 4,
+      "homeBid": 96,
+      "homeAsk": 97,
+      "awayLast": 3,
+      "homeLast": 97,
+      "priceMove24h": -9,
       "priceHistory": {
         "points": [
           12,
-          12,
-          12,
+          11,
           12,
           12,
           12,
           12,
           13,
+          12,
           13,
           13,
           13,
-          13
+          13,
+          3
         ],
         "open": 12,
-        "current": 13,
+        "current": 3,
         "high": 13,
-        "low": 11,
-        "change": 1
+        "low": 3,
+        "change": -9
       },
-      "volume24h": 2726669,
+      "volume24h": 3817569,
       "tradeFlow": {
-        "awayTicketPct": 57.3,
-        "homeTicketPct": 42.7,
-        "awayMoneyPct": 36,
-        "homeMoneyPct": 64,
-        "tradeCount": 48437,
-        "sampleCash": 2894880
+        "awayTicketPct": 57.5,
+        "homeTicketPct": 42.5,
+        "awayMoneyPct": 29,
+        "homeMoneyPct": 71,
+        "tradeCount": 52962,
+        "sampleCash": 3803714
       },
       "totalTradeFlow": {
-        "overTicketPct": 64.8,
-        "underTicketPct": 35.2,
-        "overMoneyPct": 88.4,
-        "underMoneyPct": 11.6,
-        "tradeCount": 3446,
-        "sampleCash": 790433
+        "overTicketPct": 64.6,
+        "underTicketPct": 35.4,
+        "overMoneyPct": 87.8,
+        "underMoneyPct": 12.2,
+        "tradeCount": 3991,
+        "sampleCash": 801984
       },
       "whales": {
-        "count": 3266,
-        "totalCash": 3057673,
+        "count": 3792,
+        "totalCash": 3928694,
         "largest": 168000,
         "topTrades": [
           {
@@ -12072,6 +12084,13 @@
             "price": 50,
             "ts": 1795975122722,
             "marketType": "total"
+          },
+          {
+            "amount": 46104,
+            "side": "BUY",
+            "outcome": "Jacksonville",
+            "price": 97,
+            "ts": 1795979167345
           },
           {
             "amount": 41025,
@@ -12104,6 +12123,20 @@
             "ts": 1795924604899
           },
           {
+            "amount": 27211,
+            "side": "BUY",
+            "outcome": "Jacksonville",
+            "price": 98,
+            "ts": 1795978657767
+          },
+          {
+            "amount": 23583,
+            "side": "BUY",
+            "outcome": "Jacksonville",
+            "price": 97,
+            "ts": 1795979197434
+          },
+          {
             "amount": 23058,
             "side": "BUY",
             "outcome": "Tennessee",
@@ -12125,32 +12158,11 @@
             "ts": 1795970831639
           },
           {
-            "amount": 17979,
-            "side": "BUY",
-            "outcome": "Tennessee",
-            "price": 56,
-            "ts": 1795971421717
-          },
-          {
-            "amount": 16882,
-            "side": "BUY",
-            "outcome": "Tennessee",
-            "price": 56,
-            "ts": 1795970831639
-          },
-          {
-            "amount": 15668,
+            "amount": 19600,
             "side": "BUY",
             "outcome": "Jacksonville",
-            "price": 88,
-            "ts": 1795974991240
-          },
-          {
-            "amount": 15654,
-            "side": "BUY",
-            "outcome": "Jacksonville",
-            "price": 81,
-            "ts": 1795976498006
+            "price": 98,
+            "ts": 1795978657767
           },
           {
             "amount": 13407,
@@ -12204,30 +12216,30 @@
       },
       "spreads": [
         {
-          "label": "Jacksonville wins by over 1.5 points",
-          "prob": 88.5,
-          "volume": 1122,
-          "ticker": "KXNFLSPREAD-26NOV29TENJAC-JAC2",
-          "line": 1.5
-        },
-        {
           "label": "Jacksonville wins by over 2.5 points",
-          "prob": 86.5,
-          "volume": 6131,
+          "prob": 95.5,
+          "volume": 7531,
           "ticker": "KXNFLSPREAD-26NOV29TENJAC-JAC3",
           "line": 2.5
         },
         {
+          "label": "Jacksonville wins by over 1.5 points",
+          "prob": 95,
+          "volume": 1758,
+          "ticker": "KXNFLSPREAD-26NOV29TENJAC-JAC2",
+          "line": 1.5
+        },
+        {
           "label": "Jacksonville wins by over 3.5 points",
-          "prob": 81.5,
-          "volume": 7714,
+          "prob": 93,
+          "volume": 8197,
           "ticker": "KXNFLSPREAD-26NOV29TENJAC-JAC4",
           "line": 3.5
         },
         {
           "label": "Jacksonville wins by over 4.5 points",
-          "prob": 79.5,
-          "volume": 1996,
+          "prob": 92.5,
+          "volume": 2252,
           "ticker": "KXNFLSPREAD-26NOV29TENJAC-JAC5",
           "line": 4.5
         }
@@ -12235,29 +12247,29 @@
       "totals": [
         {
           "label": "Over 26.5 points",
-          "prob": 99,
+          "prob": 99.5,
           "volume": 3776,
           "ticker": "KXNFLTOTAL-26NOV29TENJAC-27",
           "line": 26.5
         },
         {
           "label": "Over 29.5 points",
-          "prob": 98.5,
-          "volume": 1234,
+          "prob": 99.5,
+          "volume": 1482,
           "ticker": "KXNFLTOTAL-26NOV29TENJAC-30",
           "line": 29.5
         },
         {
           "label": "Over 32.5 points",
-          "prob": 97.5,
-          "volume": 4941,
+          "prob": 99.5,
+          "volume": 5552,
           "ticker": "KXNFLTOTAL-26NOV29TENJAC-33",
           "line": 32.5
         },
         {
           "label": "Over 35.5 points",
-          "prob": 96.5,
-          "volume": 760,
+          "prob": 97.5,
+          "volume": 1206,
           "ticker": "KXNFLTOTAL-26NOV29TENJAC-36",
           "line": 35.5
         }
@@ -12277,19 +12289,19 @@
       "homeBid": 47,
       "homeAsk": 48,
       "awayLast": 53,
-      "homeLast": 47,
-      "priceMove24h": 1,
+      "homeLast": 48,
+      "priceMove24h": 0,
       "priceHistory": {
         "points": [
           53,
+          53,
+          53,
+          53,
           52,
           53,
           53,
+          53,
           52,
-          53,
-          53,
-          53,
-          53,
           53,
           53,
           53
@@ -12300,26 +12312,26 @@
         "low": 52,
         "change": 0
       },
-      "volume24h": 3042670,
+      "volume24h": 3135605,
       "tradeFlow": {
-        "awayTicketPct": 30.2,
-        "homeTicketPct": 69.8,
-        "awayMoneyPct": 64.8,
-        "homeMoneyPct": 35.2,
-        "tradeCount": 69462,
-        "sampleCash": 4374996
+        "awayTicketPct": 30.1,
+        "homeTicketPct": 69.9,
+        "awayMoneyPct": 64.6,
+        "homeMoneyPct": 35.4,
+        "tradeCount": 70668,
+        "sampleCash": 4455867
       },
       "totalTradeFlow": {
-        "overTicketPct": 49.1,
-        "underTicketPct": 50.9,
-        "overMoneyPct": 19,
-        "underMoneyPct": 81,
-        "tradeCount": 1940,
-        "sampleCash": 321613
+        "overTicketPct": 49.2,
+        "underTicketPct": 50.8,
+        "overMoneyPct": 19.1,
+        "underMoneyPct": 80.9,
+        "tradeCount": 1978,
+        "sampleCash": 322913
       },
       "whales": {
-        "count": 3216,
-        "totalCash": 3606709,
+        "count": 3281,
+        "totalCash": 3667211,
         "largest": 153000,
         "topTrades": [
           {
@@ -12478,28 +12490,28 @@
         {
           "label": "Seattle wins by over 1.5 points",
           "prob": 48.5,
-          "volume": 248579,
+          "volume": 252279,
           "ticker": "KXNFLSPREAD-26NOV29SEASF-SEA2",
           "line": 1.5
         },
         {
           "label": "Seattle wins by over 2.5 points",
           "prob": 46.5,
-          "volume": 20738,
+          "volume": 22155,
           "ticker": "KXNFLSPREAD-26NOV29SEASF-SEA3",
           "line": 2.5
         },
         {
           "label": "San Francisco wins by over 1.5 points",
           "prob": 45.5,
-          "volume": 21264,
+          "volume": 21924,
           "ticker": "KXNFLSPREAD-26NOV29SEASF-SF2",
           "line": 1.5
         },
         {
           "label": "San Francisco wins by over 2.5 points",
           "prob": 42.5,
-          "volume": 33324,
+          "volume": 34508,
           "ticker": "KXNFLSPREAD-26NOV29SEASF-SF3",
           "line": 2.5
         }
@@ -12508,7 +12520,7 @@
         {
           "label": "Over 25.5 points",
           "prob": 92.5,
-          "volume": 314,
+          "volume": 575,
           "ticker": "KXNFLTOTAL-26NOV29SEASF-26",
           "line": 25.5
         },
@@ -12522,14 +12534,14 @@
         {
           "label": "Over 31.5 points",
           "prob": 79.5,
-          "volume": 2107,
+          "volume": 2229,
           "ticker": "KXNFLTOTAL-26NOV29SEASF-32",
           "line": 31.5
         },
         {
           "label": "Over 34.5 points",
           "prob": 71.5,
-          "volume": 5261,
+          "volume": 5398,
           "ticker": "KXNFLTOTAL-26NOV29SEASF-35",
           "line": 34.5
         }
@@ -12556,7 +12568,6 @@
           75,
           75,
           75,
-          75,
           74,
           74,
           74,
@@ -12564,34 +12575,36 @@
           74,
           74,
           74,
-          74
+          74,
+          74,
+          73
         ],
         "open": 75,
-        "current": 74,
+        "current": 73,
         "high": 75,
-        "low": 74,
-        "change": -1
+        "low": 73,
+        "change": -2
       },
-      "volume24h": 344357,
+      "volume24h": 358020,
       "tradeFlow": {
-        "awayTicketPct": 54.1,
-        "homeTicketPct": 45.9,
-        "awayMoneyPct": 58.1,
-        "homeMoneyPct": 41.9,
-        "tradeCount": 9414,
-        "sampleCash": 352599
+        "awayTicketPct": 54.3,
+        "homeTicketPct": 45.7,
+        "awayMoneyPct": 58.4,
+        "homeMoneyPct": 41.6,
+        "tradeCount": 9618,
+        "sampleCash": 358310
       },
       "totalTradeFlow": {
-        "overTicketPct": 62.5,
-        "underTicketPct": 37.5,
-        "overMoneyPct": 47.6,
-        "underMoneyPct": 52.4,
-        "tradeCount": 611,
-        "sampleCash": 331428
+        "overTicketPct": 62.7,
+        "underTicketPct": 37.3,
+        "overMoneyPct": 47.7,
+        "underMoneyPct": 52.3,
+        "tradeCount": 619,
+        "sampleCash": 331667
       },
       "whales": {
-        "count": 464,
-        "totalCash": 563483,
+        "count": 474,
+        "totalCash": 566822,
         "largest": 159000,
         "topTrades": [
           {
@@ -12750,21 +12763,21 @@
         {
           "label": "Washington wins by over 1.5 points",
           "prob": 71,
-          "volume": 103,
+          "volume": 105,
           "ticker": "KXNFLSPREAD-26NOV29WASARI-WAS2",
           "line": 1.5
         },
         {
           "label": "Washington wins by over 2.5 points",
           "prob": 68,
-          "volume": 2260,
+          "volume": 2345,
           "ticker": "KXNFLSPREAD-26NOV29WASARI-WAS3",
           "line": 2.5
         },
         {
           "label": "Washington wins by over 3.5 points",
           "prob": 57.5,
-          "volume": 8165,
+          "volume": 8500,
           "ticker": "KXNFLSPREAD-26NOV29WASARI-WAS4",
           "line": 3.5
         },
@@ -12820,9 +12833,9 @@
       "awayAsk": 40,
       "homeBid": 60,
       "homeAsk": 61,
-      "awayLast": 40,
+      "awayLast": 39,
       "homeLast": 61,
-      "priceMove24h": 0,
+      "priceMove24h": -1,
       "priceHistory": {
         "points": [
           40,
@@ -12844,22 +12857,22 @@
         "low": 40,
         "change": 0
       },
-      "volume24h": 132600,
+      "volume24h": 134934,
       "tradeFlow": {
-        "awayTicketPct": 74.4,
-        "homeTicketPct": 25.6,
+        "awayTicketPct": 74.5,
+        "homeTicketPct": 25.5,
         "awayMoneyPct": 59.2,
         "homeMoneyPct": 40.8,
-        "tradeCount": 5808,
-        "sampleCash": 114130
+        "tradeCount": 5858,
+        "sampleCash": 114486
       },
       "totalTradeFlow": {
-        "overTicketPct": 22,
-        "underTicketPct": 78,
-        "overMoneyPct": 77.1,
-        "underMoneyPct": 22.9,
-        "tradeCount": 428,
-        "sampleCash": 2762
+        "overTicketPct": 21.9,
+        "underTicketPct": 78.1,
+        "overMoneyPct": 75.6,
+        "underMoneyPct": 24.4,
+        "tradeCount": 430,
+        "sampleCash": 2815
       },
       "whales": {
         "count": 102,
@@ -12981,14 +12994,14 @@
         {
           "label": "Tampa Bay wins by over 2.5 points",
           "prob": 54.5,
-          "volume": 31921,
+          "volume": 31956,
           "ticker": "KXNFLSPREAD-26NOV30CARTB-TB3",
           "line": 2.5
         },
         {
           "label": "Tampa Bay wins by over 3.5 points",
           "prob": 45.5,
-          "volume": 4248,
+          "volume": 4250,
           "ticker": "KXNFLSPREAD-26NOV30CARTB-TB4",
           "line": 3.5
         },
@@ -13003,14 +13016,14 @@
       "totals": [
         {
           "label": "Over 22.5 points",
-          "prob": 96.5,
+          "prob": 97,
           "volume": 0,
           "ticker": "KXNFLTOTAL-26NOV30CARTB-23",
           "line": 22.5
         },
         {
           "label": "Over 25.5 points",
-          "prob": 94.5,
+          "prob": 95,
           "volume": 0,
           "ticker": "KXNFLTOTAL-26NOV30CARTB-26",
           "line": 25.5
@@ -13069,15 +13082,16 @@
           43,
           40,
           38,
-          41
+          41,
+          0
         ],
         "open": 41,
-        "current": 41,
+        "current": 0,
         "high": 49,
         "low": 38,
-        "change": 0
+        "change": -41
       },
-      "volume24h": 13105,
+      "volume24h": 13326,
       "tradeFlow": {
         "awayTicketPct": 45.6,
         "homeTicketPct": 54.4,
@@ -13174,22 +13188,22 @@
       "spreads": [
         {
           "label": "Georgia Southern wins by over 1.5 points",
-          "prob": 58.5,
+          "prob": 59,
           "volume": 94,
           "ticker": "KXNCAAFSPREAD-26DEC04LTGASO-GASO2",
           "line": 1.5
         },
         {
           "label": "Georgia Southern wins by over 2.5 points",
-          "prob": 55.5,
+          "prob": 56.5,
           "volume": 1,
           "ticker": "KXNCAAFSPREAD-26DEC04LTGASO-GASO3",
           "line": 2.5
         },
         {
           "label": "Georgia Southern wins by over 3.5 points",
-          "prob": 48.5,
-          "volume": 2127,
+          "prob": 48,
+          "volume": 2348,
           "ticker": "KXNCAAFSPREAD-26DEC04LTGASO-GASO4",
           "line": 3.5
         },
@@ -13218,14 +13232,14 @@
         },
         {
           "label": "Over 33.5 points",
-          "prob": 83,
+          "prob": 85,
           "volume": 0,
           "ticker": "KXNCAAFTOTAL-26DEC04LTGASO-34",
           "line": 33.5
         },
         {
           "label": "Over 39.5 points",
-          "prob": 80,
+          "prob": 81,
           "volume": 0,
           "ticker": "KXNCAAFTOTAL-26DEC04LTGASO-40",
           "line": 39.5
@@ -13252,31 +13266,32 @@
         "points": [
           44,
           44,
-          44,
-          43,
           43,
           43,
           43,
           42,
+          41,
+          39,
           42,
-          42,
-          44,
-          43
+          41,
+          43,
+          43,
+          44
         ],
         "open": 44,
-        "current": 43,
+        "current": 44,
         "high": 44,
         "low": 39,
-        "change": -1
+        "change": 0
       },
-      "volume24h": 64295,
+      "volume24h": 64224,
       "tradeFlow": {
         "awayTicketPct": 47.3,
         "homeTicketPct": 52.7,
-        "awayMoneyPct": 22.8,
-        "homeMoneyPct": 77.2,
-        "tradeCount": 2947,
-        "sampleCash": 96855
+        "awayMoneyPct": 22.7,
+        "homeMoneyPct": 77.3,
+        "tradeCount": 2956,
+        "sampleCash": 97050
       },
       "totalTradeFlow": null,
       "whales": {
@@ -13378,27 +13393,16 @@
       "priceHistory": {
         "points": [
           0,
-          0,
           72,
-          0,
           73,
           73,
-          73,
-          0,
-          72,
-          72,
           72,
           72,
           73,
-          0,
           73,
           0,
           0,
           73,
-          0,
-          73,
-          73,
-          0,
           73
         ],
         "open": 0,
@@ -13409,12 +13413,12 @@
       },
       "volume24h": 1473,
       "tradeFlow": {
-        "awayTicketPct": 42.6,
-        "homeTicketPct": 57.4,
-        "awayMoneyPct": 58.5,
-        "homeMoneyPct": 41.5,
-        "tradeCount": 162,
-        "sampleCash": 1203
+        "awayTicketPct": 42.3,
+        "homeTicketPct": 57.7,
+        "awayMoneyPct": 58.4,
+        "homeMoneyPct": 41.6,
+        "tradeCount": 163,
+        "sampleCash": 1204
       },
       "totalTradeFlow": {
         "overTicketPct": 0,
@@ -13448,7 +13452,7 @@
       "spreads": [
         {
           "label": "Toledo wins by over 1.5 points",
-          "prob": 67,
+          "prob": 67.5,
           "volume": 0,
           "ticker": "KXNCAAFSPREAD-26DEC05TOLBUFF-TOL2",
           "line": 1.5
@@ -13461,18 +13465,18 @@
           "line": 2.5
         },
         {
-          "label": "Toledo wins by over 4.5 points",
-          "prob": 61.5,
-          "volume": 0,
-          "ticker": "KXNCAAFSPREAD-26DEC05TOLBUFF-TOL5",
-          "line": 4.5
-        },
-        {
           "label": "Toledo wins by over 3.5 points",
           "prob": 61,
           "volume": 0,
           "ticker": "KXNCAAFSPREAD-26DEC05TOLBUFF-TOL4",
           "line": 3.5
+        },
+        {
+          "label": "Toledo wins by over 4.5 points",
+          "prob": 59.5,
+          "volume": 0,
+          "ticker": "KXNCAAFSPREAD-26DEC05TOLBUFF-TOL5",
+          "line": 4.5
         }
       ],
       "totals": [
@@ -13485,7 +13489,7 @@
         },
         {
           "label": "Over 32.5 points",
-          "prob": 83,
+          "prob": 83.5,
           "volume": 0,
           "ticker": "KXNCAAFTOTAL-26DEC05TOLBUFF-33",
           "line": 32.5
@@ -13525,16 +13529,16 @@
       "priceHistory": {
         "points": [
           43,
-          43,
           42,
           44,
           44,
+          44,
+          43,
+          42,
           43,
           43,
-          43,
-          43,
-          43,
-          43,
+          42,
+          42,
           42
         ],
         "open": 43,
@@ -13543,14 +13547,14 @@
         "low": 42,
         "change": -1
       },
-      "volume24h": 45317,
+      "volume24h": 45802,
       "tradeFlow": {
         "awayTicketPct": 49.8,
         "homeTicketPct": 50.2,
-        "awayMoneyPct": 38.1,
-        "homeMoneyPct": 61.9,
-        "tradeCount": 1848,
-        "sampleCash": 35579
+        "awayMoneyPct": 37.6,
+        "homeMoneyPct": 62.4,
+        "tradeCount": 1875,
+        "sampleCash": 36142
       },
       "totalTradeFlow": {
         "overTicketPct": 58.5,
@@ -13561,8 +13565,8 @@
         "sampleCash": 1294
       },
       "whales": {
-        "count": 51,
-        "totalCash": 15672,
+        "count": 53,
+        "totalCash": 15927,
         "largest": 1473,
         "topTrades": [
           {
@@ -13648,8 +13652,8 @@
       "spreads": [
         {
           "label": "Miami (FL) wins by over 1.5 points",
-          "prob": 57.5,
-          "volume": 624,
+          "prob": 58,
+          "volume": 605,
           "ticker": "KXNCAAFSPREAD-26DEC05WAKEMIA-MIA2",
           "line": 1.5
         },
@@ -13669,7 +13673,7 @@
         },
         {
           "label": "Miami (FL) wins by over 4.5 points",
-          "prob": 45,
+          "prob": 45.5,
           "volume": 3855,
           "ticker": "KXNCAAFSPREAD-26DEC05WAKEMIA-MIA5",
           "line": 4.5
@@ -13684,18 +13688,18 @@
           "line": 37.5
         },
         {
+          "label": "Over 40.5 points",
+          "prob": 84,
+          "volume": 0,
+          "ticker": "KXNCAAFTOTAL-26DEC05WAKEMIA-41",
+          "line": 40.5
+        },
+        {
           "label": "Over 43.5 points",
           "prob": 80,
           "volume": 0,
           "ticker": "KXNCAAFTOTAL-26DEC05WAKEMIA-44",
           "line": 43.5
-        },
-        {
-          "label": "Over 40.5 points",
-          "prob": 79.5,
-          "volume": 0,
-          "ticker": "KXNCAAFTOTAL-26DEC05WAKEMIA-41",
-          "line": 40.5
         },
         {
           "label": "Over 46.5 points",
@@ -13721,21 +13725,20 @@
       "homeAsk": 76,
       "awayLast": 26,
       "homeLast": 76,
-      "priceMove24h": -3,
+      "priceMove24h": -4,
       "priceHistory": {
         "points": [
           30,
-          30,
-          30,
+          31,
+          29,
           29,
           27,
-          24,
+          27,
           26,
           24,
           24,
-          23,
           26,
-          25,
+          26,
           26
         ],
         "open": 30,
@@ -13744,26 +13747,26 @@
         "low": 23,
         "change": -4
       },
-      "volume24h": 176549,
+      "volume24h": 178012,
       "tradeFlow": {
-        "awayTicketPct": 53.5,
-        "homeTicketPct": 46.5,
-        "awayMoneyPct": 31.5,
-        "homeMoneyPct": 68.5,
-        "tradeCount": 3783,
-        "sampleCash": 141792
+        "awayTicketPct": 53.7,
+        "homeTicketPct": 46.3,
+        "awayMoneyPct": 32.1,
+        "homeMoneyPct": 67.9,
+        "tradeCount": 3818,
+        "sampleCash": 143203
       },
       "totalTradeFlow": {
-        "overTicketPct": 48.8,
-        "underTicketPct": 51.2,
-        "overMoneyPct": 45.4,
-        "underMoneyPct": 54.6,
-        "tradeCount": 82,
-        "sampleCash": 1292
+        "overTicketPct": 46,
+        "underTicketPct": 54,
+        "overMoneyPct": 43.8,
+        "underMoneyPct": 56.2,
+        "tradeCount": 87,
+        "sampleCash": 1340
       },
       "whales": {
-        "count": 215,
-        "totalCash": 92039,
+        "count": 218,
+        "totalCash": 92931,
         "largest": 4146,
         "topTrades": [
           {
@@ -13863,14 +13866,14 @@
         },
         {
           "label": "Georgia wins by over 3.5 points",
-          "prob": 66,
+          "prob": 65,
           "volume": 0,
           "ticker": "KXNCAAFSPREAD-26DEC05TEXUGA-UGA4",
           "line": 3.5
         },
         {
           "label": "Georgia wins by over 5.5 points",
-          "prob": 62,
+          "prob": 61.5,
           "volume": 59,
           "ticker": "KXNCAAFSPREAD-26DEC05TEXUGA-UGA6",
           "line": 5.5
@@ -13893,17 +13896,17 @@
         },
         {
           "label": "Over 30.5 points",
-          "prob": 79.5,
+          "prob": 78.5,
           "volume": 5,
           "ticker": "KXNCAAFTOTAL-26DEC05TEXUGA-31",
           "line": 30.5
         },
         {
-          "label": "Over 33.5 points",
-          "prob": 76,
+          "label": "Over 36.5 points",
+          "prob": 71.5,
           "volume": 0,
-          "ticker": "KXNCAAFTOTAL-26DEC05TEXUGA-34",
-          "line": 33.5
+          "ticker": "KXNCAAFTOTAL-26DEC05TEXUGA-37",
+          "line": 36.5
         }
       ],
       "awayTicker": "KXNCAAFGAME-26DEC05TEXUGA-TEX",
@@ -13934,30 +13937,31 @@
           17,
           17,
           17,
-          15
+          15,
+          17
         ],
         "open": 18,
-        "current": 15,
+        "current": 17,
         "high": 19,
         "low": 15,
-        "change": -3
+        "change": -1
       },
-      "volume24h": 9698,
+      "volume24h": 10677,
       "tradeFlow": {
-        "awayTicketPct": 53.5,
-        "homeTicketPct": 46.5,
-        "awayMoneyPct": 25,
-        "homeMoneyPct": 75,
-        "tradeCount": 316,
-        "sampleCash": 6532
+        "awayTicketPct": 52.9,
+        "homeTicketPct": 47.1,
+        "awayMoneyPct": 25.3,
+        "homeMoneyPct": 74.7,
+        "tradeCount": 329,
+        "sampleCash": 6628
       },
       "totalTradeFlow": {
-        "overTicketPct": 40,
-        "underTicketPct": 60,
-        "overMoneyPct": 7.6,
-        "underMoneyPct": 92.4,
-        "tradeCount": 25,
-        "sampleCash": 1069
+        "overTicketPct": 44.4,
+        "underTicketPct": 55.6,
+        "overMoneyPct": 7.7,
+        "underMoneyPct": 92.3,
+        "tradeCount": 27,
+        "sampleCash": 1070
       },
       "whales": {
         "count": 10,
@@ -14078,21 +14082,21 @@
         },
         {
           "label": "Over 22.5 points",
-          "prob": 78,
+          "prob": 85.5,
           "volume": 0,
           "ticker": "KXNCAAFTOTAL-26DEC05INDUCLA-23",
           "line": 22.5
         },
         {
           "label": "Over 25.5 points",
-          "prob": 77.5,
+          "prob": 83,
           "volume": 0,
           "ticker": "KXNCAAFTOTAL-26DEC05INDUCLA-26",
           "line": 25.5
         },
         {
           "label": "Over 28.5 points",
-          "prob": 77,
+          "prob": 76.5,
           "volume": 0,
           "ticker": "KXNCAAFTOTAL-26DEC05INDUCLA-29",
           "line": 28.5
@@ -14130,6 +14134,7 @@
           27,
           27,
           29,
+          28,
           28
         ],
         "open": 0,
@@ -14138,13 +14143,13 @@
         "low": 27,
         "change": 28
       },
-      "volume24h": 619,
+      "volume24h": 626,
       "tradeFlow": {
-        "awayTicketPct": 56.1,
-        "homeTicketPct": 43.9,
-        "awayMoneyPct": 39.9,
-        "homeMoneyPct": 60.1,
-        "tradeCount": 114,
+        "awayTicketPct": 56.5,
+        "homeTicketPct": 43.5,
+        "awayMoneyPct": 40,
+        "homeMoneyPct": 60,
+        "tradeCount": 115,
         "sampleCash": 993
       },
       "totalTradeFlow": {
@@ -14224,7 +14229,7 @@
         },
         {
           "label": "Over 36.5 points",
-          "prob": 83.5,
+          "prob": 83,
           "volume": 0,
           "ticker": "KXNCAAFTOTAL-26DEC05UNTUTSA-37",
           "line": 36.5
@@ -14252,5 +14257,5 @@
       "title": "American Conference Championship: North Texas vs UTSA"
     }
   },
-  "updatedAt": "2026-11-29T18:42:24.605Z"
+  "updatedAt": "2026-11-29T18:58:35.910Z"
 }
