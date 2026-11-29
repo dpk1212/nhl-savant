@@ -77,6 +77,7 @@ import {
   serializeClvLedger,
   shortWalletId,
 } from '../src/lib/walletClvSkill.js';
+import { CLV_LEDGER_MAX_GZIP_BYTES, packClvLedgerDoc } from './lib/clvLedgerStore.js';
 import {
   WALLET_PROFILES_META_COLLECTION,
   WALLET_PROFILES_META_DOC_ID,
@@ -1514,7 +1515,8 @@ function buildProfile(walletShort, pickBets, posBets, clvLedger, avgSportBet = n
   console.log(`Wrote ${summaryPath}`);
 
   // ── CLV ledger artefact (local + optional Firestore) ─────────────
-  // Stored as ledgerJson string (Firestore bans nested arrays). ~0.5MB today.
+  // The local file keeps the plain ledgerJson string (Firestore bans nested
+  // arrays). The Firestore copy is the same string gzipped; see below.
   const ledgerPayload = serializeClvLedger(clvLedger, { since: CLV_HIST_FROM });
   const ledgerPath = join(dataDir, 'clv-skill-ledger.json');
   writeFileSync(ledgerPath, JSON.stringify({
@@ -1528,12 +1530,35 @@ function buildProfile(walletShort, pickBets, posBets, clvLedger, avgSportBet = n
   console.log(`Wrote ${ledgerPath} (${ledgerPayload.walletCount} wallets, ${ledgerPayload.eventCount} events, ${ledgerPayload.ledgerJson.length} bytes)`);
 
   if (WRITE_CLV_LEDGER) {
-    console.log(`Writing ${CLV_LEDGER_COLLECTION}/${CLV_LEDGER_DOC_ID}…`);
-    await db.collection(CLV_LEDGER_COLLECTION).doc(CLV_LEDGER_DOC_ID).set({
-      ...ledgerPayload,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
-    console.log(`✓ CLV skill ledger cached (${ledgerPayload.eventCount} events → 1 doc for syncPickState)`);
+    // Stored gzipped (scripts/lib/clvLedgerStore.js). As one JSON string the
+    // ledger passed Firestore's 1,048,487-byte field limit on 2026-11-28 and
+    // the write threw here, ahead of the profile write below, so every grade
+    // run stopped before rebuilding the profiles. A ledger that is too large
+    // even gzipped is now reported and skipped: the sync keeps the last
+    // stored ledger and the profile rebuild goes on.
+    const packedLedger = packClvLedgerDoc(ledgerPayload);
+    if (!packedLedger.ok) {
+      console.error(
+        `::error::CLV skill ledger NOT written: ${packedLedger.reason}. `
+        + 'The sync keeps the last stored ledger; the profile rebuild continues.',
+      );
+    } else {
+      if (packedLedger.warn) {
+        console.warn(
+          `::warning::CLV skill ledger is ${packedLedger.gzipBytes} bytes gzipped, `
+          + `${Math.round((100 * packedLedger.gzipBytes) / CLV_LEDGER_MAX_GZIP_BYTES)}% of its write limit`,
+        );
+      }
+      console.log(`Writing ${CLV_LEDGER_COLLECTION}/${CLV_LEDGER_DOC_ID}…`);
+      await db.collection(CLV_LEDGER_COLLECTION).doc(CLV_LEDGER_DOC_ID).set({
+        ...packedLedger.doc,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+      console.log(
+        `✓ CLV skill ledger cached (${ledgerPayload.eventCount} events → 1 doc for syncPickState · `
+        + `${packedLedger.jsonBytes} bytes → ${packedLedger.gzipBytes} gzipped)`,
+      );
+    }
   }
 
   // Season tier-5 books for the lead boost. One doc per sport.
