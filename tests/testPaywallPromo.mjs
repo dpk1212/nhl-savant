@@ -1,5 +1,5 @@
 /**
- * Black Friday. 50% off the first month on Monthly.
+ * Cyber Monday. 100% off the first week on Weekly.
  * Usage: node tests/testPaywallPromo.mjs
  */
 import assert from 'assert';
@@ -23,26 +23,30 @@ function eq(a, b, msg) {
   n++;
 }
 
-eq(PAYWALL_PROMO.code, 'BF50', 'code');
-eq(PAYWALL_PROMO.discount, 0.5, '50%');
-eq(PAYWALL_PROMO.label, 'Black Friday', 'label');
-eq(DEFAULT_PROMO_CODE, 'BF50', 'default code');
-eq(PAYWALL_PROMO.endMs, Date.parse('2026-11-28T05:00:00Z'), 'ends Sat Nov 28 12:00am ET');
-ok(Array.isArray(PAYWALL_PROMO.tiers) && PAYWALL_PROMO.tiers.length === 1 && PAYWALL_PROMO.tiers.includes('elite'), 'monthly only');
-ok(!PAYWALL_PROMO.tiers.includes('scout'), 'weekly stays full price');
+eq(PAYWALL_PROMO.code, 'CYBER', 'code');
+eq(PAYWALL_PROMO.discount, 1, '100%');
+eq(PAYWALL_PROMO.label, 'Cyber Monday', 'label');
+eq(DEFAULT_PROMO_CODE, 'CYBER', 'default code');
+eq(PAYWALL_PROMO.endMs, Date.parse('2026-12-01T05:00:00Z'), 'ends Tue Dec 1 12:00am ET');
+ok(Array.isArray(PAYWALL_PROMO.tiers) && PAYWALL_PROMO.tiers.length === 1 && PAYWALL_PROMO.tiers.includes('scout'), 'weekly only');
+ok(!PAYWALL_PROMO.tiers.includes('elite'), 'monthly stays full price');
 ok(!PAYWALL_PROMO.tiers.includes('pro'), 'annual excluded');
 
-eq(promoPrice(25.99), '$13.00', 'monthly 50%');
+eq(promoPrice(7.99), '$0.00', 'weekly 100%');
 
-ok(isPaywallPromoLive(Date.parse('2026-11-27T15:00:00Z')), 'live Friday afternoon');
+ok(isPaywallPromoLive(Date.parse('2026-11-30T15:00:00Z')), 'live Monday afternoon');
 ok(isPaywallPromoLive(PAYWALL_PROMO.endMs), 'live at midnight');
 ok(!isPaywallPromoLive(PAYWALL_PROMO.endMs + 1), 'dead after midnight');
 
+const cyber = PROMO_CODES.CYBER;
+eq(cyber.discount, 100, 'pricing catalog 100');
+ok(cyber.flash, 'flash');
+ok(cyber.expires.getTime() === PAYWALL_PROMO.endMs, 'catalog expiry matches');
+ok(cyber.tiers.length === 1 && cyber.tiers[0] === 'scout', 'catalog is weekly');
+
 const bf = PROMO_CODES.BF50;
-eq(bf.discount, 50, 'pricing catalog 50');
-ok(bf.flash, 'flash');
-ok(bf.expires.getTime() === PAYWALL_PROMO.endMs, 'catalog expiry matches');
-ok(bf.tiers.length === 1 && bf.tiers[0] === 'elite', 'catalog is monthly');
+ok(bf.expires.getTime() === Date.parse('2026-11-28T05:00:00Z'), 'BF50 stays on Saturday midnight');
+ok(bf.expires.getTime() < Date.parse('2026-11-30T15:00:00Z'), 'BF50 already expired');
 
 const thanks = PROMO_CODES.THANKSGIVING;
 ok(thanks.expires.getTime() === Date.parse('2026-11-27T05:00:00Z'), 'Thanksgiving stays on Thursday midnight');
@@ -63,10 +67,10 @@ const gone = formatPromoCountdown(-5);
 eq(gone.remaining, 0, 'negative remaining clamps to 0');
 eq(gone.days, 0, 'zero days after expiry');
 
-const endLiteral = "Date.parse('2026-11-28T05:00:00Z')";
+const endLiteral = "Date.parse('2026-12-01T05:00:00Z')";
 const checkout = fs.readFileSync(new URL('../functions/src/createCheckoutSession.js', import.meta.url), 'utf8');
 ok(checkout.includes(endLiteral), 'checkout function uses the same end');
-ok(checkout.includes("code: 'BF50'"), 'checkout applies BF50');
-ok(checkout.includes("new Set(['elite'])"), 'checkout is monthly only');
+ok(checkout.includes("code: 'CYBER'"), 'checkout applies CYBER');
+ok(checkout.includes("new Set(['scout'])"), 'checkout is weekly only');
 
 console.log(`OK — ${n} assertions`);

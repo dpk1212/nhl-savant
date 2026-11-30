@@ -1077,10 +1077,10 @@ function computeRecentWindowStats(picks, daysBack = 7) {
   return { ready: true, w, l, pu, total, profit, record: `${w}-${l}${pu ? `-${pu}` : ''}` };
 }
 
-// Sharp Flow paywall — Black Friday (src/lib/paywallPromo.js).
-// BF50 is the monthly plan only. Stripe coupon is 50% once, the first paid month.
+// Sharp Flow paywall — Cyber Monday (src/lib/paywallPromo.js).
+// CYBER is the weekly plan only. Stripe coupon is 100% once, the first week.
 const PAYWALL_PROMO_PCT = Math.round((PAYWALL_PROMO.discount || 0) * 100);
-const ELITE_PROMO = promoPrice(25.99);
+const SCOUT_PROMO = promoPrice(7.99);
 
 // Plan order + default selection push Monthly/Weekly. Annual stays available
 // at the bottom — just not the preselected "BEST VALUE" anchor that was
@@ -1091,15 +1091,15 @@ const PAYWALL_PLANS = [
     name: 'Monthly',
     trialDays: 7,
     badge: 'MOST POPULAR',
-    badgePromo: `${PAYWALL_PROMO_PCT}% · 1 MONTH`,
+    badgePromo: null,
     save: null,
-    savePromo: `SAVE ${PAYWALL_PROMO_PCT}%`,
-    promoEligible: true,
-    heroFull: '$25.99', heroPromo: ELITE_PROMO, heroPer: '/mo',
+    savePromo: null,
+    promoEligible: false,
+    heroFull: '$25.99', heroPromo: '$25.99', heroPer: '/mo',
     billFull: null, billPromo: null,
-    chargeFull: '$25.99/mo', chargePromo: `${ELITE_PROMO}/mo`,
+    chargeFull: '$25.99/mo', chargePromo: '$25.99/mo',
     sub: 'One blown $20 parlay costs more',
-    subPromo: `${PAYWALL_PROMO_PCT}% off your first month`,
+    subPromo: 'Cyber Monday is the weekly plan',
     winMath: 'One 1u win (+$91 at $100/unit) covers your next 5 months',
   },
   {
@@ -1107,15 +1107,15 @@ const PAYWALL_PLANS = [
     name: 'Weekly',
     trialDays: 5,
     badge: null,
-    badgePromo: null,
+    badgePromo: `${PAYWALL_PROMO_PCT}% · 1 WEEK`,
     save: null,
-    savePromo: null,
-    promoEligible: false,
-    heroFull: '$7.99', heroPromo: '$7.99', heroPer: '/wk',
-    billFull: null, billPromo: null,
+    savePromo: `SAVE ${PAYWALL_PROMO_PCT}%`,
+    promoEligible: true,
+    heroFull: '$7.99', heroPromo: SCOUT_PROMO, heroPer: '/wk',
+    billFull: null, billPromo: 'then $7.99/wk',
     chargeFull: '$7.99/wk', chargePromo: '$7.99/wk',
     sub: 'Less than one stadium beer',
-    subPromo: 'Black Friday is the monthly plan',
+    subPromo: `${PAYWALL_PROMO_PCT}% off your first week`,
     winMath: 'One 1u win (+$91 at $100/unit) covers 4 months of access',
   },
   {
@@ -1131,7 +1131,7 @@ const PAYWALL_PLANS = [
     billFull: 'billed $150/yr', billPromo: 'billed $150/yr',
     chargeFull: '$150/yr', chargePromo: '$150/yr',
     sub: 'Cheaper per month than Netflix',
-    subPromo: 'Full year — Black Friday is the first month',
+    subPromo: 'Full year — Cyber Monday is the first week',
     winMath: 'One 1u win (+$91 at $100/unit) covers 90% of your entire year',
   },
 ];
@@ -14559,7 +14559,7 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
           textAlign: 'center',
         }}>
           <span style={{ fontSize: '0.72rem', fontWeight: 900, color: '#0B1120', textTransform: 'uppercase', lineHeight: 1.35 }}>
-            {promoLabel.toUpperCase()} · CODE {promoCode} · {promoPct}% OFF YOUR FIRST MONTH — ENDS {PAYWALL_PROMO.endCopy.toUpperCase()}
+            {promoLabel.toUpperCase()} · CODE {promoCode} · {promoPct}% OFF {PAYWALL_PROMO.durationCopy.toUpperCase()} — ENDS {PAYWALL_PROMO.endCopy.toUpperCase()}
           </span>
         </div>
       )}
@@ -15133,13 +15133,13 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
                           padding: '0.1rem 0.4rem', borderRadius: '4px', background: 'rgba(212,175,55,0.16)',
                         }}>{promoCode}</span>
                         <span style={{ color: B.green, fontWeight: 800 }}>
-                          {' '}locks {promoPct}% off your first month
+                          {' '}locks {promoPct}% off {PAYWALL_PROMO.durationCopy}
                         </span>
                       </>
                     )}
                     {promoActive && !plan.promoEligible && (
                       <span style={{ color: B.textMuted, fontWeight: 600 }}>
-                        {' · 50% off the first month is on the monthly plan'}
+                        {` · ${PAYWALL_PROMO_PCT}% off ${PAYWALL_PROMO.durationCopy} is on the ${PAYWALL_PROMO.planName.toLowerCase()} plan`}
                       </span>
                     )}
                   </span>
@@ -15170,7 +15170,7 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
                     opacity: checkingOut ? 0.7 : 1,
                   }}
                 >
-                  <span>{checkingOut ? 'Opening checkout…' : `Start ${plan.trialDays} days free — grade it yourself`}</span>
+                  <span>{checkingOut ? 'Opening checkout…' : (planOnSale ? 'Start your free week — grade it yourself' : `Start ${plan.trialDays} days free — grade it yourself`)}</span>
                   {!checkingOut && (
                     <span style={{
                       fontSize: '0.62rem', fontWeight: 900, letterSpacing: '0.06em',
@@ -15243,10 +15243,10 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
               }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#F1F5F9', lineHeight: 1.2 }}>
-                    {plan.trialDays} days free — grade it yourself
+                    {planOnSale ? 'First week free — grade it yourself' : `${plan.trialDays} days free — grade it yourself`}
                   </div>
                   <div style={{ fontSize: '0.6rem', fontWeight: 600, color: 'rgba(241,245,249,0.55)', marginTop: '0.1rem', fontFeatureSettings: "'tnum'" }}>
-                    then {charge}{planOnSale ? ` · ${promoPct}% off your first month` : ''}
+                    then {charge}{planOnSale ? ` · ${promoPct}% off ${PAYWALL_PROMO.durationCopy}` : ''}
                   </div>
                 </div>
                 <button
