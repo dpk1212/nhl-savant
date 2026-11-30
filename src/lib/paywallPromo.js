@@ -4,15 +4,15 @@
  * full price. Stripe promotion code must match `code` and stay
  * restricted to the weekly price.
  *
- * Window: through Monday night, Nov 30 ET
- * (Tue Dec 1, 12:00am ET). November is EST, so that midnight is 05:00 UTC.
+ * Window: through Friday night, Dec 4 ET
+ * (Sat Dec 5, 12:00am ET). December is EST, so that midnight is 05:00 UTC.
  */
 export const PAYWALL_PROMO = {
   code: 'CYBER',
   discount: 1,
   label: 'Cyber Monday',
-  endMs: Date.parse('2026-12-01T05:00:00Z'),
-  endCopy: 'midnight tonight ET',
+  endMs: Date.parse('2026-12-05T05:00:00Z'),
+  endCopy: 'Friday at midnight ET',
   seasonCopy: 'Cyber Monday',
   durationCopy: 'your first week',
   planName: 'Weekly',

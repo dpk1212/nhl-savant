@@ -45,7 +45,7 @@ const FLASH_PROMO = {
   code: 'CYBER',
   codeAliases: ['CYBER', 'cyber'],
   tiers: new Set(['scout']),
-  endMs: Date.parse('2026-12-01T05:00:00Z'), // Tue Dec 1, 12:00am ET
+  endMs: Date.parse('2026-12-05T05:00:00Z'), // Sat Dec 5, 12:00am ET
 };
 
 async function resolveFlashPromoId(stripeClient, tier) {

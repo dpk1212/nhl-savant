@@ -27,7 +27,7 @@ eq(PAYWALL_PROMO.code, 'CYBER', 'code');
 eq(PAYWALL_PROMO.discount, 1, '100%');
 eq(PAYWALL_PROMO.label, 'Cyber Monday', 'label');
 eq(DEFAULT_PROMO_CODE, 'CYBER', 'default code');
-eq(PAYWALL_PROMO.endMs, Date.parse('2026-12-01T05:00:00Z'), 'ends Tue Dec 1 12:00am ET');
+eq(PAYWALL_PROMO.endMs, Date.parse('2026-12-05T05:00:00Z'), 'ends Sat Dec 5 12:00am ET');
 ok(Array.isArray(PAYWALL_PROMO.tiers) && PAYWALL_PROMO.tiers.length === 1 && PAYWALL_PROMO.tiers.includes('scout'), 'weekly only');
 ok(!PAYWALL_PROMO.tiers.includes('elite'), 'monthly stays full price');
 ok(!PAYWALL_PROMO.tiers.includes('pro'), 'annual excluded');
@@ -35,6 +35,7 @@ ok(!PAYWALL_PROMO.tiers.includes('pro'), 'annual excluded');
 eq(promoPrice(7.99), '$0.00', 'weekly 100%');
 
 ok(isPaywallPromoLive(Date.parse('2026-11-30T15:00:00Z')), 'live Monday afternoon');
+ok(isPaywallPromoLive(Date.parse('2026-12-05T04:00:00Z')), 'live Friday 11pm ET');
 ok(isPaywallPromoLive(PAYWALL_PROMO.endMs), 'live at midnight');
 ok(!isPaywallPromoLive(PAYWALL_PROMO.endMs + 1), 'dead after midnight');
 
@@ -67,7 +68,7 @@ const gone = formatPromoCountdown(-5);
 eq(gone.remaining, 0, 'negative remaining clamps to 0');
 eq(gone.days, 0, 'zero days after expiry');
 
-const endLiteral = "Date.parse('2026-12-01T05:00:00Z')";
+const endLiteral = "Date.parse('2026-12-05T05:00:00Z')";
 const checkout = fs.readFileSync(new URL('../functions/src/createCheckoutSession.js', import.meta.url), 'utf8');
 ok(checkout.includes(endLiteral), 'checkout function uses the same end');
 ok(checkout.includes("code: 'CYBER'"), 'checkout applies CYBER');
