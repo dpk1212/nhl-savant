@@ -581,6 +581,7 @@ async function fetchNCAAFinalGames(dateStr) {
     return (data.games || [])
         .filter((g) => g.game?.gameState === "final")
         .map((g) => ({
+          dateET: dateStr,
           awayTeam: g.game.away?.names?.short || "",
           homeTeam: g.game.home?.names?.short || "",
           awayScore: parseInt(g.game.away?.score) || 0,
@@ -1211,6 +1212,7 @@ async function polymarketGameForPick(pick) {
     })());
   }
   const settlement = await settledEventCache.get(slug);
+  if (!settlement) settledEventCache.delete(slug);
   const game = gameFromSettlement(pick, settlement);
   if (game) {
     logger.info(settlement.voided
@@ -1294,6 +1296,7 @@ exports.updateBetResults = onSchedule({
   maxInstances: 10,
 }, async () => {
   logger.info("Starting bet result update...");
+  const { cbbTeamsMatch } = await import("./cbbTeams.mjs");
 
   try {
     const betsSnapshot = await admin.firestore()
@@ -1530,15 +1533,15 @@ exports.updateBetResults = onSchedule({
               g.awayTeam === awayAbbrev && g.homeTeam === homeAbbrev,
             );
           } else if (sport === "CBB") {
-            // Fuzzy match pick.away / pick.home against NCAA final games
-            // NCAA API may have away/home reversed, so check both
+            // Catalog id, not a prefix. "UIC" is the Flames. "Georgia" is not Georgia Southern.
             for (const g of cbbFinalGames) {
+              if (pick.date && g.dateET && g.dateET !== pick.date) continue;
               const normalMatch =
-                teamNamesMatch(pick.away, g.awayTeam) &&
-                teamNamesMatch(pick.home, g.homeTeam);
+                cbbTeamsMatch(pick.away, g.awayTeam) &&
+                cbbTeamsMatch(pick.home, g.homeTeam);
               const reversedMatch =
-                teamNamesMatch(pick.away, g.homeTeam) &&
-                teamNamesMatch(pick.home, g.awayTeam);
+                cbbTeamsMatch(pick.away, g.homeTeam) &&
+                cbbTeamsMatch(pick.home, g.awayTeam);
 
               if (normalMatch) {
                 matchingGame = {
@@ -1961,13 +1964,14 @@ exports.updateBetResults = onSchedule({
             );
           } else if (sport === "CBB") {
             for (const g of Object.values(cbbFinalByDate || {}).flat()) {
-              if (teamNamesMatch(pick.away, g.awayTeam) &&
-                  teamNamesMatch(pick.home, g.homeTeam)) {
+              if (pick.date && g.dateET && g.dateET !== pick.date) continue;
+              if (cbbTeamsMatch(pick.away, g.awayTeam) &&
+                  cbbTeamsMatch(pick.home, g.homeTeam)) {
                 matchingGame = {awayScore: g.awayScore, homeScore: g.homeScore};
                 break;
               }
-              if (teamNamesMatch(pick.away, g.homeTeam) &&
-                  teamNamesMatch(pick.home, g.awayTeam)) {
+              if (cbbTeamsMatch(pick.away, g.homeTeam) &&
+                  cbbTeamsMatch(pick.home, g.awayTeam)) {
                 matchingGame = {awayScore: g.homeScore, homeScore: g.awayScore};
                 break;
               }
@@ -2160,13 +2164,14 @@ exports.updateBetResults = onSchedule({
             );
           } else if (sport === "CBB") {
             for (const g of Object.values(cbbFinalByDate || {}).flat()) {
-              if (teamNamesMatch(pick.away, g.awayTeam) &&
-                  teamNamesMatch(pick.home, g.homeTeam)) {
+              if (pick.date && g.dateET && g.dateET !== pick.date) continue;
+              if (cbbTeamsMatch(pick.away, g.awayTeam) &&
+                  cbbTeamsMatch(pick.home, g.homeTeam)) {
                 matchingGame = {awayScore: g.awayScore, homeScore: g.homeScore};
                 break;
               }
-              if (teamNamesMatch(pick.away, g.homeTeam) &&
-                  teamNamesMatch(pick.home, g.awayTeam)) {
+              if (cbbTeamsMatch(pick.away, g.homeTeam) &&
+                  cbbTeamsMatch(pick.home, g.awayTeam)) {
                 matchingGame = {awayScore: g.homeScore, homeScore: g.awayScore};
                 break;
               }
