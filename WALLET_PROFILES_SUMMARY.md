@@ -1,10 +1,10 @@
 # Wallet Profiles Summary
 
-Generated: 11/29/2026, 8:04:21 PM ET · V8 cutover: 2026-04-18 · whitelistVersion: 5
+Generated: 11/29/2026, 7:59:29 PM ET · V8 cutover: 2026-04-18 · whitelistVersion: 5
 
 Monitoring artifact for the nightly `sharpWalletProfiles` rebuild. Shows how many wallets qualify for each whitelist tier per sport, who the top performers are, and what changed since the last run.
 
-**Population**: 1651 wallets · 48026 graded picks · 91008 graded positions.
+**Population**: 1651 wallets · 48026 graded picks · 90994 graded positions.
 
 ## Population by verdict
 
@@ -34,7 +34,7 @@ Door 2 Proven = Source B n≥6 WR≥55 $ROI>3. A-only cannot be Proven. FLAT is 
 | MLB | 50 | 50 | 131 | 308 | 451 |
 | NBA | 96 | 96 | 256 | 608 | 763 |
 | NFL | 60 | 60 | 182 | 417 | 552 |
-| NHL | 37 | 37 | 92 | 236 | 320 |
+| NHL | 37 | 37 | 91 | 236 | 320 |
 | SOC | 77 | 77 | 211 | 454 | 625 |
 | UFC | 16 | 16 | 82 | 195 | 303 |
 | WNBA | 13 | 13 | 36 | 104 | 164 |
@@ -192,7 +192,7 @@ Per-sport breakdown of how each FLAT-or-better wallet earned its tier. **B (new)
 | 6 | c698b9 | CONFIRMED | 4 | 75% | +48.2% | +1.93 | +10.2% | +6355 |
 | 7 | fcc12b | CONFIRMED | 12 | 75% | +44.8% | +5.38 | +4.2% | +40265 |
 | 8 | 01fb1a | CONFIRMED | 23 | 65.2% | +41.4% | +9.53 | +30.3% | +37028 |
-| 9 | 2f2a9e | CONFIRMED | 27 | 70.4% | +40.3% | +10.87 | +21.9% | +34435 |
+| 9 | 2f2a9e | CONFIRMED | 27 | 70.4% | +40.3% | +10.87 | +21.6% | +33400 |
 | 10 | 7923c4 | CONFIRMED | 21 | 71.4% | +35.4% | +7.44 | +8.3% | +116594 |
 
 ### SOC
@@ -266,7 +266,7 @@ Definition: `causalPctPos` from `src/lib/walletClvSkill.js` — % of graded posi
 
 ## Churn since last run
 
-**46** wallet-sport tier changes since the prior run.
+**45** wallet-sport tier changes since the prior run.
 
 | Wallet | Sport | From | To | Notes |
 |---|---|---|---|---|
@@ -307,7 +307,6 @@ Definition: `causalPctPos` from `src/lib/walletClvSkill.js` — % of graded posi
 | cc9f80 | NFL | WR50 | — |  |
 | ccc63a | NFL | — | WR50 |  |
 | ce056f | CBB | — | CONFIRMED |  |
-| ce056f | NHL | — | WR50 |  |
 | d3948b | NFL | WR50 | — |  |
 | d5fa46 | NFL | — | WR50 |  |
 | dd1be6 | NFL | — | WR50 |  |
