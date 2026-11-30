@@ -1,23 +1,37 @@
 /**
- * Live flash promo — Black Friday.
- * 50% off the first paid month on Monthly (elite). Weekly and annual
- * stay full price. Stripe promotion code must match `code` and stay
- * restricted to the monthly price.
+ * Live flash promo — Cyber Monday.
+ * 100% off the first week on Weekly (scout). Monthly and annual stay
+ * full price. Stripe promotion code must match `code` and stay
+ * restricted to the weekly price.
  *
- * Window: through Friday night, Nov 27 ET
- * (Sat Nov 28, 12:00am ET). DST ended Nov 1, so that midnight is 05:00 UTC.
+ * Window: through Monday night, Nov 30 ET
+ * (Tue Dec 1, 12:00am ET). November is EST, so that midnight is 05:00 UTC.
  */
 export const PAYWALL_PROMO = {
-  code: 'BF50',
-  discount: 0.5,
-  label: 'Black Friday',
-  endMs: Date.parse('2026-11-28T05:00:00Z'),
+  code: 'CYBER',
+  discount: 1,
+  label: 'Cyber Monday',
+  endMs: Date.parse('2026-12-01T05:00:00Z'),
   endCopy: 'midnight tonight ET',
-  seasonCopy: 'Black Friday',
-  tiers: ['elite'],
+  seasonCopy: 'Cyber Monday',
+  durationCopy: 'your first week',
+  planName: 'Weekly',
+  othersCopy: 'Monthly and annual stay full price',
+  tiers: ['scout'],
 };
 
 export const PROMO_CODES = {
+  CYBER: {
+    code: 'CYBER',
+    discount: 100,
+    label: 'Cyber Monday',
+    forLife: false,
+    flash: true,
+    durationLabel: 'your first week',
+    expires: new Date(PAYWALL_PROMO.endMs),
+    tiers: ['scout'],
+  },
+  // Expired Black Friday code — old ?promo=BF50 links fail closed.
   BF50: {
     code: 'BF50',
     discount: 50,
@@ -25,7 +39,7 @@ export const PROMO_CODES = {
     forLife: false,
     flash: true,
     durationLabel: 'your first month',
-    expires: new Date(PAYWALL_PROMO.endMs),
+    expires: new Date('2026-11-28T05:00:00Z'),
     tiers: ['elite'],
   },
   // Expired holiday code — old ?promo=THANKSGIVING links fail closed.

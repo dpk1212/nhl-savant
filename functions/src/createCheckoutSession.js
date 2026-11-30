@@ -37,15 +37,15 @@ const TRIAL_DAYS = {
   pro: 10,
 };
 
-// Black Friday — mirrors frontend src/lib/paywallPromo.js BF50.
-// Auto-applied at Checkout for monthly only. Stripe coupon is 50%
-// once (first invoice = the first paid month). Weekly and annual
-// stay full price.
+// Cyber Monday — mirrors frontend src/lib/paywallPromo.js CYBER.
+// Auto-applied at Checkout for weekly only. Stripe coupon is 100%
+// once (first invoice = the first week). Monthly and annual stay
+// full price. The 5-day trial is not stacked on top of that free week.
 const FLASH_PROMO = {
-  code: 'BF50',
-  codeAliases: ['BF50', 'bf50'],
-  tiers: new Set(['elite']),
-  endMs: Date.parse('2026-11-28T05:00:00Z'), // Sat Nov 28, 12:00am ET
+  code: 'CYBER',
+  codeAliases: ['CYBER', 'cyber'],
+  tiers: new Set(['scout']),
+  endMs: Date.parse('2026-12-01T05:00:00Z'), // Tue Dec 1, 12:00am ET
 };
 
 async function resolveFlashPromoId(stripeClient, tier) {
@@ -219,7 +219,7 @@ exports.createCheckoutSession = functions.https.onCall(async (data, context) => 
       },
     };
 
-    // Black Friday: auto-apply BF50 on monthly so users don't miss the code.
+    // Cyber Monday: auto-apply CYBER on weekly so users don't miss the code.
     // Stripe forbids discounts + allow_promotion_codes together.
     const flashPromoId = await resolveFlashPromoId(stripeClient, tier);
     if (flashPromoId) {
@@ -228,12 +228,15 @@ exports.createCheckoutSession = functions.https.onCall(async (data, context) => 
       sessionParams.subscription_data.metadata.promo = FLASH_PROMO.code;
       console.log(`Auto-applying flash promo ${FLASH_PROMO.code} (${flashPromoId}) for tier=${tier}`);
     } else {
-      // Annual (or post-flash): still allow manual codes at Checkout.
+      // Monthly, annual, or post-flash: still allow manual codes at Checkout.
       sessionParams.allow_promotion_codes = true;
     }
 
-    // Only grant trial if they haven't had one before
-    if (!hadTrial) {
+    // The 100% first-week coupon is the free week. Do not also add the
+    // 5-day trial, or the first paid week would be free twice.
+    if (flashPromoId) {
+      console.log(`Flash promo replaces the trial for tier=${tier}`);
+    } else if (!hadTrial) {
       sessionParams.subscription_data.trial_period_days = trialDays;
     } else {
       console.log(`Customer ${customer.id} already had a trial — skipping trial`);

@@ -224,15 +224,15 @@ const Pricing = () => {
       trial: '7-day free trial',
       description: 'The full edge, month to month',
       popular: true,
-      popularLabel: flashLive ? (activeDiscount.label || 'NBA Tip-Off') : 'Most Popular',
-      priceAnchor: flashLive
-        ? `${activeDiscount.discount}% off your first month with code ${activeDiscount.code}`
+      popularLabel: flashLive && (activeDiscount?.tiers || []).includes('elite') ? (activeDiscount.label || 'Cyber Monday') : 'Most Popular',
+      priceAnchor: flashLive && (activeDiscount?.tiers || []).includes('elite')
+        ? `${activeDiscount.discount}% off ${activeDiscount.durationLabel || 'your first month'} with code ${activeDiscount.code}`
         : 'One blown $20 parlay costs more than this',
       pricePerDay: '87¢/day',
-      savings: flashLive ? `Save ${activeDiscount.discount}% your first month` : 'Save $9/month vs weekly',
+      savings: flashLive && (activeDiscount?.tiers || []).includes('elite') ? `Save ${activeDiscount.discount}% your first month` : 'Save $9/month vs weekly',
       saleBadge: ' FIRST MONTH',
       cta: 'Start 7-Day Trial',
-      highlight: flashLive ? `${activeDiscount.label} — first month` : 'Most popular with serious bettors'
+      highlight: flashLive && (activeDiscount?.tiers || []).includes('elite') ? `${activeDiscount.label} — first month` : 'Most popular with serious bettors'
     },
     {
       id: 'scout',
@@ -240,7 +240,7 @@ const Pricing = () => {
       icon: Target,
       price: '$7.99',
       period: 'week',
-      trial: '5-day free trial',
+      trial: flashLive && (activeDiscount?.tiers || []).includes('scout') ? 'First week free' : '5-day free trial',
       description: 'Follow the sharps, week to week',
       featured: flashLive && (activeDiscount?.tiers || []).includes('scout'),
       featuredLabel: activeDiscount?.label || 'Black Friday',
@@ -250,7 +250,7 @@ const Pricing = () => {
       pricePerDay: '$1.14/day',
       savings: flashLive && (activeDiscount?.tiers || []).includes('scout') ? `Save ${activeDiscount.discount}% your first week` : null,
       saleBadge: ' FIRST WEEK',
-      cta: 'Start 5-Day Trial',
+      cta: flashLive && (activeDiscount?.tiers || []).includes('scout') ? 'Start free week' : 'Start 5-Day Trial',
       highlight: flashLive && (activeDiscount?.tiers || []).includes('scout')
         ? `${activeDiscount.label} — first week`
         : 'No commitment — cancel any week'
@@ -265,8 +265,8 @@ const Pricing = () => {
       description: 'Lock in the lowest rate all season',
       popular: false,
       popularLabel: 'Best Value',
-      priceAnchor: flashLive
-        ? 'Black Friday is the monthly plan'
+      priceAnchor: flashLive && !(activeDiscount?.tiers || []).includes('pro')
+        ? `${PAYWALL_PROMO.label} is the ${PAYWALL_PROMO.planName.toLowerCase()} plan`
         : 'Cheaper per month than Netflix',
       pricePerDay: '41¢/day',
       savings: 'Save $161.88/year',
@@ -321,7 +321,7 @@ const Pricing = () => {
               color: 'rgba(241,245,249,0.8)',
               lineHeight: 1.5,
             }}>
-              <strong style={{ color: '#10B981' }}>{activeDiscount.discount}% off {activeDiscount.durationLabel || 'your first month'}</strong> on Monthly — ends {PAYWALL_PROMO.endCopy}. Weekly and annual stay full price.
+              <strong style={{ color: '#10B981' }}>{activeDiscount.discount}% off {activeDiscount.durationLabel || 'your first month'}</strong> on {PAYWALL_PROMO.planName} — ends {PAYWALL_PROMO.endCopy}. {PAYWALL_PROMO.othersCopy}.
               <br />Use code <strong style={{
                 color: '#D4AF37',
                 padding: '0.1rem 0.4rem',
@@ -442,14 +442,14 @@ const Pricing = () => {
                 background: 'linear-gradient(135deg, #10B981 0%, #D4AF37 100%)',
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', margin: 0,
               }}>
-                {activeDiscount.discount}% Off Your First Month
+                {activeDiscount.discount}% Off {activeDiscount.durationLabel || 'Your First Month'}
               </h3>
             </div>
             <p style={{
               fontSize: window.innerWidth < 640 ? '0.938rem' : '1rem',
               color: 'rgba(241,245,249,0.8)', marginBottom: '0.75rem', lineHeight: 1.5,
             }}>
-              Code <strong style={{ color: '#D4AF37' }}>{activeDiscount.code}</strong> is {activeDiscount.discount}% off your first month on the Monthly plan. Ends {PAYWALL_PROMO.endCopy}.
+              Code <strong style={{ color: '#D4AF37' }}>{activeDiscount.code}</strong> is {activeDiscount.discount}% off {activeDiscount.durationLabel || 'your first month'} on the {PAYWALL_PROMO.planName} plan. Ends {PAYWALL_PROMO.endCopy}.
             </p>
             <div style={{
               display: 'inline-flex', alignItems: 'center', gap: '10px',
@@ -820,7 +820,7 @@ const Pricing = () => {
             lineHeight: '1.6'
           }}>
             {flashLive
-              ? `Every plan includes everything. Code ${activeDiscount.code} = ${activeDiscount.discount}% off your first month on Monthly. Weekly and annual stay full price.`
+              ? `Every plan includes everything. Code ${activeDiscount.code} = ${activeDiscount.discount}% off ${activeDiscount.durationLabel || 'your first month'} on ${PAYWALL_PROMO.planName}. ${PAYWALL_PROMO.othersCopy}.`
               : 'Every plan includes everything — pick the commitment that fits.'}
           </p>
           <div style={{
