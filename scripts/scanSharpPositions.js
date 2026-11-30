@@ -32,6 +32,7 @@ import {
 } from './lib/totalMarketFilter.js';
 import { resolveSportUsualBet } from './lib/sportUsualBet.js';
 import { stampLiveSportsPnl } from './lib/polymarketSportsPnl.js';
+import { recordedFill } from './lib/recordedFill.js';
 import { createPacedJsonFetch, fetchOpenPositionsV2, takeSecondPageCount, takeThirdPageCount } from './lib/fetchPositionPages.js';
 import { shouldKeepPreviousBoard } from './lib/cycleBudget.js';
 
@@ -1014,9 +1015,10 @@ async function run() {
       }
 
       const size = parseFloat(pos.size || '0');
-      const avgPrice = parseFloat(pos.avgPrice || '0');
       const cashPnl = parseFloat(pos.cashPnl || '0');
-      const invested = Math.round(size * avgPrice);
+      const fill = recordedFill(size, pos.avgPrice, curPrice);
+      const avgPrice = fill.avgPrice;
+      const invested = fill.invested;
       const currentValue = Math.round(size * curPrice);
 
       const targetResult = marketType === 'total' ? totalResult : marketType === 'spread' ? spreadResult : result;
