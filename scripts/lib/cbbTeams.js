@@ -170,11 +170,25 @@ for (const [key, ids] of INDEX) {
   if (ids.size !== 1) INDEX.delete(key);
 }
 
-export function resolveCBBTeam(raw) {
-  if (!raw) return null;
-  const ids = INDEX.get(schoolKey(raw));
+function idForKey(key) {
+  const ids = INDEX.get(key);
   if (!ids || ids.size !== 1) return null;
   return [...ids][0];
+}
+
+export function resolveCBBTeam(raw) {
+  if (!raw) return null;
+  const key = schoolKey(raw);
+  const direct = idForKey(key);
+  if (direct) return direct;
+  // "St. John's (NY)" and "St. Thomas (MN)" keep a state tag the catalog omits.
+  // Only drop it when the remainder is one school. "Miami OH" is its own key
+  // and is resolved above, so it never falls through onto Miami.
+  const tokens = key.split(' ').filter(Boolean);
+  if (tokens.length >= 2 && tokens[tokens.length - 1].length === 2) {
+    return idForKey(tokens.slice(0, -1).join(' '));
+  }
+  return null;
 }
 
 export function cbbTeamsMatch(a, b) {
