@@ -265,18 +265,18 @@ test('the other side counts as staked when the ladders staked it, even after thi
 });
 
 test('exempt: before go-live, outside the pool, manual, killed', () => {
-  assert.equal(isBoardScoreLive('2026-12-01'), false);
+  assert.equal(isBoardScoreLive('2026-11-30'), false);
   assert.equal(isBoardScoreLive(LIVE), true);
   assert.equal(isBoardScoreSport('NCAAF'), true);
   assert.equal(isBoardScoreSport('CBB'), false);
   const cut = { units: 2, read: behind };
-  assert.equal(size({ ...cut, pickDate: '2026-12-01' }).reason, 'not_live');
+  assert.equal(size({ ...cut, pickDate: '2026-11-30' }).reason, 'not_live');
   assert.equal(size({ ...cut, sport: 'CBB' }).reason, 'not_pool');
   assert.equal(size({ ...cut, sport: 'MLB' }).reason, 'not_pool');
   assert.equal(size({ ...cut, manual: true }).reason, 'manual');
   assert.equal(size({ ...cut, killed: true }).reason, 'killed');
   assert.equal(size({ ...cut, market: 'PROP' }).reason, 'market');
-  for (const over of [{ pickDate: '2026-12-01' }, { sport: 'CBB' }, { manual: true }, { killed: true }]) {
+  for (const over of [{ pickDate: '2026-11-30' }, { sport: 'CBB' }, { manual: true }, { killed: true }]) {
     const p = size({ ...cut, ...over });
     assert.equal(p.action, 'EXEMPT');
     assert.equal(p.units, 2);

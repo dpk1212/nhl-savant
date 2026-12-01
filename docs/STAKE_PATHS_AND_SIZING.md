@@ -6,7 +6,7 @@ _Related: [`TAPE_SIZING.md`](./TAPE_SIZING.md) · [`SKILL_FEATURES.md`](./SKILL_
 
 ---
 
-## BOARD SCORE — last sizing step on NHL / NBA / NFL / CFB, from 2026-12-02
+## BOARD SCORE — last sizing step on NHL / NBA / NFL / CFB, from 2026-12-01
 
 _Code: `src/lib/boardScore.js` (score, read, rule) · book built in `scripts/lib/morningRankCache.js` (`ensureBoardScoreBook`, `morningRank/board`) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create) · tests `src/lib/boardScore.test.js` · replay `research/skill/263b_replay_module.mjs`_
 
@@ -32,7 +32,7 @@ A 0 is not raised when the price is juicier than −425, there is no price, the 
 
 **Order and timing.** Moneyline docs reconcile first, then spreads, then totals. A card reads its sister card as sized this scan when it has been, else from its stamps. A card sized after its sister never ships against it in the same scan (`split_wait`, 0 this scan) and settles on the next. A brand-new card takes cuts only when it is created; a raise arrives on the next scan. A scan with no book sizes nothing new and holds what the rule already did (`no_book_held`). A moneyline the rule changed is left alone by the V12+ ML disable.
 
-**Constants (`src/lib/boardScore.js`).** `BOARD_SCORE_FROM = '2026-12-02'` (env `BOARD_SCORE_FROM` overrides) · `BOARD_SCORE_SINCE = '2026-10-06'` · `BOARD_SCORE_K = 20` · `BOARD_SCORE_BEHIND_CUT = -0.5` · `BOARD_SCORE_AHEAD_CUT = 3.19` · `BOARD_SCORE_WALLETS_READ = 6` · `BOARD_SCORE_RESCUE_UNITS = { ML: 1, SPREAD: 1, TOTAL: 1 }` · `BOARD_SCORE_FLOOR_UNITS = 3` · `BOARD_SCORE_CAP_UNITS = 1` · `BOARD_SCORE_TEAM_CAP_UNITS = 6` · `BOARD_SCORE_JUICE_ODDS = -425` · `BOARD_SCORE_DOG_CAP = false` · `BOARD_SCORE_SPORTS`.
+**Constants (`src/lib/boardScore.js`).** `BOARD_SCORE_FROM = '2026-12-01'` (env `BOARD_SCORE_FROM` overrides) · `BOARD_SCORE_SINCE = '2026-10-06'` · `BOARD_SCORE_K = 20` · `BOARD_SCORE_BEHIND_CUT = -0.5` · `BOARD_SCORE_AHEAD_CUT = 3.19` · `BOARD_SCORE_WALLETS_READ = 6` · `BOARD_SCORE_RESCUE_UNITS = { ML: 1, SPREAD: 1, TOTAL: 1 }` · `BOARD_SCORE_FLOOR_UNITS = 3` · `BOARD_SCORE_CAP_UNITS = 1` · `BOARD_SCORE_TEAM_CAP_UNITS = 6` · `BOARD_SCORE_JUICE_ODDS = -425` · `BOARD_SCORE_DOG_CAP = false` · `BOARD_SCORE_SPORTS`.
 
 **Rollback.** Set env `BOARD_SCORE_STAKES=0` on the sync workflows, or `BOARD_SCORE_STAKES_DEFAULT = false`. The read keeps stamping and no stake moves (`v8_boardShadow`).
 

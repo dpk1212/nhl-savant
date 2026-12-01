@@ -50,7 +50,7 @@
 import { oddsCap } from './oddsCap.js';
 
 /** First pick date the rule sizes. */
-export const BOARD_SCORE_FROM = '2026-12-02';
+export const BOARD_SCORE_FROM = '2026-12-01';
 /** First board date the wallet records read. */
 export const BOARD_SCORE_SINCE = '2026-10-06';
 export const BOARD_SCORE_VERSION = 1;

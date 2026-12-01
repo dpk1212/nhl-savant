@@ -1235,7 +1235,7 @@ export const AGS_V12_STAKE_TIER_META = {
   // on the other side, 2u against wallets with the sport records ahead.
   // The card shows cron finalUnits. `units` is between the two rungs.
   'LIST-TOTAL':  { label: 'SHARP PLAY', short: 'LIST',  color: '#22C55E', bg: 'rgba(34,197,94,0.12)',   units: 2.5,                   ribbon: null, stars: 3 },
-  // 2026-12-02: board score rescue. NHL, NBA, NFL, CFB. A side the paths
+  // 2026-12-01: board score rescue. NHL, NBA, NFL, CFB. A side the paths
   // left at 0 whose wallets are ahead on our own board is 1u. The card
   // shows cron finalUnits.
   BOARD:         { label: 'LEAN',      short: 'BOARD',  color: '#6B7280', bg: 'rgba(107,114,128,0.12)', units: 1,                     ribbon: null, stars: 2 },
