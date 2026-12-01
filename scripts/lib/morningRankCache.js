@@ -1,5 +1,6 @@
 /**
- * Morning top-3 seats, gap-lead books, skill books, and the trusted list.
+ * Morning top-3 seats, gap-lead books, skill books, the trusted list, and
+ * the board score book.
  *
  * Both rules read the same 30-day book of bets dated before this morning.
  * The scan used to re-read that book every cycle. It now reads two documents.
@@ -66,6 +67,17 @@ import {
   trustedSportRecordSizes,
   TRUSTED_LIST_VERSION,
 } from '../../src/lib/trustedList.js';
+import {
+  boardSideRows,
+  buildBoardScoreBook,
+  hydrateBoardScoreBook,
+  isBoardScoreLive,
+  serializeBoardScoreBook,
+  setBoardScoreBook,
+  BOARD_SCORE_DOC_FIELDS,
+  BOARD_SCORE_SINCE,
+  BOARD_SCORE_VERSION,
+} from '../../src/lib/boardScore.js';
 
 export const MORNING_RANK_COLLECTION = 'morningRank';
 const TOP3_DOC = 'top3';
@@ -75,6 +87,8 @@ const SPREAD_STEAM_DOC = 'spreadSteam';
 const TOTAL_MINI_DOC = 'totalMini';
 const V13_ML_DOC = 'v13Ml';
 const TRUSTED_DOC = 'trusted';
+const BOARD_DOC = 'board';
+const BOARD_COLLECTIONS = ['sharpFlowPicks', 'sharpFlowSpreads', 'sharpFlowTotals'];
 // The trusted list reads the price tape on every graded bet. It is its own
 // read so the tape never rides along with, or takes down, the other books.
 const TRUSTED_FIELDS = [
@@ -386,6 +400,75 @@ async function ensureTrustedList(db, asOf, persist, { force = false } = {}) {
   }
 }
 
+function boardStats(index, source, sides = null) {
+  return { boardSource: source, boardWallets: index.size, boardSides: sides };
+}
+
+/**
+ * The board score book for this morning: every wallet's record on our own
+ * graded cards dated before today. The first scan of the day reads the
+ * three pick collections once (a field projection, from BOARD_SCORE_SINCE)
+ * and stores one document. Later scans read that document. A grade run
+ * rebuilds it.
+ *
+ * A failed read, a failed build, or an empty result leaves the book
+ * empty. The rule then sizes nothing new and holds a cut already on a
+ * card. The other morning books are not touched by a failure here.
+ */
+async function ensureBoardScoreBook(db, asOf, persist, { force = false } = {}) {
+  if (!isBoardScoreLive(asOf)) {
+    setBoardScoreBook(new Map());
+    return boardStats(new Map(), 'not_live');
+  }
+  try {
+    if (!force && persist) {
+      try {
+        const doc = await readDoc(db, BOARD_DOC, asOf);
+        if (doc && doc.bookVersion === BOARD_SCORE_VERSION && doc.since === BOARD_SCORE_SINCE && doc.rows.length > 0) {
+          const index = hydrateBoardScoreBook(doc);
+          setBoardScoreBook(index);
+          return boardStats(index, 'cache', doc.sideRows ?? null);
+        }
+      } catch (err) {
+        console.warn(`[morning-rank] board score cache read failed, rebuilding: ${err.message}`);
+      }
+    }
+    const snaps = await Promise.all(BOARD_COLLECTIONS.map((col) => db.collection(col)
+      .where('date', '>=', BOARD_SCORE_SINCE)
+      .where('date', '<', asOf)
+      .select(...BOARD_SCORE_DOC_FIELDS)
+      .get()));
+    const rows = [];
+    for (const snap of snaps) for (const d of snap.docs) rows.push(...boardSideRows(d.data()));
+    const payload = serializeBoardScoreBook(buildBoardScoreBook(rows, asOf), asOf);
+    // Hydrate what is stored, so every scan of the day reads the same book
+    // whether it built it or loaded it.
+    const index = hydrateBoardScoreBook(payload);
+    setBoardScoreBook(index);
+    if (index.size === 0) {
+      console.warn(`[morning-rank] board score book is empty for ${asOf} (${rows.length} sides read). The rule sizes nothing.`);
+      return boardStats(index, 'empty', rows.length);
+    }
+    if (persist) {
+      try {
+        await db.collection(MORNING_RANK_COLLECTION).doc(BOARD_DOC).set({
+          ...payload,
+          sideRows: rows.length,
+          generatedAt: new Date().toISOString(),
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+      } catch (err) {
+        console.warn(`[morning-rank] board score cache write failed: ${err.message}`);
+      }
+    }
+    return boardStats(index, force ? 'rebuilt' : 'built', rows.length);
+  } catch (err) {
+    console.warn(`[morning-rank] board score build failed for ${asOf}: ${err.message}. The rule sizes nothing.`);
+    setBoardScoreBook(new Map());
+    return boardStats(new Map(), 'failed');
+  }
+}
+
 /**
  * Use the stored morning when it matches this slate. A past --date= rebuilds
  * in memory and does not replace today's documents. Dry-run does not write.
@@ -396,6 +479,7 @@ export async function loadMorningRanks(db, asOf, { write = true, liveDate = null
   const skillBooks = {
     ...(await ensureMorningSkillBooks(db, asOf, persist)),
     ...(await ensureTrustedList(db, asOf, persist)),
+    ...(await ensureBoardScoreBook(db, asOf, persist)),
   };
   if (!isTop3PickLive(asOf) && !isGapLeadLive(asOf)) {
     setTop3PickRanks(new Map());
@@ -448,6 +532,7 @@ export async function rebuildMorningRanks(db, asOf) {
   const skillBooks = {
     ...(await ensureMorningSkillBooks(db, asOf, true, { force: true })),
     ...(await ensureTrustedList(db, asOf, true, { force: true })),
+    ...(await ensureBoardScoreBook(db, asOf, true, { force: true })),
   };
   return { ...stats(built, 'rebuilt'), ...skillBooks };
 }

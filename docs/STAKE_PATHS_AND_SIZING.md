@@ -6,6 +6,44 @@ _Related: [`TAPE_SIZING.md`](./TAPE_SIZING.md) · [`SKILL_FEATURES.md`](./SKILL_
 
 ---
 
+## BOARD SCORE — last sizing step on NHL / NBA / NFL / CFB, from 2026-12-01
+
+_Code: `src/lib/boardScore.js` (score, read, rule) · book built in `scripts/lib/morningRankCache.js` (`ensureBoardScoreBook`, `morningRank/board`) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create) · tests `src/lib/boardScore.test.js` · replay `research/skill/263b_replay_module.mjs`_
+
+**The score.** A wallet's own record on our board. History is every side we stored in `sharpFlowPicks`, `sharpFlowSpreads`, and `sharpFlowTotals`, every sport, dated 2026-10-06 or later and before the card's date, graded WIN or LOSS, not superseded, priced at the lock price (else the peak price). Each wallet stamped for that side (`v8_trustFor`, first six) gets 100 × (won − the price's implied chance). A wallet's score is the sum over its sides divided by (sides + 20). Same-day results never count.
+
+**The read on a card.** Best score among our wallets (0 when none is scored) minus the best score among theirs. Neither side scored → no read, no change. **Behind** is under −0.50. **Level** is −0.50 up to +3.19. **Ahead** is +3.19 or more. Moneylines and totals use the card's own read. Spreads use the **team read**: our wallets on the spread plus the same team's moneyline, plus the wallets against the other team's moneyline, set against the reverse. A sister card counts only when it is on our board and not superseded.
+
+**The rule.** It runs after every ladder, cap, mute, and the V12+ ML disable, on NHL, NBA, NFL, and CFB only.
+
+| Market | Ahead | Level | Behind |
+| --- | --- | --- | --- |
+| Moneyline | at least 3u · a 0 goes to 1u | no change | 0 |
+| Spread (team read) | at least 3u · a 0 goes to 1u | no change | at most 1u |
+| Total | a 0 goes to 1u | at most 1u | at most 1u |
+
+A 0 is not raised when the price is juicier than −425, there is no price, the side is superseded, or the ladders staked the other side of the same market (even when this rule then cut that stake).
+
+**Split guard.** A moneyline and a spread on opposite teams in one game never both carry a stake. A ladder stake beats a 1u raise from this rule, then the higher team score wins, and a tie keeps the moneyline. The loser goes to 0. A manual stake on the other card always wins.
+
+**Team cap.** Moneyline plus spread on one team is at most 6u. The spread is trimmed first.
+
+**What always wins.** Manual stake, operator kill, and the T-15 freeze. The rule never touches a manual or killed card and never runs inside T-15.
+
+**Order and timing.** Moneyline docs reconcile first, then spreads, then totals. A card reads its sister card as sized this scan when it has been, else from its stamps. A card sized after its sister never ships against it in the same scan (`split_wait`, 0 this scan) and settles on the next. A brand-new card takes cuts only when it is created; a raise arrives on the next scan. A scan with no book sizes nothing new and holds what the rule already did (`no_book_held`). A moneyline the rule changed is left alone by the V12+ ML disable.
+
+**Constants (`src/lib/boardScore.js`).** `BOARD_SCORE_FROM = '2026-12-01'` (env `BOARD_SCORE_FROM` overrides) · `BOARD_SCORE_SINCE = '2026-10-06'` · `BOARD_SCORE_K = 20` · `BOARD_SCORE_BEHIND_CUT = -0.5` · `BOARD_SCORE_AHEAD_CUT = 3.19` · `BOARD_SCORE_WALLETS_READ = 6` · `BOARD_SCORE_RESCUE_UNITS = { ML: 1, SPREAD: 1, TOTAL: 1 }` · `BOARD_SCORE_FLOOR_UNITS = 3` · `BOARD_SCORE_CAP_UNITS = 1` · `BOARD_SCORE_TEAM_CAP_UNITS = 6` · `BOARD_SCORE_JUICE_ODDS = -425` · `BOARD_SCORE_DOG_CAP = false` · `BOARD_SCORE_SPORTS`.
+
+**Rollback.** Set env `BOARD_SCORE_STAKES=0` on the sync workflows, or `BOARD_SCORE_STAKES_DEFAULT = false`. The read keeps stamping and no stake moves (`v8_boardShadow`).
+
+**Stamps.** `v8_boardScore` · `v8_boardTeamScore` · `v8_boardOwnGroup` · `v8_boardTeamGroup` · `v8_boardGroup` (the one the rule used) · `v8_boardPaired` · `v8_boardBestFor` · `v8_boardBestAg` · `v8_boardAction` (`PASS` · `HOLD` · `RESCUE` · `FLOOR` · `CAP` · `MUTE` · `SPLIT` · `TRIM` · `EXEMPT`) · `v8_boardReason` · `v8_boardUnitsPre` (what the ladders sized) · `v8_boardUnitsRule` (after the per-market rule) · `v8_boardUnits` (final) · `v8_boardApplied` · `v8_boardVersion`. The read is stamped on every sport; only the four pool sports are sized. A raise from 0 shows stake tier `BOARD`, `rescuedBy = board-score`. A cut to 0 shows `mutedBy = board-score`, keeps its lock stage, and is not superseded, so the other side is not opened by it.
+
+**Dog cap is off for this rule, as tested.** The tested plan put 1u raises and 3u floors on dogs past the house cap (+121 to +150 ≤ 2.5, +151 to +199 ≤ 1.5, +200 ≤ 1, longer 0). `BOARD_SCORE_DOG_CAP = true` turns the house cap on for them. On the test that cost 31.3u: 18 moneyline raises on dogs past +200 went 10-8, +25.7u on 18u, and a few long prices carried it.
+
+**Evidence** (Oct 20 → Nov 30, NHL / NBA / NFL / CFB, 1,766 cards, in-sample; `research/skill/263b_replay_module.mjs`, the shipped module in production order). As run: **282-211-3, +27.0u on 1,117.8u (+2.4%)**, worst day −22.6u, drawdown 63.3u. With the rule: **431-312-4, +156.3u on 1,236.5u (+12.6%)**, worst day −12.1u, drawdown 18.0u. The shipped module matches the research plan on all 1,766 cards after 1, 2, 3, and 4 scans. Oct 20 → Nov 19: +84.8u on 861.5u against +10.3u on 788.5u. Nov 20 on: +71.5u on 375.0u against +16.7u on 329.3u. No card ended staked against another of ours and no team-game ended over 6u. About two thirds of the lift is raises from 0 (343 of them), which also add cards: 747 staked against 496. The cuts, groups, and K were set on this same window. The replay sizes each card once at its stored state, so it does not measure what the price was when a raise would have gone out.
+
+---
+
 ## TRUSTED LIST — v13 moneyline gate, the spread path, and the total path, from 2026-11-20
 
 _Code: `src/lib/trustedList.js` (the list) · `src/lib/v13MlPath.js` (moneyline) · `src/lib/trustedSpreadPath.js` (spread) · `src/lib/trustedTotalPath.js` (total) · built in `scripts/lib/morningRankCache.js` · wired in `scripts/syncPickStateAuthoritative.js` (create + reconcile) · tests `src/lib/trustedList.test.js`, `trustedSpreadPath.test.js`, `trustedTotalPath.test.js`, `v13MlPath.test.js`, `v13MlStamp.test.js`_

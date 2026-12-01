@@ -14,6 +14,8 @@
  *   • Every other ML side (PASS / EXEMPT) → 0u muted with
  *     mutedBy / marker naming this flag as the mute source
  *   • Manual stake and operator kill still win
+ *   • A stake the board score rule changed (`boardKept`) is left as it is:
+ *     that rule read the stake this step leaves and has the last word
  *   • Never raises any stake, except that a kept STEAM-C stake under
  *     3u becomes 3u from 2026-11-23; juice only lowers
  *
@@ -129,6 +131,7 @@ export function applyV12plusMlStakeDisable({
   stakeTier = null,
   pickDate = null,
   odds = null,
+  boardKept = false,
 } = {}) {
   const pre = Number.isFinite(Number(units)) ? Math.max(0, Number(units)) : 0;
   const base = {
@@ -145,6 +148,9 @@ export function applyV12plusMlStakeDisable({
   if (!v12plusMlStakeDisabled(market)) return base;
   if (operatorKilled === true) return { ...base, preservedBy: 'operator' };
   if (manual === true) return { ...base, preservedBy: 'manual' };
+  // The board score rule (boardScore.js) sized this moneyline on what this
+  // step would have left. Its stake, or its 0, is the last word.
+  if (boardKept === true) return { ...base, preservedBy: 'board' };
   if (isV13MlStakeKept(v13Action)) {
     return { ...base, preservedBy: 'v13' };
   }

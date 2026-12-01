@@ -389,9 +389,32 @@ import { cbbV12StakeMuted, CBB_MATURE_MUTED_BY } from '../src/lib/cbbStakeMute.j
 import {
   V12PLUS_ML_DISABLED_MUTED_BY,
   V12PLUS_ML_DISABLED_REASON,
+  V12PLUS_ML_STAKE_DISABLED_FIELD,
+  V12PLUS_ML_STAKE_DISABLED_REASON_FIELD,
+  V12PLUS_ML_UNITS_PRE_FIELD,
   applyV12plusMlStakeDisable,
   isV12plusMlDisabled,
 } from '../src/lib/v12plusMlDisabled.js';
+import {
+  BOARD_SCORE_MUTED_BY,
+  BOARD_SCORE_REASON,
+  BOARD_SCORE_RESCUED_BY,
+  BOARD_SCORE_STAKE_TIER,
+  applyBoardScore,
+  boardHeldCard,
+  boardOppositeSide,
+  boardOppositeUnits,
+  boardScoreFrom,
+  boardScoreMuted,
+  boardScoreRescued,
+  boardScoreStakes,
+  boardScoreStamp,
+  boardStampWallets,
+  boardStoredCard,
+  boardTrustWallets,
+  isBoardScoreLive,
+  readBoardCard,
+} from '../src/lib/boardScore.js';
 import {
   applyEdgeUnder5Mute,
   blendEdgeForSide,
@@ -2755,6 +2778,65 @@ let scanPositionGroups = new Map();
  */
 function gameMarketPositions(sport, gameKey, market) {
   return scanPositionGroups.get(`${sport}|${gameKey}|${market}`) || [];
+}
+
+/**
+ * Board score. Today's pick docs by sport|gameKey|market, the sides the
+ * create pass built this scan, and every card the rule has sized so far
+ * this scan (sport|gameKey|market|side). Set once per scan.
+ */
+let scanPickDocs = new Map();
+let scanCreatedSides = new Map();
+let scanBoardCards = new Map();
+
+function boardScanSide(sport, gameKey, market, side) {
+  const key = `${sport}|${gameKey}|${market}`;
+  return scanCreatedSides.get(key)?.[side] ?? scanPickDocs.get(key)?.sides?.[side] ?? null;
+}
+
+/** A card as it stands now: sized this scan, else as its doc stores it. */
+function boardScanCard(sport, gameKey, market, side) {
+  const fresh = scanBoardCards.get(`${sport}|${gameKey}|${market}|${side}`);
+  if (fresh) return { ...fresh, fresh: true };
+  return boardStoredCard(boardScanSide(sport, gameKey, market, side));
+}
+
+/**
+ * What the board score rule reads for one card: the wallets on it against
+ * the wallets on the other side, pooled with the sister market on a
+ * moneyline or a spread (the same team's side and the other team's side,
+ * when they are on our board), the stake on the other side of its own
+ * market, and the two sister-market cards.
+ */
+function boardScoreContext({ sport, gameKey, market, side, own = null }) {
+  const ours = own || { for: [], ag: [] };
+  const oppKey = boardOppositeSide(side);
+  const oppositeUnits = oppKey ? boardOppositeUnits(boardScanCard(sport, gameKey, market, oppKey)) : 0;
+  const sister = market === 'ML' ? 'SPREAD' : market === 'SPREAD' ? 'ML' : null;
+  let same = null;
+  let other = null;
+  let peerSame = null;
+  let peerOpp = null;
+  if (sister && oppKey) {
+    same = boardStampWallets(boardScanSide(sport, gameKey, sister, side));
+    other = boardStampWallets(boardScanSide(sport, gameKey, sister, oppKey));
+    if (same) peerSame = boardScanCard(sport, gameKey, sister, side);
+    if (other) {
+      peerOpp = boardScanCard(sport, gameKey, sister, oppKey);
+      if (peerOpp && peerOpp.fresh !== true) {
+        // The other card's team read, from its side of the table.
+        peerOpp = {
+          ...peerOpp,
+          team: readBoardCard({
+            own: other,
+            same: boardStampWallets(boardScanSide(sport, gameKey, market, oppKey)),
+            other: ours,
+          }).teamScore,
+        };
+      }
+    }
+  }
+  return { read: readBoardCard({ own: ours, same, other }), oppositeUnits, peerOpp, peerSame };
 }
 
 /**
@@ -6042,6 +6124,70 @@ async function createMissingLockedPicks({
           `  STEAM-C ML: ${docId} ${side} ${mlStakeDisableCreate.unitsPre}u → ${peakUnitsApplied}u (kept rung, ladder size)`,
         );
       }
+      // Board score on a card written for the first time: the cuts only
+      // (a moneyline behind is 0, a spread behind and a total level or
+      // behind are at most 1u, no stake against our card on the other
+      // team, 6u on a team). The floor and the rescue come from the
+      // reconcile on the next scan. It reads the stake the V12+ disable
+      // above left. An operator kill stays.
+      let boardCreate = null;
+      {
+        const boardCtxCreate = boardScoreContext({
+          sport, gameKey, market: marketType, side,
+          own: boardTrustWallets(pressEvalCreate?.trust),
+        });
+        boardCreate = applyBoardScore({
+          pickDate: TARGET_DATE,
+          sport,
+          market: marketType,
+          units: peakUnitsApplied,
+          odds: stakeOdds ?? odds ?? null,
+          read: boardCtxCreate.read,
+          killed: isOperatorKilled({ _id: docId }, side, null),
+          created: true,
+          oppositeUnits: boardCtxCreate.oppositeUnits,
+          peerOpp: boardCtxCreate.peerOpp,
+          peerSame: boardCtxCreate.peerSame,
+        });
+        if (boardCreate.applied) {
+          peakUnitsApplied = boardCreate.units;
+          peakSnapshot.units = peakUnitsApplied;
+          peakSnapshot.unitTier = unitTierLabel(peakUnitsApplied);
+          if (v8Stamps.v8_agsUnitsApplied != null) v8Stamps.v8_agsUnitsApplied = peakUnitsApplied;
+          if (v8Stamps.v8_agsV12UnitsApplied != null) v8Stamps.v8_agsV12UnitsApplied = peakUnitsApplied;
+          if (!(peakUnitsApplied > 0)) {
+            hcStakeTierCreate = 'MONITORING';
+            if (v8Stamps.v8_hcStakeTier != null) v8Stamps.v8_hcStakeTier = 'MONITORING';
+            v8Stamps.mutedBy = BOARD_SCORE_MUTED_BY;
+            if (v8Stamps.v8_rescuedBy != null) delete v8Stamps.v8_rescuedBy;
+            healthStamp.status = 'MUTED';
+          }
+          healthStamp.reasons = [
+            `${BOARD_SCORE_REASON}:${boardCreate.reason}`,
+            ...(healthStamp.reasons || []),
+          ];
+          console.log(
+            `  BOARD: ${docId} ${side} ${boardCreate.action}/${boardCreate.reason}`
+            + ` score=${boardCreate.read?.score == null ? '—' : boardCreate.read.score.toFixed(2)}`
+            + ` ${boardCreate.unitsPre}u → ${boardCreate.units}u`,
+          );
+        }
+        if (boardCreate.reason !== 'not_live') Object.assign(v8Stamps, boardScoreStamp(boardCreate));
+        // The cards built later in this pass read this one.
+        const boardScanKey = `${sport}|${gameKey}|${marketType}`;
+        scanCreatedSides.set(boardScanKey, {
+          ...(scanCreatedSides.get(boardScanKey) || {}),
+          [side]: { superseded: false, v8_trustFor: v8Stamps.v8_trustFor ?? null, v8_trustAg: v8Stamps.v8_trustAg ?? null },
+        });
+        scanBoardCards.set(`${boardScanKey}|${side}`, {
+          units: peakUnitsApplied,
+          unitsPre: boardCreate.action === 'EXEMPT' ? peakUnitsApplied : boardCreate.unitsPre,
+          unitsRule: boardCreate.action === 'EXEMPT' ? peakUnitsApplied : boardCreate.unitsRule,
+          rescue: false,
+          manual: false,
+          team: boardCreate.read?.teamScore ?? null,
+        });
+      }
       newSides[side] = {
         team: team || side,
         lockStage: 'LOCKED',
@@ -8410,6 +8556,70 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     }
   }
 
+  // Board score. Last on every moneyline, spread, and total in NHL, NBA,
+  // NFL, and CFB from BOARD_SCORE_FROM. It reads each wallet's record on
+  // our own graded cards: the best wallet on the card against the best
+  // wallet on the other side (the team, both markets, on a spread).
+  //   moneyline  ahead: at least 3u, 1u when the paths left it at 0.
+  //              behind: 0.
+  //   spread     ahead: at least 3u, 1u when the paths left it at 0.
+  //              behind: at most 1u.
+  //   total      ahead: 1u when the paths left it at 0.
+  //              level or behind: at most 1u.
+  // Then no card is staked against our card on the other team in the
+  // sister market, and a moneyline and a spread on one team are at most
+  // 6u together. A moneyline is read at the stake the V12+ disable below
+  // leaves, and a stake this rule changed is not touched by that step.
+  // Manual stake and an operator kill stay. The T-15 freeze already
+  // returned. Always evaluated so the stamp is current.
+  let boardPolicy = null;
+  {
+    let boardUnitsIn = finalUnitsApplied;
+    if (mkt === 'ML') {
+      const afterDisable = applyV12plusMlStakeDisable({
+        market: mkt,
+        units: finalUnitsApplied,
+        operatorKilled,
+        manual: skipManualFlinch,
+        v13Action: v13MlPolicy?.action ?? null,
+        stakeTier: hcStakeTier,
+        pickDate,
+        odds: stakeOdds,
+      });
+      if (afterDisable.applied) boardUnitsIn = 0;
+      else if (afterDisable.resized) boardUnitsIn = afterDisable.units;
+    }
+    const boardCtx = boardScoreContext({
+      sport: pick.sport,
+      gameKey: pick.gameKey,
+      market: mkt,
+      side,
+      own: boardTrustWallets(pressEval?.trust) ?? boardStampWallets(sd),
+    });
+    boardPolicy = applyBoardScore({
+      pickDate,
+      sport: pick.sport,
+      market: mkt,
+      units: boardUnitsIn,
+      odds: stakeOdds ?? sideOdds,
+      read: boardCtx.read,
+      manual: skipManualFlinch,
+      killed: operatorKilled,
+      canRescue: sd.superseded !== true,
+      oppositeUnits: boardCtx.oppositeUnits,
+      peerOpp: boardCtx.peerOpp,
+      peerSame: boardCtx.peerSame,
+      held: boardHeldCard(sd),
+    });
+    if (boardPolicy.applied) {
+      finalUnitsApplied = boardPolicy.units;
+      if (boardScoreRescued(boardPolicy)) hcStakeTier = BOARD_SCORE_STAKE_TIER;
+      else if (!(finalUnitsApplied > 0)) hcStakeTier = 'MONITORING';
+    }
+  }
+  const boardRescued = boardScoreRescued(boardPolicy);
+  const boardMuted = boardScoreMuted(boardPolicy);
+
   // ─── lockStage promote/demote — v12 gate ──────────────────────────────
   // Ship floor: v12 score > 0 (the mute boundary), OR a CONFIRMED-Q1 /
   // CONFIRMED-UNOPP / TRUST rescue that forced through an AGS mute.
@@ -8439,7 +8649,20 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   const listTotalShips = !operatorKilled
     && finalUnitsApplied > 0
     && trustedTotalPolicy?.action === 'STAKE';
-  const listShips = v13Ships || listSpreadShips || listTotalShips;
+  // A side the board score rescued ships the same way.
+  const boardShips = !operatorKilled
+    && finalUnitsApplied > 0
+    && boardRescued;
+  // A path stake the board score took to 0 is still the path's side: the
+  // lock stays where the path put it and the side is not superseded for
+  // a v12 flip. The card is a 0u record, muted by the board score.
+  const boardCutHolds = !operatorKilled
+    && boardMuted
+    && (v13MlPolicy?.action === 'STAKE'
+      || (trustedSpreadPolicy?.action === 'STAKE'
+        && (trustedSpreadPolicy?.rule === 'gate' || trustedSpreadPolicy?.rule === 'ladder'))
+      || trustedTotalPolicy?.action === 'STAKE');
+  const listShips = v13Ships || listSpreadShips || listTotalShips || boardShips || boardCutHolds;
   const passesShipFloor = (
     appliedStatus === 'ACTIVE'
     && scoreV12Live != null
@@ -8495,6 +8718,8 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
       else if (v13MlPolicy?.action === 'STAKE') lockStageReason = 'v13_ml_path';
       else if (listSpreadShips) lockStageReason = 'list_spread_path';
       else if (listTotalShips) lockStageReason = 'list_total_path';
+      else if (boardShips) lockStageReason = 'board_score_rescue';
+      else if (boardCutHolds) lockStageReason = 'board_score_cut';
       else if (mlPressPolicy?.action === 'STAKE') lockStageReason = 'ml_press_rung';
       else if (pressMirrorApplied) lockStageReason = PRESS_M_SUPERSEDED_REASON;
       else if (trustShip) {
@@ -8565,6 +8790,7 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   if (hardStForPolicy?.reason && !reasons.includes(hardStForPolicy.reason)) reasons.push(hardStForPolicy.reason);
   if (hardUnoppFloorPolicy?.reason && !reasons.includes(hardUnoppFloorPolicy.reason)) reasons.push(hardUnoppFloorPolicy.reason);
   if (formTierPolicy?.reason && !reasons.includes(formTierPolicy.reason)) reasons.push(formTierPolicy.reason);
+  if (boardPolicy?.applied) reasons.unshift(`${BOARD_SCORE_REASON}:${boardPolicy.reason}`);
   // Preserve diagnostic-only badge signals from prior cycles (they don't
   // change status but the UI uses them for chip rendering).
   if (sd.health?.reasons) {
@@ -8649,7 +8875,14 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     || (!formTierRescued && !hardUnoppFloored && (hardStForMuted
     || hardAgMuted
     || (!hardExceptionRescued && (earlyMuteCancelled || lateMuteCancelled)))));
-  const healthStatusOut = trustedSpreadPolicy?.action === 'MUTE' || trustedTotalPolicy?.action === 'MUTE'
+  // The board score has the last word on the stake, so it has the last
+  // word on the status: a stake it took to 0 is MUTED and a side it
+  // rescued is ACTIVE, whatever the paths before it read.
+  const healthStatusOut = boardMuted
+    ? 'MUTED'
+    : boardShips
+      ? 'ACTIVE'
+      : trustedSpreadPolicy?.action === 'MUTE' || trustedTotalPolicy?.action === 'MUTE'
     ? 'MUTED'
     : ((trustedSpreadPolicy?.action === 'STAKE' || trustedTotalPolicy?.action === 'STAKE' || v13MlPolicy?.action === 'STAKE' || mlPressPolicy?.action === 'STAKE' || mlMiniPolicy?.action === 'STAKE' || spreadSteamPolicy?.action === 'STAKE' || totalMiniPolicy?.action === 'STAKE') && finalUnitsApplied > 0
       ? 'ACTIVE'
@@ -8740,9 +8973,23 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   if (!steamBookPolicy?.mid?.mutedBy && sd.mutedBy === MID_BAND_MUTED_BY) {
     patch.mutedBy = admin.firestore.FieldValue.delete();
   }
+  // The board score no longer cuts or rescues this side — drop its
+  // leftover mute or rescue marker before the mutedBy chain.
+  if (!boardMuted && sd.mutedBy === BOARD_SCORE_MUTED_BY) {
+    patch.mutedBy = admin.firestore.FieldValue.delete();
+  }
+  if (!boardShips && sd.v8_rescuedBy === BOARD_SCORE_RESCUED_BY) {
+    patch.v8_rescuedBy = admin.firestore.FieldValue.delete();
+  }
   if (operatorKilled) {
     patch.mutedBy = OPERATOR_MUTED_BY;
     patch.manualMute = true;
+  } else if (boardMuted) {
+    patch.mutedBy = BOARD_SCORE_MUTED_BY;
+    if (sd.v8_rescuedBy != null) patch.v8_rescuedBy = admin.firestore.FieldValue.delete();
+  } else if (boardShips) {
+    patch.mutedBy = admin.firestore.FieldValue.delete();
+    patch.v8_rescuedBy = BOARD_SCORE_RESCUED_BY;
   } else if (trustedSpreadPolicy?.action === 'STAKE') {
     patch.mutedBy = admin.firestore.FieldValue.delete();
     patch.v8_rescuedBy = TRUSTED_SPREAD_RESCUED_BY;
@@ -9142,7 +9389,8 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
         || mlPressPolicy?.action === 'STAKE'
         || v13MlPolicy?.action === 'STAKE'
         || trustedSpreadPolicy?.action === 'STAKE'
-        || trustedTotalPolicy?.action === 'STAKE') {
+        || trustedTotalPolicy?.action === 'STAKE'
+        || boardShips) {
       patch.v8_agsV12UnitsApplied = finalUnitsApplied;
       patch.finalUnits = finalUnitsApplied;
       if (v121Eligible) patch.v8_hcStakeTier = hcStakeTier;
@@ -9165,9 +9413,10 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
         || mlPressPolicy?.action === 'STAKE'
         || v13MlPolicy?.action === 'STAKE'
         || trustedSpreadPolicy?.action === 'STAKE'
-        || trustedTotalPolicy?.action === 'STAKE';
+        || trustedTotalPolicy?.action === 'STAKE'
+        || boardShips;
       changes.push(`AGS-v12: ${(sd.v8_agsV12 ?? 0).toFixed?.(3) ?? sd.v8_agsV12} → ∅ (no v12 signal${kept ? `, kept ${finalUnitsApplied}u` : ' — muted'})`);
-    } else if (sd.v8_agsTier == null && t5EdgeBandPolicy?.action !== 'RESCUE' && mlMiniPolicy?.action !== 'STAKE' && spreadSteamPolicy?.action !== 'STAKE' && totalMiniPolicy?.action !== 'STAKE' && mlPressPolicy?.action !== 'STAKE' && v13MlPolicy?.action !== 'STAKE' && trustedSpreadPolicy?.action !== 'STAKE' && trustedTotalPolicy?.action !== 'STAKE') {
+    } else if (sd.v8_agsTier == null && t5EdgeBandPolicy?.action !== 'RESCUE' && mlMiniPolicy?.action !== 'STAKE' && spreadSteamPolicy?.action !== 'STAKE' && totalMiniPolicy?.action !== 'STAKE' && mlPressPolicy?.action !== 'STAKE' && v13MlPolicy?.action !== 'STAKE' && trustedSpreadPolicy?.action !== 'STAKE' && trustedTotalPolicy?.action !== 'STAKE' && !boardShips) {
       changes.push(`AGS-v12: ∅ → ∅ (no signal — defensively muted to FADE/0u)`);
     }
   }
@@ -9910,6 +10159,29 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
       );
     }
   }
+  // Board score stamp: the read on every card from the first live date,
+  // every sport, and what the rule did in the pool sports. A change line
+  // is logged when the action, the reason, or the units moved, so the
+  // other card of a pair reads a current stamp on the next scan.
+  if (boardPolicy && boardPolicy.reason !== 'not_live') {
+    const boardStamp = boardScoreStamp(boardPolicy);
+    Object.assign(patch, boardStamp);
+    const moved = ['v8_boardAction', 'v8_boardReason', 'v8_boardUnits', 'v8_boardUnitsRule', 'v8_boardUnitsPre']
+      .some((k) => (sd[k] ?? null) !== boardStamp[k]);
+    const scoreNote = `score=${boardPolicy.read?.score == null ? '—' : boardPolicy.read.score.toFixed(2)}`
+      + `${boardPolicy.read?.paired ? ` team=${boardPolicy.read.teamScore == null ? '—' : boardPolicy.read.teamScore.toFixed(2)}` : ''}`;
+    if (boardPolicy.applied && moved) {
+      changes.push(
+        `BOARD: ${boardPolicy.action}/${boardPolicy.reason} ${scoreNote}`
+        + ` ${boardPolicy.unitsPre}u → ${boardPolicy.units}u`,
+      );
+    } else if (moved) {
+      changes.push(
+        `BOARD: ${sd.v8_boardAction ?? '∅'}/${sd.v8_boardReason ?? '∅'} → ${boardPolicy.action}/${boardPolicy.reason} ${scoreNote}`
+        + `${boardPolicy.shadow ? ` (stamp only: ${boardPolicy.unitsPre}u would be ${boardPolicy.unitsRule}u)` : ' (stamp)'}`,
+      );
+    }
+  }
   // The trusted list's count on this side, every market, for the record.
   // Written when it is new or the margin moved.
   {
@@ -10549,6 +10821,8 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   // From 2026-11-23 TRUST-G and GAP-LEAD no longer keep a moneyline stake
   // here, and a kept STEAM-C stake is 3u under the dog cap: the stake is
   // the V13 path's, STEAM-C's 3u, or 0.
+  // A moneyline stake the board score changed was sized on what this step
+  // leaves, so it is the last word and this step does not touch it.
   const mlStakeDisable = applyV12plusMlStakeDisable({
     market: mkt,
     units: finalUnitsApplied,
@@ -10558,7 +10832,15 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     stakeTier: hcStakeTier,
     pickDate,
     odds: stakeOdds,
+    boardKept: boardPolicy?.applied === true,
   });
+  if (mlStakeDisable.preservedBy === 'board' && finalUnitsApplied > 0
+      && sd[V12PLUS_ML_STAKE_DISABLED_FIELD] === true) {
+    // The board score staked a moneyline an earlier scan had zeroed here.
+    patch[V12PLUS_ML_STAKE_DISABLED_FIELD] = admin.firestore.FieldValue.delete();
+    patch[V12PLUS_ML_STAKE_DISABLED_REASON_FIELD] = admin.firestore.FieldValue.delete();
+    patch[V12PLUS_ML_UNITS_PRE_FIELD] = admin.firestore.FieldValue.delete();
+  }
   if (mlStakeDisable.applied) {
     const unitsPreDisable = mlStakeDisable.unitsPre;
     finalUnitsApplied = 0;
@@ -10622,7 +10904,8 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   if (!skipManualFlinch && !operatorKilled
       && (v13MlPolicy?.action === 'STAKE' || v13MlPolicy?.action === 'MUTE'
         || trustedSpreadPolicy?.action === 'STAKE' || trustedSpreadPolicy?.action === 'MUTE'
-        || trustedTotalPolicy?.action === 'STAKE' || trustedTotalPolicy?.action === 'MUTE')) {
+        || trustedTotalPolicy?.action === 'STAKE' || trustedTotalPolicy?.action === 'MUTE'
+        || boardPolicy?.applied === true)) {
     const lockNow = Number(patch.lock?.units ?? sd.lock?.units);
     const peakNow = Number(patch.peak?.units ?? sd.peak?.units);
     if (lockNow !== finalUnitsApplied || peakNow !== finalUnitsApplied) {
@@ -10750,6 +11033,19 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     expectedTier: liveTier,
     expectedUnits: liveUnits,
     stakeUnits: finalUnitsApplied,
+    // The card as the board score left it, for the other cards of this
+    // game sized later in the scan. A side superseded this scan is off
+    // the board.
+    board: (patch.superseded === true || (sd.superseded === true && patch.superseded !== false))
+      ? { units: 0, unitsPre: 0, unitsRule: 0, rescue: false, manual: false, team: null }
+      : {
+        units: appliedLockStage === 'SHADOW' ? 0 : finalUnitsApplied,
+        unitsPre: boardPolicy?.action === 'EXEMPT' ? finalUnitsApplied : (boardPolicy?.unitsPre ?? finalUnitsApplied),
+        unitsRule: boardPolicy?.action === 'EXEMPT' ? finalUnitsApplied : (boardPolicy?.unitsRule ?? finalUnitsApplied),
+        rescue: boardPolicy?.rescue === true,
+        manual: skipManualFlinch,
+        team: boardPolicy?.read?.teamScore ?? null,
+      },
     expectedLockStage: appliedLockStage,
     lockStageReason,
     agsuDemoted: stampedLockStage === 'LOCKED' && appliedLockStage === 'SHADOW',
@@ -11387,6 +11683,13 @@ async function main() {
   console.log(`Loaded ${positions.length} sharp_action_positions in ${groups.size} game-market clusters`);
   const morning = await loadMorningRanks(db, TARGET_DATE, { write: !DRY_RUN });
   console.log(`SPREAD-STEAM book: ${morning.spreadSteam ?? 0} wallets`);
+  if (isBoardScoreLive(TARGET_DATE)) {
+    console.log(`BOARD SCORE book: ${morning.boardSource}, ${morning.boardWallets ?? 0} wallets on ${morning.boardSides ?? '—'} board sides`
+      + ` · stakes ${boardScoreStakes() ? 'ON' : 'OFF (stamp only)'} from ${boardScoreFrom()}`);
+    if (!(morning.boardWallets > 0)) {
+      console.warn('BOARD SCORE book is empty. The rule sizes nothing new this scan and holds what it already did.');
+    }
+  }
   if (morning.trustedSource !== 'not_live') {
     console.log(`TRUSTED list: ${morning.trustedSource}, ML ${morning.trustedMl ?? 0} · spread ${morning.trustedSpread ?? 0} · total ${morning.trustedTotal ?? 0} wallets`
       + ` · profitable on 10+ bets in a sport: ML ${morning.countingMl ?? 0} · spread ${morning.countingSpread ?? 0}`
@@ -11491,6 +11794,16 @@ async function main() {
     for (const docSnap of snap.docs) {
       todayPickDocsForClimate.push({ col, pick: { _id: docSnap.id, ...docSnap.data() } });
     }
+  }
+  // Board score: today's cards by game and market, so a moneyline and a
+  // spread on the same game can read each other.
+  scanPickDocs = new Map();
+  scanCreatedSides = new Map();
+  scanBoardCards = new Map();
+  for (const { col, pick } of todayPickDocsForClimate) {
+    if (!pick?.sport || !pick?.gameKey) continue;
+    const boardMkt = col === 'sharpFlowSpreads' ? 'SPREAD' : col === 'sharpFlowTotals' ? 'TOTAL' : 'ML';
+    scanPickDocs.set(`${pick.sport}|${pick.gameKey}|${boardMkt}`, pick);
   }
   // Climate is a size overlay. Never let it kill lock create / reconcile.
   // 2026-08-30: unscoped walletProfiles here aborted the writer for the day.
@@ -11667,6 +11980,9 @@ async function main() {
         });
         if (!result.skipped && Number.isFinite(result.stakeUnits)) {
           sd.finalUnits = result.stakeUnits;
+        }
+        if (!result.skipped && result.board) {
+          scanBoardCards.set(`${pick.sport}|${pick.gameKey}|${mkt}|${sideKey}`, result.board);
         }
         if (result.skipped) {
           if (result.reason === 'not_locked_or_lean' || result.reason === 'not_locked_or_lean_no_skill_drift') {
@@ -11976,14 +12292,15 @@ async function main() {
         const units = patch && Number.isFinite(Number(patch.finalUnits))
           ? Number(patch.finalUnits)
           : loaded.units;
-        const pure = rescuedBy !== TRUSTED_TOTAL_RESCUED_BY && (patch?.v8_t5EdgeBand === true || (!(press > 0) && (
+        const board = rescuedBy === BOARD_SCORE_RESCUED_BY;
+        const pure = board || (rescuedBy !== TRUSTED_TOTAL_RESCUED_BY && (patch?.v8_t5EdgeBand === true || (!(press > 0) && (
           rungRescue.has(rescuedBy)
           || patch?.v8_mlDoorAction === 'rescue'
           || patch?.v8_gapLeadAction === 'rescue'
           || patch?.v8_gapLeadAction === 'boost'
           || patch?.v8_top3Pick === true
-        )));
-        return { units, pure };
+        ))));
+        return { units, pure, board };
       };
       for (const [docId, payload] of merged) {
         const present = new Set(Object.keys(payload.sides || {}));
@@ -11998,7 +12315,7 @@ async function main() {
         const rungs = shipping.filter(([, d]) => d.pure);
         if (!ladder.length || !rungs.length) continue;
         if (!payload.sides) payload.sides = {};
-        for (const [side] of rungs) {
+        for (const [side, described] of rungs) {
           const patch = payload.sides[side] || (payload.sides[side] = {});
           patch.finalUnits = 0;
           patch.v8_agsV12UnitsApplied = 0;
@@ -12007,6 +12324,20 @@ async function main() {
           patch.v8_rescuedBy = admin.firestore.FieldValue.delete();
           patch.v8_mlDoorAction = 'hold';
           patch.v8_mlDoorReason = 'pick_against';
+          if (described.board) {
+            // A board score rescue sized before the other side took a
+            // ladder stake this scan. The stamp follows the bet to 0.
+            patch.v8_boardAction = 'PASS';
+            patch.v8_boardRule = 'PASS';
+            patch.v8_boardReason = 'ahead_pick_against';
+            patch.v8_boardUnits = 0;
+            patch.v8_boardUnitsRule = 0;
+            patch.v8_boardApplied = false;
+            patch.mutedBy = BOARD_SCORE_MUTED_BY;
+            if (patch.health) patch.health = { ...patch.health, status: 'MUTED' };
+            if (patch.lock) patch.lock = { ...patch.lock, units: 0, unitTier: unitTierLabel(0) };
+            if (patch.peak) patch.peak = { ...patch.peak, units: 0, unitTier: unitTierLabel(0) };
+          }
           const opp = oppOf[side];
           console.log(`  OPP hold: ${col}/${docId} ${side} (pick on ${opp})`);
         }
