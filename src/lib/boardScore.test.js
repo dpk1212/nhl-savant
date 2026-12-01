@@ -5,6 +5,8 @@ import {
   BOARD_SCORE_K,
   BOARD_SCORE_DOG_CAP,
   BOARD_SCORE_DOC_FIELDS,
+  BOARD_SCORE_RESCUE_UNITS,
+  BOARD_SCORE_RULE_VERSION,
   applyBoardScore,
   boardGroup,
   boardHeldCard,
@@ -195,37 +197,44 @@ test('moneyline: ahead floors to 3u, level passes, behind is 0', () => {
   assert.equal(p.applied, false);
 });
 
-test('spread: reads the team; ahead floors, behind caps at 1u', () => {
+test('spread: reads the team; ahead floors, behind is 0', () => {
   const read = { ...behind, teamScore: 6, teamGroup: 'ahead' };
   let p = size({ market: 'SPREAD', units: 2, read });
   assert.equal(p.action, 'FLOOR');
   assert.equal(p.units, 3);
   p = size({ market: 'SPREAD', units: 3, read: { ...ahead, teamScore: -3, teamGroup: 'behind' } });
-  assert.equal(p.action, 'CAP');
-  assert.equal(p.units, 1);
+  assert.equal(p.action, 'MUTE');
+  assert.equal(p.reason, 'behind_mute');
+  assert.equal(p.units, 0);
+  assert.equal(boardScoreMuted(p), true);
   p = size({ market: 'SPREAD', units: 0.75, read: behind });
-  assert.equal(p.action, 'PASS');
-  assert.equal(p.units, 0.75);
+  assert.equal(p.action, 'MUTE');
+  assert.equal(p.units, 0);
   p = size({ market: 'SPREAD', units: 3, read: level });
   assert.equal(p.units, 3);
 });
 
-test('total: ahead passes, level and behind cap at 1u', () => {
+test('total: ahead passes, level and behind are 0', () => {
   let p = size({ market: 'TOTAL', units: 2, read: ahead });
   assert.equal(p.action, 'PASS');
   assert.equal(p.units, 2);
   p = size({ market: 'TOTAL', units: 3, read: level });
-  assert.equal(p.action, 'CAP');
-  assert.equal(p.units, 1);
-  p = size({ market: 'TOTAL', units: 2, read: behind });
-  assert.equal(p.units, 1);
+  assert.equal(p.action, 'MUTE');
+  assert.equal(p.reason, 'level_mute');
+  assert.equal(p.units, 0);
+  assert.equal(boardScoreMuted(p), true);
+  p = size({ market: 'TOTAL', units: 0.5, read: behind });
+  assert.equal(p.action, 'MUTE');
+  assert.equal(p.reason, 'behind_mute');
+  assert.equal(p.units, 0);
 });
 
-test('a rescue is 1u on an ahead side the ladders left at 0', () => {
-  for (const market of ['ML', 'SPREAD', 'TOTAL']) {
+test('a rescue is 2u on a moneyline and a total and 1u on a spread, on an ahead side the ladders left at 0', () => {
+  assert.deepEqual({ ...BOARD_SCORE_RESCUE_UNITS }, { ML: 2, SPREAD: 1, TOTAL: 2 });
+  for (const [market, units] of [['ML', 2], ['SPREAD', 1], ['TOTAL', 2]]) {
     const p = size({ market, read: ahead });
     assert.equal(p.action, 'RESCUE', market);
-    assert.equal(p.units, 1);
+    assert.equal(p.units, units, market);
     assert.equal(p.rescue, true);
     assert.equal(boardScoreRescued(p), true);
   }
@@ -244,12 +253,14 @@ test('a rescue skips heavy juice, no price, a pick against, and a side that cann
 });
 
 test('dogs: as tested the floor and the rescue ignore the price; the house cap is one switch', () => {
-  assert.equal(size({ read: ahead, odds: 260 }).units, 1);
+  assert.equal(size({ read: ahead, odds: 260 }).units, 2);
   assert.equal(size({ read: ahead, units: 1, odds: 375 }).units, 3);
   let p = size({ read: ahead, odds: 260, dogCap: true });
   assert.equal(p.units, 0);
   assert.equal(p.reason, 'ahead_dog_cap');
   assert.equal(size({ read: ahead, odds: 200, dogCap: true }).units, 1);
+  assert.equal(size({ read: ahead, odds: 160, dogCap: true }).units, 1.5);
+  assert.equal(size({ read: ahead, odds: 130, dogCap: true }).units, 2);
   p = size({ read: ahead, units: 1, odds: 160, dogCap: true });
   assert.equal(p.units, 1.5);
   // The cap never shrinks the stake that arrived.
@@ -297,7 +308,8 @@ test('a new card takes the cuts only: no floor and no rescue until the next scan
   assert.equal(p.action, 'MUTE');
   assert.equal(p.units, 0);
   p = size({ market: 'TOTAL', units: 3, read: level, created: true });
-  assert.equal(p.units, 1);
+  assert.equal(p.action, 'MUTE');
+  assert.equal(p.units, 0);
 });
 
 test('no book: nothing new is sized and what the rule already did holds', () => {
@@ -373,7 +385,7 @@ test('split guard, peer not yet sized this scan: the rule picks the one that sta
   p = size({ read: { ...ahead, teamScore: 9 }, peerOpp: { units: 1, unitsRule: 1, rescue: false, manual: false, fresh: false, team: -4 } });
   assert.equal(p.action, 'SPLIT');
   assert.equal(p.units, 0);
-  assert.equal(p.unitsRule, 1);
+  assert.equal(p.unitsRule, 2);
   // The peer wanted nothing: no conflict.
   p = size({ units: 2, read, peerOpp: { units: 0, unitsRule: 0, rescue: false, manual: false, fresh: false, team: 9 } });
   assert.equal(p.units, 2);
@@ -492,6 +504,8 @@ test('stamp carries the read and the action', () => {
   assert.equal(s.v8_boardUnits, 3);
   assert.equal(s.v8_boardApplied, true);
   assert.equal(s.v8_boardShadow, null);
+  assert.equal(s.v8_boardVersion, BOARD_SCORE_RULE_VERSION);
+  assert.equal(BOARD_SCORE_RULE_VERSION, 2);
   assert.deepEqual(s.v8_boardBestFor, read.bestFor);
   assert.equal(s.v8_boardPaired, true);
   const solo = boardScoreStamp(size({ units: 1, read: level }));

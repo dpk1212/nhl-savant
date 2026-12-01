@@ -19,14 +19,16 @@
  * markets. Moneylines and totals read their own market.
  *
  * The stake rule, pool sports only (NHL, NBA, NFL, CFB), after the ladders:
- *   moneyline  ahead → at least 3u, and 1u when the ladder left it at 0
+ *   moneyline  ahead → at least 3u, and 2u when the ladder left it at 0
  *              level → as the ladder left it
  *              behind → 0
  *   spread     ahead → at least 3u, and 1u when the ladder left it at 0
  *              level → as the ladder left it
- *              behind → at most 1u
- *   total      ahead → as the ladder left it, and 1u when it left it at 0
- *              level, behind → at most 1u
+ *              behind → 0
+ *   total      ahead → as the ladder left it, and 2u when it left it at 0
+ *              level, behind → 0
+ * (Sizes from 2026-12-01, Dale's call. The first hours of that day ran
+ * every rescue at 1u and a 1u cap where the 0s are now.)
  * A rescue skips a price juicier than −425, a side with no price, and a
  * side whose other side in the same market the ladders staked (also when
  * this rule then cut that stake).
@@ -53,7 +55,15 @@ import { oddsCap } from './oddsCap.js';
 export const BOARD_SCORE_FROM = '2026-12-01';
 /** First board date the wallet records read. */
 export const BOARD_SCORE_SINCE = '2026-10-06';
+/** Version of the wallet book stored in morningRank/board. */
 export const BOARD_SCORE_VERSION = 1;
+/**
+ * Version of the sizes, stamped on every card (v8_boardVersion).
+ * 1 (2026-12-01 morning): every rescue 1u, no lead capped at 1u.
+ * 2 (2026-12-01, Dale's call): rescue 2u on a moneyline and a total, 1u on
+ *   a spread; a spread behind and a total level or behind are 0.
+ */
+export const BOARD_SCORE_RULE_VERSION = 2;
 /** Shrink: score = mean × n / (n + K). */
 export const BOARD_SCORE_K = 20;
 export const BOARD_SCORE_BEHIND_CUT = -0.5;
@@ -62,11 +72,14 @@ export const BOARD_SCORE_AHEAD_CUT = 3.19;
 export const BOARD_SCORE_WALLETS_READ = 6;
 export const BOARD_SCORE_SPORTS = Object.freeze(['NHL', 'NBA', 'NFL', 'CFB']);
 /** Units a rescue stakes, by market. */
-export const BOARD_SCORE_RESCUE_UNITS = Object.freeze({ ML: 1, SPREAD: 1, TOTAL: 1 });
+export const BOARD_SCORE_RESCUE_UNITS = Object.freeze({ ML: 2, SPREAD: 1, TOTAL: 2 });
 /** Ahead on a moneyline or a spread: at least this. */
 export const BOARD_SCORE_FLOOR_UNITS = 3;
-/** Behind on a spread, level or behind on a total: at most this. */
-export const BOARD_SCORE_CAP_UNITS = 1;
+/**
+ * Behind on a spread, level or behind on a total: at most this. 0 mutes
+ * the card (rule MUTE). Above 0 it is a cap (rule CAP).
+ */
+export const BOARD_SCORE_CAP_UNITS = 0;
 /** Moneyline + spread on one team in one game. */
 export const BOARD_SCORE_TEAM_CAP_UNITS = 6;
 /** A rescue skips a price juicier than this. */
@@ -528,7 +541,8 @@ export function applyBoardScore({
       rule = 'MUTE'; reason = 'behind_mute'; out = 0;
     } else if ((group === 'behind' && mkt === 'SPREAD')
         || ((group === 'behind' || group === 'level') && mkt === 'TOTAL')) {
-      if (pre > BOARD_SCORE_CAP_UNITS) { rule = 'CAP'; reason = `${group}_cap`; out = BOARD_SCORE_CAP_UNITS; }
+      if (!(BOARD_SCORE_CAP_UNITS > 0)) { rule = 'MUTE'; reason = `${group}_mute`; out = 0; }
+      else if (pre > BOARD_SCORE_CAP_UNITS) { rule = 'CAP'; reason = `${group}_cap`; out = BOARD_SCORE_CAP_UNITS; }
     }
   } else if (group === 'ahead') {
     const size = sized(BOARD_SCORE_RESCUE_UNITS[mkt] ?? 0);
@@ -622,7 +636,7 @@ export function boardScoreStamp(policy) {
     v8_boardUnits: fin(p.units),
     v8_boardApplied: p.applied === true,
     v8_boardShadow: p.shadow === true ? true : null,
-    v8_boardVersion: BOARD_SCORE_VERSION,
+    v8_boardVersion: BOARD_SCORE_RULE_VERSION,
   };
 }
 
