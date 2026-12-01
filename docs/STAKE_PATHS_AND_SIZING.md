@@ -18,13 +18,15 @@ _Code: `src/lib/boardScore.js` (score, read, rule) · book built in `scripts/lib
 
 | Market | Ahead | Level | Behind |
 | --- | --- | --- | --- |
-| Moneyline | at least 3u · a 0 goes to 1u | no change | 0 |
-| Spread (team read) | at least 3u · a 0 goes to 1u | no change | at most 1u |
-| Total | a 0 goes to 1u | at most 1u | at most 1u |
+| Moneyline | at least 3u · a 0 goes to 2u | no change | 0 |
+| Spread (team read) | at least 3u · a 0 goes to 1u | no change | 0 |
+| Total | a 0 goes to 2u | 0 | 0 |
+
+**Sizes changed on 2026-12-01 (Dale's call, rule version 2, `v8_boardVersion`).** The rule went live that morning with every rescue at 1u and a 1u cap on a spread behind and a total level or behind. On the test the rescues earned +66.9u on 343u (+19.5%, both halves) and the capped cards lost 18.5u on 107u, so the same day moneyline and total rescues went to 2u and the capped cards went to 0. The spread rescue stayed 1u because its evidence is the thinnest.
 
 A 0 is not raised when the price is juicier than −425, there is no price, the side is superseded, or the ladders staked the other side of the same market (even when this rule then cut that stake).
 
-**Split guard.** A moneyline and a spread on opposite teams in one game never both carry a stake. A ladder stake beats a 1u raise from this rule, then the higher team score wins, and a tie keeps the moneyline. The loser goes to 0. A manual stake on the other card always wins.
+**Split guard.** A moneyline and a spread on opposite teams in one game never both carry a stake. A ladder stake beats a rescue from this rule, then the higher team score wins, and a tie keeps the moneyline. The loser goes to 0. A manual stake on the other card always wins.
 
 **Team cap.** Moneyline plus spread on one team is at most 6u. The spread is trimmed first.
 
@@ -32,15 +34,17 @@ A 0 is not raised when the price is juicier than −425, there is no price, the 
 
 **Order and timing.** Moneyline docs reconcile first, then spreads, then totals. A card reads its sister card as sized this scan when it has been, else from its stamps. A card sized after its sister never ships against it in the same scan (`split_wait`, 0 this scan) and settles on the next. A brand-new card takes cuts only when it is created; a raise arrives on the next scan. A scan with no book sizes nothing new and holds what the rule already did (`no_book_held`). A moneyline the rule changed is left alone by the V12+ ML disable.
 
-**Constants (`src/lib/boardScore.js`).** `BOARD_SCORE_FROM = '2026-12-01'` (env `BOARD_SCORE_FROM` overrides) · `BOARD_SCORE_SINCE = '2026-10-06'` · `BOARD_SCORE_K = 20` · `BOARD_SCORE_BEHIND_CUT = -0.5` · `BOARD_SCORE_AHEAD_CUT = 3.19` · `BOARD_SCORE_WALLETS_READ = 6` · `BOARD_SCORE_RESCUE_UNITS = { ML: 1, SPREAD: 1, TOTAL: 1 }` · `BOARD_SCORE_FLOOR_UNITS = 3` · `BOARD_SCORE_CAP_UNITS = 1` · `BOARD_SCORE_TEAM_CAP_UNITS = 6` · `BOARD_SCORE_JUICE_ODDS = -425` · `BOARD_SCORE_DOG_CAP = false` · `BOARD_SCORE_SPORTS`.
+**Constants (`src/lib/boardScore.js`).** `BOARD_SCORE_FROM = '2026-12-01'` (env `BOARD_SCORE_FROM` overrides) · `BOARD_SCORE_SINCE = '2026-10-06'` · `BOARD_SCORE_K = 20` · `BOARD_SCORE_BEHIND_CUT = -0.5` · `BOARD_SCORE_AHEAD_CUT = 3.19` · `BOARD_SCORE_WALLETS_READ = 6` · `BOARD_SCORE_RESCUE_UNITS = { ML: 2, SPREAD: 1, TOTAL: 2 }` · `BOARD_SCORE_FLOOR_UNITS = 3` · `BOARD_SCORE_CAP_UNITS = 0` (0 mutes; above 0 it is a cap) · `BOARD_SCORE_RULE_VERSION = 2` · `BOARD_SCORE_TEAM_CAP_UNITS = 6` · `BOARD_SCORE_JUICE_ODDS = -425` · `BOARD_SCORE_DOG_CAP = false` · `BOARD_SCORE_SPORTS`.
 
 **Rollback.** Set env `BOARD_SCORE_STAKES=0` on the sync workflows, or `BOARD_SCORE_STAKES_DEFAULT = false`. The read keeps stamping and no stake moves (`v8_boardShadow`).
 
-**Stamps.** `v8_boardScore` · `v8_boardTeamScore` · `v8_boardOwnGroup` · `v8_boardTeamGroup` · `v8_boardGroup` (the one the rule used) · `v8_boardPaired` · `v8_boardBestFor` · `v8_boardBestAg` · `v8_boardAction` (`PASS` · `HOLD` · `RESCUE` · `FLOOR` · `CAP` · `MUTE` · `SPLIT` · `TRIM` · `EXEMPT`) · `v8_boardReason` · `v8_boardUnitsPre` (what the ladders sized) · `v8_boardUnitsRule` (after the per-market rule) · `v8_boardUnits` (final) · `v8_boardApplied` · `v8_boardVersion`. The read is stamped on every sport; only the four pool sports are sized. A raise from 0 shows stake tier `BOARD`, `rescuedBy = board-score`. A cut to 0 shows `mutedBy = board-score`, keeps its lock stage, and is not superseded, so the other side is not opened by it.
+**Stamps.** `v8_boardScore` · `v8_boardTeamScore` · `v8_boardOwnGroup` · `v8_boardTeamGroup` · `v8_boardGroup` (the one the rule used) · `v8_boardPaired` · `v8_boardBestFor` · `v8_boardBestAg` · `v8_boardAction` (`PASS` · `HOLD` · `RESCUE` · `FLOOR` · `MUTE` · `SPLIT` · `TRIM` · `EXEMPT`; `CAP` only on the first hours of 2026-12-01) · `v8_boardReason` · `v8_boardUnitsPre` (what the ladders sized) · `v8_boardUnitsRule` (after the per-market rule) · `v8_boardUnits` (final) · `v8_boardApplied` · `v8_boardVersion`. The read is stamped on every sport; only the four pool sports are sized. A raise from 0 shows stake tier `BOARD`, `rescuedBy = board-score`. A cut to 0 shows `mutedBy = board-score`, keeps its lock stage, and is not superseded, so the other side is not opened by it.
 
-**Dog cap is off for this rule, as tested.** The tested plan put 1u raises and 3u floors on dogs past the house cap (+121 to +150 ≤ 2.5, +151 to +199 ≤ 1.5, +200 ≤ 1, longer 0). `BOARD_SCORE_DOG_CAP = true` turns the house cap on for them. On the test that cost 31.3u: 18 moneyline raises on dogs past +200 went 10-8, +25.7u on 18u, and a few long prices carried it.
+**Dog cap is off for this rule, as tested.** The tested plan put rescues and 3u floors on dogs past the house cap (+121 to +150 ≤ 2.5, +151 to +199 ≤ 1.5, +200 ≤ 1, longer 0). `BOARD_SCORE_DOG_CAP = true` turns the house cap on for them. On the test that cost 55.3u at the 2u moneyline rescue (+228.1u → +172.8u on 1,310.5u): 36 moneyline rescues on dogs past +150 went 17-19, +52.5u on 72u, and a few long prices carried it.
 
-**Evidence** (Oct 20 → Nov 30, NHL / NBA / NFL / CFB, 1,766 cards, in-sample; `research/skill/263b_replay_module.mjs`, the shipped module in production order). As run: **282-211-3, +27.0u on 1,117.8u (+2.4%)**, worst day −22.6u, drawdown 63.3u. With the rule: **431-312-4, +156.3u on 1,236.5u (+12.6%)**, worst day −12.1u, drawdown 18.0u. The shipped module matches the research plan on all 1,766 cards after 1, 2, 3, and 4 scans. Oct 20 → Nov 19: +84.8u on 861.5u against +10.3u on 788.5u. Nov 20 on: +71.5u on 375.0u against +16.7u on 329.3u. No card ended staked against another of ours and no team-game ended over 6u. About two thirds of the lift is raises from 0 (343 of them), which also add cards: 747 staked against 496. The cuts, groups, and K were set on this same window. The replay sizes each card once at its stored state, so it does not measure what the price was when a raise would have gone out.
+**Evidence** (Oct 20 → Nov 30, NHL / NBA / NFL / CFB, 1,766 cards, in-sample; research plan `research/skill/265a_plan_v2.py`, the shipped module in production order `265b_replay_module.mjs`). As run: **282-211-3, +27.0u on 1,117.8u (+2.4%)**, 26.6u a day, worst day −22.6u, drawdown 63.3u. With the rule: **389-255-4, +228.1u on 1,380.5u (+16.5%)**, 32.9u a day, worst day −14.6u, drawdown 14.6u. The shipped module matches the research plan on all 1,766 cards from the second scan (8 cards wait one scan for a sister card the rule is muting). Oct 20 → Nov 19: +132.1u on 948.5u against +10.3u on 788.5u. Nov 20 on: +96.1u on 432.0u against +16.7u on 329.3u. Units by group: ahead 31% → 77%, level 35% → 23%, behind 34% → 0. No card ended staked against another of ours and no team-game ended over 6u. Most of the lift is rescues (351 of them), which also add cards: 648 staked against 496. NFL is the one sport that does worse (+9.7u on 136.0u → +2.6u on 170.0u). Moneyline rescue profit is almost all NBA, and total rescues lose in NBA. The cuts, groups, and K were set on this same window. The replay sizes each card once at its stored state, so it does not measure what the price was when a rescue would have gone out.
+
+The first sizes (every rescue 1u, 1u caps; `263b_replay_module.mjs`): 431-312-4, +156.3u on 1,236.5u (+12.6%), 29.4u a day, drawdown 18.0u.
 
 ---
 

@@ -6125,9 +6125,9 @@ async function createMissingLockedPicks({
         );
       }
       // Board score on a card written for the first time: the cuts only
-      // (a moneyline behind is 0, a spread behind and a total level or
-      // behind are at most 1u, no stake against our card on the other
-      // team, 6u on a team). The floor and the rescue come from the
+      // (a moneyline behind, a spread behind, and a total level or behind
+      // are 0, no stake against our card on the other team, 6u on a
+      // team). The floor and the rescue come from the
       // reconcile on the next scan. It reads the stake the V12+ disable
       // above left. An operator kill stays.
       let boardCreate = null;
