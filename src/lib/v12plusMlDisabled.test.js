@@ -296,6 +296,28 @@ test('operator kill is preserved', () => {
   else process.env.V12PLUS_ML_DISABLED = prev;
 });
 
+test('a stake the board score rule changed is left as it is', () => {
+  // A rescue on a moneyline this step would zero.
+  let r = applyV12plusMlStakeDisable({ market: 'ML', units: 1, v13Action: 'PASS', pickDate: '2026-12-02', boardKept: true });
+  assert.equal(r.applied, false);
+  assert.equal(r.resized, false);
+  assert.equal(r.units, 1);
+  assert.equal(r.preservedBy, 'board');
+  assert.equal(r.marker, null);
+  // A kept STEAM-C stake the board score took to 0 is not resized back to 3u.
+  r = applyV12plusMlStakeDisable({ market: 'ML', units: 0, stakeTier: 'STEAM-C', pickDate: '2026-12-02', odds: -120, boardKept: true });
+  assert.equal(r.units, 0);
+  assert.equal(r.resized, false);
+  assert.equal(r.preservedBy, 'board');
+  // Operator kill and manual stake are still named first.
+  assert.equal(applyV12plusMlStakeDisable({ market: 'ML', units: 0, operatorKilled: true, boardKept: true }).preservedBy, 'operator');
+  assert.equal(applyV12plusMlStakeDisable({ market: 'ML', units: 2, manual: true, boardKept: true }).preservedBy, 'manual');
+  // Without it the step is unchanged.
+  r = applyV12plusMlStakeDisable({ market: 'ML', units: 1, v13Action: 'PASS', pickDate: '2026-12-02' });
+  assert.equal(r.applied, true);
+  assert.equal(r.units, 0);
+});
+
 test('absent V13 action (pre-cutover / not matched) → 0u muted', () => {
   const prev = process.env.V12PLUS_ML_DISABLED;
   process.env.V12PLUS_ML_DISABLED = '1';
