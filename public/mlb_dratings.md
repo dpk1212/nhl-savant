@@ -38,27 +38,27 @@ Close
 
 # MLB Baseball Predictions
 
-Updated 31 days ago
+Updated 33 days ago
 
 All ConferencesALNL
 
-- [Completed](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1795989898321#scroll-completed)
-- [Season](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1795989898321#scroll-season)
-- [Simulation](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1795989898321#scroll-simulation)
-- [Methodology](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1795989898321#scroll-methodology)
-- [Related](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1795989898321#scroll-related)
+- [Completed](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796103470818#scroll-completed)
+- [Season](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796103470818#scroll-season)
+- [Simulation](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796103470818#scroll-simulation)
+- [Methodology](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796103470818#scroll-methodology)
+- [Related](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796103470818#scroll-related)
 
-## Upcoming Games for November 29, 2026
+## Upcoming Games for December 1, 2026
 
 There are no games on the schedule today.
 
-Games for Nov 28, 2026
-
 Games for Nov 30, 2026
+
+Games for Dec 2, 2026
 
 ## Completed Games
 
-[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1795989898321#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1795989898321#)
+[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796103470818#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796103470818#)
 
 | Time | Teams | Win | Best<br>ML | Best<br>Spread | Final<br>Runs | Sportsbook<br>Log Loss | DRatings<br>Log Loss |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ Games for Nov 30, 2026
 
 Time PeriodLast 24 HoursLast WeekLast MonthThis SeasonAll Time
 
-[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1795989898321#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1795989898321#)
+[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796103470818#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796103470818#)
 
 |  | Games | Record (Pct) | No Pick | Log Loss<br>#### Log Loss<br>Log loss is used to determine the accuracy of a model.<br>[More on Log Loss](https://www.dratings.com/explaining-log-loss/) Close | +/- |
 | --- | --- | --- | --- | --- | --- |
