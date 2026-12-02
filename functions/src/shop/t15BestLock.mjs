@@ -580,7 +580,53 @@ export function flaggedSnapshotFromPeakLock(peak = {}, lock = {}) {
 export function lockIsT15Shop(lock) {
   const src = String(lock?.oddsSource || '');
   if (!src.includes('t15_best')) return false;
-  return !/poly/i.test(`${src} ${lock?.book || ''}`);
+  // The source must be the shop. A bookless shop names Polymarket as the
+  // book on purpose. A receipt is still poly_avgPrice and is not a shop.
+  return !/poly/i.test(src);
+}
+
+const BOOKLESS_ML_SPORTS = new Set(['ATP', 'CS2', 'LOL']);
+
+/** Board probability (0–1 or 0–100) → American. Not a wallet's average fill. */
+export function boardAmerican(pct) {
+  const n = Number(pct);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  const p = n > 1 ? n / 100 : n;
+  if (!(p > 0 && p < 1)) return null;
+  return p >= 0.5
+    ? -Math.round((p / (1 - p)) * 100)
+    : Math.round(((1 - p) / p) * 100);
+}
+
+export function sideBoardProb(game, side) {
+  if (!game || typeof game !== 'object') return null;
+  const s = String(side || '').toLowerCase();
+  const raw = s === 'away' ? game.awayProb
+    : s === 'draw' ? game.drawProb
+    : s === 'home' ? game.homeProb
+    : null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Tennis and esports have no sportsbook. The live Polymarket board is the
+ * T-15 price, the same role the best book plays on every other sport.
+ */
+export function booklessT15Shop({ sport, marketType, boardProb } = {}) {
+  const mt = String(marketType || '').toLowerCase();
+  if (mt !== 'ml' && mt !== 'moneyline') return null;
+  if (!BOOKLESS_ML_SPORTS.has(String(sport || '').toUpperCase())) return null;
+  const odds = boardAmerican(boardProb);
+  if (!finiteOdds(odds)) return null;
+  return {
+    line: null,
+    odds,
+    book: 'Polymarket',
+    pinnacleOdds: odds,
+    oddsSource: 't15_best_available',
+    source: 't15_best_available',
+  };
 }
 
 function storedTicket(sd) {
@@ -615,6 +661,8 @@ export function planLockAlertSeal({
   side = 'home',
   pickDate = null,
   gameStarted = false,
+  sport = null,
+  boardProb = null,
 } = {}) {
   const stored = storedTicket(sd);
   if (gameStarted) return { ...stored, reason: 'game_started' };
@@ -642,6 +690,21 @@ export function planLockAlertSeal({
     && best.source === 't15_best_available'
     && !/poly/i.test(`${best.book || ''} ${best.oddsSource || ''}`)
     && (Number.isFinite(best.line) || finiteOdds(best.odds)));
+  const live = booklessT15Shop({ sport, marketType, boardProb });
+  if (live) {
+    return {
+      write: true,
+      reason: 'shop',
+      line: null,
+      odds: live.odds,
+      book: live.book,
+      pinnacleOdds: live.pinnacleOdds,
+      oddsSource: 't15_best_available',
+      team: peak.team || lock.team || null,
+      books: [{ name: 'Polymarket', odds: live.odds, line: null, sharp: true }],
+      flagged,
+    };
+  }
   if (!bestIsBook) return { ...stored, reason: 'no_book' };
 
   return {
