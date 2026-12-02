@@ -215,6 +215,7 @@ import { resolveInstrument, ticketAmerican, coherentTicket, walletsOnSide, isBoo
 import { polySteamForSide } from '../src/lib/polySteam.js';
 import {
   bestAvailableTicket,
+  booklessT15Shop,
   snapshotBookRail,
   flaggedSnapshotFromPeakLock,
   isT15BestLockLive,
@@ -12026,7 +12027,25 @@ async function main() {
               const useBest = wantBestLock && bestIsBook && !alertShopped
                 && (Number.isFinite(best.line) || Number.isFinite(best.odds))
                 && (!alreadySent || (lockIsPoly && notifiedLineHolds(best, lock)));
-              const sealPatch = (alertShopped || (alreadySent && !useBest))
+              // Tennis / CS2 / LoL have no book. The live Polymarket board is
+              // the T-15 price. After first pitch that board is the match, so
+              // a late cycle keeps the receipt instead of an in-play print.
+              const metaNow = gameMeta.get(`${pick.sport}|${pick.gameKey}`) || null;
+              const boardProb = sideKey === 'away' ? metaNow?.polyAwayProb
+                : sideKey === 'draw' ? metaNow?.polyDrawProb
+                : sideKey === 'home' ? metaNow?.polyHomeProb
+                : null;
+              const livePoly = booklessT15Shop({
+                sport: pick.sport,
+                marketType: mkt,
+                boardProb,
+              });
+              const commence = commenceMs(pick.commenceTime);
+              const pregame = !(Number.isFinite(commence) && now >= commence);
+              const useLive = pregame && wantBestLock && !!livePoly && !alertShopped
+                && (!alreadySent || (lockIsPoly && notifiedLineHolds(livePoly, lock)));
+              const shop = useLive ? livePoly : (useBest ? best : null);
+              const sealPatch = (alertShopped || (alreadySent && !shop))
                 ? {
                   v8_ticketSealedAt: sd.v8_ticketSealedAt || now,
                   ...(wantBestLock ? { v8_lockBestAtT15: true, flagged } : {}),
@@ -12037,31 +12056,35 @@ async function main() {
                   ...(wantBestLock ? { v8_lockBestAtT15: true, flagged } : {}),
                   lock: {
                     ...lock,
-                    line: useBest ? (best.line ?? flagged.line ?? lock.line ?? null)
+                    line: shop
+                      ? (Number.isFinite(shop.line) ? shop.line : (lock.line ?? peak.line ?? null))
                       : (peak.line ?? lock.line ?? null),
-                    odds: useBest ? (best.odds ?? flagged.odds ?? lock.odds ?? null)
-                      : (peak.odds ?? lock.odds ?? null),
-                    pinnacleOdds: useBest
-                      ? (best.pinnacleOdds ?? lock.pinnacleOdds ?? peak.pinnacleOdds ?? null)
+                    odds: shop ? shop.odds : (peak.odds ?? lock.odds ?? null),
+                    pinnacleOdds: shop
+                      ? (shop.pinnacleOdds ?? lock.pinnacleOdds ?? peak.pinnacleOdds ?? null)
                       : (peak.pinnacleOdds ?? lock.pinnacleOdds ?? null),
-                    team: useBest
+                    team: shop && Number.isFinite(shop.line)
                       ? (lockTicketTeamLabel({
                         marketType: mkt,
                         side: sideKey,
-                        line: best.line,
+                        line: shop.line,
                         fallbackTeam: peak.team || lock.team || null,
                       }) || peak.team || lock.team || null)
                       : (peak.team ?? lock.team ?? null),
-                    book: useBest ? (best.book ?? lock.book ?? null)
+                    book: shop ? (shop.book ?? lock.book ?? null)
                       : (peak.book ?? lock.book ?? null),
-                    oddsSource: useBest ? (best.oddsSource ?? 't15_best_available')
+                    oddsSource: shop ? (shop.oddsSource ?? 't15_best_available')
                       : (peak.oddsSource ?? lock.oddsSource ?? null),
-                    books: snapshotBookRail({
-                      pinnGame,
-                      marketType: mkt,
-                      side: sideKey,
-                      ticketLine: useBest ? best.line : (peak.line ?? lock.line ?? null),
-                    }),
+                    books: shop && shop.book === 'Polymarket'
+                      ? [{ name: 'Polymarket', odds: shop.odds, line: null, sharp: true }]
+                      : snapshotBookRail({
+                        pinnGame,
+                        marketType: mkt,
+                        side: sideKey,
+                        ticketLine: shop && Number.isFinite(shop.line)
+                          ? shop.line
+                          : (peak.line ?? lock.line ?? null),
+                      }),
                     sealedAt: now,
                   },
                 };
@@ -12080,7 +12103,9 @@ async function main() {
               console.log(
                 wroteSeal
                   ? (`  🔒 T-15 SEAL: ${col}/${pick._id} ${sideKey}`
-                    + (useBest
+                    + (useLive
+                      ? ` — receipt ${lock.odds ?? '∅'} → board ${livePoly.odds} (Polymarket)`
+                      : useBest
                       ? ` — flagged ${flagged.odds ?? '∅'}/${flagged.line ?? '∅'} → lock ${best.odds ?? '∅'}/${best.line ?? '∅'} (${best.book || 'best'})`
                       : alreadySent
                         ? ` — kept notified lock ${lock.odds ?? '∅'}/${lock.line ?? '∅'}`

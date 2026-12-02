@@ -5,11 +5,14 @@
 import assert from 'node:assert/strict';
 import {
   bestAvailableTicket,
+  boardAmerican,
+  booklessT15Shop,
   snapshotBookRail,
   flaggedSnapshotFromPeakLock,
   formatLockAlertPickText,
   isT15BestLockLive,
   lockAlertSealSidePatch,
+  lockIsT15Shop,
   lockTicketTeamLabel,
   planLockAlertSeal,
   resolveLockDisplayTicket,
@@ -352,6 +355,76 @@ assert.equal(
     }),
     'Boston Red Sox @ New York Yankees Over 6.5',
   );
+}
+
+{
+  // Villanueva ML 2026-12-02: the fill was 47¢ (+113) at 4 AM. The board
+  // sat at 54.5% (−120) from 6:30 through first pitch. T-15 locks the board.
+  assert.equal(boardAmerican(0.545), -120);
+  assert.equal(boardAmerican(54.5), -120);
+  assert.equal(boardAmerican(0.47), 113);
+  const vill = {
+    peak: { odds: 113, book: 'Polymarket', oddsSource: 'poly_avgPrice', polyPrice: 0.47, team: 'Gonzalo Villanueva' },
+    lock: { odds: 113, book: 'Polymarket', oddsSource: 'poly_avgPrice', polyPrice: 0.47, team: 'Gonzalo Villanueva' },
+  };
+  const atp = planLockAlertSeal({
+    sd: vill,
+    pinnGame: null,
+    marketType: 'ML',
+    side: 'away',
+    sport: 'ATP',
+    boardProb: 0.545,
+    pickDate: '2026-12-02',
+  });
+  assert.equal(atp.write, true);
+  assert.equal(atp.reason, 'shop');
+  assert.equal(atp.odds, -120);
+  assert.equal(atp.book, 'Polymarket');
+  assert.equal(atp.oddsSource, 't15_best_available');
+  const sealed = lockAlertSealSidePatch(atp, vill, 1);
+  assert.equal(sealed.lock.odds, -120);
+  assert.equal(sealed.lock.oddsSource, 't15_best_available');
+  assert.equal(lockIsT15Shop(sealed.lock), true);
+  assert.equal(lockIsT15Shop(vill.lock), false);
+  const held = planLockAlertSeal({
+    sd: { ...vill, v8_lockBestAtT15: true, lock: sealed.lock },
+    sport: 'ATP',
+    marketType: 'ML',
+    side: 'away',
+    boardProb: 0.20,
+    pickDate: '2026-12-02',
+  });
+  assert.equal(held.write, false);
+  assert.equal(held.odds, -120);
+  assert.equal(held.reason, 'already_sealed');
+  const started = planLockAlertSeal({
+    sd: vill,
+    sport: 'CS2',
+    marketType: 'ML',
+    side: 'away',
+    boardProb: 0.205,
+    pickDate: '2026-12-02',
+    gameStarted: true,
+  });
+  assert.equal(started.write, false);
+  assert.equal(started.odds, 113);
+  assert.equal(started.reason, 'game_started');
+  const nba = planLockAlertSeal({
+    sd: vill,
+    pinnGame: null,
+    marketType: 'ML',
+    side: 'away',
+    sport: 'NBA',
+    boardProb: 0.545,
+    pickDate: '2026-12-02',
+  });
+  assert.equal(nba.write, false);
+  assert.equal(nba.reason, 'no_book');
+  assert.equal(nba.odds, 113);
+  const lol = booklessT15Shop({ sport: 'LOL', marketType: 'ML', boardProb: 0.26 });
+  assert.equal(lol.odds, 285);
+  assert.equal(booklessT15Shop({ sport: 'ATP', marketType: 'SPREAD', boardProb: 0.545 }), null);
+  assert.equal(booklessT15Shop({ sport: 'ATP', marketType: 'ML', boardProb: null }), null);
 }
 
 console.log('testT15BestLock: all passed');

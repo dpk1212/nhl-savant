@@ -46,6 +46,7 @@ import {
   lockAlertSealSidePatch,
   lockIsT15Shop,
   planLockAlertSeal,
+  sideBoardProb,
 } from '../src/lib/t15BestLock.js';
 import { lookupPinnGame } from './lib/ufcFighters.js';
 
@@ -139,16 +140,26 @@ function loadPinnHistory() {
   try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; }
 }
 
-function alertTicket(pick, sideKey, market, pinnHistory, now) {
+function loadPolyBoard() {
+  const p = join(REPO_ROOT, 'public', 'polymarket_data.json');
+  if (!existsSync(p)) return null;
+  try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; }
+}
+
+function alertTicket(pick, sideKey, market, pinnHistory, polyBoard, now) {
   const sd = pick.sides?.[sideKey] || {};
   const ct = commenceMs(pick.commenceTime);
+  const gameStarted = ct != null && now >= ct;
+  const game = polyBoard?.[pick.sport]?.[pick.gameKey] || null;
   return planLockAlertSeal({
     sd,
     pinnGame: lookupPinnGame(pinnHistory, pick.sport, pick.gameKey),
     marketType: market,
     side: sideKey,
     pickDate: pick.date || TARGET_DATE,
-    gameStarted: ct != null && now >= ct,
+    gameStarted,
+    sport: pick.sport,
+    boardProb: gameStarted ? null : sideBoardProb(game, sideKey),
   });
 }
 
@@ -491,6 +502,7 @@ async function main() {
 
   const db = initFirebase();
   const pinnHistory = loadPinnHistory();
+  const polyBoard = loadPolyBoard();
   const stats = {
     examined: 0,
     candidates: 0,
@@ -564,7 +576,7 @@ async function main() {
         }
 
         stats.candidates++;
-        let ticket = alertTicket(pick, sideKey, market, pinnHistory, now);
+        let ticket = alertTicket(pick, sideKey, market, pinnHistory, polyBoard, now);
         const pickText = alertPickText(pick, sideKey, market, ticket);
         const edge = sideLockAlertEdge(sd);
         const fullTier = tierLineForSide(sd, tierStats, UNIT_DISPLAY_SCALE.FULL);

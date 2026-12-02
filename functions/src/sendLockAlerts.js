@@ -23,6 +23,7 @@ const LOCK_ALERT_EDGE_MIN = 11;
 const APP_ID = process.env.ONESIGNAL_APP_ID || 'd8fcb504-8d29-4354-a9e4-8b612d3eafeb';
 const SITE_URL = 'https://nhlsavant.com/#/';
 const PINNACLE_URL = 'https://nhlsavant.com/pinnacle_history.json';
+const POLY_URL = 'https://nhlsavant.com/polymarket_data.json';
 const HEARTBEAT_PATH = { col: 'ops', id: 'lockAlertHeartbeat' };
 
 const COLLECTIONS = [
@@ -136,6 +137,12 @@ function pinnGameFor(history, sport, gameKey) {
 async function loadPublishedPinnacle() {
   const res = await fetch(PINNACLE_URL, { signal: AbortSignal.timeout(20000) });
   if (!res.ok) throw new Error(`pinnacle board ${res.status}`);
+  return res.json();
+}
+
+async function loadPublishedPoly() {
+  const res = await fetch(POLY_URL, { signal: AbortSignal.timeout(20000) });
+  if (!res.ok) throw new Error(`polymarket board ${res.status}`);
   return res.json();
 }
 
@@ -335,6 +342,8 @@ async function runLockAlerts({ forceWindow = false } = {}) {
 
   let pinnHistory = null;
   let pinnLoad = null;
+  let polyBoard = null;
+  let polyLoad = null;
   const board = () => {
     if (pinnHistory) return Promise.resolve(pinnHistory);
     if (!pinnLoad) {
@@ -348,6 +357,20 @@ async function runLockAlerts({ forceWindow = false } = {}) {
         });
     }
     return pinnLoad;
+  };
+  const poly = () => {
+    if (polyBoard) return Promise.resolve(polyBoard);
+    if (!polyLoad) {
+      polyLoad = loadPublishedPoly()
+        .then((json) => { polyBoard = json; return json; })
+        .catch((err) => {
+          logger.error(`polymarket board unavailable: ${err.message || err}`);
+          stats.polyBoard = 'miss';
+          polyBoard = {};
+          return polyBoard;
+        });
+    }
+    return polyLoad;
   };
 
   for (const { name: col, market } of COLLECTIONS) {
@@ -385,9 +408,11 @@ async function runLockAlerts({ forceWindow = false } = {}) {
         }
         stats.claimed++;
 
-        const { formatLockAlertPickText, planLockAlertSeal } = await shopApi();
+        const { formatLockAlertPickText, planLockAlertSeal, sideBoardProb } = await shopApi();
         const gameStarted = now >= ct;
         const history = gameStarted ? null : await board();
+        const polyJson = gameStarted ? null : await poly();
+        const game = polyJson?.[pick.sport]?.[pick.gameKey] || null;
         let ticket = planLockAlertSeal({
           sd,
           pinnGame: pinnGameFor(history, pick.sport, pick.gameKey),
@@ -395,6 +420,8 @@ async function runLockAlerts({ forceWindow = false } = {}) {
           side: sideKey,
           pickDate: pick.date || date,
           gameStarted,
+          sport: pick.sport,
+          boardProb: gameStarted ? null : sideBoardProb(game, sideKey),
         });
         if (ticket.write) {
           try {
