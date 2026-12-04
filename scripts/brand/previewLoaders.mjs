@@ -31,7 +31,7 @@ h2{color:#F4F1E8;font-size:15px;margin:22px 0 10px}
 <div class="strip">${[0, 0.2, 0.4, 0.7, 1.0, 1.3].map((t) => frame(t, ssr.splash().replaceAll('sf-splash-water', `w${t * 10}`), 'paused')).join('')}</div>
 <div class="strip" style="margin-top:14px">${frame(2, ssr.splash().replaceAll('sf-splash-water', 'wend'), 'paused big')}</div>
 <h2>Running</h2>
-<div class="strip"><figure class="frame">${ssr.loader({ clipId: 'live' })}<figcaption>live</figcaption></figure></div>`;
+<div class="strip"><figure class="frame">${ssr.loader({ clipId: 'live' })}<figcaption>live</figcaption></figure><figure class="frame">${ssr.loader({ clipId: 'bare', label: false })}<figcaption>no words (label={false})</figcaption></figure></div>`;
 mkdirSync(join(ROOT, 'brand/preview'), { recursive: true });
 writeFileSync(join(ROOT, 'brand/preview/loaders.html'), html);
 console.log('brand/preview/loaders.html', html.length);

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { BOOT_END, BOOT_START, ROOT, bootBlock, loadBrandSsr, loaderCss } from '../scripts/brand/brandSsr.mjs';
-import { BRAND, FIN_MARK_PATH, FIN_TILE_PATH, TAGLINE, WORDMARK } from '../src/components/brand/brandPaths.js';
+import { BRAND, FIN_MARK_PATH, FIN_TILE_PATH, LOADER_LINE, TAGLINE, WORDMARK } from '../src/components/brand/brandPaths.js';
 
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const count = (s, needle) => s.split(needle).length - 1;
@@ -28,10 +29,24 @@ assert.equal(count(loader, 'class="sf-loader__dot"'), 16);
 assert.equal(/transform=|rotate|skew|matrix|filter|stroke/.test(loader), false, 'the fin is only moved by CSS, never rotated, skewed or outlined');
 assert.match(loader, /preserveAspectRatio="none"/);
 assert.match(loader, /width="42" height="35\.46/, 'fin keeps the 0.9 : 0.76 proportion');
-assert.deepEqual(coloursIn(loader).sort(), ['#F4F1E8', '#F5B82E'], 'cream dots, gold fin');
-assert.equal(textOf(loader), '', 'no words unless a label is passed');
-assert.match(loader, /role="status" aria-label="Loading"/);
-assert.equal(textOf(ssr.loader({ label: 'Loading the board' })), 'Loading the board');
+assert.deepEqual(coloursIn(loader).sort(), ['#B4BAD4', '#F4F1E8', '#F5B82E'], 'cream dots, gold fin, mist line');
+assert.match(loader, /role="status" aria-label="Loading"/, 'screen readers hear Loading, not the slogan');
+
+// The line under it: the guide's own words, outlined so no font is needed.
+assert.equal(LOADER_LINE.text, 'Swim with the sharps.');
+assert.ok(LOADER_LINE.d.length > 1500 && LOADER_LINE.d.length < 8000 && LOADER_LINE.width > 1200 && LOADER_LINE.width < 1900, `line width ${LOADER_LINE.width}`);
+assert.equal(LOADER_LINE.height, TAGLINE.height, 'set like the tagline');
+assert.equal(count(loader, LOADER_LINE.d), 1, 'the line shows by default');
+assert.equal(textOf(loader), '', 'outlined, not live text');
+const lineW = Number(/class="sf-loader__line"[^>]*width="([\d.]+)"/.exec(loader)[1]);
+assert.ok(lineW > 130 && lineW < 190, `line about as wide as the loader: ${lineW}`);
+const own = ssr.loader({ label: 'Loading the board' });
+assert.equal(textOf(own), 'Loading the board');
+assert.equal(count(own, LOADER_LINE.d), 0, 'your own words replace the line');
+assert.match(own, /aria-label="Loading the board"/);
+const bare = ssr.loader({ label: false });
+assert.equal(count(bare, LOADER_LINE.d), 0, 'label={false} shows no words');
+assert.equal(textOf(bare), '');
 const delays = [...loader.matchAll(/--sf-d:(-?[\d.]+)s/g)].map((m) => Number(m[1]));
 assert.equal(delays.length, 16);
 assert.ok(delays.every((d, i) => i === 0 || d > delays[i - 1]), 'dots light left to right, in the direction the fin swims');
@@ -40,7 +55,7 @@ assert.notEqual(ssr.loader(), ssr.loader({ clipId: 'other' }), 'each loader gets
 
 const spinner = ssr.spinner();
 assert.match(spinner, /class="sf-loader sf-loader--screen"/, 'the app-wide loading screen is the fin loader');
-assert.equal(textOf(spinner), '');
+assert.equal(count(spinner, LOADER_LINE.d), 1, 'with the line');
 
 // ── CSS ──────────────────────────────────────────────────────────────────
 const css = read('src/components/brand/brand.css');
@@ -56,6 +71,9 @@ const inPage = html.slice(html.indexOf(BOOT_START), html.indexOf(BOOT_END) + BOO
 assert.equal(inPage, await bootBlock(), 'index.html boot loader matches the component. Run: node scripts/brand/syncBootLoader.mjs');
 assert.match(html, new RegExp(`<div id="root">${BOOT_START.replace(/[()]/g, '\\$&')}`), 'inside #root, so the app replaces it when it mounts');
 assert.equal(/<script/.test(inPage), false, 'no script in the boot loader');
+assert.equal(count(inPage, LOADER_LINE.d), 1, 'the line is there before the app downloads');
+// The whole page should still arrive in the first network round trip (about 14 KB compressed).
+assert.ok(gzipSync(html).length < 12000, `index.html stays small on the wire: ${gzipSync(html).length} bytes gzipped`);
 assert.ok(html.indexOf(BOOT_START) > html.indexOf('id="site-move"'), 'after the forward script');
 
 // ── Splash ───────────────────────────────────────────────────────────────
@@ -74,6 +92,8 @@ for (const f of ['src/components/SplashScreen.jsx', 'src/components/SplashScreen
   const src = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
   assert.equal(/NHL|Savant|Accuracy|Data Points|94\.2|12\.4|1\.2M|🏒/i.test(src), false, `${f}: no old name, no made-up numbers`);
 }
-assert.equal(/Loading Sharp Flow\.\.\./.test(read('src/pages/SharpFlow.jsx')), false);
+const board = read('src/pages/SharpFlow.jsx');
+assert.equal(/Loading Sharp Flow\.\.\./.test(board), false);
+assert.match(board, /<FinLoader style=\{\{ minHeight: '60vh' \}\} \/>/, 'the board uses the same loader, with the line');
 
 console.log('brandLoading ok');
