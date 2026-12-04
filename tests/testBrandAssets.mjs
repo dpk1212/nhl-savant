@@ -43,6 +43,10 @@ for (const icon of manifest.icons) {
   assert.equal(pngSize(f).join('x'), icon.sizes, `${f} is ${icon.sizes}`);
 }
 assert.ok(manifest.icons.some((i) => i.purpose === 'maskable'), 'a maskable icon for Android');
+// The name the phone puts under the icon. Fixed when the site is added to the Home Screen.
+assert.equal(manifest.name, 'Sharp Flow');
+assert.equal(manifest.short_name, 'Sharp Flow');
+assert.match(read('index.html').toString(), /apple-mobile-web-app-title" content="Sharp Flow"/);
 assert.equal(manifest.theme_color, NAVY);
 assert.equal(manifest.background_color, NAVY);
 
