@@ -32,7 +32,16 @@ export async function redirectToCheckout(tier, user) {
       trial_days: PRICING[tier].trialDays,
     });
     const createCheckoutSession = httpsCallable(functions, 'createCheckoutSession');
-    const result = await createCheckoutSession({ tier });
+    // Return to the address the member started on. The function falls
+    // back to nhlsavant.com, which is wrong for a checkout started on
+    // sharpflowhq.com, and its fallback cancel page (/pricing, no hash)
+    // is a 404 on GitHub Pages.
+    const { origin } = window.location;
+    const result = await createCheckoutSession({
+      tier,
+      successUrl: `${origin}/?checkout=success`,
+      cancelUrl: `${origin}/#/pricing`,
+    });
 
     if (result.data?.url) {
       window.location.href = result.data.url;
