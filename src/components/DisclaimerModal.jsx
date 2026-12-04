@@ -34,7 +34,7 @@ const DisclaimerModal = ({ isVisible, onAccept, onDecline }) => {
       onDecline();
     } else {
       // Default behavior: redirect away
-      alert('You must accept the terms to use NHL Savant. Redirecting...');
+      alert('You must accept the terms to use Sharp Flow. Redirecting...');
       window.location.href = 'https://www.google.com';
     }
   };
@@ -103,7 +103,7 @@ const DisclaimerModal = ({ isVisible, onAccept, onDecline }) => {
                 margin: 0,
                 lineHeight: '1.5'
               }}>
-                You must read and accept these terms before using NHL Savant
+                You must read and accept these terms before using Sharp Flow
               </p>
             </div>
           </div>

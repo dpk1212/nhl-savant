@@ -1,5 +1,5 @@
 /**
- * How it works — SharpFlow Learn surface.
+ * How it works — Sharp Flow Learn surface.
  * Explains the product loop without leaking IP (thresholds, wallet rules, sizing math).
  */
 import { Link } from 'react-router-dom';
@@ -16,7 +16,7 @@ const STEPS = [
     icon: Activity,
     kicker: '01 · Market',
     title: 'See where the money is',
-    body: 'SharpFlow maps live positioning across today’s games — who is on which side, how hard the money is pressing, and where the market is contested. You get a clear picture of the tape before you decide anything.',
+    body: 'Sharp Flow maps live positioning across today’s games — who is on which side, how hard the money is pressing, and where the market is contested. You get a clear picture of the tape before you decide anything.',
   },
   {
     icon: Users,
@@ -53,7 +53,7 @@ const Principles = [
   },
   {
     title: 'Models are tools, not the brand',
-    body: 'Sport-specific models (NHL, MLB, CBB) live under Models for fans of that surface. SharpFlow is the multi-sport money map and decision loop.',
+    body: 'Sport-specific models (NHL, MLB, CBB) live under Models for fans of that surface. Sharp Flow is the multi-sport money map and decision loop.',
   },
 ];
 
@@ -92,7 +92,7 @@ export default function Methodology() {
             lineHeight: 1.15,
             fontFamily: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
           }}>
-            How SharpFlow works
+            How Sharp Flow works
           </h1>
           <p style={{
             margin: 0,
@@ -216,7 +216,7 @@ export default function Methodology() {
             they work lives in the graded Record, not in a whitepaper that teaches competitors how to copy the pipe.
           </p>
           <p style={{ margin: 0, fontSize: '0.92rem', lineHeight: 1.65, color: MUTED }}>
-            SharpFlow is an information product. We are not a sportsbook. Content is for entertainment and education;
+            Sharp Flow is an information product. We are not a sportsbook. Content is for entertainment and education;
             you are responsible for your own decisions and for complying with local law.
           </p>
         </section>
@@ -257,7 +257,7 @@ export default function Methodology() {
         </div>
 
         <p style={{ fontSize: '0.8rem', color: 'rgba(232,238,248,0.4)', margin: 0 }}>
-          Last updated: August 7, 2026 · SharpFlow
+          Last updated: August 7, 2026 · Sharp Flow
         </p>
       </main>
     </div>

@@ -1,5 +1,5 @@
 /**
- * FAQ — SharpFlow Learn surface.
+ * FAQ — Sharp Flow Learn surface.
  * Premium, SEO-ready, Schema.org FAQPage. No IP leakage.
  */
 import { useMemo, useState } from 'react';
@@ -10,18 +10,18 @@ const GOLD = '#D4AF37';
 
 const FAQS = {
     product: {
-      title: 'What SharpFlow is',
+      title: 'What Sharp Flow is',
       questions: [
         {
           id: 'p1',
-          question: 'What is SharpFlow?',
-          answer: 'SharpFlow is a sports-market intelligence product. We map where verified sharp money sits on today’s games, decide when that picture is clear enough to act (the Prediction Engine), and grade every Engine decision in public — wins and losses included.',
+          question: 'What is Sharp Flow?',
+          answer: 'Sharp Flow is a sports-market intelligence product. We map where verified sharp money sits on today’s games, decide when that picture is clear enough to act (the Prediction Engine), and grade every Engine decision in public — wins and losses included.',
           link: { text: 'Open the Market', url: '/' },
         },
         {
           id: 'p2',
           question: 'How is this different from a tipster or handicapping service?',
-          answer: 'Tipsters sell opinions. SharpFlow sells a loop: live money map → selective stakes → public ledger. You can see the tape, see who is behind it, see what cleared the Engine, and audit the Record. We are not a sportsbook and we do not take bets.',
+          answer: 'Tipsters sell opinions. Sharp Flow sells a loop: live money map → selective stakes → public ledger. You can see the tape, see who is behind it, see what cleared the Engine, and audit the Record. We are not a sportsbook and we do not take bets.',
           link: { text: 'How it works', url: '/methodology' },
         },
         {
@@ -32,14 +32,14 @@ const FAQS = {
         },
         {
           id: 'p4',
-          question: 'Which sports does SharpFlow cover?',
+          question: 'Which sports does Sharp Flow cover?',
           answer: 'The Market tracks sharp flow across in-season sports boards (for example MLB, NHL, NFL, WNBA, soccer, and UFC when those markets are live). Coverage expands with the calendar. Sport chips on the Market let you filter the board.',
           link: { text: 'View today’s Market', url: '/' },
         },
         {
           id: 'p5',
           question: 'What happened to NHL Savant?',
-          answer: 'NHL Savant was the original brand when the product was hockey-first. SharpFlow is the same company and data stack, repositioned around the multi-sport money map and decision engine. Sport-specific models (NHL, MLB, CBB) still live under Models.',
+          answer: 'NHL Savant was the original brand when the product was hockey-first. Sharp Flow is the same company and data stack, repositioned around the multi-sport money map and decision engine. Sport-specific models (NHL, MLB, CBB) still live under Models.',
           link: { text: 'Browse Models', url: '/todays-games' },
         },
       ],
@@ -49,7 +49,7 @@ const FAQS = {
       questions: [
         {
           id: 'u1',
-          question: 'How should I use SharpFlow day to day?',
+          question: 'How should I use Sharp Flow day to day?',
           answer: 'Start on Market to see where money is contested. Check Engine for what we actually staked. Use Sharps when you want context on who is driving a side. End on Record to grade results over time. The live board moves all day — tweets and screenshots lag the product.',
           link: { text: 'Open Market', url: '/' },
         },
@@ -68,13 +68,13 @@ const FAQS = {
         {
           id: 'u4',
           question: 'Do you recommend parlays?',
-          answer: 'No. Parlays stack juice against you by design. SharpFlow is built around selective singles and a graded unit book — not parlays, teasers, or promo bait.',
+          answer: 'No. Parlays stack juice against you by design. Sharp Flow is built around selective singles and a graded unit book — not parlays, teasers, or promo bait.',
           link: null,
         },
         {
           id: 'u5',
           question: 'Is this financial or betting advice?',
-          answer: 'No. SharpFlow is an information and analytics product for entertainment and education. You are solely responsible for whether and how you use it, and for complying with the laws where you live.',
+          answer: 'No. Sharp Flow is an information and analytics product for entertainment and education. You are solely responsible for whether and how you use it, and for complying with the laws where you live.',
           link: { text: 'Terms of Use', url: '/terms.html' },
         },
       ],
@@ -85,14 +85,14 @@ const FAQS = {
         {
           id: 'm1',
           question: 'What are the NHL / MLB / CBB model pages?',
-          answer: 'Those are sport-specific model surfaces from our earlier product lines. They remain available under Models for users who want that view. They are not the same thing as the SharpFlow Engine book — check labels carefully when comparing records.',
+          answer: 'Those are sport-specific model surfaces from our earlier product lines. They remain available under Models for users who want that view. They are not the same thing as the Sharp Flow Engine book — check labels carefully when comparing records.',
           link: { text: 'NHL Model', url: '/todays-games' },
         },
         {
           id: 'm2',
-          question: 'Where is the SharpFlow graded record vs the NHL model record?',
-          answer: 'SharpFlow Record (top nav → Record) is the Engine ledger. NHL Model Record lives under Models and grades the hockey model book. Mixing them is how people get confused — we keep them separate on purpose.',
-          link: { text: 'SharpFlow Record', url: '/record' },
+          question: 'Where is the Sharp Flow graded record vs the NHL model record?',
+          answer: 'Sharp Flow Record (top nav → Record) is the Engine ledger. NHL Model Record lives under Models and grades the hockey model book. Mixing them is how people get confused — we keep them separate on purpose.',
+          link: { text: 'Sharp Flow Record', url: '/record' },
         },
         {
           id: 'm3',
@@ -107,7 +107,7 @@ const FAQS = {
       questions: [
         {
           id: 'pr1',
-          question: 'How much does SharpFlow cost?',
+          question: 'How much does Sharp Flow cost?',
           answer: 'Plans start with a short free trial so you can watch the Market and grade the Engine yourself. Current tiers: Scout (weekly), Elite (monthly), and Pro (annual). Full feature access during trial. See Pricing for live numbers.',
           link: { text: 'View pricing', url: '/pricing' },
         },
@@ -149,13 +149,13 @@ const FAQS = {
         {
           id: 't4',
           question: 'Where can I download historical data?',
-          answer: 'The Data page hosts exportable archives for legacy model books (NHL / CBB CSVs) and points you to the live SharpFlow Record for the Engine ledger.',
+          answer: 'The Data page hosts exportable archives for legacy model books (NHL / CBB CSVs) and points you to the live Sharp Flow Record for the Engine ledger.',
           link: { text: 'Open Data', url: '/data' },
         },
         {
           id: 't5',
           question: 'I think I have a gambling problem. What should I do?',
-          answer: 'Stop using betting products and get help. Call 1-800-GAMBLER or visit ncpgambling.org. SharpFlow is not a crisis service, but we take responsible use seriously.',
+          answer: 'Stop using betting products and get help. Call 1-800-GAMBLER or visit ncpgambling.org. Sharp Flow is not a crisis service, but we take responsible use seriously.',
           link: null,
         },
       ],
@@ -233,7 +233,7 @@ const FAQ = () => {
             </h1>
           </div>
           <p style={{ margin: '0 0 1.5rem', color: 'rgba(232,238,248,0.62)', fontSize: '1.05rem', lineHeight: 1.6, maxWidth: 640 }}>
-            Straight answers about SharpFlow — what it is, how to use Market and Engine, and where the proof lives.
+            Straight answers about Sharp Flow — what it is, how to use Market and Engine, and where the proof lives.
           </p>
           <div style={{ position: 'relative' }}>
             <Search size={18} color="#94A3B8" style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)' }} />
@@ -405,7 +405,7 @@ const FAQ = () => {
         </div>
 
         <p style={{ marginTop: '2rem', textAlign: 'center', fontSize: '0.8rem', color: 'rgba(232,238,248,0.4)' }}>
-          Last updated: August 7, 2026 · SharpFlow
+          Last updated: August 7, 2026 · Sharp Flow
         </p>
       </div>
     </div>

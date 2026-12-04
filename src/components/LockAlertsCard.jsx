@@ -121,7 +121,7 @@ export default function LockAlertsCard({ user, isPremium }) {
       if (ios && !standalone) {
         setMessage({
           type: 'info',
-          text: 'On iPhone/iPad: Add NHL Savant to your Home Screen first, then open it from the icon and tap Enable again.',
+          text: 'On iPhone/iPad: Add Sharp Flow to your Home Screen first, then open it from the icon and tap Enable again.',
         });
         setShowIos(true);
         setBusy(false);
@@ -386,7 +386,7 @@ export default function LockAlertsCard({ user, isPremium }) {
         <ol style={olStyle}>
           <li>Open <strong>nhlsavant.com</strong> in Safari (or Chrome/Edge).</li>
           <li>Tap Share → <strong>Add to Home Screen</strong> → Add.</li>
-          <li>Open <strong>NHL Savant from the Home Screen icon</strong> (not the browser tab).</li>
+          <li>Open <strong>Sharp Flow from the Home Screen icon</strong> (not the browser tab).</li>
           <li>Sign in → Account → <strong>Enable Lock Alerts</strong> → Allow.</li>
         </ol>
         {ios && !standalone && (

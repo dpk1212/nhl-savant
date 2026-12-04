@@ -1268,7 +1268,7 @@ const Pricing = () => {
             color: '#F1F5F9',
             marginBottom: '1.5rem'
           }}>
-            Why NHL Savant?
+            Why Sharp Flow?
           </h3>
           <div style={{
             display: 'grid',

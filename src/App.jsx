@@ -363,7 +363,7 @@ function App() {
             animation: 'slideDown 0.3s ease-out'
           }}>
             <div style={{ fontWeight: '700', fontSize: '1.125rem', marginBottom: '0.25rem' }}>
-              🎉 Welcome to NHL Savant!
+              Welcome to Sharp Flow
             </div>
             <div style={{ opacity: 0.9, fontSize: '0.875rem' }}>
               Your subscription is now active. Refreshing your access...

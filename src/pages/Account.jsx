@@ -261,7 +261,7 @@ const Account = () => {
                 color: '#F1F5F9',
                 marginBottom: '0.5rem'
               }}>
-                {user.displayName || 'NHL Savant User'}
+                {user.displayName || 'Sharp Flow member'}
               </h2>
               <p style={{
                 fontSize: '0.938rem',

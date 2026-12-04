@@ -1,5 +1,5 @@
 /**
- * SharpFlow primary navigation.
+ * Sharp Flow primary navigation.
  * Product loop: Board · Locks · Sharps · Record
  * Relocated: Models (NHL/MLB/CBB) · Learn (How it works / FAQ / Data)
  * Removed from primary: Analytics Hub, Data Inspector, Today's Games as peer tabs
@@ -7,13 +7,14 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Menu, X, TrendingUp, BarChart3, BookOpen, Target, User, LogOut, CreditCard,
+  Menu, X, BarChart3, BookOpen, Target, User, LogOut, CreditCard,
   Crown, HelpCircle, Database, ChevronDown, Lock, Layers, Zap,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useSubscription } from '../hooks/useSubscription';
 import AuthModal from './AuthModal';
 import { useLockChrome } from '../lib/lockTopChrome.js';
+import { Wordmark } from './brand/Brand';
 
 const GOLD = '#D4AF37';
 
@@ -208,8 +209,7 @@ const Navigation = () => {
             flexShrink: 0,
           }}
         >
-          <TrendingUp size={18} strokeWidth={2.5} />
-          <span>SharpFlow</span>
+          <Wordmark height={15} />
         </Link>
 
         {/* Desktop */}

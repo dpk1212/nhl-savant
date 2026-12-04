@@ -173,7 +173,7 @@ export default function SharpFlowConnectCard({ isPremium }) {
         </h3>
       </div>
       <p style={{ fontSize: '0.938rem', color: 'rgba(241, 245, 249, 0.8)', lineHeight: 1.6, marginTop: 0 }}>
-        Add tonight&apos;s card to ChatGPT, Claude or Grok. You sign in with the Google account on your NHL Savant plan, and there&apos;s no key to copy. It works while your plan or free trial is active.
+        Add tonight&apos;s card to ChatGPT, Claude or Grok. You sign in with the Google account on your Sharp Flow plan, and there&apos;s no key to copy. It works while your plan or free trial is active.
       </p>
 
       {!open && (
