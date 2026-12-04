@@ -5,6 +5,7 @@
 
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Scale, Phone } from 'lucide-react';
+import { Wordmark } from './brand/Brand';
 
 const LegalFooter = () => {
   return (
@@ -54,13 +55,12 @@ const LegalFooter = () => {
           <div>
             <h3 style={{
               fontSize: '0.875rem',
-              fontWeight: '800',
-              color: 'var(--color-text-primary)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-              marginBottom: '0.75rem'
+              marginBottom: '0.75rem',
+              display: 'flex',
+              alignItems: 'center',
+              minHeight: '1.2em'
             }}>
-              SharpFlow
+              <Wordmark height={14} />
             </h3>
             <p style={{
               fontSize: '0.813rem',
@@ -214,7 +214,7 @@ const LegalFooter = () => {
               <strong>18+/21+ Only.</strong> Verify sports betting is legal in your jurisdiction before placing wagers.
             </p>
             <p style={{ margin: 0 }}>
-              © {new Date().getFullYear()} SharpFlow. All rights reserved. We are not affiliated with any league or sportsbook operator.
+              © {new Date().getFullYear()} Sharp Flow. All rights reserved. We are not affiliated with any league or sportsbook operator.
             </p>
           </div>
         </div>
