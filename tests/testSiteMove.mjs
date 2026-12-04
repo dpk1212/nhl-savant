@@ -28,20 +28,24 @@ function makeStorage(initial = {}, { broken = false } = {}) {
   };
 }
 
-function load(href, { storage = {}, referrer = '', push = 'default', brokenStorage = false, noNotification = false } = {}) {
+function load(href, { storage = {}, referrer = '', push = 'default', brokenStorage = false, noNotification = false, writeThrows = false, replaceThrows = false } = {}) {
   const u = new URL(href);
-  const calls = { replace: null, replaceState: null };
+  const calls = { replace: null, replaceState: null, writes: [], order: [] };
   const localStorage = makeStorage(storage, { broken: brokenStorage });
   const window = {
     location: {
       hostname: u.hostname, pathname: u.pathname, search: u.search, hash: u.hash,
-      replace(to) { calls.replace = to; },
+      replace(to) { if (replaceThrows) throw new Error('blocked'); calls.replace = to; calls.order.push('replace'); },
     },
     localStorage,
     history: { replaceState(_s, _t, to) { calls.replaceState = to; } },
   };
   if (!noNotification) window.Notification = { permission: push };
-  const ctx = vm.createContext({ window, document: { referrer }, URL, JSON, encodeURIComponent, decodeURIComponent, String });
+  const document = {
+    referrer,
+    write(html) { if (writeThrows) throw new Error('not allowed'); calls.writes.push(html); calls.order.push('write'); },
+  };
+  const ctx = vm.createContext({ window, document, URL, JSON, encodeURIComponent, decodeURIComponent, String });
   vm.runInContext(SCRIPT, ctx);
   return { calls, store: Object.fromEntries(localStorage.data) };
 }
@@ -220,6 +224,64 @@ for (const href of [`${NEW}/`, `${NEW}/?checkout=success#/account`, 'https://www
   const arrived = load(out.calls.replace, { referrer: 'https://nhlsavant.com/' });
   assert.deepEqual(arrived.store, { ...start, sf_move_push: '1' });
   assert.equal(arrived.calls.replaceState, '/?ref=a%20b#/account');
+}
+
+// ── After the forward: nothing else on the old page may run ──────────────
+const BLOCK = `<meta http-equiv="Content-Security-Policy" content="script-src 'none'">`;
+{
+  const { calls } = load(`${OLD}/?utm_source=x#/account`);
+  assert.deepEqual(calls.writes, [BLOCK], 'later scripts are switched off, once');
+  assert.deepEqual(calls.order, ['replace', 'write'], 'only after the forward was accepted');
+}
+{
+  const { calls } = load(`${OLD}/?nomove=1`);
+  assert.equal(calls.replace, null);
+  assert.deepEqual(calls.writes, [], '?nomove=1 leaves the old page working');
+}
+{
+  const { calls } = load(`${OLD}/#/x`, { replaceThrows: true });
+  assert.deepEqual(calls.writes, [], 'forward refused: the old page is left working');
+}
+{
+  const { calls } = load(`${OLD}/#/x`, { writeThrows: true });
+  assert.equal(calls.replace, `${NEW}/#/x`, 'a browser that refuses the switch-off still forwards');
+}
+for (const href of [`${NEW}/#/account`, `${NEW}/?sfmove=%7B%7D`, 'http://localhost:5173/', 'https://nhl-savant.web.app/', 'https://nhlsavant.com.evil.example/']) {
+  const { calls } = load(href, { referrer: `${OLD}/` });
+  assert.deepEqual(calls.writes, [], `never on ${href}`);
+}
+
+// ── Logged-out visitor id (My Picks is saved under it) ───────────────────
+const ANON = 'anon_1764871200000_k3j9x2a';
+{
+  const { calls } = load(`${OLD}/#/my-picks`, { storage: { nhl_savant_user_id: ANON } });
+  assert.deepEqual(payloadOf(calls.replace), { nhl_savant_user_id: ANON }, 'handed over');
+}
+for (const bad of ['', 'admin', 'anon_abc_def', 'anon_1764871200000_<script>', `${ANON}/../x`, 'anon_1764871200000_ABC', ` ${ANON}`]) {
+  const { calls } = load(`${OLD}/`, { storage: { nhl_savant_user_id: bad } });
+  assert.equal(new URL(calls.replace).searchParams.has('sfmove'), false, `not handed over: ${JSON.stringify(bad)}`);
+  const got = load(`${NEW}/?sfmove=${encodeURIComponent(JSON.stringify({ nhl_savant_user_id: bad }))}`, { referrer: `${OLD}/` });
+  assert.equal('nhl_savant_user_id' in got.store, false, `not accepted: ${JSON.stringify(bad)}`);
+}
+{
+  const link = `${NEW}/?sfmove=${encodeURIComponent(JSON.stringify({ nhl_savant_user_id: ANON }))}#/my-picks`;
+  const fresh = load(link, { referrer: `${OLD}/` });
+  assert.equal(fresh.store.nhl_savant_user_id, ANON, 'accepted on first arrival');
+  assert.equal(fresh.calls.replaceState, '/#/my-picks', 'and gone from the address bar');
+  const existing = load(link, { referrer: `${OLD}/`, storage: { nhl_savant_user_id: 'anon_1764879999999_zzzzzzz' } });
+  assert.equal(existing.store.nhl_savant_user_id, 'anon_1764879999999_zzzzzzz', 'an id already on the new address is kept');
+  for (const referrer of ['', 'https://evil.example/', `${NEW}/`]) {
+    const forged = load(link, { referrer });
+    assert.equal('nhl_savant_user_id' in forged.store, false, `a link from ${referrer || 'nowhere'} cannot plant an id`);
+  }
+}
+{
+  // The id the site generates today always passes the shape check.
+  for (let i = 0; i < 2000; i++) {
+    const id = `anon_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+    const { calls } = load(`${OLD}/`, { storage: { nhl_savant_user_id: id } });
+    assert.equal(payloadOf(calls.replace).nhl_savant_user_id, id);
+  }
 }
 
 console.log('siteMove ok');

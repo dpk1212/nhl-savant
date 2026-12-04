@@ -13,7 +13,8 @@
          Add ?nomove=1 to stay on the old address.
          On the new address: take the small settings handed over by that
          forward (free-pick meter, spins, dismissed notices, display
-         choices), once, and only where nothing is set yet. Sign-in cannot
+         choices, and the logged-out visitor id that My Picks saves
+         under), once, and only where nothing is set yet. Sign-in cannot
          be handed over: browsers keep it per address.
          Tested by tests/testSiteMove.mjs, which runs this exact script. -->
     <script id="site-move">
@@ -32,8 +33,14 @@
           'nhl_savant_disclaimer_acknowledged', 'nhl_savant_disclaimer_date',
           'nhlsavant_hide_how_it_works', 'nhlsavant_proof_banner_dismissed',
           'sf_orientation_dismissed_v1', 'sf_view_v1', 'sf_unit_display_scale',
-          'nhlSavant.lockAlertMode', 'sf-locked-filter-v1'
+          'nhlSavant.lockAlertMode', 'sf-locked-filter-v1',
+          'nhl_savant_user_id'
         ];
+        // Keys that must look right to be handed over or accepted.
+        var SHAPES = { 'nhl_savant_user_id': /^anon_[0-9]{10,16}_[a-z0-9]{0,12}$/ };
+        function okValue(key, v) {
+          return typeof v === 'string' && v.length <= MAX_VALUE && (!SHAPES[key] || SHAPES[key].test(v));
+        }
         var loc = window.location;
 
         function withoutParam(search) {
@@ -52,7 +59,7 @@
             try {
               for (var i = 0; i < KEYS.length; i++) {
                 var v = window.localStorage.getItem(KEYS[i]);
-                if (v !== null && v.length <= MAX_VALUE) carry[KEYS[i]] = v;
+                if (v !== null && okValue(KEYS[i], v)) carry[KEYS[i]] = v;
               }
             } catch (e) { /* storage blocked: forward without it */ }
             try {
@@ -70,6 +77,13 @@
               }
             } catch (e) { /* forward without it */ }
             loc.replace(NEW_ORIGIN + loc.pathname + search + loc.hash);
+            // Leaving. Chrome stops reading this page here. For a browser
+            // that carries on until the new page answers, switch off every
+            // later script so analytics and OneSignal do not count a visit
+            // on this address. Written only after the forward was accepted.
+            try {
+              document.write('<meta http-equiv="Content-Security-Policy" content="script-src \'none\'">');
+            } catch (e) { /* the forward is already under way */ }
             return;
           }
 
@@ -86,8 +100,7 @@
                 for (var k = 0; k < KEYS.length; k++) {
                   var key = KEYS[k];
                   var val = got[key];
-                  if (typeof val === 'string' && val.length <= MAX_VALUE &&
-                      window.localStorage.getItem(key) === null) {
+                  if (okValue(key, val) && window.localStorage.getItem(key) === null) {
                     window.localStorage.setItem(key, val);
                   }
                 }
