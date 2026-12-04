@@ -74,7 +74,8 @@ assert.equal(/<script/.test(inPage), false, 'no script in the boot loader');
 assert.equal(count(inPage, LOADER_LINE.d), 1, 'the line is there before the app downloads');
 // The whole page should still arrive in the first network round trip (about 14 KB compressed).
 assert.ok(gzipSync(html).length < 12000, `index.html stays small on the wire: ${gzipSync(html).length} bytes gzipped`);
-assert.ok(html.indexOf(BOOT_START) > html.indexOf('id="site-move"'), 'after the forward script');
+// When the domain forward (PR 532) is in the page, it must come first.
+if (html.includes('id="site-move"')) assert.ok(html.indexOf(BOOT_START) > html.indexOf('id="site-move"'), 'after the forward script');
 
 // ── Splash ───────────────────────────────────────────────────────────────
 const splash = ssr.splash();
