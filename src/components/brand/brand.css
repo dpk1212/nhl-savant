@@ -1,0 +1,31 @@
+/* Sharp Flow brand pieces. Colours and shapes from the brand guidelines (v1, Dec 2026).
+   The fin is only ever moved. It is never rotated, flipped, stretched or given effects. */
+
+/* sf-loader:start */
+.sf-loader{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sf-loader--screen{min-height:100vh;min-height:100dvh;background:#0A0E27}
+.sf-loader__art{display:block;overflow:visible}
+.sf-loader__x,.sf-loader__y,.sf-loader__dot{animation-duration:2.4s;animation-iteration-count:infinite;animation-delay:calc(var(--sf-d,0s) + var(--sf-seek,0s))}
+.sf-loader__x{animation-name:sf-fin-x;animation-timing-function:linear}
+.sf-loader__y{animation-name:sf-fin-y;animation-timing-function:cubic-bezier(.3,.6,.3,1)}
+.sf-loader__dot{opacity:.22;animation-name:sf-dot;animation-timing-function:ease-out}
+.sf-loader__line{display:block;margin-top:16px;max-width:86vw}
+.sf-loader__label{margin-top:18px;font:500 12px/1 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#B4BAD4}
+@keyframes sf-fin-x{from{transform:translateX(-17px)}to{transform:translateX(175px)}}
+@keyframes sf-fin-y{0%{transform:translateY(40px)}14%{transform:translateY(0)}82%{transform:translateY(0)}100%{transform:translateY(40px)}}
+@keyframes sf-dot{0%{opacity:.22}5%{opacity:1}45%{opacity:.22}100%{opacity:.22}}
+@media (prefers-reduced-motion:reduce){.sf-loader__x,.sf-loader__y,.sf-loader__dot{animation:none}.sf-loader__x{transform:translateX(79px)}.sf-loader__dot{opacity:.5}}
+/* sf-loader:end */
+
+.sf-splash{position:fixed;inset:0;z-index:9999;background:#0A0E27;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .3s cubic-bezier(.4,0,1,1)}
+.sf-splash--out{opacity:0}
+.sf-splash__art{display:block;width:min(86vw,560px);height:auto;overflow:visible}
+.sf-splash__x{animation:sf-splash-x 1.1s cubic-bezier(.2,.7,.2,1) var(--sf-seek,0s) both}
+.sf-splash__y{animation:sf-splash-y .5s cubic-bezier(.3,.6,.3,1) var(--sf-seek,0s) both}
+.sf-splash__sh{animation:sf-fade .5s ease-out calc(.75s + var(--sf-seek,0s)) both}
+.sf-splash__rp{animation:sf-fade .5s ease-out calc(.85s + var(--sf-seek,0s)) both}
+.sf-splash__tag{animation:sf-fade .5s ease-out calc(1.15s + var(--sf-seek,0s)) both}
+@keyframes sf-splash-x{from{transform:translateX(-140px)}to{transform:translateX(0)}}
+@keyframes sf-splash-y{from{transform:translateY(76px)}to{transform:translateY(0)}}
+@keyframes sf-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sf-splash__x,.sf-splash__y,.sf-splash__sh,.sf-splash__rp,.sf-splash__tag{animation:none}}
