@@ -77,7 +77,7 @@ function sharePage({ id, post, issuer = ISSUER }) {
   const caption = String(post || 'SharpFlow').replace(/[&<>"]/g, (ch) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
   }[ch]));
-  const site = 'https://nhlsavant.com/?utm_source=mcp_card&utm_medium=share#/sharps';
+  const site = 'https://sharpflowhq.com/?utm_source=mcp_card&utm_medium=share#/sharps';
   return `<!doctype html>
 <html lang="en">
 <head>

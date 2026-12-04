@@ -68,6 +68,8 @@ async function fetchFeeds() {
   if (feedCache.games.length && now - feedCache.at < CACHE_MS) return feedCache;
   const feeds = [];
   for (const [market, file] of FEEDS) {
+    // Data is read from nhlsavant.com on purpose: the fetch loop publishes
+    // there first and copies to sharpflowhq.com at the end of each cycle.
     const res = await fetch(`https://nhlsavant.com/${file}`, {
       headers: {
         'User-Agent': 'Mozilla/5.0',

@@ -15,7 +15,7 @@ const SERVER_VERSION = '1.0.0';
 const MIN_DOLLARS = 500;
 const PROTOCOL = '2025-03-26';
 
-const SITE = 'https://nhlsavant.com/?utm_source=mcp&utm_medium=sharpflow';
+const SITE = 'https://sharpflowhq.com/?utm_source=mcp&utm_medium=sharpflow';
 
 const PUBLIC_CLOSED = 'The free testing period is over. New connection instructions are on the account settings page.';
 

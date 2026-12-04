@@ -74,7 +74,7 @@ function frame(height, children) {
     text('NHL SAVANT', { color: MUTED, fontSize: 18, fontWeight: 600, letterSpacing: 3, marginTop: 8 }),
     ...children,
     el('div', { marginTop: 'auto', display: 'flex', paddingTop: 36 }, [
-      text('nhlsavant.com', { color: MUTED, fontSize: 28, fontWeight: 600 }),
+      text('sharpflowhq.com', { color: MUTED, fontSize: 28, fontWeight: 600 }),
     ]),
   ]);
 }

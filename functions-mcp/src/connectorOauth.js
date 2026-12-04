@@ -13,7 +13,7 @@ const SCOPE = 'sharpflow.read';
 const CODE_TTL_MS = 60 * 1000;
 const ACCESS_TTL_MS = 60 * 60 * 1000;
 const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-const PLAN_URL = 'https://nhlsavant.com/pricing';
+const PLAN_URL = 'https://sharpflowhq.com/#/pricing';
 const CONNECT_PAGE = 'https://nhl-savant.firebaseapp.com/connect';
 
 function connectPageUrl(query) {
@@ -343,7 +343,7 @@ function loginPage({ issuer, params, clientName, config }) {
       </a>
       <p class="err" id="err"></p>
       <div id="extra"></div>
-      <p class="foot">You return to the app after sign-in. <a href="https://nhlsavant.com">nhlsavant.com</a></p>
+      <p class="foot">You return to the app after sign-in. <a href="https://sharpflowhq.com">sharpflowhq.com</a></p>
     </section>
   </main>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
