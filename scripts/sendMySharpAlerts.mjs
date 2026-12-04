@@ -35,8 +35,10 @@ const TEST_OILERS = argv.includes('--test-oilers');
 const OWNER_UID = 'TJs6JFr8JxXRzCsMmNMC8MIOtYw2';
 const APP_ID = process.env.ONESIGNAL_APP_ID || 'd8fcb504-8d29-4354-a9e4-8b612d3eafeb';
 const REST_KEY = process.env.ONESIGNAL_REST_API_KEY || '';
-const SITE_URL = 'https://nhlsavant.com/#/sharps';
-const ICON = 'https://nhlsavant.com/icons/icon-192.png';
+const SITE_URL = 'https://sharpflowhq.com/#/sharps';
+const ICON = 'https://sharpflowhq.com/icons/icon-192.png';
+// Data is read from nhlsavant.com on purpose: the fetch loop publishes
+// there first and copies to sharpflowhq.com at the end of each cycle.
 const BOARD = 'https://nhlsavant.com';
 const POSITION_FILES = [
   ['sharp_positions.json', 'ML'],
