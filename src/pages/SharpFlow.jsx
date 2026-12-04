@@ -10,6 +10,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef, memo, Fragmen
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TrendingUp, TrendingDown, ChevronDown, ChevronUp, Activity, Zap, BarChart3, Eye, Star, ArrowUpRight, ArrowDownRight, Minus, DollarSign, Lock, CheckCircle, Circle, Clock, AlertTriangle, ShieldCheck, Sparkles, Flame, Check, X, Target, CircleHelp } from 'lucide-react';
+import FinLoader from '../components/brand/FinLoader';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ComposedChart, Bar, ReferenceDot, Cell, Area, AreaChart, ReferenceLine } from 'recharts';
 import { resolveOutcomeSide } from '../utils/teamNameMapper';
 import { collection, doc, setDoc, getDoc, getDocs, query, where, orderBy, deleteField } from 'firebase/firestore';
@@ -9604,12 +9605,7 @@ export default function SharpFlow() {
   // stays up until every input the lock decision reads is in memory.
   if (loading || authLoading || subLoading || walletProfiles == null) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', color: B.textSec }}>
-        <div style={{ textAlign: 'center' }}>
-          <Zap size={32} color={B.gold} style={{ marginBottom: '0.75rem', opacity: 0.6 }} />
-          <div style={{ ...T.body }}>Loading Sharp Flow...</div>
-        </div>
-      </div>
+      <FinLoader style={{ minHeight: '60vh' }} />
     );
   }
 
