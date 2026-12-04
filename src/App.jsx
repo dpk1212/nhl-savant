@@ -14,6 +14,7 @@ import LoadingSpinner from './components/LoadingSpinner';
 import ErrorBoundary from './components/ErrorBoundary';
 import LegalFooter from './components/LegalFooter';
 import PaidPushGate from './components/PaidPushGate';
+import PushMoveNotice from './components/PushMoveNotice';
 import SharpFlow from './pages/SharpFlow';
 import SplashScreenFallback from './components/SplashScreenFallback';
 import { useSplashScreen } from './hooks/useSplashScreen';
@@ -347,6 +348,8 @@ function App() {
       <Router>
         {/* OneSignal: prompt + subscribe only for paid active users */}
         <PaidPushGate />
+        {/* Moved from nhlsavant.com: ask members who had alerts on to turn them on here */}
+        <PushMoveNotice />
         {/* 🎉 Checkout Success Banner */}
         {checkoutSuccess && (
           <div style={{

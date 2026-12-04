@@ -67,7 +67,7 @@ const PUSH_TTL_SEC = Number(process.env.ONESIGNAL_LOCK_TTL_SEC || 7200);
 const SEND_STAGGER_MS = 750;
 /** Gap between locks so Safari/iOS does not collapse a slate into one banner. */
 const LOCK_GAP_MS = 8000;
-const LOCK_ICON = 'https://nhlsavant.com/icons/icon-192.png';
+const LOCK_ICON = 'https://sharpflowhq.com/icons/icon-192.png';
 /** Retry a full-book send that OneSignal accepted for nobody. Then stop. */
 // If the market cron hiccups across the freeze boundary, still deliver after
 // first pitch. 10m was too tight when Actions was dead across T−15
@@ -78,7 +78,7 @@ const HEARTBEAT_ID = 'lockAlertHeartbeat';
 const TEMPLATE_ID = '451e41a3-2bdf-4758-a779-ec59a8fecf36';
 const APP_ID = process.env.ONESIGNAL_APP_ID || 'd8fcb504-8d29-4354-a9e4-8b612d3eafeb';
 const REST_KEY = process.env.ONESIGNAL_REST_API_KEY || '';
-const SITE_URL = 'https://nhlsavant.com/#/';
+const SITE_URL = 'https://sharpflowhq.com/#/';
 /** Owner Firebase uid — External ID for OneSignal owner-only tests. */
 const OWNER_UID = 'TJs6JFr8JxXRzCsMmNMC8MIOtYw2';
 
@@ -259,6 +259,8 @@ function lockAlertTopic(docId, sideKey, scale) {
 
 function lockAlertIdempotencyKey(col, docId, sideKey, date, scale = UNIT_DISPLAY_SCALE.FULL) {
   const hash = createHash('sha1')
+    // Fixed seed, not an address. Changing it changes every key and would
+    // let a lock already sent be sent again.
     .update('lock-alert.nhlsavant.com')
     .update(`${date}|${col}|${docId}|${sideKey}|${scale}`)
     .digest();

@@ -11,6 +11,7 @@ import {
   readStoredLockAlertMode,
   writeStoredLockAlertMode,
 } from '../lib/onesignal';
+import { clearPushMoveNotice } from '../lib/pushMoveNotice';
 
 const cardShell = {
   background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.6) 100%)',
@@ -121,7 +122,7 @@ export default function LockAlertsCard({ user, isPremium }) {
       if (ios && !standalone) {
         setMessage({
           type: 'info',
-          text: 'On iPhone/iPad: Add NHL Savant to your Home Screen first, then open it from the icon and tap Enable again.',
+          text: 'On iPhone/iPad: Add SharpFlow to your Home Screen first, then open it from the icon and tap Enable again.',
         });
         setShowIos(true);
         setBusy(false);
@@ -133,6 +134,7 @@ export default function LockAlertsCard({ user, isPremium }) {
       });
       await refreshStatus();
       if (outcome.ok) {
+        clearPushMoveNotice();
         const modeNote =
           lockMode === LOCK_ALERT_MODE.EDGE11
             ? `Top tier only (EDGE ${LOCK_ALERT_EDGE_MIN}+).`
@@ -365,7 +367,7 @@ export default function LockAlertsCard({ user, isPremium }) {
         onToggle={() => setShowAndroid((v) => !v)}
       >
         <ol style={olStyle}>
-          <li>Open <strong>nhlsavant.com</strong> in Chrome (not Incognito).</li>
+          <li>Open <strong>sharpflowhq.com</strong> in Chrome (not Incognito).</li>
           <li>Sign in with your paid account.</li>
           <li>Go to Account → <strong>Enable Lock Alerts</strong> → Allow.</li>
           <li>Optional: Chrome menu → Install app / Add to Home screen.</li>
@@ -384,9 +386,9 @@ export default function LockAlertsCard({ user, isPremium }) {
           Apple only allows web push from a Home Screen app — not a normal Safari tab.
         </p>
         <ol style={olStyle}>
-          <li>Open <strong>nhlsavant.com</strong> in Safari (or Chrome/Edge).</li>
+          <li>Open <strong>sharpflowhq.com</strong> in Safari (or Chrome/Edge).</li>
           <li>Tap Share → <strong>Add to Home Screen</strong> → Add.</li>
-          <li>Open <strong>NHL Savant from the Home Screen icon</strong> (not the browser tab).</li>
+          <li>Open <strong>SharpFlow from the Home Screen icon</strong> (not the browser tab).</li>
           <li>Sign in → Account → <strong>Enable Lock Alerts</strong> → Allow.</li>
         </ol>
         {ios && !standalone && (

@@ -580,7 +580,7 @@ const ShareableCard = ({ shareData, onComplete, onError }) => {
             color: '#94A3B8',
             fontWeight: '600'
           }}>
-            nhlsavant.com
+            sharpflowhq.com
           </div>
         </div>
       </div>

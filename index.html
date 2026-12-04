@@ -3,20 +3,121 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
+
+    <!-- The site moved from nhlsavant.com to sharpflowhq.com (2026-12).
+         The same build is published on both addresses. This runs before
+         anything else loads.
+         On the old address: send the browser to the same page on the new
+         one, with path, query and #route kept. Data files are not affected,
+         so anything that reads them from nhlsavant.com keeps working.
+         Add ?nomove=1 to stay on the old address.
+         On the new address: take the small settings handed over by that
+         forward (free-pick meter, spins, dismissed notices, display
+         choices), once, and only where nothing is set yet. Sign-in cannot
+         be handed over: browsers keep it per address.
+         Tested by tests/testSiteMove.mjs, which runs this exact script. -->
+    <script id="site-move">
+      (function () {
+        var NEW_ORIGIN = 'https://sharpflowhq.com';
+        var OLD_HOSTS = { 'nhlsavant.com': 1, 'www.nhlsavant.com': 1 };
+        var PARAM = 'sfmove';
+        var MAX_VALUE = 300;
+        var MAX_PAYLOAD = 3000;
+        var KEYS = [
+          'nhlsavant_free_picks_remaining', 'nhlsavant_free_picks_used',
+          'nhl_savant_daily_spins', 'nhl_savant_spins_left', 'nhl_savant_spins_reset',
+          'nhl_savant_discount_spin',
+          'nhlsavant_has_visited', 'nhl_savant_visited', 'nhl_savant_first_visit',
+          'nhl-savant-welcome', 'nhl_savant_splash_seen', 'nhl_savant_splash_date',
+          'nhl_savant_disclaimer_acknowledged', 'nhl_savant_disclaimer_date',
+          'nhlsavant_hide_how_it_works', 'nhlsavant_proof_banner_dismissed',
+          'sf_orientation_dismissed_v1', 'sf_view_v1', 'sf_unit_display_scale',
+          'nhlSavant.lockAlertMode', 'sf-locked-filter-v1'
+        ];
+        var loc = window.location;
+
+        function withoutParam(search) {
+          var parts = String(search || '').replace(/^\?/, '').split('&');
+          var kept = [];
+          for (var i = 0; i < parts.length; i++) {
+            if (parts[i] && parts[i].indexOf(PARAM + '=') !== 0) kept.push(parts[i]);
+          }
+          return kept.length ? '?' + kept.join('&') : '';
+        }
+
+        try {
+          if (OLD_HOSTS[loc.hostname]) {
+            if (/(^|[?&])nomove=1(&|$)/.test(loc.search)) return;
+            var carry = {};
+            try {
+              for (var i = 0; i < KEYS.length; i++) {
+                var v = window.localStorage.getItem(KEYS[i]);
+                if (v !== null && v.length <= MAX_VALUE) carry[KEYS[i]] = v;
+              }
+            } catch (e) { /* storage blocked: forward without it */ }
+            try {
+              // Had alerts on here. The new address asks them to turn alerts on again.
+              if (window.Notification && window.Notification.permission === 'granted') carry.__push = '1';
+            } catch (e) { /* ignore */ }
+            var search = withoutParam(loc.search);
+            try {
+              var json = JSON.stringify(carry);
+              if (json !== '{}') {
+                var payload = encodeURIComponent(json);
+                if (payload.length <= MAX_PAYLOAD) {
+                  search += (search ? '&' : '?') + PARAM + '=' + payload;
+                }
+              }
+            } catch (e) { /* forward without it */ }
+            loc.replace(NEW_ORIGIN + loc.pathname + search + loc.hash);
+            return;
+          }
+
+          if (loc.search.indexOf(PARAM + '=') === -1) return;
+          var match = /(?:^|[?&])sfmove=([^&]*)/.exec(loc.search);
+          var fromOld = false;
+          try {
+            fromOld = !!OLD_HOSTS[new URL(document.referrer).hostname];
+          } catch (e) { fromOld = false; }
+          if (match && fromOld) {
+            try {
+              var got = JSON.parse(decodeURIComponent(match[1]));
+              if (got && typeof got === 'object') {
+                for (var k = 0; k < KEYS.length; k++) {
+                  var key = KEYS[k];
+                  var val = got[key];
+                  if (typeof val === 'string' && val.length <= MAX_VALUE &&
+                      window.localStorage.getItem(key) === null) {
+                    window.localStorage.setItem(key, val);
+                  }
+                }
+                if (got.__push === '1' && window.localStorage.getItem('sf_move_push') === null) {
+                  window.localStorage.setItem('sf_move_push', '1');
+                }
+              }
+            } catch (e) { /* bad or blocked: start fresh */ }
+          }
+          // Always drop the hand-over from the address bar.
+          window.history.replaceState(null, '', loc.pathname + withoutParam(loc.search) + loc.hash);
+        } catch (e) { /* never block the page */ }
+      })();
+    </script>
+
     <!-- Primary Meta Tags -->
     <title>SharpFlow — Follow Winning Bettors' Money</title>
     <meta name="title" content="SharpFlow — Follow Winning Bettors' Money" />
     <meta name="description" content="SharpFlow tracks where verified sharp money goes before lock — across sports — and grades every result publicly, losses included." />
     <meta name="keywords" content="sharp money, sports betting analytics, sharp flow, Polymarket sharps, MLB picks, NHL analytics, betting ledger" />
     <meta name="author" content="SharpFlow" />
+    <!-- One address for search engines: both copies point here. -->
+    <link rel="canonical" href="https://sharpflowhq.com/" />
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://nhlsavant.com/" />
+    <meta property="og:url" content="https://sharpflowhq.com/" />
     <meta property="og:title" content="SharpFlow — Follow Winning Bettors' Money" />
     <meta property="og:description" content="We track where verified sharp money goes before lock — and grade every result publicly, losses included." />
-    <meta property="og:image" content="https://nhlsavant.com/og-image.png" />
+    <meta property="og:image" content="https://sharpflowhq.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
@@ -24,11 +125,11 @@
     
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://nhlsavant.com/" />
+    <meta property="twitter:url" content="https://sharpflowhq.com/" />
     <meta property="twitter:title" content="SharpFlow — Follow Winning Bettors' Money" />
     <meta property="twitter:description" content="We track where verified sharp money goes before lock — and grade every result publicly, losses included." />
-    <meta property="twitter:image" content="https://nhlsavant.com/og-image.png" />
-    <meta property="twitter:image:alt" content="NHL Savant - Advanced Multi-Model NHL Analytics Platform" />
+    <meta property="twitter:image" content="https://sharpflowhq.com/og-image.png" />
+    <meta property="twitter:image:alt" content="SharpFlow — Follow Winning Bettors' Money" />
     
     <!-- Favicon / PWA (required for iOS web push home-screen install) -->
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />

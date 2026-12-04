@@ -18,10 +18,13 @@ const GRACE_AFTER_COMMENCE_MS = 20 * 60 * 1000;
 const CLAIM_TTL_MS = 2 * 60 * 1000;
 const PUSH_TTL_SEC = 7200;
 const LOCK_GAP_MS = 8000;
-const LOCK_ICON = 'https://nhlsavant.com/icons/icon-192.png';
+const LOCK_ICON = 'https://sharpflowhq.com/icons/icon-192.png';
 const LOCK_ALERT_EDGE_MIN = 11;
 const APP_ID = process.env.ONESIGNAL_APP_ID || 'd8fcb504-8d29-4354-a9e4-8b612d3eafeb';
-const SITE_URL = 'https://nhlsavant.com/#/';
+const SITE_URL = 'https://sharpflowhq.com/#/';
+// Data is read from nhlsavant.com on purpose. That is the copy the fetch
+// loop publishes first; sharpflowhq.com is copied from it at the end of
+// each cycle. Member-facing links above use the new address.
 const PINNACLE_URL = 'https://nhlsavant.com/pinnacle_history.json';
 const POLY_URL = 'https://nhlsavant.com/polymarket_data.json';
 const HEARTBEAT_PATH = { col: 'ops', id: 'lockAlertHeartbeat' };
@@ -197,6 +200,8 @@ function lockAlertTopic(docId, sideKey, scale) {
 
 function lockAlertIdempotencyKey(col, docId, sideKey, date, scale = 'full') {
   const hash = createHash('sha1')
+    // Fixed seed, not an address. Changing it changes every key and would
+    // let a lock already sent be sent again.
     .update('lock-alert.nhlsavant.com')
     .update(`${date}|${col}|${docId}|${sideKey}|${scale}`)
     .digest();
