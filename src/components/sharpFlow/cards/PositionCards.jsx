@@ -2137,7 +2137,7 @@ export function LivePositionCardView({ f, markets, onMarket }) {
             background: B.gold, boxShadow: `0 0 8px ${B.gold}`,
           }} />
           <span style={{ fontSize: '0.5rem', fontWeight: 800, letterSpacing: '0.24em', color: C.textMuted }}>
-            NHL SAVANT · SHARP FLOW
+            SHARP FLOW
           </span>
         </span>
         <span style={{ fontSize: '0.52rem', color: C.textFaint, fontFeatureSettings: "'tnum'" }}>

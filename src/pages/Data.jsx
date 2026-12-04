@@ -1,5 +1,5 @@
 /**
- * Data — SharpFlow Learn / transparency surface.
+ * Data — Sharp Flow Learn / transparency surface.
  * Points to live Record + legacy model CSV archives for SEO/proof.
  */
 import { useEffect, useState } from 'react';
@@ -54,7 +54,7 @@ const Data = () => {
     {
       href: '/data/nhl-picks-completed.csv',
       title: 'NHL model picks (CSV)',
-      blurb: 'Completed NHL model book — results and unit P&L. Legacy model archive, not the SharpFlow Engine ledger.',
+      blurb: 'Completed NHL model book — results and unit P&L. Legacy model archive, not the Sharp Flow Engine ledger.',
       accent: GOLD,
     },
     {
@@ -96,7 +96,7 @@ const Data = () => {
             </h1>
           </div>
           <p style={{ margin: '0 0 1rem', fontSize: '1.05rem', lineHeight: 1.65, color: MUTED, maxWidth: 640 }}>
-            SharpFlow’s live proof surface is the graded Engine Record. Below you’ll also find downloadable
+            Sharp Flow’s live proof surface is the graded Engine Record. Below you’ll also find downloadable
             archives from our sport-model books — kept public so history isn’t a marketing edit.
           </p>
           {!loading && seasonStats?.lastUpdated && (
@@ -109,7 +109,7 @@ const Data = () => {
       </header>
 
       <main style={{ maxWidth: 880, margin: '0 auto', padding: '2rem 1.25rem 0' }}>
-        {/* Primary CTA — SharpFlow Record */}
+        {/* Primary CTA — Sharp Flow Record */}
         <section style={{
           background: `linear-gradient(135deg, rgba(212,175,55,0.14), ${PANEL})`,
           border: '1px solid rgba(212,175,55,0.3)',
@@ -121,11 +121,11 @@ const Data = () => {
             <ScrollText size={22} color={GOLD} />
             <div style={{ flex: 1 }}>
               <h2 style={{ margin: '0 0 0.45rem', fontSize: '1.2rem', fontWeight: 800 }}>
-                SharpFlow Record (live)
+                Sharp Flow Record (live)
               </h2>
               <p style={{ margin: '0 0 1rem', fontSize: '0.92rem', lineHeight: 1.65, color: MUTED }}>
                 The Engine ledger — timestamped stakes, graded after the game, losses included.
-                This is the book to judge SharpFlow on. It is separate from NHL/CBB model CSVs below.
+                This is the book to judge Sharp Flow on. It is separate from NHL/CBB model CSVs below.
               </p>
               <Link
                 to="/record"
@@ -260,7 +260,7 @@ const Data = () => {
         </div>
 
         <p style={{ marginTop: '2rem', fontSize: '0.8rem', color: 'rgba(232,238,248,0.4)' }}>
-          Last updated: August 7, 2026 · SharpFlow
+          Last updated: August 7, 2026 · Sharp Flow
         </p>
       </main>
     </div>

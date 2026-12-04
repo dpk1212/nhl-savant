@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Check, Shield, Zap, TrendingUp, BarChart3 } from 'lucide-react';
+import { Wordmark } from './brand/Brand';
 import { useAuth } from '../hooks/useAuth';
 import { redirectToCheckout } from '../utils/stripe';
 
@@ -102,13 +103,8 @@ const AuthModal = ({ isOpen, onClose, tier = null }) => {
 
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: isMobile ? '1.25rem' : '1.75rem' }}>
-          <div style={{
-            fontSize: isMobile ? '1.75rem' : '2rem', fontWeight: 900,
-            background: 'linear-gradient(135deg, #D4AF37 0%, #FFD700 50%, #D4AF37 100%)',
-            WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text', marginBottom: '0.5rem', letterSpacing: '-0.02em',
-          }}>
-            🏒 NHL Savant
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.9rem' }}>
+            <Wordmark height={isMobile ? 22 : 26} />
           </div>
           <p style={{
             fontSize: isMobile ? '1.05rem' : '1.2rem', fontWeight: 700,

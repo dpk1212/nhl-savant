@@ -11,6 +11,7 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TrendingUp, TrendingDown, ChevronDown, ChevronUp, Activity, Zap, BarChart3, Eye, Star, ArrowUpRight, ArrowDownRight, Minus, DollarSign, Lock, CheckCircle, Circle, Clock, AlertTriangle, ShieldCheck, Sparkles, Flame, Check, X, Target, CircleHelp } from 'lucide-react';
 import FinLoader from '../components/brand/FinLoader';
+import { FinMark } from '../components/brand/Brand';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ComposedChart, Bar, ReferenceDot, Cell, Area, AreaChart, ReferenceLine } from 'recharts';
 import { resolveOutcomeSide } from '../utils/teamNameMapper';
 import { collection, doc, setDoc, getDoc, getDocs, query, where, orderBy, deleteField } from 'firebase/firestore';
@@ -3534,7 +3535,7 @@ function SharpFlowInfo({ isMobile }) {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', paddingBottom: '0.75rem', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Zap size={16} color={B.gold} fill={B.gold} style={{ opacity: 0.9 }} />
-                <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'rgba(251,191,36,0.95)', letterSpacing: '-0.01em' }}>How SharpFlow works</span>
+                <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'rgba(251,191,36,0.95)', letterSpacing: '-0.01em' }}>How Sharp Flow works</span>
               </div>
               {isMobile && <button type="button" onClick={() => setIsOpen(false)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', fontSize: '1.5rem', cursor: 'pointer', padding: 0, lineHeight: 1 }}>×</button>}
             </div>
@@ -15299,7 +15300,7 @@ function PageHeader({ sportFilter, setSportFilter, viewMode, setViewMode, isMobi
             color: B.text, margin: 0, display: 'flex', alignItems: 'center',
             gap: '0.625rem', letterSpacing: '-0.02em',
           }}>
-            <Zap size={isMobile ? 20 : 24} color={B.gold} fill={B.gold} style={{ opacity: 0.9 }} />
+            <FinMark width={isMobile ? 22 : 27} />
             Sharp Flow
           </h1>
           <p style={{ ...T.label, color: B.textSec, margin: '0.375rem 0 0 0' }}>
