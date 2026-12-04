@@ -127,6 +127,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          # Second address. GitHub Pages serves one custom domain per repo,
+          # so sharpflowhq.com is served from a publish-only repo that
+          # receives a copy of gh-pages each cycle (scripts/mirrorPagesSite.sh).
+          # Secret unset = the copy step prints one line and does nothing.
+          SITE_MIRROR_REPO: dpk1212/sharpflowhq-site
+          SITE_MIRROR_CNAME: sharpflowhq.com
+          SITE_MIRROR_DEPLOY_KEY: ${{ secrets.SITE_MIRROR_DEPLOY_KEY }}
         run: |
           set +e
           target_interval=180
@@ -429,6 +436,17 @@ jobs:
               echo "--- syncPickStateAuthoritative (post-deploy safety net) ---"
               if ! node scripts/syncPickStateAuthoritative.js; then
                 echo "::warning::syncPickStateAuthoritative POST-DEPLOY also failed (cycle $i) — Firestore may be stale relative to deployed JSON until next cycle"
+              fi
+            fi
+
+            # SECOND ADDRESS — copy what gh-pages now serves to the
+            # sharpflowhq.com repo. Runs after everything nhlsavant.com
+            # depends on, every cycle (it skips itself when nothing
+            # changed), and can only warn: it never fails or blocks a cycle.
+            if [ -n "$GHP" ] && [ -d "$GHP/.git" ] && [ -f scripts/mirrorPagesSite.sh ]; then
+              echo "--- copy site → ${SITE_MIRROR_REPO} ---"
+              if ! timeout 240 bash scripts/mirrorPagesSite.sh "$GHP"; then
+                echo "::warning::site copy failed (cycle $i) — sharpflowhq.com is behind nhlsavant.com until the next cycle"
               fi
             fi
 
