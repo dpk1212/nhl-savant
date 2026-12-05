@@ -20,7 +20,9 @@
  *   `_c` = Conservative unit book (half size on lock alerts).
  * Extra tags (tier/email/lock_alerts) hit OneSignal entitlements-tag-limit (409).
  *
- * App ID: d8fcb504-8d29-4354-a9e4-8b612d3eafeb
+ * App ID is picked by hostname in index.html:
+ *   sharpflowhq.com (and www) -> baa0a48e-3eab-42fb-b708-9c5f3d58fa0d (SharpFlow app)
+ *   nhlsavant.com, localhost  -> d8fcb504-8d29-4354-a9e4-8b612d3eafeb (NHL Savant App)
  * Service worker: /OneSignalSDKWorker.js
  */
 

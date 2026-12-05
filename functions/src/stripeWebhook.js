@@ -2,6 +2,7 @@ const functions = require('firebase-functions');
 const admin = require('firebase-admin');
 const Stripe = require('stripe');
 const { syncOnesignalPaidTags } = require('./onesignalTags');
+const { SHARPFLOW_REST_API_KEY } = require('./onesignalApps');
 
 const db = admin.firestore();
 
@@ -45,7 +46,9 @@ const getStripe = () => {
  * Stripe Webhook Handler
  * Handles subscription lifecycle events and updates Firestore
  */
-exports.handleStripeWebhook = functions.https.onRequest(async (req, res) => {
+// The SharpFlow REST key is bound so paid-tag sync can reach the SharpFlow
+// OneSignal app too. Nothing else about this function changes.
+exports.handleStripeWebhook = functions.runWith({ secrets: [SHARPFLOW_REST_API_KEY] }).https.onRequest(async (req, res) => {
   const sig = req.headers['stripe-signature'];
   
   // Debug logging

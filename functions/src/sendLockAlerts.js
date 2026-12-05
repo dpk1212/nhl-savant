@@ -12,6 +12,11 @@ const { onRequest } = require('firebase-functions/v2/https');
 const logger = require('firebase-functions/logger');
 const admin = require('firebase-admin');
 const { createHash } = require('crypto');
+const {
+  SHARPFLOW_REST_API_KEY,
+  SHARPFLOW_APP_ID,
+  sharpflowRestKey,
+} = require('./onesignalApps');
 
 const T_MINUS_15_MIN_MS = 15 * 60 * 1000;
 const GRACE_AFTER_COMMENCE_MS = 20 * 60 * 1000;
@@ -248,15 +253,13 @@ async function releaseLockAlertClaim(db, col, docId, sideKey) {
     );
 }
 
-async function sendOneSignal({ pickText, tierText, unitsText, edge, idempotencyKey, topic, scale = 'full' }) {
-  const key = restKey();
-  if (!key) throw new Error('ONESIGNAL_REST_API_KEY is not set');
+async function postNotification({ appId, key, idempotencyKey, pickText, tierText, unitsText, edge, topic, scale }) {
   const isTop = Number.isFinite(edge) && edge >= LOCK_ALERT_EDGE_MIN;
   const contentsEn = tierText
     ? `${pickText} just locked — ${tierText}. ~15 min to gametime.`
     : `${pickText} just locked — ~15 min to gametime. Tap for the card.`;
   const body = {
-    app_id: APP_ID,
+    app_id: appId,
     target_channel: 'push',
     custom_data: {
       pick: pickText,
@@ -296,6 +299,69 @@ async function sendOneSignal({ pickText, tierText, unitsText, edge, idempotencyK
     throw new Error(`OneSignal rejected: ${JSON.stringify(json.errors)}`);
   }
   return json;
+}
+
+// Older app (nhlsavant.com subscribers). Behaves exactly as before.
+async function sendOneSignal({ pickText, tierText, unitsText, edge, idempotencyKey, topic, scale = 'full' }) {
+  const key = restKey();
+  if (!key) throw new Error('ONESIGNAL_REST_API_KEY is not set');
+  return postNotification({
+    appId: APP_ID, key, idempotencyKey, pickText, tierText, unitsText, edge, topic, scale,
+  });
+}
+
+// SharpFlow app (sharpflowhq.com subscribers). Different idempotency seed so a
+// key can never collide with the older app. Same tag filters, same payload.
+function sharpflowIdempotencyKey(col, docId, sideKey, date, scale) {
+  const hash = createHash('sha1')
+    .update('lock-alert.sharpflowhq.com')
+    .update(`${date}|${col}|${docId}|${sideKey}|${scale}`)
+    .digest();
+  hash[6] = (hash[6] & 0x0f) | 0x50;
+  hash[8] = (hash[8] & 0x3f) | 0x80;
+  const hex = hash.subarray(0, 16).toString('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
+/**
+ * Send one lock alert to the SharpFlow app, full audience then conservative.
+ * Never throws and never blocks the older app: a missing key or any failure is
+ * logged and the caller carries on. Each app targets its own subscribers by
+ * tag, so one device is only reached by the app it subscribed through.
+ */
+async function sendSharpflowAlerts({ col, docId, sideKey, date, pickText, edge, full, conservative }) {
+  const key = sharpflowRestKey();
+  if (!key) {
+    logger.warn('ONESIGNAL_SHARPFLOW_REST_API_KEY is empty - skipping SharpFlow app push');
+    return { skipped: 'no_key' };
+  }
+  const out = {};
+  for (const [scale, part] of [['full', full], ['conservative', conservative]]) {
+    try {
+      const result = await postNotification({
+        appId: SHARPFLOW_APP_ID,
+        key,
+        idempotencyKey: sharpflowIdempotencyKey(col, docId, sideKey, date, scale),
+        pickText,
+        tierText: part.tierText,
+        unitsText: part.unitsText,
+        edge,
+        topic: lockAlertTopic(docId, sideKey, scale),
+        scale,
+      });
+      out[scale] = result?.id || null;
+      logger.info(`sent SharpFlow ${scale} ${col}/${docId} ${sideKey} message=${result?.id} recipients=${result?.recipients ?? '?'}`);
+    } catch (err) {
+      const msg = String(err.message || err);
+      if (msg.includes('not subscribed')) {
+        logger.info(`no SharpFlow ${scale} subscribers ${col}/${docId} ${sideKey}`);
+      } else {
+        logger.error(`SharpFlow ${scale} push failed ${col}/${docId} ${sideKey}: ${msg}`);
+      }
+      out[scale] = null;
+    }
+  }
+  return out;
 }
 
 async function writeHeartbeat(db, payload) {
@@ -465,6 +531,27 @@ async function runLockAlerts({ forceWindow = false } = {}) {
           },
           lastAction: 'lock_alert_sent',
         }, { merge: true });
+        // SharpFlow app (sharpflowhq.com subscribers): started alongside the
+        // older app's send. Never throws, so it cannot block or change it.
+        const sfUnitsFull = formatUnits(scaleUnits(units, 'full'));
+        const sfUnitsCons = formatUnits(scaleUnits(units, 'conservative'));
+        const sharpflowSend = sendSharpflowAlerts({
+          col,
+          docId: pick._id,
+          sideKey,
+          date,
+          pickText,
+          edge,
+          full: {
+            tierText: [tier || null, sfUnitsFull].filter(Boolean).join(' · '),
+            unitsText: sfUnitsFull,
+          },
+          conservative: {
+            tierText: [tier || null, sfUnitsCons].filter(Boolean).join(' · '),
+            unitsText: sfUnitsCons,
+          },
+        }).then((r) => { if (r && (r.full || r.conservative)) stats.sharpflow_sent = (stats.sharpflow_sent || 0) + 1; })
+          .catch((e) => logger.error(`SharpFlow send crashed: ${e.message || e}`));
         try {
           const unitsText = formatUnits(scaleUnits(units, 'full'));
           const tierText = [tier || null, unitsText].filter(Boolean).join(' · ');
@@ -514,6 +601,8 @@ async function runLockAlerts({ forceWindow = false } = {}) {
           } catch (releaseErr) {
             logger.error(`claim release failed: ${releaseErr.message || releaseErr}`);
           }
+        } finally {
+          await sharpflowSend;
         }
       }
     }
@@ -530,6 +619,7 @@ exports.sendLockAlerts = onSchedule(
     memory: '512MiB',
     timeoutSeconds: 300,
     maxInstances: 1,
+    secrets: [SHARPFLOW_REST_API_KEY],
   },
   async () => {
     logger.info('sendLockAlerts scheduler tick');
@@ -539,7 +629,7 @@ exports.sendLockAlerts = onSchedule(
   },
 );
 
-exports.triggerLockAlerts = onRequest(async (req, res) => {
+exports.triggerLockAlerts = onRequest({ secrets: [SHARPFLOW_REST_API_KEY] }, async (req, res) => {
   const token = String(req.get('authorization') || '').replace(/^Bearer\s+/i, '').trim()
     || String(req.query.key || '').trim();
   if (!restKey() || token !== restKey()) {

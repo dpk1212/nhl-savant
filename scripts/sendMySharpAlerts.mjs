@@ -35,6 +35,9 @@ const TEST_OILERS = argv.includes('--test-oilers');
 const OWNER_UID = 'TJs6JFr8JxXRzCsMmNMC8MIOtYw2';
 const APP_ID = process.env.ONESIGNAL_APP_ID || 'd8fcb504-8d29-4354-a9e4-8b612d3eafeb';
 const REST_KEY = process.env.ONESIGNAL_REST_API_KEY || '';
+// Second OneSignal web app for sharpflowhq.com. Skipped when its key is empty.
+const SHARPFLOW_APP_ID = process.env.ONESIGNAL_SHARPFLOW_APP_ID || 'baa0a48e-3eab-42fb-b708-9c5f3d58fa0d';
+const SHARPFLOW_REST_KEY = process.env.ONESIGNAL_SHARPFLOW_REST_API_KEY || '';
 const SITE_URL = 'https://sharpflowhq.com/#/sharps';
 const ICON = 'https://sharpflowhq.com/icons/icon-192.png';
 // Data is read from nhlsavant.com on purpose: the fetch loop publishes
@@ -257,17 +260,16 @@ async function markSent(db, uid, alert) {
   });
 }
 
-async function sendPush({ uid, alert }) {
-  if (!REST_KEY) throw new Error('ONESIGNAL_REST_API_KEY is not set');
+async function postPush({ appId, key, uid, alert, idemSeed = '' }) {
   const res = await fetch('https://api.onesignal.com/notifications', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Key ${REST_KEY}`,
-      'Idempotency-Key': pushKey(uid, alert.stamp),
+      Authorization: `Key ${key}`,
+      'Idempotency-Key': pushKey(uid, `${idemSeed}${alert.stamp}`),
     },
     body: JSON.stringify({
-      app_id: APP_ID,
+      app_id: appId,
       target_channel: 'push',
       include_aliases: { external_id: [uid] },
       headings: { en: alert.heading },
@@ -289,6 +291,32 @@ async function sendPush({ uid, alert }) {
     throw new Error(`OneSignal ${res.status}: ${msg}`);
   }
   return json.id || null;
+}
+
+// Sends to the older app exactly as before, then to the SharpFlow app when its
+// key is set. A person is reached through whichever app their device joined.
+// "no-device" is only reported when neither app has a device for this seat.
+async function sendPush({ uid, alert }) {
+  if (!REST_KEY) throw new Error('ONESIGNAL_REST_API_KEY is not set');
+  const legacy = await postPush({ appId: APP_ID, key: REST_KEY, uid, alert });
+  let sharpflow = { skipped: 'no-key' };
+  if (SHARPFLOW_REST_KEY) {
+    try {
+      sharpflow = await postPush({
+        appId: SHARPFLOW_APP_ID, key: SHARPFLOW_REST_KEY, uid, alert, idemSeed: 'sharpflow|',
+      });
+    } catch (err) {
+      console.warn(`SharpFlow app push failed (older app unaffected): ${err.message || err}`);
+      sharpflow = { skipped: 'error' };
+    }
+  } else {
+    console.warn('ONESIGNAL_SHARPFLOW_REST_API_KEY is empty - skipping SharpFlow app push');
+  }
+  const legacyNoDevice = legacy && legacy.skipped === 'no-device';
+  const sharpflowNoDevice = sharpflow && sharpflow.skipped === 'no-device';
+  const sharpflowSent = typeof sharpflow === 'string';
+  if (legacyNoDevice && (sharpflowNoDevice || !sharpflowSent)) return { skipped: 'no-device' };
+  return (legacyNoDevice ? sharpflow : legacy) || null;
 }
 
 function isOilersAlert(alert) {
