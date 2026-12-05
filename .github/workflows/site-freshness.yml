@@ -1,0 +1,35 @@
+name: Site freshness (sharpflowhq.com vs nhlsavant.com)
+
+# The fetch loop publishes to nhlsavant.com and copies that to
+# sharpflowhq.com each cycle. A failed copy only logs a warning there, so
+# this run fails (and GitHub emails) when the new address falls behind.
+# Read-only: it fetches two public files from each address and compares.
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-freshness
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/checkSiteFreshness.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare both addresses
+        run: |
+          # One retry: a single slow edge response should not page anyone.
+          node scripts/checkSiteFreshness.mjs || { sleep 90; node scripts/checkSiteFreshness.mjs; }

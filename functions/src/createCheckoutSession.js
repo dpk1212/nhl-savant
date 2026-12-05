@@ -1,6 +1,7 @@
 const functions = require('firebase-functions');
 const admin = require('firebase-admin');
 const Stripe = require('stripe');
+const { SITE_ORIGIN, safeReturnUrl } = require('./siteUrls');
 
 const db = admin.firestore();
 
@@ -203,8 +204,9 @@ exports.createCheckoutSession = functions.https.onCall(async (data, context) => 
     // Check if customer has ever had a trial (prevent trial abuse)
     const hadTrial = subs.data.some(s => s.trial_end !== null);
 
-    const successUrl = data.successUrl || 'https://nhlsavant.com/?checkout=success';
-    const cancelUrl = data.cancelUrl || 'https://nhlsavant.com/pricing';
+    // Only our own addresses. Anything else returns to the site itself.
+    const successUrl = safeReturnUrl(data.successUrl, `${SITE_ORIGIN}/?checkout=success`);
+    const cancelUrl = safeReturnUrl(data.cancelUrl, `${SITE_ORIGIN}/#/pricing`);
 
     const sessionParams = {
       customer: customer.id,

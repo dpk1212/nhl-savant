@@ -1,6 +1,7 @@
 const functions = require('firebase-functions');
 const admin = require('firebase-admin');
 const Stripe = require('stripe');
+const { SITE_ORIGIN, safeReturnUrl } = require('./siteUrls');
 
 // Get Stripe config - PREFER process.env (new method), fallback to functions.config() (deprecated)
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || functions.config().stripe?.secret_key;
@@ -42,7 +43,8 @@ exports.createPortalSession = functions.https.onCall(async (data, context) => {
 
     const userId = context.auth.uid;
     const userEmail = context.auth.token.email;
-    const returnUrl = data.returnUrl || 'https://yourdomain.com/account';
+    // Only our own addresses. Anything else returns to the account page.
+    const returnUrl = safeReturnUrl(data.returnUrl, `${SITE_ORIGIN}/#/account`);
 
     console.log(`Creating portal session for user: ${userId}, email: ${userEmail}`);
 

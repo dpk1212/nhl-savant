@@ -130,7 +130,7 @@ export async function handleNativeShare(shareData) {
       await navigator.share({
         title: title,
         text: text,
-        url: 'https://nhlsavant.com'
+        url: 'https://sharpflowhq.com'
       });
       return { success: true, method: 'native' };
     } catch (err) {

@@ -1,7 +1,7 @@
 # OneSignal Web Push — Paid Active Users Only
 
 **App ID:** `d8fcb504-8d29-4354-a9e4-8b612d3eafeb`  
-**Site origin:** `https://nhlsavant.com`  
+**Site origin:** `https://sharpflowhq.com` (was `https://nhlsavant.com` until the Dec 2026 move; an app has one site origin, and subscriptions made on the old address do not carry over)  
 **Who gets push:** paid active only — `tier` ∈ `scout|elite|pro` **and** `status` ∈ `active|trialing` (same as `useSubscription` → `isPremium`).
 
 Brand colors: Primary `#10B981` · Secondary `#D4AF37`
@@ -147,7 +147,7 @@ ONESIGNAL_REST_API_KEY=... node scripts/syncOnesignalPaidTags.mjs --uid=FIREBASE
 
 ## Dashboard setup (one-time)
 
-1. Site URL: **`https://nhlsavant.com`** (exact)
+1. Site URL: **`https://sharpflowhq.com`** (exact)
 2. Prompt Editor → **Auto Prompt OFF**
-3. Service worker at `/` — live at https://nhlsavant.com/OneSignalSDKWorker.js
+3. Service worker at `/` — live at https://sharpflowhq.com/OneSignalSDKWorker.js
 4. Skip SDK verification if needed (paid-only means no public first subscription)
