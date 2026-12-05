@@ -12,6 +12,7 @@ import {
   writeStoredLockAlertMode,
 } from '../lib/onesignal';
 import { clearPushMoveNotice } from '../lib/pushMoveNotice';
+import { retireOldPushWhenReady } from '../lib/oldPushRetire';
 
 const cardShell = {
   background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.6) 100%)',
@@ -135,6 +136,15 @@ export default function LockAlertsCard({ user, isPremium }) {
       await refreshStatus();
       if (outcome.ok) {
         clearPushMoveNotice();
+        // Had alerts on at the old address too: switch those off so this
+        // browser does not get every alert twice. Waits for the new
+        // subscription to exist first; does nothing for anyone else.
+        retireOldPushWhenReady({
+          getStatus: onesignalGetPushStatus,
+          ios,
+          tries: 8,
+          initialDelayMs: 1500,
+        }).catch(() => {});
         const modeNote =
           lockMode === LOCK_ALERT_MODE.EDGE11
             ? `Top tier only (EDGE ${LOCK_ALERT_EDGE_MIN}+).`

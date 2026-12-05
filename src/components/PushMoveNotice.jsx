@@ -4,10 +4,12 @@ import { onesignalGetPushStatus } from '../lib/onesignal';
 import {
   clearPushMoveNotice,
   isIosDevice,
+  noteOldPush,
   pushIsOnHere,
   pushMoveNoticePending,
   shouldShowPushMoveNotice,
 } from '../lib/pushMoveNotice';
+import { consumeRetireReturn, retireOldPushWhenReady } from '../lib/oldPushRetire';
 
 /**
  * One-time notice for members who had lock alerts on at nhlsavant.com.
@@ -16,8 +18,24 @@ import {
  */
 export default function PushMoveNotice() {
   const location = useLocation();
-  const [pending, setPending] = useState(() => pushMoveNoticePending());
+  const [pending, setPending] = useState(() => {
+    // Before anything clears the notice flag: remember that this browser had
+    // alerts on at the old address, and finish a trip back from there.
+    noteOldPush();
+    consumeRetireReturn();
+    return pushMoveNoticePending();
+  });
   const [status, setStatus] = useState(null);
+
+  // Alerts already on here, old ones still on there: this browser would get
+  // every alert twice. One short trip to the old address switches those off.
+  useEffect(() => {
+    retireOldPushWhenReady({
+      getStatus: onesignalGetPushStatus,
+      ios: isIosDevice(),
+      tries: 2,
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!pending) return undefined;

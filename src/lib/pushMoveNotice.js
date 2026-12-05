@@ -7,6 +7,8 @@
  * visitors ever see the notice.
  */
 export const PUSH_MOVE_FLAG = 'sf_move_push';
+/** Had alerts on at the old address, and that subscription is still there. See oldPushRetire.js. */
+export const OLD_PUSH_FLAG = 'sf_old_push';
 
 function safeStorage(storage) {
   if (storage) return storage;
@@ -25,8 +27,25 @@ export function pushMoveNoticePending(storage) {
   }
 }
 
+/**
+ * The notice flag also says this browser had alerts on at the old address.
+ * Keep that fact on its own flag, because the notice flag goes away as soon
+ * as alerts are on here, which is when oldPushRetire.js needs it.
+ */
+export function noteOldPush(storage) {
+  try {
+    const s = safeStorage(storage);
+    if (s && s.getItem(PUSH_MOVE_FLAG) === '1' && s.getItem(OLD_PUSH_FLAG) === null) {
+      s.setItem(OLD_PUSH_FLAG, '1');
+    }
+  } catch {
+    /* private mode */
+  }
+}
+
 /** Alerts are on here now, or the visitor closed the notice. Never show it again. */
 export function clearPushMoveNotice(storage) {
+  noteOldPush(storage);
   try {
     safeStorage(storage)?.removeItem(PUSH_MOVE_FLAG);
   } catch {
