@@ -168,9 +168,18 @@
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script>
       window.OneSignalDeferred = window.OneSignalDeferred || [];
+      // Two OneSignal web apps, because each is locked to one site address:
+      //   sharpflowhq.com -> "SharpFlow" app
+      //   nhlsavant.com / localhost / anything else -> "NHL Savant App" (older subscribers)
+      var ONESIGNAL_APP_ID_SHARPFLOW = "baa0a48e-3eab-42fb-b708-9c5f3d58fa0d";
+      var ONESIGNAL_APP_ID_LEGACY = "d8fcb504-8d29-4354-a9e4-8b612d3eafeb";
+      var onesignalHost = (window.location.hostname || "").toLowerCase();
+      var ONESIGNAL_APP_ID = (onesignalHost === "sharpflowhq.com" || onesignalHost === "www.sharpflowhq.com")
+        ? ONESIGNAL_APP_ID_SHARPFLOW
+        : ONESIGNAL_APP_ID_LEGACY;
       OneSignalDeferred.push(async function (OneSignal) {
         await OneSignal.init({
-          appId: "d8fcb504-8d29-4354-a9e4-8b612d3eafeb",
+          appId: ONESIGNAL_APP_ID,
           allowLocalhostAsSecureOrigin: true,
           // Never auto-prompt visitors. PaidPushGate calls requestPermission for paid users only.
           promptOptions: {

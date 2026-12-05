@@ -1,7 +1,14 @@
 # OneSignal Web Push — Paid Active Users Only
 
-**App ID:** `d8fcb504-8d29-4354-a9e4-8b612d3eafeb`  
-**Site origin:** `https://sharpflowhq.com` (was `https://nhlsavant.com` until the Dec 2026 move; an app has one site origin, and subscriptions made on the old address do not carry over)  
+**Two apps** (an OneSignal web app is locked to one site address, so we keep both):
+
+| App | App ID | Site URL | Used by |
+|---|---|---|---|
+| SharpFlow | `baa0a48e-3eab-42fb-b708-9c5f3d58fa0d` | `https://sharpflowhq.com` | new subscribers (index.html picks it on sharpflowhq.com and www) |
+| NHL Savant App | `d8fcb504-8d29-4354-a9e4-8b612d3eafeb` | `https://nhlsavant.com` | older subscribers (picked on nhlsavant.com, localhost, anything else) |
+
+Server pushes (`sendLockAlerts`, `triggerLockAlerts`, Stripe paid-tag sync, `scripts/sendMySharpAlerts.mjs`) go to **both** apps. The SharpFlow REST key is the Firebase secret `ONESIGNAL_SHARPFLOW_REST_API_KEY` (GitHub Actions secret of the same name for `sendMySharpAlerts`). If it is empty, the SharpFlow app is skipped with a warning and the older app is unaffected.  
+**Site origin:** `https://sharpflowhq.com` (was `https://nhlsavant.com` until the Dec 2026 move; subscriptions made on the old address do not carry over)  
 **Who gets push:** paid active only — `tier` ∈ `scout|elite|pro` **and** `status` ∈ `active|trialing` (same as `useSubscription` → `isPremium`).
 
 Brand colors: Primary `#10B981` · Secondary `#D4AF37`
