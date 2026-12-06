@@ -1,6 +1,6 @@
 # Wallet Profiles Summary
 
-Generated: 12/5/2026, 7:52:10 PM ET · V8 cutover: 2026-04-18 · whitelistVersion: 5
+Generated: 12/5/2026, 8:00:45 PM ET · V8 cutover: 2026-04-18 · whitelistVersion: 5
 
 Monitoring artifact for the nightly `sharpWalletProfiles` rebuild. Shows how many wallets qualify for each whitelist tier per sport, who the top performers are, and what changed since the last run.
 
