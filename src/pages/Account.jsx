@@ -6,6 +6,7 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { functions, db } from '../firebase/config';
 import { useAuth } from '../hooks/useAuth';
 import { useSubscription } from '../hooks/useSubscription';
+import { accountGate } from '../lib/accountGate';
 import LockAlertsCard from '../components/LockAlertsCard';
 import SharpFlowConnectCard from '../components/SharpFlowConnectCard';
 import MySharpAlertsCard from '../components/MySharpAlertsCard';
@@ -21,7 +22,7 @@ const spinKeyframes = `
 
 const Account = () => {
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user, signOut, loading: authLoading } = useAuth();
   const { tier, isPremium, isTrial, daysRemaining, status, createdAt, refresh } = useSubscription(user);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isLoadingPortal, setIsLoadingPortal] = useState(false);
@@ -102,9 +103,15 @@ const Account = () => {
     }
   };
 
-  if (!user) {
-    navigate('/');
-    return null;
+  // Signed-out visitors go home. Decide only once sign-in state is known:
+  // on the first draw `user` is still empty for signed-in members too.
+  const gate = accountGate({ user, authLoading });
+  useEffect(() => {
+    if (gate === 'leave') navigate('/', { replace: true });
+  }, [gate, navigate]);
+
+  if (gate !== 'show') {
+    return <div style={{ minHeight: '100vh', background: '#0A0E27' }} />;
   }
 
   const handleSignOut = async () => {
