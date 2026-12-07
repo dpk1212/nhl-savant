@@ -254,6 +254,14 @@ The purpose backbone. Fill every slot before a word of the post exists. Locked 2
 
 A filled backbone is the purpose. Then write. The thirteen jobs are the action in slot 5. They do not replace the other eleven slots.
 
+Monday, December 7, 2026. Three backbones filled before the posts. The screenshot is last 7 days, all leagues, all markets. 120-73-1, 62.2%, +57.99u, 13.9% ROI, about $5,799 at $100 a unit, 194 graded, the line starts under zero. Best +42.51u is the best day's profit. Worst -7.92u is the worst day's profit. The label does not name the date.
+
+Send. The room is Monday morning, people posting their week. The person is a bettor embarrassed by their loss count, scrolling green screenshots. The problem is they are about to let the loud losses be the verdict. The outcome they want is a week they can show a friend with the damage still in it. The action is they send this to that friend. The proof is the grade above, days kept as days. The reward is the whole grade. The cost is attention. It lives on our post. Line 1 contradicts the idea that 73 losses ended the week. By line 2 the hiding is theirs. The close is about the friend. We know it worked if someone who does not follow us sends it. If they do, say it again. If they don't, the line dies.
+
+Trial. The room is people who already follow and just had a red week. The person cannot trust a profit they cannot audit. The outcome they want is to watch a book that shows the damage and grade it themselves. The action is they start the free week from the reply. The proof is the 73 in the same place as the 57.99. The reward is the week, given away. The cost is the trial, so the hero gives the grade and the reply holds "the first week is free. Watch it and grade it yourself." We know it worked if the trial starts from that reply. The next hero does not ask again.
+
+Teach. The room is people reading records wrong. The person would hear 62.2% and think the week was under control, or hear 42.51 units and picture one bet. The problem is they cannot rebuild a week. The outcome they want is to read a record, including their own, tonight. The action is they use that reading on their week. The proof is our week as the worked example, and a day is every graded bet that day added up. The reward is the method. The cost is attention. It lives on our post. We know it worked if a reply rebuilds a week the same way. Those replies are the next purpose.
+
 The purposes Hormozi and Gary actually run. Developed 2026-12-07 from *$100M Leads*, the brand keynote, the "What Am I Doing Wrong" workshop, the money-online tier list, *Jab, Jab, Jab, Right Hook*, *Day Trading Attention*, the Twitter essays, and the hundred-pieces talk. Pick the job only after the backbone is filled. Sharpen the person, the problem, and the proof to this hour. The name of the job is not the purpose.
 
 On our own post:
