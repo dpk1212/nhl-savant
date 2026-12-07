@@ -226,6 +226,46 @@ A category is not a purpose. "Warm audience," "engaged lead," "give value," and 
 
 Read the draft against the sentence you wrote. If the sentences do not cause the action, the draft fails. A number that does not mean what the sentence says is a miss, the way best-day profit got written as one bet.
 
+The purposes Hormozi and Gary actually run. Developed 2026-12-07 from *$100M Leads*, the brand keynote, the "What Am I Doing Wrong" workshop, the money-online tier list, *Jab, Jab, Jab, Right Hook*, *Day Trading Attention*, the Twitter essays, and the hundred-pieces talk. This is the set. A post still sharpens one of them to this hour: which person, which action, why these facts. The name of the job is not the purpose.
+
+On our own post:
+
+1. A stranger in the same spot sends it to one person who needs it. Hormozi: people share when they think someone else needs it. Gary: one send is how a small account grows. The X mechanic is the share button. The post has to be forwardable as it stands. The last line has to be about that other person.
+
+2. A person browsing, already in this situation, follows because the post solved one narrow piece of their problem. Hormozi: people who got value join the audience, and a follow from someone who got nothing is a weak follow. Solve one problem completely. The post has to leave them with the solution.
+
+3. Someone who already follows, and is in the pain, starts the trial from the reply. Hormozi: give the secret away, sell the doing, and the ask comes after a long give. Gary: the ask is earned and you can miss. The hero gives the thing. The reply holds the trial.
+
+4. Someone leaves able to do the thing today, and doing it shows them the next problem. Hormozi: a complete solution reveals the next problem, and that next problem is the offer. The post has to teach the move. A teaser fails this purpose.
+
+5. Someone who opens the profile later believes the record, because the losses and the result are in the same post. Hormozi: when they look you up, they find proof you can deliver. The post has to be auditable. A clean number with the losses pulled out fails it.
+
+6. Someone who does not know what we do understands it from this post and follows. Gary: people buy the brand that feels like their life, and the object is information, not a commercial. The post has to say what the book is, in the language of their week.
+
+7. We learn whether this line is worth saying again. Hormozi: X is the wellspring. The tweets people send become the next piece. Silence kills the line. This is a real purpose for a test post. It is the wrong purpose for a Monday recap that already has a job.
+
+In a reply, under a post that is already moving:
+
+8. A person in a live thread gets one real addition from us, and a stranger in that thread opens the profile. Gary: the open room, search the words, reply where the awareness already is. Hormozi: a comment on a moving post can beat your own post. Lightweight comments and fake fights fail it.
+
+9. Someone pushing a bad read of a record gets the fact, and the people watching see it. Gary: correct bad information in your space when it will hurt people. Agreeing in public with a true point builds more than a fight you picked.
+
+10. We enter a room that is loud today and cheap for us to be in, and one person there follows. Gary: underpriced attention. Every post is an at-bat you are trying to win.
+
+Said again:
+
+11. A follower who never saw the point the first time sees it again, said for the situation they are in today. Gary: say a winner at least thirteen times, because a follower can go months without seeing you. Only repeat a line that already got sent.
+
+In a DM:
+
+12. One person gets a note about a specific post of theirs and why it landed, and they answer. Hormozi: on X the open is a specific piece, and an ask in the first message gets ignored. The trial is not in that message.
+
+From what they already said:
+
+13. The next post is built from a real reply or a real DM, so the audience hears their own week come back. Gary: read every reply and every DM. That is where the next post comes from.
+
+A hero does not get assigned a reply purpose. A reply does not get assigned the trial. Pick the job, sharpen the person and the action to this hour, then write.
+
 Hormozi, from *$100M Leads* and the brand keynote. The content is not the compounding asset. The audience is. Posts disappear. The audience stays. The point of advertising is engaged leads, people who show interest in the thing you sell. A follow with no interest shown is not the win. Posting free content lets you say it once and reach many. People who find it valuable join the warm audience. People who think someone else needs it share it. Once in a while you make an offer. A bigger warm audience makes that offer worth more, and it makes every other ask convert better, because when they look you up they find proof you can deliver. A content unit has to hook attention, retain it, and reward it. The reward is the reason they stopped, paid in full. Give away the secrets. Sell the implementation. People still will not do the thing. If the post is fluff, the person who might have paid decides you have nothing and tells other people. Solve one narrow problem completely. Solving it reveals the next problem, and that next problem is the offer.
 
 Gary Vee, from the clarification of *Jab, Jab, Jab, Right Hook* and from *Day Trading Attention*. A jab is value. A right hook is the ask. Jabs earn you the audacity to ask. They do not entitle you to the yes, and you have to be willing to miss. The jabs are also how you learn the audience, so the ask does not come out of nowhere. The update in *Day Trading Attention* is that a piece can build the brand and sell in the same breath. The goal is relevance: a close connection to the subject, or to the situation the person is already in. People buy the brand that feels like their life. Attention is the asset. Underpriced attention is the opportunity. One person sending the post is how a small account grows. Show up in that room's language.
