@@ -1,0 +1,213 @@
+# Sharp Flow growth baseline
+
+Locked 2026-12-07 by Dale, after the product PRs, a live read of @Real_NHL_Savant, and a read of Hormozi’s and Gary Vee’s systems.
+
+This file is the baseline. Read it before any post, strategy brief, distribution move, or growth decision. Do not re-research it from scratch. Update it when Dale locks a new fact, and date the change.
+
+**Where older files conflict, this file wins on facts. `brand_seed.md` still wins on voice bans.**
+
+July `BRAND_MESSAGING.md` still says NHL Savant and nhlsavant.com. The public name is **Sharp Flow** (two words). The site is **sharpflowhq.com**. nhlsavant.com forwards there in the browser. The handle is still **@Real_NHL_Savant**.
+
+## How the influence splits
+
+**70% Alex Hormozi. 30% Gary Vaynerchuk.**
+
+Hormozi decides what a post is for and how it sells. Gary decides where attention is cheap and how a day gets distributed. Do not costume the account in either man’s voice. Hormozi’s structure, Dale’s dinner-table sound. Gary’s behavior, the actual night and the actual reply.
+
+---
+
+## 1. The product
+
+Sharp Flow follows bettors who have beaten sports markets for months, and shows where their money is before the games start. Four tabs:
+
+- **Market** — today’s money map
+- **Engine** — what cleared the bar to stake
+- **Sharps** — who those wallets are
+- **Record** — the graded book, losses included
+
+We are not a sportsbook and we do not take bets. The NHL, MLB, and college basketball model pages are an older product. Their records stay off the Engine ledger. Never introduce a model record as the Engine record.
+
+Public price, as of this lock: Scout $7.99/week, Elite $25.99/month, Pro $150/year, each with a short free trial. Black Friday (BF50) and CYBER (first week of the weekly plan, through Friday Dec 5, 2026 midnight ET) are over. In public copy the offer stays: **the first week is free — watch and grade it yourself.** No prices, no “subscribe,” no parlays, no link in the hero.
+
+Picks lock about fifteen minutes before start. Sports with a book lock at the best book. Tennis and esports have no book, so since Dec 2, 2026 they lock at the live Polymarket price, and a later in-play swing cannot replace that number. Lock timing is operational. It is not the identity.
+
+### What the last two weeks of product work actually were
+
+From Nov 23, 2026 the stake is owned by three ladders.
+
+- Moneylines size at 4, 3, 2.5, 2, or 1 unit by price and by whether the trusted wallets in that sport are ahead. One older steam rule still stakes a moneyline at 3 units.
+- Spreads size at 3 or 1. A spread takes one more unit when the moneyline count on that team agrees, so 3 becomes 4 and 1 becomes 2.
+- Totals size at 3 or 2, only when the count is ahead and the price has shortened since those wallets were first seen. A full-game ticket on any line counts. First halves, quarters, and team totals do not.
+
+Nov 24 wired the markets together. A moneyline can enter when its own count is level and the spread count on that team is ahead. The trusted count can open a moneyline card when nothing else in that game is already a live stake. When the spread count agrees, the moneyline takes one more unit, so the top size is 5. A wide spread lead can open a moneyline the score had passed on. Ten trusted wallets the trader filter had been dropping are back on the count. Night games after 7pm Eastern stay on the book. A UTC-slug bug had been exiting them, and 1,941 NFL tickets were repaired.
+
+Nov 25 added a second door onto moneylines outside NHL, NBA, NFL, and college football: enough of our own closing reads and a real closing-line score in that sport. The card replay was roughly flat. It is live. It is not a proven winner yet.
+
+Dec 1 added the board-score rule on NHL, NBA, NFL, and college football only. A card is sized by how those wallets have done on our own graded cards, our side against the other side. Ahead means at least 3 units, and a zero can be raised. Behind goes to zero. A moneyline and the other team’s spread never both carry a stake. One team is capped at 6 units. On the Oct 20–Nov 30 window that replay went from +27 units to +228 units. The cuts were fit on that same window. The moneyline lift is mostly NBA at long prices. The house dog cap is off for this rule.
+
+**None of the ladder, door, or board-score machinery is tweetable.** In public, a bigger stake means the wallets that have been right on our own book are the ones on that side. A blank slate means the picture was not clear enough. Silence is a decision.
+
+### Distribution facts from the same PRs
+
+- Dec 4–5: gold tile, navy fin, loader line “Swim with the sharps.” Home-screen name is Sharp Flow, two words.
+- sharpflowhq.com is a live copy. nhlsavant.com forwards there and keeps the page, the query, and the route. Sign-in does not come across. Members sign in once on the new address.
+- Push could not move. The old OneSignal app still has 329 subscribers and still sends. New subscribers join the Sharp Flow app. A phone that turns alerts on at the new address is sent once through the old address so they do not get every lock twice. An iPhone home-screen icon of the old address does not update. Those people add sharpflowhq.com again.
+- Dec 6: tapping the avatar on a phone was opening Account and bouncing home, because the page decided “signed out” before sign-in arrived. It waits now.
+
+The public brand kit in the repo was still behind the site on Dec 7. Old links still land, because of the forward. The name people search, the icon they add, and the account they get alerts from is Sharp Flow.
+
+---
+
+## 2. The account, read live on Dec 7, 2026
+
+Connected account is the brand. @Real_NHL_Savant. Display name: Sharp Flow Savant | Dale. Opened Nov 20, 2025. Blue check.
+
+| | |
+|---|---|
+| Followers | 3,871 |
+| Active followers | 3,470 |
+| Verified followers | 430 |
+| Following | 74 |
+| Lifetime posts | 6,067 |
+| Media posts | 2,814 |
+
+Bio, already right: “We don't hunt EV or arb lines. We track the bettors who actually win, sport by sport, and show you where their money goes.” Website field is already sharpflowhq.com.
+
+The pin is not right. It is still the Sept 7, 2026 post: “We have completely broken the MLB. +125 units since June 1st,” asking people to comment so newcomers know it isn’t fake. 47,218 impressions, 43 likes, 24 replies, 0 reposts. Baseball is over. Every new follower lands on it. Replacing the pin is the highest-leverage unfinished job. Do not draft a replacement until Dale asks, and do not publish without his yes on the exact text.
+
+### Last 30 days of originals (Nov 7–Dec 6, 96 posts)
+
+| | |
+|---|---|
+| Impressions | 326,424 |
+| Median / average | 2,997 / 3,400 |
+| Likes | 1,306 (0.40% of impressions) |
+| Replies | 281 |
+| Reposts | 48, almost all of them 1–3 |
+| Quotes | 28 |
+| Bookmarks | 244 |
+| Profile clicks | 4,639 |
+
+Profile clicks are the distribution. Reposts are not. People come look. They do not hand the post to anyone else.
+
+Reach slid while volume came back up.
+
+| Window | Posts | Avg impressions | Replies | Profile clicks |
+|---|---|---|---|---|
+| Nov 7–14 | 32 | 4,582 | 150 | 2,282 |
+| Nov 15–21 | 13 | 3,442 | 28 | 702 |
+| Nov 22–28 | 12 | 2,957 | 32 | 459 |
+| Nov 29–Dec 5 | 35 | 2,605 | 67 | 1,076 |
+| Dec 6 | 4 | 2,090 | 4 | 120 |
+
+32 of the 96 opened with a number or a dollar figure. The room has learned that shape. Posts with a screenshot averaged 3,638 impressions and 3.3 replies. Posts without one averaged 2,007 and 0.9. 25 of the 96 got zero replies.
+
+What still worked:
+
+- A receipt with a person in it. Record, size against that bettor’s usual bet, the dollars, and someone on the other side who loses. Nov 9 Bills (17-2, $241K, every winning wallet on Buffalo): 9,203 impressions, 55 likes, 8 replies. Nov 7 “if you bet against this guy you lost 9 of 10”: 214 profile clicks, the month’s best profile visit.
+- A scene or a fight. “42-7. That’s how the Colts lost last week”: 10,960. “Texas Tech +131 is on the dating app tonight”: 6,319, the best reach of the last two weeks.
+- A new secret. The AI posts (ChatGPT, Claude, Perplexity reading the board) were the only real reply pile. One did 57 replies.
+- A documented day. The Dec 5 rebrand, “What we built outgrew NHL Savant, so it’s SharpFlow now”: 54 likes, 19 bookmarks, 9 replies, 2 reposts, 184 profile clicks, on 4,887 impressions. The replies were the useful ones: “so no more NHL Savant?”, “it will always be NHL Savant,” “love the new look,” “there’s notifications? I’ve never seen them.” The post says “I has been” and writes the name as one word. They liked it anyway. The name is two words.
+
+What died: the same receipt repeated. Last night’s Canadiens post (14-4, cashed the Senators at 2.3x, flipped to the Canadiens at 1.9x, $13.8K against one losing wallet) did 2,065 impressions, 12 likes, 0 replies. Hook and reward were the same fact. The footage was the flip. The post was a card. “Your win rate is lying to you” (12-10 and still down 2.93 units) is the right belief and did only 1,762, because it was a lecture instead of one line a stranger could steal.
+
+The last 50 mentions, Dec 4–6, were all replies under our own posts. Nobody brought the account into a conversation we did not start. Regulars: Brian D., PoppaVic, DGEN, Bill Smoak, JPW, The Bet Desk. The outside voice was Honest Degen (~4,000 followers), asking which wallet to weight when one sizes up and another comes in small. DGEN thought a side could not flip once the Engine had shown it. Nick found out lock alerts exist inside a reply thread. Those questions are the pillar. They are currently buried under the pick.
+
+The constraint to test, one change at a time, is replies and reposts. Impressions are already there. The line worth stealing is not.
+
+---
+
+## 3. Hormozi, the 70%
+
+From *$100M Leads* (the content chapters), his later SPCL talks, *$100M Offers*, and his own posts the week of Dec 7, 2026. @AlexHormozi, about 1.09 million followers.
+
+### The content unit
+
+Hook. Retain. Reward. A short post is one unit. A thread is the same unit chained. Write every unit for a stranger.
+
+- **Hook.** A topic he lived: far past, recent past, today, the thing trending, or an experience he manufactured. One of seven headline forces from a long news meta-analysis: recency, relevance, a known name, proximity, conflict, the unusual, or something still unfinished. Call-outs he uses in ads: a label, a yes-question, an if-then, a ridiculous result.
+- **Retain.** A list, a set of steps, or a story. Embed the next question before you answer the last one. Keep the promise at the right time. Too early and nobody shares it. Never, and they don’t come back.
+- **Reward.** Value per second. He measures it by whether the audience grows. Satisfy the reason they clicked.
+
+### Give away the secret. Sell the implementation.
+
+A lead magnet solves one narrow problem completely, and that solution reveals the next problem, which is the paid thing. The secret we can give: how to read a wallet. Size against his own average. Record in that sport. Who is on the other side. Nothing is final until fifteen minutes before the start. The implementation is the live board, the alerts, and the daily grading. A post that hands over the pick and hides the lesson does this backwards.
+
+Give in public until they ask in private. Television asks once for every 3.5 gives. While growing, stay richer than that. If you ask, weave it in, or put it on a schedule, and point it at the free thing or the core offer. One call to action at a time. In January 2020, 78% of the people who booked him had consumed at least two long pieces first. The audience compounds. The post dies the day it goes up. The pin and the grade-of-record posts are the long pieces. The daily receipt is a sample, not the education.
+
+### SPCL
+
+- **Status.** You control something scarce the room wants. We hold the tape of who is actually winning.
+- **Power.** Say-do correspondence. You say a thing, they do it, a good result follows, the next request is easier. He would keep this one if he could keep only one. We say the side and we rarely come back in public to show the grade. That is the leak. A pick with no public grade builds nothing for the next ask.
+- **Credibility.** Proof a stranger can see and cannot easily fake. The screenshot, the wallet’s own record, the public ledger.
+- **Likeness.** Sound like someone who lives where they live. The drawdown, the name change, the guy who thought the side couldn’t flip.
+
+### The value equation
+
+Value felt equals dream outcome times how likely it seems, divided by how long it takes and how much effort it costs. “This wallet wins” restates the dream. Likelihood is why this read is the one. Delay is the fifteen-minute lock. Effort is that they can watch a week themselves. A post has to move one of those, not only restate the dream.
+
+### Volume, and what his X account actually did this week
+
+More, then better, then new. Better means one test a week at the step where people drop off. Volume removes luck. His podcast took four years of twice a week before it mattered. The audience is the asset.
+
+On X the week of Dec 7, the posts that traveled were one belief, said faster than a stranger can argue, specific enough to steal.
+
+- “When you pursue bigger opportunities, expect stronger competition. This is a feature not a bug of going big.” 136,000 impressions, 518 reposts, 206 replies.
+- “The cost of settling is higher than the cost of failure because settling is permanent.” 91,000 impressions, 296 reposts.
+- “Hard conversations are called hard conversations because they’re hard to start, not hard to have. You just have to say the truth faster.” 94,000 impressions, 257 reposts.
+
+The long management thread the same week did 5,000 to 10,000 a tweet. On X, his list is for people already in. The single reframe is what gets carried. Do not copy these sentences. Copy the shape: one truth, said fast, proof underneath, a stranger can use it today.
+
+Other lines from the books that bind: say “how I,” not “how to.” People need reminding more than teaching. What looks like a short attention span is a higher standard. Give, give, give, until they ask.
+
+---
+
+## 4. Gary Vee, the 30%
+
+From *Jab, Jab, Jab, Right Hook*, *Day Trading Attention*, his content-model essays, and his posts the week of Dec 7, 2026. @garyvee, about 3.1 million followers.
+
+Attention is the asset. Underpriced attention is the opportunity. Show up in a room before the price of being there rises, in that room’s language.
+
+*Jab, Jab, Jab, Right Hook* was give, give, give, then ask. *Day Trading Attention* keeps the ratio and updates the mechanic. A post can build the brand and sell in the same breath when the person feels it is about the situation they are already in. The right hook does not have to look like an ad.
+
+Production is a reverse pyramid. One pillar a day: a show, a question he was actually asked, the work in front of him. Cut it into native pieces. Native means the platform’s unit, its features, and the way people talk there. Copying one video onto five apps leaves distribution on the table. Document the day. Don’t invent a show to have something to post. The footage is the work, the loss, the question someone asked.
+
+Volume is the point, and patience is the other half. This week he wrote that most people quit after 6 to 22 posts. That one did 47,000 impressions and 62 reposts. “You’re so capable. I wish you knew it” did 54,000 and 69 reposts. The rest of the day was clips, a live, and an article about Snapchat still being underpriced. He also posted that a brand can be too consistent to stay interesting. That is our November-to-December chart: average impressions from 4,582 down to 2,605 while the receipt stayed the same.
+
+For us, the underpriced room is the game people are already arguing about, and the replies under our own posts in the first minutes. We are not in those rooms. Our mentions are our own comment section.
+
+Do not import his caps, hearts, or hype. Import the behavior: one pillar, chopped into different native posts, posted while the room is still in it, replies treated as distribution.
+
+---
+
+## 5. How we write from here
+
+A post does one of three jobs, and it finishes the job.
+
+1. **Reframe.** One belief a stranger can repeat, with our proof under it, not in front of it. The first line is the belief. The record is the credibility. The unpaid question is what keeps them.
+2. **Receipt.** A scarce fact with the lesson still unpaid. The number can open when the number is the conflict: nothing on the other side, a multiple of his usual bet, a flip off a win. The reward is how to read it. That is the secret. The board is the implementation, and it belongs in the reply after the lesson has paid off.
+3. **Document.** The day itself. A drawdown. The name change. The grade of last night’s side. The answer to a question the room already asked. These are the long pieces a new follower has to be able to find. The current pin is not one of them.
+
+The day is three moves, not seven cards.
+
+- One unit that can travel: a reframe or a receipt with the lesson unpaid, and a screenshot that holds the proof.
+- One distribution move in a room that is already loud: a reply or a quote under the game, with the read and no pitch.
+- One document that pays yesterday’s promise or answers a real question, so power compounds.
+
+The free week stays in the reply, and only after the post gave something away.
+
+Sound stays Dale’s. Dinner table. Complete sentences. One understated line. The bans in `brand_seed.md` still bind: no tipster swagger, no “top 0.1%,” no prices, no “subscribe,” no link in the hero, no parlays, no guarantees, no dunking a person, no politics. Polarize the question. Internal labels (ladder, door, board score, RANK, HC, muted) never appear in public copy. A bigger stake, in public, means the wallets that have been right on our book are on that side.
+
+Cadence from Dale’s interview still binds until he changes it: 1–3 heroes and 3–6 outbound replies a day. Days of six or seven versions of the same receipt are how the reach halved. Follower growth and replies are the daily job. Trials are the north star.
+
+---
+
+## 6. What this file does not do
+
+It does not authorize posting. Dale says yes to the exact text before anything goes out.
+
+It does not replace `brand_seed.md`, `TWITTER.md`, or the loop. Those still run. This file is the fact base and the 70/30 they were missing.
+
+It does not freeze the numbers. The account table and the 96-post window are a Dec 7, 2026 snapshot. The next live pull updates the score. It does not throw out the system.
+
+Open product PRs that were not merged, and are not live, include the PRESS-R6 rebuild, the summer EDGE leave-on, and the freshness-door log. Do not talk about them as shipped.
