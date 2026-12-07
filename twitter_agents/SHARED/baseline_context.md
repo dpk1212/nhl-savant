@@ -202,6 +202,8 @@ Zero AI slop. Non-negotiable. Locked 2026-12-07. Write the way a person talks, a
 
 Obsess over the hook. Locked 2026-12-07. The first line has to stop the scroll by itself. If it does not, the rest of the post is wasted. The conflict lives in that line: the strange fact, the turn, the thing a stranger would argue with. A date, a setup, or the lesson cannot open the post. Read the first line as the only line on the screen. If the thumb keeps moving, rewrite the hook before changing anything under it.
 
+Every brainstorm is 3 different posts. Locked 2026-12-07. Different hook, different belief, different person it is spoken to. Three wordings of the same post do not count. Each one needs a purpose. Under the code block, say what Hormozi would accept, what Gary Vee would accept, how their ideas are being used, and why this post earns a place. If that reasoning is missing, the option does not get handed to Dale. The block itself stays only the paste-ready text.
+
 Sound stays Dale’s. Dinner table. Complete sentences. One understated line. The bans in `brand_seed.md` still bind: no tipster swagger, no “top 0.1%,” no prices, no “subscribe,” no link in the hero, no parlays, no guarantees, no dunking a person, no politics. Polarize the question. Internal labels (ladder, door, board score, RANK, HC, muted) never appear in public copy. A bigger stake, in public, means the wallets that have been right on our book are on that side.
 
 Cadence from Dale’s interview still binds until he changes it: 1–3 heroes and 3–6 outbound replies a day. Days of six or seven versions of the same receipt are how the reach halved. Follower growth and replies are the daily job. Trials are the north star.
