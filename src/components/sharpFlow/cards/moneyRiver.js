@@ -220,6 +220,7 @@ function rowFrom(w, kind) {
     l30Roi: Number.isFinite(w?.l30Roi) ? w.l30Roi : null,
     bookPnl: Number.isFinite(w?.bookPnl) ? w.bookPnl : null,
     roi: walletRoi(w),
+    sizeRatio: Number.isFinite(w?.sizeRatio) ? w.sizeRatio : null,
     meta: rowLine(w, rec),
     more: 0,
   };
@@ -520,5 +521,22 @@ export function buildMoneyRiver(f) {
     theirBox: laid.theirBox,
     ourPill,
     theirPill,
+    // Per-side totals for the new card face.
+    sides: {
+      ours: {
+        name: oursName,
+        sharpUsd: ourSharpUsd,
+        sharpPct: sharpPct(ourSharpUsd),
+        sharps: sharps.map((w) => ({ invested: w.invested, sizeRatio: w.sizeRatio })),
+        others: ourOutside.length,
+      },
+      against: {
+        name: theirsName,
+        sharpUsd: theirSharpUsd,
+        sharpPct: sharpPct(theirSharpUsd),
+        sharps: opp.map((w) => ({ invested: w.invested, sizeRatio: w.sizeRatio })),
+        others: theirOutside.length,
+      },
+    },
   };
 }

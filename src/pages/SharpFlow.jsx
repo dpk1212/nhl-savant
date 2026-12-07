@@ -22,6 +22,8 @@ import { useSubscription } from '../hooks/useSubscription';
 import { useUnitDisplayScale } from '../hooks/useUnitDisplayScale';
 import { useMySharps } from '../hooks/useMySharps';
 import { scaleUnits } from '../lib/unitDisplayScale.js';
+import { cardFaceV2 } from '../lib/cardFace.js';
+import { publishCardRecords } from '../lib/cardRecords.js';
 import { redirectToCheckout } from '../utils/stripe';
 import { PAYWALL_PROMO, promoPrice } from '../lib/paywallPromo.js';
 import AuthModal from '../components/AuthModal';
@@ -2944,6 +2946,8 @@ async function loadAllTimePnL() {
     if (!res.ok) throw new Error(`pnl json ${res.status}`);
     const data = await res.json();
     if (!Array.isArray(data?.picks) || !data?.byAgsTier) throw new Error('pnl json shape');
+    // New card face only: our own record by level and market. Display only.
+    try { if (cardFaceV2()) publishCardRecords(data.picks); } catch { /* the card shows no record */ }
     try { sessionStorage.setItem(cacheKey, JSON.stringify({ data, ts: Date.now() })); } catch {}
     return data;
   } catch (err) {

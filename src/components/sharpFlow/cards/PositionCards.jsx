@@ -28,6 +28,8 @@ import { FAV_JUICE_MUTE_THR } from '../../../lib/walletClvSkill.js';
 import { cardFaceV2 } from '../../../lib/cardFace.js';
 import { stakeLevel } from '../../../lib/stakeLevel.js';
 import { lockClock } from '../../../lib/lockClock.js';
+import { FaceBody } from './LockedFaceParts.jsx';
+import { FACE } from './faceTokens.js';
 
 function fmtAmericanPrice(o) {
   if (o == null || !Number.isFinite(Number(o)) || Number(o) === 0) return '—';
@@ -243,6 +245,13 @@ const CARD_CSS = `
     .sf-board-block:hover { filter: brightness(1.35); }
   }
   .sf-narrow { display: none !important; }
+  @container (max-width: 259px) {
+    .sf-bestof { display: none !important; }
+  }
+  @container (max-width: 179px) {
+    .sf-bookname { display: none; }
+    .sf-bookchip { padding: 0 4px !important; }
+  }
   @media (max-width: 520px) {
     .sf-wide { display: none !important; }
     .sf-narrow { display: inline !important; }
@@ -2612,20 +2621,6 @@ function CollapsedSpark({ f, gid, bleed = false, onTab }) {
   );
 }
 
-/**
- * New face (preview switch, see lib/cardFace.js). Colours are the brand
- * lockup's: navy, cream, mist and gold. Green and coral are the card's own
- * win and loss colours; the lockup has none.
- */
-const FACE = {
-  navy: '#0A0E27',
-  text: '#F4F1E8',
-  sec: '#B4BAD4',
-  mut: '#8A90AE',
-  gold: '#F5B82E',
-  green: '#2FD57E',
-  line: 'rgba(180,186,212,0.2)',
-};
 
 /** One clock for the pill and the tear line, so they never disagree. */
 function useLockClock(commenceMs) {
@@ -2818,14 +2813,14 @@ function CollapsedCardFrame({ live, children, extraClass }) {
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setExpanded(true); }}
       title={edgeAura ? (f.goldTip || '14-day tier-5 lead · nobody tier 5 against') : undefined}
       style={{
-        borderRadius: 16, overflow: 'hidden', cursor: 'pointer',
+        borderRadius: v2 ? 22 : 16, overflow: 'hidden', cursor: 'pointer',
         // One barely-there vertical light, not a flat slab — depth without glow.
         background: v2 ? FACE.navy : 'linear-gradient(180deg, #131826 0%, #10141E 100%)',
         border: `1px solid ${v2
           ? (edgeAura ? 'rgba(245,184,46,0.5)' : FACE.line)
           : (edgeAura ? 'rgba(212,175,55,0.34)' : 'rgba(148,163,184,0.13)')}`,
-        boxShadow: '0 16px 40px -24px rgba(0,0,0,0.8)',
-        position: 'relative', padding: '20px 22px 18px',
+        boxShadow: v2 ? '0 18px 44px rgba(2,3,12,0.6)' : '0 16px 40px -24px rgba(0,0,0,0.8)',
+        position: 'relative', padding: v2 ? '20px 22px 22px' : '20px 22px 18px',
         transition: 'border-color 160ms ease',
       }}
     >
@@ -3044,26 +3039,26 @@ function CollapsedHero({ live, pickClass }) {
             <div
               title={shop.book ? `Best available · ${shop.book}` : 'Best available'}
               style={{
-                marginTop: 7, display: 'flex', alignItems: 'center', gap: 8,
+                marginTop: 7, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0,
                 fontSize: 13, color: FACE.sec, whiteSpace: 'nowrap', fontFeatureSettings: "'tnum'",
               }}
             >
               <span style={{ fontSize: 17, fontWeight: 800, color: FACE.text, letterSpacing: '-0.01em' }}>
-                {fmtAmericanPrice(shop.odds)}
+                {String(fmtAmericanPrice(shop.odds)).replace('-', '\u2212')}
               </span>
               {shop.book ? (
-                <span style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 6, height: 26,
+                <span className="sf-bookchip" style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 6, height: 26, flexShrink: 0,
                   padding: '0 10px 0 4px', borderRadius: 13, fontWeight: 700, color: FACE.gold,
                   border: '1px solid rgba(245,184,46,0.5)', background: 'rgba(245,184,46,0.1)',
                 }}>
-                  <span style={{ width: 18, height: 18, borderRadius: 5, overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
+                  <span style={{ width: 18, height: 18, borderRadius: 5, overflow: 'hidden', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                     <BookLogo name={shop.book} size={18} />
                   </span>
-                  {shop.book}
+                  <span className="sf-bookname" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{shop.book}</span>
                 </span>
               ) : null}
-              {shopCount > 1 ? <span className="sf-wide">best of {shopCount} books</span> : null}
+              {shopCount > 1 ? <span className="sf-wide sf-bestof">best of {shopCount} books</span> : null}
             </div>
           )}
           {!tracked && !v2 && (
@@ -3260,8 +3255,8 @@ function LiveNumberStrip({ shop }) {
   );
 }
 
-/** Chip rail under the tape. Gold = best on that line. Green = beats sharp consensus. */
-function CollapsedShopStrip({ f }) {
+/** The books on the ticket's line, ranked, with the sharp-line benchmark. */
+function buildShopRail(f) {
   const fair = Number.isFinite(f?.fairLine) ? f.fairLine
     : (Number.isFinite(f?.liveFair) ? f.liveFair : null);
   const ticketLine = Number.isFinite(f?.ticketLine) ? f.ticketLine : null;
@@ -3298,8 +3293,6 @@ function CollapsedShopStrip({ f }) {
     .map((k) => usable.find((b) => shopBookKey(b.name) === k && !seen.has(k)))
     .filter(Boolean);
   const ranked = [...sharp, ...retail, ...exchanges];
-  if (ranked.length < 2) return <LiveNumberStrip shop={f?.liveShop} />;
-
   const goldOdds = ranked.length ? Math.max(...ranked.map((b) => b.odds)) : null;
   const isBest = (b) => Number.isFinite(goldOdds) && b.odds === goldOdds;
   const pinOdds = pinPostedOdds(ranked);
@@ -3317,6 +3310,20 @@ function CollapsedShopStrip({ f }) {
     : Number.isFinite(pinOdds)
       ? `${beatN} beat Pin`
       : Number.isFinite(fair) ? `${beatN} beat fair` : `${ranked.length} books`;
+  return {
+    ranked, lineName, fair, isBest, plusEv, toneOf, evBench, beatN, count,
+    consensusOdds: Number.isFinite(consensus.odds) ? consensus.odds : null,
+    benchLabel: Number.isFinite(consensus.odds) ? 'the sharp line'
+      : Number.isFinite(pinOdds) ? 'Pinnacle'
+        : Number.isFinite(fair) ? 'fair' : null,
+  };
+}
+
+/** Chip rail under the tape. Gold = best on that line. Green = beats sharp consensus. */
+function CollapsedShopStrip({ f }) {
+  const rail = buildShopRail(f);
+  if (rail.ranked.length < 2) return <LiveNumberStrip shop={f?.liveShop} />;
+  const { ranked, lineName, isBest, plusEv, toneOf, evBench, count } = rail;
   const stop = (e) => { e.stopPropagation(); e.preventDefault(); };
 
   const TONE = {
@@ -3437,11 +3444,15 @@ function CollapsedTicketFace({ live, order = 'verdict', gid, mySharps = null }) 
         <CollapsedHeader live={face} />
         <CollapsedHero live={face} pickClass="live-pick" />
         {showLock ? <LockTear clock={clock} /> : perf}
-        <div style={bookOn ? { display: 'none' } : undefined}>
-          {river}
-        </div>
-        <SectionRule />
-        {tape}{shop}
+        <FaceBody
+          f={f}
+          mine={mine}
+          tracked={live.tracked}
+          bestOdds={resolveHeroShop({ bestOdds: f.bestOdds, bestBook: f.bestBook, books: f.books, fallbackOdds: live.heroPx }).odds}
+          shop={buildShopRail(f)}
+          shopFallback={<LiveNumberStrip shop={f?.liveShop} />}
+          chart={tape}
+        />
       </CollapsedCardFrame>
     );
   }
