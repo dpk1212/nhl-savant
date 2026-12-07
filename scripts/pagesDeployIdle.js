@@ -16,6 +16,11 @@
  *     after merge: latest=building since 21:04, no Actions run, CDN still
  *     frozen). Treat that as idle so the next push can recover.
  *
+ * A dynamic run older than PAGES_RUN_STALE_SEC (default 600) is not counted.
+ * A Pages deploy finishes in about a minute. On 2026-12-07 GitHub left one
+ * run "queued" with no job for hours and refused to cancel or delete it, so
+ * every cycle read BUSY and nothing published on either address.
+ *
  * API errors fail closed (busy) so one skipped cycle is preferred over
  * another cancel-storm. Override with PAGES_IDLE_FAIL_OPEN=1.
  *
@@ -29,6 +34,25 @@ import { resolve } from 'path';
 export const STALE_BUILDING_SEC = Number(
   process.env.PAGES_BUILDING_STALE_SEC || 180,
 );
+
+export const STALE_RUN_SEC = Number(process.env.PAGES_RUN_STALE_SEC || 600);
+
+/**
+ * Split dynamic runs into ones that can still be deploying and ones that
+ * have sat far longer than any deploy takes. A run with no readable start
+ * time counts as live.
+ */
+export function splitRunsByAge(runs, nowMs = Date.now(), staleSec = STALE_RUN_SEC) {
+  let live = 0;
+  let stale = 0;
+  for (const run of Array.isArray(runs) ? runs : []) {
+    const started = Date.parse(run?.created_at || '');
+    const ageSec = Number.isFinite(started) ? (nowMs - started) / 1000 : 0;
+    if (ageSec >= staleSec) stale += 1;
+    else live += 1;
+  }
+  return { live, stale };
+}
 
 export function pagesBusyFromSnapshot({
   inProgress = 0,
@@ -67,13 +91,19 @@ function ghApi(path) {
   });
 }
 
+let staleRunsSeen = 0;
+
 function runCount(status) {
   const r = repo();
   const raw = ghApi(
-    `repos/${r}/actions/runs?event=dynamic&status=${encodeURIComponent(status)}&per_page=1`,
+    `repos/${r}/actions/runs?event=dynamic&status=${encodeURIComponent(status)}&per_page=30`,
   );
   const parsed = JSON.parse(raw);
-  return toCount(parsed.total_count);
+  const runs = Array.isArray(parsed.workflow_runs) ? parsed.workflow_runs : [];
+  const { live, stale } = splitRunsByAge(runs);
+  staleRunsSeen += stale;
+  // More runs than the page holds: count the rest as live.
+  return live + Math.max(0, toCount(parsed.total_count) - runs.length);
 }
 
 function latestBuildInfo() {
@@ -98,6 +128,7 @@ function probe(label, fn, fallback) {
 }
 
 export function readPagesSnapshot() {
+  staleRunsSeen = 0;
   const inProgress = probe('in_progress', () => runCount('in_progress'), 0);
   const queued = probe('queued', () => runCount('queued'), 0);
   const pending = probe('pending', () => runCount('pending'), 0);
@@ -119,6 +150,7 @@ export function readPagesSnapshot() {
     waiting: waiting.value,
     latestStatus: latestVal.status || '',
     latestAgeSec: toCount(latestVal.latestAgeSec),
+    staleRuns: staleRunsSeen,
   };
 }
 
@@ -147,6 +179,7 @@ function logSnapshot(snapshot, busy) {
     waiting = 0,
     latestStatus,
     latestAgeSec = 0,
+    staleRuns = 0,
   } = snapshot;
   const age = toCount(latestAgeSec);
   const ghost =
@@ -159,7 +192,10 @@ function logSnapshot(snapshot, busy) {
       `pending=${toCount(pending)} waiting=${toCount(waiting)} ` +
       `latest=${latestStatus || '?'}` +
       (age ? ` age=${age}s` : '') +
-      (ghost ? ' (stale Pages ghost — pushing to recover)' : ''),
+      (ghost ? ' (stale Pages ghost — pushing to recover)' : '') +
+      (toCount(staleRuns)
+        ? ` (ignored ${toCount(staleRuns)} dynamic run(s) older than ${STALE_RUN_SEC}s)`
+        : ''),
   );
 }
 
