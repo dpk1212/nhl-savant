@@ -208,7 +208,7 @@ Purpose is a change in the reader, and it has to be on the page by line two. Loc
 
 Every brainstorm is 3 different posts. Locked 2026-12-07. Different hook, different belief, different person it is spoken to. Three wordings of the same post do not count. Each one needs a purpose. Under the code block, say what Hormozi would accept, what Gary Vee would accept, how their ideas are being used, and why this post earns a place. If that reasoning is missing, the option does not get handed to Dale. The block itself stays only the paste-ready text.
 
-Brainstorm memory. Run this before any of the 3 options exist. Locked 2026-12-07.
+Brainstorm memory. Run this before any of the 3 options exist. Locked 2026-12-07. Each option picks one purpose from the six: a losing follower to the trial, a browser to share, a browser to follow, follows, education, or an explanation of what we do. The sentences have to cause that action.
 
 The words have to work with no picture around them. The share button is how X grows a post. A small account converts on proof, the way an 8,000-person account booked calls off "here is a test that won." An ask in the post, or in the first DM, spends the goodwill. Give until the give has landed.
 
@@ -218,13 +218,22 @@ Dale's cadence stays one to three heroes and three to six outbound replies. Horm
 
 On our account that means the hero is proof one person can forward, Dale in it, losses included, numbers only from the screenshot that will be attached. The outbound replies are the growth. The Monday recap is the test that won, not a walk down the axis. The link and the free week stay in the reply, after the week has already been given away.
 
-The purposes of posting, for 2026 and 2027. Locked 2026-12-07. These are the purposes Hormozi and Gary Vee actually preach. A theme, a feeling, or a business wish is not a purpose. Pick one of these before a word gets written.
+A purpose is the action we want from a specific person. Locked 2026-12-07, corrected the same day. Pick one before a word gets written. These are the purposes:
+
+1. Get a follower who is losing onto the free trial.
+2. Get somebody browsing to share.
+3. Get somebody browsing to follow.
+4. Get follows.
+5. Give education and value.
+6. Explain the product and what we do.
+
+Hormozi and Gary teach this list. They do not replace it with a feeling. A warm audience, an engaged lead, a rewarded hook, and a secret given away are how a purpose gets done. They are not the purpose. The purpose is the person and the action. If the draft cannot name which of the six it is trying to cause, it does not get written. Read the draft against that action before handing it over. A number that does not mean what the sentence says is a miss, the way best-day profit got written as one bet.
 
 Hormozi, from *$100M Leads* and the brand keynote. The content is not the compounding asset. The audience is. Posts disappear. The audience stays. The point of advertising is engaged leads, people who show interest in the thing you sell. A follow with no interest shown is not the win. Posting free content lets you say it once and reach many. People who find it valuable join the warm audience. People who think someone else needs it share it. Once in a while you make an offer. A bigger warm audience makes that offer worth more, and it makes every other ask convert better, because when they look you up they find proof you can deliver. A content unit has to hook attention, retain it, and reward it. The reward is the reason they stopped, paid in full. Give away the secrets. Sell the implementation. People still will not do the thing. If the post is fluff, the person who might have paid decides you have nothing and tells other people. Solve one narrow problem completely. Solving it reveals the next problem, and that next problem is the offer.
 
 Gary Vee, from the clarification of *Jab, Jab, Jab, Right Hook* and from *Day Trading Attention*. A jab is value. A right hook is the ask. Jabs earn you the audacity to ask. They do not entitle you to the yes, and you have to be willing to miss. The jabs are also how you learn the audience, so the ask does not come out of nowhere. The update in *Day Trading Attention* is that a piece can build the brand and sell in the same breath. The goal is relevance: a close connection to the subject, or to the situation the person is already in. People buy the brand that feels like their life. Attention is the asset. Underpriced attention is the opportunity. One person sending the post is how a small account grows. Show up in that room's language.
 
-For us the split stays 70/30. Hormozi picks which purpose the post serves: warm audience, engaged lead, reward, or the secret given away. Gary checks that it is relevant to a situation someone is already in, and that one person would send it. A post that cannot name its purpose from this list does not get drafted.
+For us the split stays 70/30. The purpose is one of the six actions above. Hormozi is how it gets earned: the audience is the asset, the lead is someone who showed interest in the thing we sell, the hook gets paid in full, and the secret is given away so the trial is only the doing. A follow from someone who got nothing is a weak follow. A follow from someone who got the value is purpose 3 and purpose 4. The trial is purpose 1, and it waits in the reply until the post has earned it. Gary is who it is for: a situation they are already in, and one person who would share it. That is purpose 2. Education is purpose 5, a jab. Explaining what Sharp Flow does is purpose 6, so when they look us up they find proof. A post that cannot be pointed at one of the six does not get drafted.
 
 How they actually grow on X, past the books. Locked 2026-12-07. This is the layer that was missing.
 
@@ -238,7 +247,7 @@ The Monday weekly recap is a series. Locked 2026-12-07. It has to be nailed, bec
 
 Hormozi's SPCL is the check. Status is the record. Power is say-do, the loss included. Credibility is whatever number is actually on the screenshot. Likeness is Dale in the room. Shipping the first three and skipping likeness is how a post becomes a scoreboard. Gary's half is one person, spoken to, inside a fight that is already going. A clean recap with no one in it will not be followed and will not be trusted.
 
-The numbers in the post are the numbers on the screenshot that will be attached. One filter means one cut. Do not stand a sport-by-sport book next to a picture of all leagues and all markets. Do not date a high or a low the axis does not date. A line on a graph is proof, not a plot. Walking December 1 through December 6 as if the axis were a story is how the December 7 recap drafts went generic. The story is a decision a person made that the picture cannot say. The chart proves the record underneath that decision. Internal names on the chart, model versions and system labels, stay out of the copy. The link stays in the reply, after the post has already given the week away.
+The numbers in the post are the numbers on the screenshot that will be attached. One filter means one cut. Do not stand a sport-by-sport book next to a picture of all leagues and all markets. On the profit chart, "best" and "worst" are days. `bestDay.dayPnl` and `worstDay.dayPnl` add every graded bet on that calendar day. On the December 7 screenshot, best +42.51u is the best day's profit and worst -7.92u is the worst day's profit. They are not one bet. The label does not name the date, so the post does not invent which day it was. Read every number against what the product means by it before the sentence ships. A line on a graph is proof, not a plot. Walking December 1 through December 6 as if the axis were a story is how the December 7 recap drafts went generic. The story is a decision a person made that the picture cannot say. The chart proves the record underneath that decision. Internal names on the chart, model versions and system labels, stay out of the copy. The link stays in the reply, after the post has already given the week away.
 
 Sound stays Dale’s. Dinner table. Complete sentences. One understated line. The bans in `brand_seed.md` still bind: no tipster swagger, no “top 0.1%,” no prices, no “subscribe,” no link in the hero, no parlays, no guarantees, no dunking a person, no politics. Polarize the question. Internal labels (ladder, door, board score, RANK, HC, muted) never appear in public copy. A bigger stake, in public, means the wallets that have been right on our book are on that side.
 
