@@ -32,6 +32,16 @@ Locked 2026-12-07. This is the pass. Every line is in force on every draft, ever
 
 **Kept lines.** None yet.
 
+**Story, from the posts, not from a template.** Locked 2026-12-07. Pulled live.
+
+Hormozi's posts that got sent, Nov–Dec 2026, are not stories. "A lot of people want to see you fail to justify the risks they chose not to take" did 2,669 reposts. "The courage to try, the humility to learn, the will to never give up" did 2,592. "The cost of settling is higher than the cost of failure because settling is permanent" did 296. His longest posts in the same pull, the management notes, did 3 to 180. On his account the unit that travels is one belief a stranger can repeat. That is his purpose for a line. It is not a story, and it is not our unit. Copying it onto this account is the costume.
+
+The story posts that hold a person are one moment. Shaan Puri, the haircut: he laughed at a man who spent $130, said he spends $22, and the man said "your hair is 40% of your face." Last line: he no longer goes to Supercuts. 154,004 impressions, 108 replies. Gary, one moment: "At 31, I didn't think I was a public speaker. Then I tried and fell in love with it." Leila Hormozi, one sentence: not one win compares to holding her son. 829,105 impressions. Aaron Sorkin, via Shaan: at any line you can point at what the person wants and what is in the way. The want can be small. The moment has to be real. A week, a vacation, and a shark attack all fail. Low status holds people. A chest-out result does not.
+
+Our own posts that got read are that shape. "42-7. That's how the Colts lost last week." Nobody wants Indy. 90% of the sharp money is on the Colts. 10,960 impressions. "17-2." Every winning wallet on Buffalo, $241K, and the other side is wallets that lose. 9,203 impressions, 55 likes. "Texas Tech +131 is on the dating app tonight." One bettor, one price, one record. The want is the bet. The obstacle is the public, the score, or the price. The grade of a whole week has no want and no obstacle. That is why the December 7 recap drafts died. A four-sentence hook-context-turn-lesson template is the same death. It announces the moral.
+
+Two shapes are allowed. A line: one belief, the proof in one sentence, our losses kept on our system. A scene: one person, one want, one thing in the way, the change in the last line, no lesson announced. If you cannot point at the want and the obstacle, it is not a story, and it does not get written as one. The 120-73-1 week cannot be the scene. It can be the proof under a line, or the image under a scene that actually happened.
+
 July `BRAND_MESSAGING.md` still says NHL Savant and nhlsavant.com. The public name is **Sharp Flow** (two words). The site is **sharpflowhq.com**. nhlsavant.com forwards there in the browser. The handle is still **@Real_NHL_Savant**.
 
 ## How the influence splits
