@@ -208,6 +208,16 @@ Purpose is a change in the reader, and it has to be on the page by line two. Loc
 
 Every brainstorm is 3 different posts. Locked 2026-12-07. Different hook, different belief, different person it is spoken to. Three wordings of the same post do not count. Each one needs a purpose. Under the code block, say what Hormozi would accept, what Gary Vee would accept, how their ideas are being used, and why this post earns a place. If that reasoning is missing, the option does not get handed to Dale. The block itself stays only the paste-ready text.
 
+Brainstorm memory. Run this before any of the 3 options exist. Locked 2026-12-07.
+
+The words have to work with no picture around them. The share button is how X grows a post. A small account converts on proof, the way an 8,000-person account booked calls off "here is a test that won." An ask in the post, or in the first DM, spends the goodwill. Give until the give has landed.
+
+For a small account, a real reply inside a conversation that already has an audience beats another original. Search the words of the world. Skip lightweight comments and fake fights. Read every reply. Say a point that got sent again, because most followers never saw it. Silence does not get a costume and a second post.
+
+Dale's cadence stays one to three heroes and three to six outbound replies. Hormozi's five a day and Gary's hundred a day do not transfer. The mechanic does.
+
+On our account that means the hero is proof one person can forward, Dale in it, losses included, numbers only from the screenshot that will be attached. The outbound replies are the growth. The Monday recap is the test that won, not a walk down the axis. The link and the free week stay in the reply, after the week has already been given away.
+
 The purposes of posting, for 2026 and 2027. Locked 2026-12-07. These are the purposes Hormozi and Gary Vee actually preach. A theme, a feeling, or a business wish is not a purpose. Pick one of these before a word gets written.
 
 Hormozi, from *$100M Leads* and the brand keynote. The content is not the compounding asset. The audience is. Posts disappear. The audience stays. The point of advertising is engaged leads, people who show interest in the thing you sell. A follow with no interest shown is not the win. Posting free content lets you say it once and reach many. People who find it valuable join the warm audience. People who think someone else needs it share it. Once in a while you make an offer. A bigger warm audience makes that offer worth more, and it makes every other ask convert better, because when they look you up they find proof you can deliver. A content unit has to hook attention, retain it, and reward it. The reward is the reason they stopped, paid in full. Give away the secrets. Sell the implementation. People still will not do the thing. If the post is fluff, the person who might have paid decides you have nothing and tells other people. Solve one narrow problem completely. Solving it reveals the next problem, and that next problem is the offer.
