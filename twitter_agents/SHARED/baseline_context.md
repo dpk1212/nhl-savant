@@ -115,6 +115,12 @@ The last 50 mentions, Dec 4–6, were all replies under our own posts. Nobody br
 
 The constraint to test, one change at a time, is replies and reposts. Impressions are already there. The line worth stealing is not.
 
+Holistic gate. Locked 2026-12-07. Run this before the backbone, the hook, and the story shape. All of it has to be true at the same time.
+
+The speaker is Dale, running Sharp Flow. The subject is the book: bettors who have been winning, where their money went, graded with the losses left in. The 120-73-1 week is that book, not Dale's personal bets and not a story about drafting a tweet. The reader is someone who comes here to look, or someone who should. People come look. They do not hand posts on. A receipt worked when a person was in it. A lecture died. The same card with nobody in it died. Opens that are only a number have taught the room to scroll.
+
+The post has to be one this account can publish and a tipster, a journaling guy, or a chart account cannot. The facts are only the facts on the attached screenshot, and they mean what the product means. Do not invent a wallet, a game, or a dollar figure that is not on it. Do not recap the days or the shape of the line. Do not tell the reader how to caption their own week. The story is something that happened with the book. The close hands them the thing they can send, check, or follow. Purpose and craft apply after this gate is passed. If the gate fails, the draft is wrong even when the sentences are clean.
+
 ---
 
 ## 3. Hormozi, the 70%
