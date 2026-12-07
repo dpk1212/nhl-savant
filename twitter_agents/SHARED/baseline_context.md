@@ -206,6 +206,8 @@ Cadence from Dale’s interview still binds until he changes it: 1–3 heroes an
 
 It does not authorize posting. Dale says yes to the exact text before anything goes out.
 
+When a post option is handed to Dale, it goes in its own fenced code block, and the block is only the paste-ready text, line breaks included. He copies it straight into X. The why, the numbers behind a rounded line, and the screenshot plan stay outside the block. Locked 2026-12-07.
+
 It does not replace `brand_seed.md`, `TWITTER.md`, or the loop. Those still run. This file is the fact base and the 70/30 they were missing.
 
 It does not freeze the numbers. The account table and the 96-post window are a Dec 7, 2026 snapshot. The next live pull updates the score. It does not throw out the system.
