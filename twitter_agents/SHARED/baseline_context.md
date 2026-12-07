@@ -226,7 +226,35 @@ A category is not a purpose. "Warm audience," "engaged lead," "give value," and 
 
 Read the draft against the sentence you wrote. If the sentences do not cause the action, the draft fails. A number that does not mean what the sentence says is a miss, the way best-day profit got written as one bet.
 
-The purposes Hormozi and Gary actually run. Developed 2026-12-07 from *$100M Leads*, the brand keynote, the "What Am I Doing Wrong" workshop, the money-online tier list, *Jab, Jab, Jab, Right Hook*, *Day Trading Attention*, the Twitter essays, and the hundred-pieces talk. This is the set. A post still sharpens one of them to this hour: which person, which action, why these facts. The name of the job is not the purpose.
+The purpose backbone. Fill every slot before a word of the post exists. Locked 2026-12-07. The jobs below are the kinds of outcome Hormozi and Gary run. A job with empty slots is still a category. Hormozi's value equation sits in the middle: dream outcome, likelihood, time, and effort. Gary's room and one person sit at the front. The X mechanic sits at the end: the action we can actually see.
+
+1. Room and hour. Where is the attention already gathered, and what is that person in the middle of right now? Gary: relevance to a situation they are already in, and underpriced attention. A purpose with no room is a topic.
+
+2. The one person. Specific enough that you could describe the thirty seconds before they see the post. Gary: one person sending it, or one person taking the action. "People" is not a person.
+
+3. The problem. One narrow problem in their hands today. Hormozi: solve one problem completely. A demographic is not a problem. "Bettors who lose" is a demographic. "They are about to treat the loud losses as the verdict on the week" is a problem.
+
+4. The dream outcome. What they want on the other side of that problem, today. Hormozi's value equation starts here. Name the outcome in their life, not the outcome for the account.
+
+5. The action. The one thing they do: send it, follow, reply with their own week, start the trial from the reply, use the lesson tonight, open the profile from a thread, answer a DM. One action. The job list below is where this action comes from.
+
+6. The proof. The facts that make the action believable, and what each fact means in the product. Likelihood in the value equation. On the December 7 chart the record is 120-73-1, 62.2%, +57.99u, 13.9% ROI, about $5,799 at $100 a unit, 194 graded, the line starts under zero. Best +42.51u is the best day's profit. Worst -7.92u is the worst day's profit. A day is every graded bet that day added up. The label does not name the date. A sentence that calls either number a bet is a broken proof, and a broken proof kills the purpose.
+
+7. The reward. What they are holding when they finish, which is the reason they stopped. Hormozi: the hook gets paid in full. If the screenshot disappeared, they would still have this. The reward is the secret, the grade, or the move. The account's hope is not the reward.
+
+8. The cost. What the action asks of them: attention, a belief, a follow, a send, a trial. Hormozi: time and effort sit in the denominator. Gary: a jab asks for attention. The ask comes after the give, and on our account the trial stays in the reply. A hero that asks for the trial has spent goodwill the post has not earned.
+
+9. Where it lives. Hero, reply under a moving post, a repeat of a line that already got sent, or a DM. A hero does not inherit a reply's job. A DM does not open with the trial.
+
+10. The content contract. This is the part that ties the purpose to the sentences. Line 1 is their problem, contradicted, so they stop. By line 2 the stake is theirs. The middle is Dale inside the hard part, and the proof, with every number meaning what the product means. The close hands them the reward the action needs. Every sentence has one job, which is to get the next sentence read, and to move this purpose. A sentence that does not serve the action comes out. The realization lands last.
+
+11. How we know. The observable. A repost or a send from someone who was not following. A follow from the thread. A reply that puts their week next to the grade. A trial that starts from the reply. A quote of the lesson. A like is not proof the purpose happened.
+
+12. What we do next. Hormozi's wellspring and Gary's post-creative strategy. If it got sent, say it again into a new room. If it got silence, the line dies. If they replied, that reply is the next purpose. Read every reply and every DM before the next brainstorm.
+
+A filled backbone is the purpose. Then write. The thirteen jobs are the action in slot 5. They do not replace the other eleven slots.
+
+The purposes Hormozi and Gary actually run. Developed 2026-12-07 from *$100M Leads*, the brand keynote, the "What Am I Doing Wrong" workshop, the money-online tier list, *Jab, Jab, Jab, Right Hook*, *Day Trading Attention*, the Twitter essays, and the hundred-pieces talk. Pick the job only after the backbone is filled. Sharpen the person, the problem, and the proof to this hour. The name of the job is not the purpose.
 
 On our own post:
 
