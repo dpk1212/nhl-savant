@@ -410,6 +410,23 @@ const FIXTURES = [
   },
 ];
 
+// Lock and result states, for checking the new face (?face=2).
+const lockBase = FIXTURES[0].f;
+FIXTURES.push(
+  {
+    title: 'Lock — inside the last hour',
+    f: { ...lockBase, id: 'lock-soon', units: 2, toWin: 1.96, commenceMs: now + 53 * 60000, gold: false },
+  },
+  {
+    title: 'Lock — locked',
+    f: { ...lockBase, id: 'lock-set', units: 1, toWin: 0.98, commenceMs: now + 5 * 60000, gold: false },
+  },
+  {
+    title: 'Graded — won',
+    f: { ...lockBase, id: 'graded-win', units: 3, toWin: 2.94, commenceMs: now - 4 * H, outcome: 'WIN', profit: 2.94, gold: false },
+  },
+);
+
 function LabCard({ title, f }) {
   const [shorts, setShorts] = useState(() => new Set(['b3e811']));
   const mySharps = {
@@ -446,7 +463,7 @@ export default function LockedCardStates() {
         <div style={{ color: '#9aa6bd', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.14em', marginBottom: 18 }}>
           LOCKED CARD — GOLD = HARD+ FOR · PROVEN ≥75% STACK
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(460px, 1fr))', gap: 18 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(460px, 100%), 1fr))', gap: 18 }}>
           {FIXTURES.map(({ title, f }) => (
             <LabCard key={title} title={title} f={f} />
           ))}
