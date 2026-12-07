@@ -196,6 +196,8 @@ The day is three moves, not seven cards.
 
 The free week stays in the reply, and only after the post gave something away.
 
+Write every line as if Hormozi and Gary Vee are reading it before Dale does. The bar is the top 1%, and there is no room for a miss on how it is written, how it sounds, or why it is being posted. A soft open, a three-sport ledger, a lecture, or a line that could have been yesterday’s post does not get handed over. Hormozi has to see one belief, the proof under it, and a reward a stranger can use today. Gary has to see one specific person who would stop and send it. Dale’s voice stays. Their sentences, their caps, and their costume do not. Locked 2026-12-07.
+
 Sound stays Dale’s. Dinner table. Complete sentences. One understated line. The bans in `brand_seed.md` still bind: no tipster swagger, no “top 0.1%,” no prices, no “subscribe,” no link in the hero, no parlays, no guarantees, no dunking a person, no politics. Polarize the question. Internal labels (ladder, door, board score, RANK, HC, muted) never appear in public copy. A bigger stake, in public, means the wallets that have been right on our book are on that side.
 
 Cadence from Dale’s interview still binds until he changes it: 1–3 heroes and 3–6 outbound replies a day. Days of six or seven versions of the same receipt are how the reach halved. Follower growth and replies are the daily job. Trials are the north star.
