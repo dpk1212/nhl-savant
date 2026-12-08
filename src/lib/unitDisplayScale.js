@@ -30,6 +30,14 @@ export function scaleUnits(units, scale = UNIT_DISPLAY_SCALE.FULL) {
   return Math.round(u * CONSERVATIVE_UNIT_FACTOR * 100) / 100;
 }
 
+/** Back to the full book. Strength and our record are kept on full units. */
+export function unscaleUnits(units, scale = UNIT_DISPLAY_SCALE.FULL) {
+  const u = Number(units);
+  if (!Number.isFinite(u)) return 0;
+  if (normalizeUnitDisplayScale(scale) !== UNIT_DISPLAY_SCALE.CONSERVATIVE) return u;
+  return Math.round((u / CONSERVATIVE_UNIT_FACTOR) * 100) / 100;
+}
+
 export function readStoredUnitDisplayScale() {
   try {
     if (typeof localStorage === 'undefined') return UNIT_DISPLAY_SCALE.FULL;

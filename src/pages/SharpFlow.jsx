@@ -29,6 +29,8 @@ import { PAYWALL_PROMO, promoPrice } from '../lib/paywallPromo.js';
 import AuthModal from '../components/AuthModal';
 import { LivePositionCardView, LockedPositionCardView } from '../components/sharpFlow/cards/PositionCards';
 import MobileViewportSlot from '../components/sharpFlow/cards/MobileViewportSlot';
+import LockedPlayRow from '../components/sharpFlow/cards/LockedPlayRow.jsx';
+import LockedPlayList from '../components/sharpFlow/LockedPlayList.jsx';
 import ConfirmedActionDesk, { focusMySharpsDesk } from '../components/sharpFlow/ConfirmedActionDesk';
 import { focusSharpsRoom } from '../components/sharpFlow/MySharpsDesk';
 import MySharpsSlate from '../components/sharpFlow/MySharpsSlate';
@@ -5173,6 +5175,8 @@ const SharpLockCardV2 = memo(function SharpLockCardV2({
   intelExcludedSet = null, polyData = null, kalshiData = null,
   unitDisplayScale = null,
   mySharps = null,
+  // Plays list: the same card data drawn as one compact row.
+  asRow = false, rowOpen = false, onRowTap = null,
 }) {
   const {
     team, away, home, sport, units, odds, book, lockedAt, peakAt, gameTime,
@@ -5431,6 +5435,7 @@ const SharpLockCardV2 = memo(function SharpLockCardV2({
     kalshiData,
     unitDisplayScale,
   });
+  if (asRow) return <LockedPlayRow f={lockedFixture} rowKey={pick.key} open={rowOpen} onTap={onRowTap} />;
   return <LockedPositionCardView f={lockedFixture} mySharps={mySharps} />;
 });
 
@@ -13358,6 +13363,7 @@ export default function SharpFlow() {
                       yesterday: allLockedArr.filter(p => p.slateDay === 'yesterday'),
                     };
                     const lockedView = describeLockedSlate(picksByDay[lockedFilter.day] || [], lockedFilter);
+                    const playListOn = cardFaceV2();
                     const filteredLocked = lockedView.feed;
                     const lockFeed = (
                       <>
@@ -13374,6 +13380,26 @@ export default function SharpFlow() {
                           // not mixed into the staked Locked Picks grid.
                           const stakedCards = filteredLocked.filter(p => !p.isMonitoring);
                           const monitoringCards = filteredLocked.filter(p => p.isMonitoring);
+                          // New page (preview switch): the same feed as compact rows,
+                          // strongest first, with the full card one tap away.
+                          if (playListOn) {
+                            return (
+                              <LockedPlayList
+                                picks={filteredLocked}
+                                day={lockedFilter.day}
+                                sort={lockedFilter.sort}
+                                onSort={(sort) => setLockedFilter({ ...lockedFilter, sort })}
+                                scale={unitDisplayScale}
+                                showTitle={!lockMobile}
+                                renderRow={(p, row) => (
+                                  <SharpLockCardV2 key={p.key} pick={p} isMobile={isMobile} tierWindows={displayTierWindows} pinnacleHistory={pinnacleHistory} totalPositions={totalPositions} spreadPositions={spreadPositions} mlPositions={sharpPositions} rawMlPositions={rawSharpPositions} rawSpreadPositions={rawSpreadPositions} rawTotalPositions={rawTotalPositions} intelExcludedSet={intelExcludedSet} polyData={polyData} kalshiData={kalshiData} unitDisplayScale={unitDisplayScale} mySharps={mySharpCard} asRow rowOpen={row.open} onRowTap={row.onTap} />
+                                )}
+                                renderCard={(p) => (
+                                  <SharpLockCardV2 pick={p} isMobile={isMobile} tierWindows={displayTierWindows} pinnacleHistory={pinnacleHistory} totalPositions={totalPositions} spreadPositions={spreadPositions} mlPositions={sharpPositions} rawMlPositions={rawSharpPositions} rawSpreadPositions={rawSpreadPositions} rawTotalPositions={rawTotalPositions} intelExcludedSet={intelExcludedSet} polyData={polyData} kalshiData={kalshiData} unitDisplayScale={unitDisplayScale} mySharps={mySharpCard} />
+                                )}
+                              />
+                            );
+                          }
                           return (
                             <>
                               {stakedCards.length > 0 && (
@@ -13431,6 +13457,7 @@ export default function SharpFlow() {
                             filter={lockedFilter}
                             view={lockedView}
                             onChange={setLockedFilter}
+                            hideSort={playListOn}
                           />
                           {lockFeed}
                         </>
@@ -13488,6 +13515,7 @@ export default function SharpFlow() {
                             filter={lockedFilter}
                             view={lockedView}
                             onChange={setLockedFilter}
+                            hideSort={playListOn}
                           />
                         )}
                       >

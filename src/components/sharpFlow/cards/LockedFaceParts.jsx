@@ -4,15 +4,14 @@
  * preview switch is on (lib/cardFace.js). Display only: nothing here sizes,
  * grades or writes.
  */
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { buildMoneyRiver, fmtRiverUsd, fmtRoi } from './moneyRiver.js';
 import { BookLogo } from './bookLogo.jsx';
 import { normalizeWalletShort } from '../../../lib/mySharps.js';
 import { stakeLevel } from '../../../lib/stakeLevel.js';
-import {
-  subscribeCardRecords, getCardRecords, recordLabel, unitsLabel, cellKey, marketLabel,
-} from '../../../lib/cardRecords.js';
+import { recordLabel, unitsLabel, cellKey, marketLabel } from '../../../lib/cardRecords.js';
+import { useCardRecords } from './useCardRecords.js';
 import { showBetDollars, isPress } from '../../../lib/betDollars.js';
 import { FIN_MARK_PATH } from '../../brand/brandPaths.js';
 import { FACE } from './faceTokens.js';
@@ -151,10 +150,6 @@ function Fin({ w = 13 }) {
       <path d={FIN_MARK_PATH} fill={FACE.gold} />
     </svg>
   );
-}
-
-function useCardRecords() {
-  return useSyncExternalStore(subscribeCardRecords, getCardRecords, () => null);
 }
 
 const LEVEL_PLAYS = { 1: 'plays up to 1u', 2: '1.5\u20132.5u plays', 3: '3\u20133.5u plays', 4: '4\u20135u plays' };
@@ -425,7 +420,7 @@ function PricePanel({ shop, fallback, chart }) {
 
 function RecordPanel({ f, records }) {
   if (!records) return <div className="sfv-quiet">Loading our record.</div>;
-  const lv = stakeLevel(f.units);
+  const lv = stakeLevel(f.fullUnits ?? f.units);
   const key = cellKey(f.sport, f.marketType);
   const cell = records.byCell[key];
   const sized = lv ? records.byCellLevel[`${key}|${lv.level}`] : null;
@@ -508,7 +503,7 @@ export function FaceBody({ f, mine, tracked, bestOdds, shop, shopFallback, chart
   return (
     <div className="sfv" data-face-body="" onClick={stop} onKeyDown={stop} role="presentation" style={{ cursor: 'default' }}>
       <FaceStyles />
-      {!tracked ? <FaceProof units={f.units} records={records} /> : null}
+      {!tracked ? <FaceProof units={f.fullUnits ?? f.units} records={records} /> : null}
       <div className="sfv-tiles" data-face-tiles="">
         <button type="button" className={`sfv-et${tab === 'sharps' ? ' on' : ''}`} onClick={pick('sharps')} aria-pressed={tab === 'sharps'}>
           <div className="k">

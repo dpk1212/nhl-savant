@@ -90,7 +90,8 @@ function useStuck(ref) {
   return { stuck, navH };
 }
 
-export default function LockedFilterBar({ picksByDay, filter, view, onChange, flush = false }) {
+/** hideSort: the plays list owns the order chips, so the rail keeps the sports only. */
+export default function LockedFilterBar({ picksByDay, filter, view, onChange, flush = false, hideSort = false }) {
   const wide = useWide();
   const barRef = useRef(null);
   const mobileBtnRef = useRef(null);
@@ -153,6 +154,7 @@ export default function LockedFilterBar({ picksByDay, filter, view, onChange, fl
         <ChipRail
           filter={f}
           view={view}
+          hideSort={hideSort}
           gold="#e9c25a"
           onSort={(sort) => commit({ sort })}
           onSport={(id) => commit({ sport: f.sport === id ? 'all' : id })}
@@ -210,6 +212,7 @@ export default function LockedFilterBar({ picksByDay, filter, view, onChange, fl
         <ChipRail
           filter={f}
           view={view}
+          hideSort={hideSort}
           onSort={(sort) => commit({ sort })}
           onSport={(id) => commit({ sport: f.sport === id ? 'all' : id })}
         />
@@ -228,6 +231,7 @@ export default function LockedFilterBar({ picksByDay, filter, view, onChange, fl
         <ChipRail
           filter={f}
           view={view}
+          hideSort={hideSort}
           onSort={(sort) => commit({ sort })}
           onSport={(id) => commit({ sport: f.sport === id ? 'all' : id })}
         />
@@ -341,7 +345,7 @@ function SortButton({ btnRef, count, open, onClick }) {
   );
 }
 
-function ChipRail({ filter, view, onSort, onSport, gold = GOLD }) {
+function ChipRail({ filter, view, onSort, onSport, gold = GOLD, hideSort = false }) {
   const scroller = useRef(null);
   const [fade, setFade] = useState(false);
   const sports = view.sports.filter((s) => s.count > 0);
@@ -363,13 +367,17 @@ function ChipRail({ filter, view, onSort, onSport, gold = GOLD }) {
   return (
     <div className="sf-locked-rail-wrap">
       <div ref={scroller} className="sf-locked-rail" data-testid="locked-chip-rail">
-        <Chip on={filter.sort === 'units'} onClick={() => onSort('units')} testid="chip-units">
-          <span>Units</span>
-        </Chip>
-        <Chip on={filter.sort === 'time'} onClick={() => onSort('time')} testid="chip-time">
-          <span>Game time</span>
-        </Chip>
-        <span className="sf-locked-rail-rule" aria-hidden="true" />
+        {hideSort ? null : (
+          <>
+            <Chip on={filter.sort === 'units'} onClick={() => onSort('units')} testid="chip-units">
+              <span>Units</span>
+            </Chip>
+            <Chip on={filter.sort === 'time'} onClick={() => onSort('time')} testid="chip-time">
+              <span>Game time</span>
+            </Chip>
+            <span className="sf-locked-rail-rule" aria-hidden="true" />
+          </>
+        )}
         {sports.map((s) => (
           <Chip
             key={s.id}
