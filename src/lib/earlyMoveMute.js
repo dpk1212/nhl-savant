@@ -31,7 +31,7 @@
  * The read keeps stamping and no stake moves.
  */
 
-export const EARLY_MOVE_FROM = '2026-12-09';
+export const EARLY_MOVE_FROM = '2026-12-08';
 export const EARLY_MOVE_AGAINST_PTS = 1;
 export const EARLY_MOVE_FULL_SHARE = 0.8;
 export const EARLY_MOVE_MIN_PRINTS = 3;
