@@ -51,7 +51,7 @@ test('live on spreads and totals in the five sports, read only on moneylines', (
   assert.equal(isEarlyMoveRead(DAY, 'CFB', 'ML'), true);
   assert.equal(isEarlyMoveLive(DAY, 'MLB', 'TOTAL'), false);
   assert.equal(isEarlyMoveLive(DAY, 'WNBA', 'SPREAD'), false);
-  assert.equal(isEarlyMoveLive('2026-12-08', 'NBA', 'SPREAD'), false);
+  assert.equal(isEarlyMoveLive('2026-12-07', 'NBA', 'SPREAD'), false);
   assert.equal(isEarlyMoveLive(null, 'NBA', 'SPREAD'), false);
 });
 
@@ -254,7 +254,7 @@ test('manual stake, operator kill, a 0u card, other sports, and earlier days sta
   const mlb = applyEarlyMoveMute({ units: 3, pickDate: DAY, sport: 'MLB', market: 'TOTAL', read });
   assert.equal(mlb.action, 'EXEMPT');
   assert.equal(mlb.units, 3);
-  const early = applyEarlyMoveMute({ units: 3, pickDate: '2026-12-08', sport: 'NBA', market: 'SPREAD', read });
+  const early = applyEarlyMoveMute({ units: 3, pickDate: '2026-12-07', sport: 'NBA', market: 'SPREAD', read });
   assert.equal(early.action, 'EXEMPT');
   assert.equal(early.units, 3);
 });

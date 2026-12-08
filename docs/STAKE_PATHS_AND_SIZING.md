@@ -6,11 +6,13 @@ _Related: [`TAPE_SIZING.md`](./TAPE_SIZING.md) · [`SKILL_FEATURES.md`](./SKILL_
 
 ---
 
-## EARLY MOVE AGAINST — mute on spreads and totals, after the board score, from 2026-12-09
+## EARLY MOVE AGAINST — mute on spreads and totals, after the board score, from 2026-12-08
 
 _Code: `src/lib/earlyMoveMute.js` (read, rule, stamp) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the board score) · tests `src/lib/earlyMoveMute.test.js` · research `research/skill/283a_against.py` · live-function replay `research/skill/284a_replay.mjs`, `284b_parity.py`_
 
 **The read.** Pinnacle's main line for the market, from `public/pinnacle_history.json` (`spreadHistory` / `totalHistory` rows with `isMain`, plus the main line as it stands now), up to now or T-15. Each print with a limit becomes one number for the side, in points of win probability: 100 × the side's no-vig share of the two prices, adjusted for the line by the sport's value of a point (spread: NBA 3.3, NFL 2.8, CFB 2.4, CBB 3.6, NHL 0 · total: NBA 2.2, NFL 3.0, CFB 2.3, CBB 2.3, NHL 16). A step from one print to the next is **early** when the limit on the print it starts from is under 80% of the limit on the newest print. `v8_earlyMoveLo` is the sum of the early steps, `v8_earlyMoveHi` the rest. Positive is toward our side. Fewer than 3 prints with a limit is no read.
+
+**Start date (Dale's call, 2026-12-08 evening).** Merged with a 2026-12-09 start and moved to the 2026-12-08 slate the same evening, so that night's cards not yet inside T-15 were read too.
 
 **The rule.** A staked spread or total in NHL, NBA, NFL, CFB, or CBB with an early move of −1.0 or lower goes to 0 (`mutedBy: early-move-against`, health MUTED). Everything else stays. A moneyline is read and stamped and never changed. No read is not a move against.
 
