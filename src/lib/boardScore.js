@@ -392,11 +392,14 @@ export function boardStoredCard(sd) {
     && sd.v8_boardAction !== 'EXEMPT' && Number.isFinite(ruleUnits);
   const preUnits = num(sd.v8_boardUnitsPre);
   const team = num(sd.v8_boardTeamScore);
+  // A stake the early move mute took to 0 after this rule (earlyMoveMute.js)
+  // is not a stake this rule wants: it does not hold the other team's card.
+  const earlyCut = sd.v8_earlyMoveAction === 'MUTE';
   return {
     units,
     unitsPre: stamped && Number.isFinite(preUnits) ? Math.max(0, preUnits) : units,
-    unitsRule: stamped ? Math.max(0, ruleUnits) : units,
-    rescue: stamped && sd.v8_boardRule === 'RESCUE',
+    unitsRule: earlyCut ? 0 : stamped ? Math.max(0, ruleUnits) : units,
+    rescue: !earlyCut && stamped && sd.v8_boardRule === 'RESCUE',
     manual,
     fresh: false,
     team: Number.isFinite(team) ? team : null,

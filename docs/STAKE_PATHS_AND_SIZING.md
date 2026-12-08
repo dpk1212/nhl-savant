@@ -6,6 +6,36 @@ _Related: [`TAPE_SIZING.md`](./TAPE_SIZING.md) · [`SKILL_FEATURES.md`](./SKILL_
 
 ---
 
+## EARLY MOVE AGAINST — mute on spreads and totals, after the board score, from 2026-12-09
+
+_Code: `src/lib/earlyMoveMute.js` (read, rule, stamp) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the board score) · tests `src/lib/earlyMoveMute.test.js` · research `research/skill/283a_against.py` · live-function replay `research/skill/284a_replay.mjs`, `284b_parity.py`_
+
+**The read.** Pinnacle's main line for the market, from `public/pinnacle_history.json` (`spreadHistory` / `totalHistory` rows with `isMain`, plus the main line as it stands now), up to now or T-15. Each print with a limit becomes one number for the side, in points of win probability: 100 × the side's no-vig share of the two prices, adjusted for the line by the sport's value of a point (spread: NBA 3.3, NFL 2.8, CFB 2.4, CBB 3.6, NHL 0 · total: NBA 2.2, NFL 3.0, CFB 2.3, CBB 2.3, NHL 16). A step from one print to the next is **early** when the limit on the print it starts from is under 80% of the limit on the newest print. `v8_earlyMoveLo` is the sum of the early steps, `v8_earlyMoveHi` the rest. Positive is toward our side. Fewer than 3 prints with a limit is no read.
+
+**The rule.** A staked spread or total in NHL, NBA, NFL, CFB, or CBB with an early move of −1.0 or lower goes to 0 (`mutedBy: early-move-against`, health MUTED). Everything else stays. A moneyline is read and stamped and never changed. No read is not a move against.
+
+**Order.** Last size step, on the stake the board score left. A path stake it takes to 0 keeps its lock as a 0u record, the same as a board score cut. A card it muted does not hold the other team's card off the board (`boardStoredCard`).
+
+**What always wins.** Manual stake, operator kill, and the T-15 freeze. The read is against the limit in force now, so early in the day, before Pinnacle raises limits, nothing reads as early. A card can carry a stake in the morning and go to 0 when the limits go up. When the read stops being against, the mute clears on the next scan.
+
+**Where it came from (staked spreads and totals, Oct 31 – Dec 7).**
+
+| | Early move 1+ against | The rest |
+| --- | --- | --- |
+| Research read | 27-42, −43.8u on 165u | 88-72, +24.1u on 385.2u |
+| This module, on the file saved before each lock | 26-38, −35.0u on 149.5u | 89-76, +15.3u on 400.8u |
+| v13 period, this module | 17-20, −11.3u on 88u | 45-32, +18.9u on 194.8u |
+
+The whole book with this module's mute: +111.6u on 1,003u against +76.5u on 1,152.5u as run, drawdown 32.5u against 54.7u. The v13 period: +85.1u on 544.5u against +73.8u on 632.5u.
+
+**What it costs and where it is thin.** The rule was found on these same cards. Totals carry most of it (5-15, −25.3u on 48u). Spreads are 21-23, −9.7u on 101.5u, and the trusted spread path's muted cards were 14-11, +4.5u on 61u, so the mute gives those up. Staked moneylines with the same read were 50-31, +26.8u on 178.5u, which is why they are left.
+
+**Stamps.** `v8_earlyMoveAction` (MUTE / PASS) · `v8_earlyMoveReason` (`against`, `not_against`, `no_tape`, `moneyline_left`, `manual_stake`, `operator_kill`, `against_no_stake`, `against_stamp_only`) · `v8_earlyMoveLo` · `v8_earlyMoveHi` · `v8_earlyMoveN` · `v8_unitsPreEarlyMove`.
+
+**Rollback.** Set env `EARLY_MOVE_STAKES=0` on the sync workflows, or `EARLY_MOVE_STAKES_DEFAULT = false`. The read keeps stamping and no stake moves.
+
+---
+
 ## BOARD SCORE — last sizing step on NHL / NBA / NFL / CFB, from 2026-12-01
 
 _Code: `src/lib/boardScore.js` (score, read, rule) · book built in `scripts/lib/morningRankCache.js` (`ensureBoardScoreBook`, `morningRank/board`) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create) · tests `src/lib/boardScore.test.js` · replay `research/skill/263b_replay_module.mjs`_

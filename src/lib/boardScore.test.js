@@ -488,6 +488,14 @@ test('a stored card reads back for its pair', () => {
   assert.equal(rescued.rescue, true);
   assert.equal(rescued.unitsPre, 0);
   assert.equal(boardStoredCard({ lockStage: 'LOCKED', finalUnits: 3, manualStake: 3 }).manual, true);
+  // A stake the early move mute took to 0 wants nothing: the other team's card is free.
+  const earlyCut = boardStoredCard({
+    lockStage: 'LOCKED', finalUnits: 0, health: { status: 'MUTED' }, v8_earlyMoveAction: 'MUTE',
+    v8_boardApplied: true, v8_boardUnitsPre: 0, v8_boardUnitsRule: 1, v8_boardRule: 'RESCUE',
+  });
+  assert.equal(earlyCut.unitsRule, 0);
+  assert.equal(earlyCut.rescue, false);
+  assert.equal(earlyCut.units, 0);
 });
 
 test('stamp carries the read and the action', () => {
