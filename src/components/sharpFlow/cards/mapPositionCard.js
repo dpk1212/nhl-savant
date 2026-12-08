@@ -29,7 +29,7 @@ import {
 } from '../../../lib/pinnacleMain.js';
 import {
   americanFromPolyPrice,
-  booklessLockedStakeOdds,
+  booklessStakeOdds,
   coherentTicket,
   isBooklessMlSport,
   resolveInstrument,
@@ -2142,11 +2142,16 @@ export function mapLockedPickToCardFixture(pick, {
     : (Number.isFinite(pay.payOdds) ? pay.payOdds : lockOdds);
   const polyForLabel = Number.isFinite(pay.polyReceipt) ? pay.polyReceipt
     : (Number.isFinite(polyEntryOdds) ? polyEntryOdds : null);
-  // Bookless ML: the locked stamp is the stake. Live Polymarket stays on
-  // the chart. BakS ML 2026-11-13 was sealed at −101 and the card painted
-  // the live −700 because even-money and the moving board both won.
+  // Bookless ML has no sportsbook. Before the seal the hero is the live
+  // Polymarket board, same as every other sport walks to the live book.
+  // After the seal the stamp stays. BakS ML 2026-11-13 was sealed at −101
+  // and the card painted the in-play −700 when the moving board won.
   if (booklessMl) {
-    const kept = booklessLockedStakeOdds(lockOdds, market.fairNow);
+    const gameOn = Number.isFinite(commenceMsForFreeze) && Date.now() >= commenceMsForFreeze;
+    const boardNow = Number.isFinite(tapeNow) && tapeNow !== 0 ? tapeNow : market.fairNow;
+    const kept = booklessStakeOdds(lockOdds, boardNow, {
+      sealed: alreadyGraded || shopSealed || gameOn,
+    });
     if (Number.isFinite(kept)) payOdds = kept;
   }
   if (!flaggedAtLabel && Number.isFinite(polyForLabel) && Number.isFinite(payOdds)

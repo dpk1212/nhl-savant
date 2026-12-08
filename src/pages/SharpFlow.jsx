@@ -89,7 +89,7 @@ import LockedMobileTop, { SectionTabs, SharpFlowMobileNav } from '../components/
 import { climateProgressScore } from '../lib/climateTurnoutCap.js';
 import { isSportSlateActive } from '../lib/sportSlateActive.js';
 import { lookupPinnGame, flipUFCGameKey, isUFCFlipAlias } from '../../scripts/lib/ufcFighters.js';
-import { bestAvailableTicket, isT15BestLockLive } from '../lib/t15BestLock.js';
+import { bestAvailableTicket, boardAmerican, isT15BestLockLive, sideBoardProb } from '../lib/t15BestLock.js';
 import { sportsWithActionPositions } from '../lib/confirmedActionDesk.js';
 import { buildWalletPriorStatsFn } from '../lib/marketProvenCarve.js';
 import { oddsCap } from '../lib/oddsCap.js';
@@ -12866,15 +12866,20 @@ export default function SharpFlow() {
                             || pickFiniteOdds(sd.closingOdds)
                             || null);
                         // Pre-T-15: live vault Poly is a working number on a book.
-                        // ATP / CS2 / LoL have no book. The locked American is
-                        // the stake and does not follow the live fill.
+                        // ATP / CS2 / LoL have no book. The stake is the live
+                        // Polymarket board until the seal, then the stamp.
                         const booklessStake = marketTypeKey === 'ml' && isBooklessLineSport(docSport);
-                        const cardOdds = (!pastT15Odds
-                          && !booklessStake
-                          && (marketTypeKey === 'spread' || marketTypeKey === 'total' || marketTypeKey === 'ml')
-                          && Number.isFinite(vaultPolyOdds))
-                          ? vaultPolyOdds
-                          : cardOddsRaw;
+                        const booklessLive = (booklessStake && !shopWrote && !gameStarted)
+                          ? boardAmerican(sideBoardProb(polyData?.[docSport]?.[doc.gameKey], sideKey))
+                          : null;
+                        const cardOdds = Number.isFinite(booklessLive)
+                          ? booklessLive
+                          : ((!pastT15Odds
+                            && !booklessStake
+                            && (marketTypeKey === 'spread' || marketTypeKey === 'total' || marketTypeKey === 'ml')
+                            && Number.isFinite(vaultPolyOdds))
+                            ? vaultPolyOdds
+                            : cardOddsRaw);
                         // v6.6 — health is engine-truth. evaluatePickHealth
                         // is the single source of truth for ACTIVE / MUTED /
                         // CANCELLED under the hybrid floor. Earlier code self-
