@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Activity, BarChart3, Lock, Zap } from 'lucide-react';
 import AuthModal from '../AuthModal';
 import { clearLockChrome, setLockChrome } from '../../lib/lockTopChrome.js';
+import { useLockIdleChrome } from '../../lib/lockIdleChrome.js';
 
 const NUM = { fontVariantNumeric: 'tabular-nums', fontFeatureSettings: '"tnum" 1' };
 
@@ -177,6 +178,8 @@ export function SharpFlowMobileNav({ viewMode, onViewMode, enabled }) {
   // Layout wins the first paint. The effect wins after Locked unmounts and clears chrome.
   useLayoutEffect(() => holdShellChrome(enabled), [enabled]);
   useEffect(() => holdShellChrome(enabled), [enabled]);
+  // The header and the menu step aside a few seconds after scrolling stops.
+  useLockIdleChrome(enabled);
   if (!enabled) return null;
   return <BottomTabs value={viewMode} onChange={onViewMode} />;
 }
@@ -242,6 +245,10 @@ export default function LockedMobileTop({
       clearLockChrome();
     };
   }, [guest]);
+
+  // The top bar, the strip under it, and the menu step aside a few seconds
+  // after scrolling stops. A free visitor's page keeps its bars.
+  useLockIdleChrome(!guest);
 
   const unlock = () => {
     if (!user) setAuthOpen(true);

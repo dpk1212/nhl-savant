@@ -1,7 +1,7 @@
 /**
- * Preview switch for the new locked-card face. Members see the current card
- * unless this is on. Add ?face=2 to the address once to turn it on in this
- * browser, ?face=1 to turn it off again.
+ * Switch for the plays page and the new locked-card face. On for everyone.
+ * Add ?face=1 to the address once to go back to the old card in this
+ * browser, ?face=2 to return to the new one.
  */
 const KEY = 'sf_card_face';
 
@@ -11,23 +11,23 @@ export function faceFromHref(href) {
   return m ? m[1] : null;
 }
 
-/** On when the address asks for it, else whatever this browser last chose. */
+/** Off only when the address asks for the old card, or this browser last did. */
 export function resolveFaceV2(href, stored) {
   const asked = faceFromHref(href);
   if (asked) return asked === '2';
-  return stored === '2';
+  return stored !== '1';
 }
 
 let cached = null;
 export function cardFaceV2() {
   if (cached != null) return cached;
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined') return true;
   const href = window.location.href;
   let stored = null;
   try {
     const asked = faceFromHref(href);
-    if (asked === '2') window.localStorage.setItem(KEY, '2');
-    if (asked === '1') window.localStorage.removeItem(KEY);
+    if (asked === '1') window.localStorage.setItem(KEY, '1');
+    if (asked === '2') window.localStorage.removeItem(KEY);
     stored = window.localStorage.getItem(KEY);
   } catch {
     stored = null;

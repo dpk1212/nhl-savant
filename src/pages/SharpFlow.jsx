@@ -13363,7 +13363,9 @@ export default function SharpFlow() {
                       yesterday: allLockedArr.filter(p => p.slateDay === 'yesterday'),
                     };
                     const lockedView = describeLockedSlate(picksByDay[lockedFilter.day] || [], lockedFilter);
-                    const playListOn = cardFaceV2();
+                    // Members get the plays page. A free visitor keeps the one
+                    // blurred card the paywall was built around.
+                    const playListOn = cardFaceV2() && !isFreeUser;
                     const filteredLocked = lockedView.feed;
                     const lockFeed = (
                       <>
@@ -13380,7 +13382,7 @@ export default function SharpFlow() {
                           // not mixed into the staked Locked Picks grid.
                           const stakedCards = filteredLocked.filter(p => !p.isMonitoring);
                           const monitoringCards = filteredLocked.filter(p => p.isMonitoring);
-                          // New page (preview switch): the same feed as compact rows,
+                          // The plays page: the same feed as compact rows,
                           // strongest first, with the full card one tap away.
                           if (playListOn) {
                             return (

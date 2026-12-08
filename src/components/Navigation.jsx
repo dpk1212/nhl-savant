@@ -155,6 +155,7 @@ const Navigation = () => {
     <nav
       ref={navRef}
       className={lockOn ? 'sf-nav-lock' : undefined}
+      data-open={mobileMenuOpen || userMenuOpen || authModalOpen ? '1' : undefined}
       style={{
         position: 'sticky',
         top: 0,

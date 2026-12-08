@@ -8,17 +8,20 @@ import { faceFromHref, resolveFaceV2 } from '../src/lib/cardFace.js';
 import { stakeLevel } from '../src/lib/stakeLevel.js';
 import { lockClock, LOCK_LEAD_MS } from '../src/lib/lockClock.js';
 
-// The switch is off unless asked for.
+// The switch is on unless this browser asked for the old card.
 assert.equal(faceFromHref('https://sharpflowhq.com/#/sharp-flow'), null);
 assert.equal(faceFromHref('https://sharpflowhq.com/?face=2#/sharp-flow'), '2');
 assert.equal(faceFromHref('https://sharpflowhq.com/#/sharp-flow?face=2'), '2');
 assert.equal(faceFromHref('https://sharpflowhq.com/?a=1&face=1#/x'), '1');
 assert.equal(faceFromHref('https://sharpflowhq.com/?face=22'), null);
 assert.equal(faceFromHref('https://sharpflowhq.com/?surface=2'), null);
-assert.equal(resolveFaceV2('https://sharpflowhq.com/', null), false);
+assert.equal(resolveFaceV2('https://sharpflowhq.com/', null), true);
 assert.equal(resolveFaceV2('https://sharpflowhq.com/', '2'), true);
+assert.equal(resolveFaceV2('https://sharpflowhq.com/', '1'), false);
+assert.equal(resolveFaceV2('https://sharpflowhq.com/?face=1', null), false);
 assert.equal(resolveFaceV2('https://sharpflowhq.com/?face=1', '2'), false);
 assert.equal(resolveFaceV2('https://sharpflowhq.com/?face=2', null), true);
+assert.equal(resolveFaceV2('https://sharpflowhq.com/?face=2', '1'), true);
 
 // Strength follows the stake.
 assert.equal(stakeLevel(0), null);
