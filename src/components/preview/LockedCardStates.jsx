@@ -2,7 +2,8 @@
  * LockedCardStates — production LockedPositionCardView fixtures.
  * Open at #/locked-card-states.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { publishCardRecords } from '../../lib/cardRecords.js';
 import { LockedPositionCardView } from '../sharpFlow/cards/PositionCards';
 import { normalizeWalletShort } from '../../lib/mySharps.js';
 
@@ -410,6 +411,135 @@ const FIXTURES = [
   },
 ];
 
+// Lock and result states, for checking the new face (?face=2).
+const lockBase = FIXTURES[0].f;
+FIXTURES.push(
+  {
+    title: 'Lock — inside the last hour',
+    f: { ...lockBase, id: 'lock-soon', units: 2, toWin: 1.96, commenceMs: now + 53 * 60000, gold: false },
+  },
+  {
+    title: 'Lock — locked',
+    f: { ...lockBase, id: 'lock-set', units: 1, toWin: 0.98, commenceMs: now + 5 * 60000, gold: false },
+  },
+  {
+    title: 'Graded — won',
+    f: { ...lockBase, id: 'graded-win', units: 3, toWin: 2.94, commenceMs: now - 4 * H, outcome: 'WIN', profit: 2.94, gold: false },
+  },
+);
+
+// The new face on small sharp money: no dollars, share only.
+FIXTURES.unshift(
+  {
+    title: 'New face — small sharp bet, share only',
+    f: {
+      ...lockBase,
+      id: 'face-small',
+      sport: 'CBB',
+      away: 'Indiana Hoosiers',
+      home: 'Iowa Hawkeyes',
+      gameTime: '7:00 PM',
+      pickLabel: 'Under 140.5',
+      ourMarketLabel: 'Under 140.5',
+      ticketLine: 140.5,
+      marketType: 'total',
+      units: 2,
+      toWin: 1.89,
+      gold: false,
+      commenceMs: now + 107 * 60000,
+      lockOdds: -106, gotOdds: -106, heroOdds: -106, bestOdds: -106, liveBestOdds: -106,
+      bestBook: 'Novig', liveBestBook: 'Novig',
+      mainNowLabel: null, ticketOffMain: false, instrumentVariant: 'MAIN',
+      fairLine: -113, sharpEntryOdds: -118, currentFairOdds: -121, nowOdds: -121,
+      pinPath: pinPath(-112, -118, -121, 1500),
+      against: { abbr: 'Over', proven: 0, invested: 40 },
+      sharpUsd: 17, sideInvested: 29,
+      wallets: [{
+        ...leadTrust, short: '11f1d2', sport: 'CBB', invested: 17, sizeRatio: 0.2, displaySizeRatio: 0.2,
+        wins: 214, losses: 146, bookPnl: 11500, l30Roi: 29.5,
+        trust: { record: '214-146', secondary: ['214-146'], bookKind: 'positions' },
+        recent: tape(1, 'LWWWLWWWWWWWLWWWWWWW'),
+      }],
+      mapWallets: [
+        {
+          short: '11f1d2', side: 'ours', invested: 17, sizeRatio: 0.2, displaySizeRatio: 0.2,
+          proven: true, whitelisted: true, whitelist: 'CONFIRMED',
+          wins: 214, losses: 146, bookPnl: 11500, l30Roi: 29.5,
+          recent: tape(1, 'LWWWLWWWWWWWLWWWWWWW'),
+        },
+        { short: 'ce056f', side: 'ours', invested: 12, whitelist: 'WR50', wins: 26, losses: 19, l30Roi: -3.3 },
+        { short: '383239', side: 'against', invested: 40, whitelist: 'WR50', wins: 9, losses: 12, l30Roi: 11.8 },
+      ],
+      books: [
+        { name: 'Pinnacle', odds: -121, line: 140.5, sharp: true },
+        { name: 'Novig', odds: -106, best: true, line: 140.5 },
+        { name: 'FanDuel', odds: -110, line: 140.5 },
+        { name: 'DraftKings', odds: -112, line: 140.5 },
+        { name: 'BetMGM', odds: -115, line: 140.5 },
+      ],
+    },
+  },
+  {
+    title: 'New face — a press shows its dollars',
+    f: {
+      ...lockBase,
+      id: 'face-press',
+      sport: 'NBA',
+      away: 'Brooklyn Nets',
+      home: 'Chicago Bulls',
+      side: 'away',
+      gameTime: '8:00 PM',
+      pickLabel: 'Nets ML',
+      ourMarketLabel: 'Nets ML',
+      marketType: 'ml',
+      units: 1,
+      toWin: 1.45,
+      gold: false,
+      commenceMs: now + 5 * H,
+      lockOdds: 145, gotOdds: 145, heroOdds: 145, bestOdds: 145, liveBestOdds: 145,
+      bestBook: 'DraftKings', liveBestBook: 'DraftKings',
+      mainNowLabel: null, ticketOffMain: false, instrumentVariant: 'MAIN',
+      ticketLine: null,
+      fairLine: 132, sharpEntryOdds: 128, currentFairOdds: 130, nowOdds: 130,
+      pinPath: pinPath(138, 132, 130, 2400),
+      against: { abbr: 'Bulls', proven: 1, invested: 260 },
+      wallets: [{
+        ...leadTrust, short: '4be2a9', sport: 'NBA', invested: 310, sizeRatio: 2.1, displaySizeRatio: 2.1,
+        wins: 41, losses: 29, bookPnl: 6200, l30Roi: 12.4,
+        trust: { record: '41-29', secondary: ['41-29'], bookKind: 'positions' },
+        recent: tape(1, 'WLWWLWWLWWWLWLWWWLWW'),
+      }],
+      mapWallets: [
+        {
+          short: '4be2a9', side: 'ours', invested: 310, sizeRatio: 2.1, displaySizeRatio: 2.1,
+          proven: true, whitelisted: true, whitelist: 'CONFIRMED',
+          wins: 41, losses: 29, bookPnl: 6200, l30Roi: 12.4,
+          recent: tape(1, 'WLWWLWWLWWWLWLWWWLWW'),
+        },
+        {
+          short: '77c0de', side: 'ours', invested: 90, sizeRatio: 0.6, displaySizeRatio: 0.6,
+          proven: true, whitelisted: true, whitelist: 'CONFIRMED',
+          wins: 18, losses: 13, bookPnl: 1900, l30Roi: 5.1,
+          recent: tape(2, 'WLWWLWLWW'),
+        },
+        {
+          short: 'e41b07', side: 'against', invested: 260, sizeRatio: 0.8, displaySizeRatio: 0.8,
+          proven: true, whitelisted: true, whitelist: 'CONFIRMED',
+          wins: 22, losses: 17, bookPnl: 2400, l30Roi: 3.8,
+        },
+      ],
+      books: [
+        { name: 'Pinnacle', odds: 130 },
+        { name: 'DraftKings', odds: 145, best: true },
+        { name: 'FanDuel', odds: 138 },
+        { name: 'BetMGM', odds: 135 },
+        { name: 'Caesars', odds: 128 },
+        { name: 'Kalshi', odds: 140 },
+      ],
+    },
+  },
+);
+
 function LabCard({ title, f }) {
   const [shorts, setShorts] = useState(() => new Set(['b3e811']));
   const mySharps = {
@@ -440,13 +570,21 @@ function LabCard({ title, f }) {
 }
 
 export default function LockedCardStates() {
+  // The new face reads our own record from the same file the live page loads.
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}sharp-flow-pnl.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (Array.isArray(d?.picks)) publishCardRecords(d.picks); })
+      .catch(() => {});
+  }, []);
   return (
-    <div style={{ minHeight: '100vh', background: '#0B0F1F', padding: '2rem 1rem' }}>
-      <div style={{ maxWidth: 1040, margin: '0 auto' }}>
+    <div style={{ minHeight: '100vh', background: '#0B0F1F', padding: '1.5rem 1rem' }}>
+      {/* Same width and gap as the live board: 1200 wide, two columns. */}
+      <div style={{ maxWidth: 1168, margin: '0 auto' }}>
         <div style={{ color: '#9aa6bd', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.14em', marginBottom: 18 }}>
           LOCKED CARD — GOLD = HARD+ FOR · PROVEN ≥75% STACK
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(460px, 1fr))', gap: 18 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(460px, 100%), 1fr))', gap: '18px 12px' }}>
           {FIXTURES.map(({ title, f }) => (
             <LabCard key={title} title={title} f={f} />
           ))}

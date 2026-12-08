@@ -4,7 +4,7 @@
  * Pure UI: expects a normalized fixture `f`. Adapters map production data.
  */
 import { useState, useEffect } from 'react';
-import { Check, Lock, Flag, ChevronDown, Clock, X, Star } from 'lucide-react';
+import { Check, Lock, LockOpen, Flag, ChevronDown, Clock, X, Star } from 'lucide-react';
 import { AGS_V12_DISPLAY_TIERS, AGS_V12_PATH_TO_DISPLAY } from '../../../lib/ags.js';
 import LockedClarityExpanded from './LockedClarityExpanded';
 import OddsLimitSpark from './OddsLimitSpark';
@@ -25,6 +25,11 @@ import { lockedCardToWin } from '../../../lib/cardPayout.js';
 import { unitMarketHit } from '../../../lib/unitMarketHit.js';
 import { portfolioWalletsOnCard } from '../../../lib/mySharps.js';
 import { FAV_JUICE_MUTE_THR } from '../../../lib/walletClvSkill.js';
+import { cardFaceV2 } from '../../../lib/cardFace.js';
+import { stakeLevel } from '../../../lib/stakeLevel.js';
+import { lockClock } from '../../../lib/lockClock.js';
+import { FaceBody } from './LockedFaceParts.jsx';
+import { FACE } from './faceTokens.js';
 
 function fmtAmericanPrice(o) {
   if (o == null || !Number.isFinite(Number(o)) || Number(o) === 0) return '—';
@@ -238,6 +243,19 @@ const CARD_CSS = `
     .live-ticket:hover { border-color: rgba(148,163,184,0.24) !important; }
     .sf-board-block { transition: filter 120ms ease; }
     .sf-board-block:hover { filter: brightness(1.35); }
+  }
+  .sf-narrow { display: none !important; }
+  @container (max-width: 259px) {
+    .sf-bestof { display: none !important; }
+  }
+  @container (max-width: 179px) {
+    .sf-bookname { display: none; }
+    .sf-bookchip { padding: 0 4px !important; }
+  }
+  @media (max-width: 520px) {
+    .sf-wide { display: none !important; }
+    .sf-narrow { display: inline !important; }
+    .sf-narrow-block { display: flex !important; }
   }
   @media (prefers-reduced-motion: reduce) {
     .pos-reveal, .pos-bar, .pos-pulse, .sf-edge-aura { animation: none !important; }
@@ -2603,6 +2621,170 @@ function CollapsedSpark({ f, gid, bleed = false, onTab }) {
   );
 }
 
+
+/** One clock for the pill and the tear line, so they never disagree. */
+function useLockClock(commenceMs) {
+  const [now, setNow] = useState(() => Date.now());
+  const lockEpoch = Number.isFinite(commenceMs) ? commenceMs - LOCK_LEAD_MS : null;
+  useEffect(() => {
+    if (lockEpoch == null || Date.now() >= lockEpoch) return undefined;
+    const fast = lockEpoch - Date.now() < 10 * 60 * 1000;
+    const id = setInterval(() => setNow(Date.now()), fast ? 1000 : 30000);
+    return () => clearInterval(id);
+  }, [lockEpoch]);
+  const clock = lockClock(commenceMs, now);
+  if (!clock) return null;
+  return {
+    ...clock,
+    rem: formatLockCountdown(clock.remMs),
+    lockEt: new Date(clock.lockEpoch).toLocaleTimeString('en-US', {
+      timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit',
+    }),
+  };
+}
+
+/** Strength bars under the stake. They follow the units and nothing else. */
+function StakeStrength({ units }) {
+  const lv = stakeLevel(units);
+  if (!lv) return null;
+  return (
+    <span
+      data-stake-level={lv.level}
+      title={`${lv.name}: strength follows the stake`}
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: 7,
+        fontSize: 11, fontWeight: 800, letterSpacing: '0.1em',
+        textTransform: 'uppercase', color: FACE.text, lineHeight: 1, whiteSpace: 'nowrap',
+      }}
+    >
+      <span aria-hidden style={{ display: 'inline-flex', gap: 3 }}>
+        {[1, 2, 3, 4].map((i) => (
+          <span
+            key={i}
+            style={{
+              width: 14, height: 5, borderRadius: 3,
+              background: i <= lv.level ? FACE.gold : 'rgba(255,255,255,0.16)',
+            }}
+          />
+        ))}
+      </span>
+      {lv.name}
+    </span>
+  );
+}
+
+/**
+ * The lock is the ticket's tear line. Gold fills toward the padlock over the
+ * last six hours; at the lock the whole line turns green. The words say what
+ * can still change, and when it stops.
+ */
+function LockTear({ clock }) {
+  const locked = clock.state === 'locked';
+  const soon = clock.state === 'soon';
+  const notch = {
+    position: 'absolute', top: 6, width: 14, height: 14, zIndex: 2,
+    borderRadius: '50%', background: '#070912',
+    border: `1px solid ${FACE.line}`, pointerEvents: 'none',
+  };
+  const strong = { color: FACE.text, fontWeight: 700 };
+  return (
+    <div
+      data-lock-tear={clock.state}
+      title={locked
+        ? `Locked ${clock.lockEt} ET, 15 minutes before the start`
+        : `Locks ${clock.lockEt} ET, 15 minutes before the start`}
+      style={{ position: 'relative', margin: '14px -22px 16px' }}
+    >
+      <div style={{ position: 'relative', height: 26 }}>
+        {!locked && (
+          <div style={{
+            position: 'absolute', left: 0, right: 0, top: 13,
+            borderTop: '1px dashed rgba(180,186,212,0.34)',
+          }} />
+        )}
+        <div style={{
+          position: 'absolute', left: 0, top: 11.5, height: 3,
+          width: locked ? '100%' : `calc(22px + (100% - 74px) * ${clock.progress.toFixed(3)})`,
+          background: locked ? FACE.green : `linear-gradient(90deg, rgba(245,184,46,0.2), ${FACE.gold})`,
+          borderRadius: locked ? 0 : '0 2px 2px 0',
+          transition: 'width 1s linear',
+        }}>
+          {!locked && (
+            <span aria-hidden style={{
+              position: 'absolute', right: -5, top: -3.5, width: 10, height: 10,
+              borderRadius: '50%', background: FACE.gold,
+              boxShadow: '0 0 0 4px rgba(245,184,46,0.2)',
+            }} />
+          )}
+        </div>
+        <span aria-hidden style={{
+          position: 'absolute', right: 22, top: 0, width: 26, height: 26,
+          borderRadius: '50%', display: 'grid', placeItems: 'center',
+          background: locked ? FACE.green : '#141936',
+          border: `1px solid ${locked ? 'transparent' : 'rgba(255,255,255,0.2)'}`,
+          color: locked ? '#04130C' : FACE.sec,
+          boxShadow: locked ? '0 0 0 4px rgba(47,213,126,0.18)' : 'none',
+        }}>
+          {locked ? <Lock size={12} strokeWidth={2.6} /> : <LockOpen size={12} strokeWidth={2.6} />}
+        </span>
+        <div aria-hidden style={{ ...notch, left: -7 }} />
+        <div aria-hidden style={{ ...notch, right: -7 }} />
+      </div>
+      <div style={{
+        display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '2px 12px',
+        padding: '5px 22px 0', fontSize: 13, color: FACE.sec, fontFeatureSettings: "'tnum'",
+      }}>
+        {locked ? (
+          <span>
+            <span className="sf-wide">Final stake, price and side. Nothing changes now.</span>
+            <span className="sf-narrow">Final. Nothing changes now.</span>
+          </span>
+        ) : (
+          <span>
+            <span className="sf-wide">Stake, price and side can still change.</span>
+            <span className="sf-narrow">Can still change.</span>
+          </span>
+        )}
+        <span style={{ whiteSpace: 'nowrap' }}>
+          {locked ? (
+            <>Locked <b style={{ color: FACE.green, fontWeight: 700 }}>{clock.lockEt} ET</b></>
+          ) : (
+            <>
+              Locks <b style={strong}>{clock.lockEt} ET</b>
+              {clock.rem ? <> · in <b style={{ ...strong, color: soon ? FACE.gold : FACE.text }}>{clock.rem}</b></> : null}
+            </>
+          )}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Open, locks soon, locked. A gold-stack ticket keeps its star. */
+function LockPill({ clock, edgeAura, goldTip }) {
+  const state = clock?.state || 'open';
+  const filled = state !== 'open';
+  const bg = state === 'locked' ? FACE.green : FACE.gold;
+  const Icon = edgeAura ? Star : state === 'locked' ? Lock : LockOpen;
+  return (
+    <span
+      data-lock-pill={state}
+      title={edgeAura ? (goldTip || '14-day tier-5 lead · nobody tier 5 against') : undefined}
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: 6, height: 26,
+        padding: '0 12px', borderRadius: 13, whiteSpace: 'nowrap',
+        fontSize: 11, fontWeight: 800, letterSpacing: '0.08em',
+        color: filled ? (state === 'locked' ? '#04130C' : FACE.navy) : FACE.gold,
+        background: filled ? bg : 'rgba(245,184,46,0.12)',
+        border: `1px solid ${filled ? 'transparent' : 'rgba(245,184,46,0.6)'}`,
+      }}
+    >
+      <Icon size={11} strokeWidth={2.8} fill={edgeAura ? 'currentColor' : 'none'} />
+      {state === 'locked' ? 'LOCKED' : state === 'soon' ? 'LOCKS SOON' : 'OPEN'}
+    </span>
+  );
+}
+
 /**
  * Premium frame. One flat surface, one hairline, one soft shadow with a real
  * offset. Gold 14-day empty-other-side T5 leads get a slightly warmer
@@ -2619,7 +2801,8 @@ function CollapsedCardFrame({ live, children, extraClass }) {
   const remainMs = lockAt != null ? lockAt - Date.now() : null;
   const frozen = remainMs != null && remainMs <= 0;
   const frac = remainMs != null ? Math.max(0.04, Math.min(1, remainMs / 86400000)) : null;
-  const showMeter = lockAt != null && !tracked && !graded;
+  const v2 = !!live.v2;
+  const showMeter = lockAt != null && !tracked && !graded && !v2;
 
   return (
     <div
@@ -2630,16 +2813,24 @@ function CollapsedCardFrame({ live, children, extraClass }) {
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setExpanded(true); }}
       title={edgeAura ? (f.goldTip || '14-day tier-5 lead · nobody tier 5 against') : undefined}
       style={{
-        borderRadius: 16, overflow: 'hidden', cursor: 'pointer',
+        borderRadius: v2 ? 22 : 16, overflow: 'hidden', cursor: 'pointer',
         // One barely-there vertical light, not a flat slab — depth without glow.
-        background: 'linear-gradient(180deg, #131826 0%, #10141E 100%)',
-        border: `1px solid ${edgeAura ? 'rgba(212,175,55,0.34)' : 'rgba(148,163,184,0.13)'}`,
-        boxShadow: '0 16px 40px -24px rgba(0,0,0,0.8)',
-        position: 'relative', padding: '20px 22px 18px',
+        background: v2 ? FACE.navy : 'linear-gradient(180deg, #131826 0%, #10141E 100%)',
+        border: `1px solid ${v2
+          ? (edgeAura ? 'rgba(245,184,46,0.5)' : FACE.line)
+          : (edgeAura ? 'rgba(212,175,55,0.34)' : 'rgba(148,163,184,0.13)')}`,
+        boxShadow: v2 ? '0 18px 44px rgba(2,3,12,0.6)' : '0 16px 40px -24px rgba(0,0,0,0.8)',
+        position: 'relative', padding: v2 ? '20px 22px 22px' : '20px 22px 18px',
         transition: 'border-color 160ms ease',
       }}
     >
       <CardStyles />
+      {v2 && (
+        <div aria-hidden style={{
+          position: 'absolute', top: 0, left: 22, width: 108, height: 2, borderRadius: 2,
+          background: `linear-gradient(90deg, ${FACE.gold}, rgba(245,184,46,0))`, pointerEvents: 'none',
+        }} />
+      )}
       {showMeter && (
         <>
           <div
@@ -2682,7 +2873,7 @@ function CollapsedCardFrame({ live, children, extraClass }) {
  * the when-line so the card has one clock sentence.
  */
 function CollapsedHeader({ live, inClassName }) {
-  const { f, tracked, graded, muteTip, ticketFrozen, accent, edgeAura } = live;
+  const { f, tracked, graded, muteTip, ticketFrozen, accent, edgeAura, v2, clock } = live;
   const isLive = !!(f.isLive || f.gameTime === 'LIVE');
   const matchup = (() => {
     const ok = (s) => s && !/^(over|under)$/i.test(s);
@@ -2699,26 +2890,30 @@ function CollapsedHeader({ live, inClassName }) {
       <div style={{ minWidth: 0, flex: 1 }}>
         <div style={{
           display: 'flex', alignItems: 'baseline', gap: 7,
-          fontSize: 12.5, fontWeight: 500, color: C.textMuted,
+          fontSize: v2 ? 14 : 12.5, fontWeight: 500, color: C.textMuted,
           overflow: 'hidden', whiteSpace: 'nowrap',
         }}>
           <span style={{
-            fontSize: 10, fontWeight: 700, letterSpacing: '0.08em',
-            color: B.goldHi, textTransform: 'uppercase', flexShrink: 0,
+            fontSize: v2 ? 11 : 10, fontWeight: v2 ? 800 : 700, letterSpacing: v2 ? '0.12em' : '0.08em',
+            color: v2 ? FACE.gold : B.goldHi, textTransform: 'uppercase', flexShrink: 0,
           }}>
             {f.sport}
           </span>
           <span style={{
-            overflow: 'hidden', textOverflow: 'ellipsis', color: C.textSec, fontWeight: 550,
+            overflow: 'hidden', textOverflow: 'ellipsis', color: v2 ? FACE.text : C.textSec, fontWeight: v2 ? 600 : 550,
             letterSpacing: '0.005em',
           }}>
             {matchup}
           </span>
+          {v2 && !isLive && f.gameTime ? (
+            <span className="sf-wide" style={{ color: FACE.sec, flexShrink: 0 }}>· {f.gameTime}</span>
+          ) : null}
         </div>
         <div
           data-hero-when=""
+          className={v2 && !isLive ? 'sf-narrow sf-narrow-block' : undefined}
           style={{
-            marginTop: 5, minHeight: 16,
+            marginTop: v2 ? 2 : 5, minHeight: v2 ? 0 : 16,
             display: 'flex', alignItems: 'baseline', gap: 6,
             fontSize: 12, fontWeight: 500, color: C.textSec,
             fontFeatureSettings: "'tnum'", letterSpacing: '0.01em',
@@ -2731,8 +2926,8 @@ function CollapsedHeader({ live, inClassName }) {
             </span>
           ) : (
             <>
-              {f.gameTime ? <span>{f.gameTime}</span> : null}
-              {!tracked && !graded && (
+              {f.gameTime ? <span>{v2 ? `Starts ${f.gameTime}` : f.gameTime}</span> : null}
+              {!v2 && !tracked && !graded && (
                 <LockFreezeStatus commenceMs={f.commenceMs} phrase leadDot={!!f.gameTime} />
               )}
             </>
@@ -2744,6 +2939,8 @@ function CollapsedHeader({ live, inClassName }) {
           <span title={muteTip} style={NO_PLAY_PILL}>NO PLAY</span>
         ) : graded ? (
           <GradedResultPill outcome={f.outcome} profit={f.profit} units={f.units} toWin={f.toWin} compact />
+        ) : v2 ? (
+          <LockPill clock={clock} edgeAura={edgeAura} goldTip={f.goldTip} />
         ) : (
           <>
             {ticketFrozen ? (
@@ -2796,13 +2993,14 @@ function CollapsedHeader({ live, inClassName }) {
  * it pays, sit on the right.
  */
 function CollapsedHero({ live, pickClass }) {
-  const { f, tracked, graded, heroPx, stakeLabel, payoutLabel, payoutColor, muteTip } = live;
+  const { f, tracked, graded, heroPx, stakeLabel, payoutLabel, payoutColor, muteTip, v2 } = live;
   const shop = resolveHeroShop({
     bestOdds: f.bestOdds,
     bestBook: f.bestBook,
     books: f.books,
     fallbackOdds: heroPx,
   });
+  const shopCount = (f.books || []).filter((b) => b && Number.isFinite(b.odds) && !shopRailHidden(b.name)).length;
   const facePayout = tracked || graded
     ? payoutLabel
     : `+${lockedCardToWin({
@@ -2830,13 +3028,40 @@ function CollapsedHero({ live, pickClass }) {
           <div
             className={pickClass}
             style={{
-              fontSize: 'clamp(1.4rem, 18cqi, 1.7rem)', fontWeight: 750, letterSpacing: '-0.04em',
-              color: C.text, lineHeight: 1.05, whiteSpace: 'nowrap',
+              fontSize: v2 ? 'clamp(1.5rem, 19cqi, 2rem)' : 'clamp(1.4rem, 18cqi, 1.7rem)',
+              fontWeight: v2 ? 800 : 750, letterSpacing: v2 ? '-0.03em' : '-0.04em',
+              color: v2 ? FACE.text : C.text, lineHeight: 1.05, whiteSpace: 'nowrap',
             }}
           >
             {f.pickLabel}
           </div>
-          {!tracked && (
+          {!tracked && v2 && Number.isFinite(shop.odds) && (
+            <div
+              title={shop.book ? `Best available · ${shop.book}` : 'Best available'}
+              style={{
+                marginTop: 7, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0,
+                fontSize: 13, color: FACE.sec, whiteSpace: 'nowrap', fontFeatureSettings: "'tnum'",
+              }}
+            >
+              <span style={{ fontSize: 17, fontWeight: 800, color: FACE.text, letterSpacing: '-0.01em' }}>
+                {String(fmtAmericanPrice(shop.odds)).replace('-', '\u2212')}
+              </span>
+              {shop.book ? (
+                <span className="sf-bookchip" style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 6, height: 26, flexShrink: 0,
+                  padding: '0 10px 0 4px', borderRadius: 13, fontWeight: 700, color: FACE.gold,
+                  border: '1px solid rgba(245,184,46,0.5)', background: 'rgba(245,184,46,0.1)',
+                }}>
+                  <span style={{ width: 18, height: 18, borderRadius: 5, overflow: 'hidden', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                    <BookLogo name={shop.book} size={18} />
+                  </span>
+                  <span className="sf-bookname" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{shop.book}</span>
+                </span>
+              ) : null}
+              {shopCount > 1 ? <span className="sf-wide sf-bestof">best of {shopCount} books</span> : null}
+            </div>
+          )}
+          {!tracked && !v2 && (
             <div style={{ marginTop: 6 }}>
               <HeroShopPrice
                 bestOdds={f.bestOdds}
@@ -2860,14 +3085,15 @@ function CollapsedHero({ live, pickClass }) {
           className="live-stake"
           title={tracked ? muteTip : undefined}
           style={{
-            fontSize: tracked ? 12 : '1.4rem', fontWeight: tracked ? 650 : 680,
-            fontFeatureSettings: "'tnum'", letterSpacing: tracked ? '0.01em' : '-0.04em',
-            color: tracked ? C.textMuted : graded ? C.text : B.goldHi, lineHeight: 1,
+            fontSize: tracked ? 12 : v2 ? '1.9rem' : '1.4rem', fontWeight: tracked ? 650 : v2 ? 800 : 680,
+            fontFeatureSettings: "'tnum'", letterSpacing: tracked ? '0.01em' : v2 ? '-0.03em' : '-0.04em',
+            color: tracked ? C.textMuted : graded ? (v2 ? FACE.text : C.text) : v2 ? FACE.gold : B.goldHi, lineHeight: 1,
             textAlign: 'right', maxWidth: tracked ? 160 : undefined,
           }}
         >
           {stakeLabel}
         </span>
+        {v2 && !tracked ? <StakeStrength units={f.units} /> : null}
         {!tracked && facePayout && (
           <span style={{
             fontSize: '0.84rem', fontWeight: 650, fontFeatureSettings: "'tnum'",
@@ -3029,8 +3255,8 @@ function LiveNumberStrip({ shop }) {
   );
 }
 
-/** Chip rail under the tape. Gold = best on that line. Green = beats sharp consensus. */
-function CollapsedShopStrip({ f }) {
+/** The books on the ticket's line, ranked, with the sharp-line benchmark. */
+function buildShopRail(f) {
   const fair = Number.isFinite(f?.fairLine) ? f.fairLine
     : (Number.isFinite(f?.liveFair) ? f.liveFair : null);
   const ticketLine = Number.isFinite(f?.ticketLine) ? f.ticketLine : null;
@@ -3067,8 +3293,6 @@ function CollapsedShopStrip({ f }) {
     .map((k) => usable.find((b) => shopBookKey(b.name) === k && !seen.has(k)))
     .filter(Boolean);
   const ranked = [...sharp, ...retail, ...exchanges];
-  if (ranked.length < 2) return <LiveNumberStrip shop={f?.liveShop} />;
-
   const goldOdds = ranked.length ? Math.max(...ranked.map((b) => b.odds)) : null;
   const isBest = (b) => Number.isFinite(goldOdds) && b.odds === goldOdds;
   const pinOdds = pinPostedOdds(ranked);
@@ -3086,6 +3310,20 @@ function CollapsedShopStrip({ f }) {
     : Number.isFinite(pinOdds)
       ? `${beatN} beat Pin`
       : Number.isFinite(fair) ? `${beatN} beat fair` : `${ranked.length} books`;
+  return {
+    ranked, lineName, fair, isBest, plusEv, toneOf, evBench, beatN, count,
+    consensusOdds: Number.isFinite(consensus.odds) ? consensus.odds : null,
+    benchLabel: Number.isFinite(consensus.odds) ? 'the sharp line'
+      : Number.isFinite(pinOdds) ? 'Pinnacle'
+        : Number.isFinite(fair) ? 'fair' : null,
+  };
+}
+
+/** Chip rail under the tape. Gold = best on that line. Green = beats sharp consensus. */
+function CollapsedShopStrip({ f }) {
+  const rail = buildShopRail(f);
+  if (rail.ranked.length < 2) return <LiveNumberStrip shop={f?.liveShop} />;
+  const { ranked, lineName, isBest, plusEv, toneOf, evBench, count } = rail;
   const stop = (e) => { e.stopPropagation(); e.preventDefault(); };
 
   const TONE = {
@@ -3195,6 +3433,29 @@ function CollapsedTicketFace({ live, order = 'verdict', gid, mySharps = null }) 
   const shop = <CollapsedShopStrip f={f} />;
 
   const perf = <TicketPerforation edgeAura={live.edgeAura} />;
+  const clock = useLockClock(live.v2 ? f.commenceMs : null);
+
+  // New face: the bet, then the lock on the tear line, then the evidence.
+  if (live.v2) {
+    const face = { ...live, clock };
+    const showLock = !!clock && !live.tracked && !live.graded;
+    return (
+      <CollapsedCardFrame live={face} extraClass="live-ticket live-face-v2">
+        <CollapsedHeader live={face} />
+        <CollapsedHero live={face} pickClass="live-pick" />
+        {showLock ? <LockTear clock={clock} /> : perf}
+        <FaceBody
+          f={f}
+          mine={mine}
+          tracked={live.tracked}
+          bestOdds={resolveHeroShop({ bestOdds: f.bestOdds, bestBook: f.bestBook, books: f.books, fallbackOdds: live.heroPx }).odds}
+          shop={buildShopRail(f)}
+          shopFallback={<LiveNumberStrip shop={f?.liveShop} />}
+          chart={tape}
+        />
+      </CollapsedCardFrame>
+    );
+  }
 
   return (
     <CollapsedCardFrame live={live} extraClass={`live-ticket live-order-${order}`}>
@@ -3302,6 +3563,7 @@ export function LockedPositionCardView({ f, defaultExpanded = false, mySharps = 
     const liveFace = {
       f, tracked, graded, heroPx, stakeLabel, payoutLabel, payoutColor,
       accent, edgeAura, cardBorder, muteTip, ticketFrozen, setExpanded,
+      v2: cardFaceV2(),
     };
 
     // Shipped collapsed face. Limit keeps qualified money above the tape.
