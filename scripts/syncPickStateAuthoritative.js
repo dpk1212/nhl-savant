@@ -397,6 +397,15 @@ import {
   isV12plusMlDisabled,
 } from '../src/lib/v12plusMlDisabled.js';
 import {
+  EARLY_MOVE_MUTED_BY,
+  EARLY_MOVE_REASON,
+  decideEarlyMove,
+  earlyMoveFrom,
+  earlyMoveMuted,
+  earlyMoveStakes,
+  earlyMoveStamp,
+} from '../src/lib/earlyMoveMute.js';
+import {
   BOARD_SCORE_MUTED_BY,
   BOARD_SCORE_REASON,
   BOARD_SCORE_RESCUED_BY,
@@ -6132,6 +6141,7 @@ async function createMissingLockedPicks({
       // reconcile on the next scan. It reads the stake the V12+ disable
       // above left. An operator kill stays.
       let boardCreate = null;
+      let earlyMoveCreate = null;
       {
         const boardCtxCreate = boardScoreContext({
           sport, gameKey, market: marketType, side,
@@ -6174,6 +6184,46 @@ async function createMissingLockedPicks({
           );
         }
         if (boardCreate.reason !== 'not_live') Object.assign(v8Stamps, boardScoreStamp(boardCreate));
+        // Early move against, last. A new spread or total whose main line
+        // moved 1+ against the side at low limits is written at 0. An
+        // operator kill stays.
+        {
+          const tapeEarly = pinnTapeFromMeta(
+            gameMeta, { sport, gameKey }, marketType, side, { peak: { line } }, { meta },
+          );
+          earlyMoveCreate = decideEarlyMove({
+            units: peakUnitsApplied,
+            pickDate: TARGET_DATE,
+            sport,
+            market: marketType,
+            side,
+            pinnGame: tapeEarly.pinnGame,
+            commenceMs: tapeEarly.commenceMs,
+            nowMs: now,
+            killed: isOperatorKilled({ _id: docId }, side, null),
+          });
+          if (earlyMoveMuted(earlyMoveCreate)) {
+            peakUnitsApplied = 0;
+            peakSnapshot.units = 0;
+            peakSnapshot.unitTier = unitTierLabel(0);
+            if (v8Stamps.v8_agsUnitsApplied != null) v8Stamps.v8_agsUnitsApplied = 0;
+            if (v8Stamps.v8_agsV12UnitsApplied != null) v8Stamps.v8_agsV12UnitsApplied = 0;
+            hcStakeTierCreate = 'MONITORING';
+            if (v8Stamps.v8_hcStakeTier != null) v8Stamps.v8_hcStakeTier = 'MONITORING';
+            v8Stamps.mutedBy = EARLY_MOVE_MUTED_BY;
+            if (v8Stamps.v8_rescuedBy != null) delete v8Stamps.v8_rescuedBy;
+            healthStamp.status = 'MUTED';
+            healthStamp.reasons = [
+              `${EARLY_MOVE_REASON}:${earlyMoveCreate.reason}`,
+              ...(healthStamp.reasons || []),
+            ];
+            console.log(
+              `  EARLY-MOVE: ${docId} ${side} early=${earlyMoveCreate.lo.toFixed(2)} n=${earlyMoveCreate.n}`
+              + ` ${earlyMoveCreate.unitsPre}u → 0u`,
+            );
+          }
+          if (earlyMoveCreate.action !== 'EXEMPT') Object.assign(v8Stamps, earlyMoveStamp(earlyMoveCreate));
+        }
         // The cards built later in this pass read this one.
         const boardScanKey = `${sport}|${gameKey}|${marketType}`;
         scanCreatedSides.set(boardScanKey, {
@@ -6183,7 +6233,9 @@ async function createMissingLockedPicks({
         scanBoardCards.set(`${boardScanKey}|${side}`, {
           units: peakUnitsApplied,
           unitsPre: boardCreate.action === 'EXEMPT' ? peakUnitsApplied : boardCreate.unitsPre,
-          unitsRule: boardCreate.action === 'EXEMPT' ? peakUnitsApplied : boardCreate.unitsRule,
+          unitsRule: earlyMoveMuted(earlyMoveCreate)
+            ? 0
+            : boardCreate.action === 'EXEMPT' ? peakUnitsApplied : boardCreate.unitsRule,
           rescue: false,
           manual: false,
           team: boardCreate.read?.teamScore ?? null,
@@ -8618,7 +8670,36 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
       else if (!(finalUnitsApplied > 0)) hcStakeTier = 'MONITORING';
     }
   }
-  const boardRescued = boardScoreRescued(boardPolicy);
+  // Early move against. Last of every size step, on the stake the board
+  // score left. A spread or a total whose Pinnacle main line moved 1+
+  // points of win probability against the side while the limits were
+  // still low is 0. A moneyline is read and stamped and stays. Manual
+  // stake and an operator kill stay. The T-15 freeze already returned.
+  // Always evaluated so the stamp is current.
+  let earlyMovePolicy = null;
+  {
+    const tapeEarly = pinnTapeFromMeta(gameMeta, pick, mkt, side, sd);
+    earlyMovePolicy = decideEarlyMove({
+      units: finalUnitsApplied,
+      pickDate,
+      sport: pick.sport,
+      market: mkt,
+      side,
+      pinnGame: tapeEarly.pinnGame,
+      commenceMs: tapeEarly.commenceMs,
+      nowMs: now,
+      manual: skipManualFlinch,
+      killed: operatorKilled,
+    });
+    if (earlyMoveMuted(earlyMovePolicy)) {
+      finalUnitsApplied = 0;
+      hcStakeTier = 'MONITORING';
+    }
+  }
+  const earlyMuted = earlyMoveMuted(earlyMovePolicy);
+  // A board score rescue the early move took to 0 is not a rescue, and a
+  // stake the board score had already cut is the board's mute.
+  const boardRescued = !earlyMuted && boardScoreRescued(boardPolicy);
   const boardMuted = boardScoreMuted(boardPolicy);
 
   // ─── lockStage promote/demote — v12 gate ──────────────────────────────
@@ -8663,7 +8744,14 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
       || (trustedSpreadPolicy?.action === 'STAKE'
         && (trustedSpreadPolicy?.rule === 'gate' || trustedSpreadPolicy?.rule === 'ladder'))
       || trustedTotalPolicy?.action === 'STAKE');
-  const listShips = v13Ships || listSpreadShips || listTotalShips || boardShips || boardCutHolds;
+  // The same for a path stake the early move took to 0.
+  const earlyCutHolds = !operatorKilled
+    && earlyMuted
+    && (v13MlPolicy?.action === 'STAKE'
+      || (trustedSpreadPolicy?.action === 'STAKE'
+        && (trustedSpreadPolicy?.rule === 'gate' || trustedSpreadPolicy?.rule === 'ladder'))
+      || trustedTotalPolicy?.action === 'STAKE');
+  const listShips = v13Ships || listSpreadShips || listTotalShips || boardShips || boardCutHolds || earlyCutHolds;
   const passesShipFloor = (
     appliedStatus === 'ACTIVE'
     && scoreV12Live != null
@@ -8721,6 +8809,7 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
       else if (listTotalShips) lockStageReason = 'list_total_path';
       else if (boardShips) lockStageReason = 'board_score_rescue';
       else if (boardCutHolds) lockStageReason = 'board_score_cut';
+      else if (earlyCutHolds) lockStageReason = 'early_move_cut';
       else if (mlPressPolicy?.action === 'STAKE') lockStageReason = 'ml_press_rung';
       else if (pressMirrorApplied) lockStageReason = PRESS_M_SUPERSEDED_REASON;
       else if (trustShip) {
@@ -8792,6 +8881,7 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   if (hardUnoppFloorPolicy?.reason && !reasons.includes(hardUnoppFloorPolicy.reason)) reasons.push(hardUnoppFloorPolicy.reason);
   if (formTierPolicy?.reason && !reasons.includes(formTierPolicy.reason)) reasons.push(formTierPolicy.reason);
   if (boardPolicy?.applied) reasons.unshift(`${BOARD_SCORE_REASON}:${boardPolicy.reason}`);
+  if (earlyMuted) reasons.unshift(`${EARLY_MOVE_REASON}:${earlyMovePolicy.reason}`);
   // Preserve diagnostic-only badge signals from prior cycles (they don't
   // change status but the UI uses them for chip rendering).
   if (sd.health?.reasons) {
@@ -8879,7 +8969,7 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   // The board score has the last word on the stake, so it has the last
   // word on the status: a stake it took to 0 is MUTED and a side it
   // rescued is ACTIVE, whatever the paths before it read.
-  const healthStatusOut = boardMuted
+  const healthStatusOut = earlyMuted || boardMuted
     ? 'MUTED'
     : boardShips
       ? 'ACTIVE'
@@ -8982,9 +9072,17 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   if (!boardShips && sd.v8_rescuedBy === BOARD_SCORE_RESCUED_BY) {
     patch.v8_rescuedBy = admin.firestore.FieldValue.delete();
   }
+  // The early move no longer reads against this side — drop its marker
+  // before the mutedBy chain.
+  if (!earlyMuted && sd.mutedBy === EARLY_MOVE_MUTED_BY) {
+    patch.mutedBy = admin.firestore.FieldValue.delete();
+  }
   if (operatorKilled) {
     patch.mutedBy = OPERATOR_MUTED_BY;
     patch.manualMute = true;
+  } else if (earlyMuted) {
+    patch.mutedBy = EARLY_MOVE_MUTED_BY;
+    if (sd.v8_rescuedBy != null) patch.v8_rescuedBy = admin.firestore.FieldValue.delete();
   } else if (boardMuted) {
     patch.mutedBy = BOARD_SCORE_MUTED_BY;
     if (sd.v8_rescuedBy != null) patch.v8_rescuedBy = admin.firestore.FieldValue.delete();
@@ -10183,6 +10281,31 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
       );
     }
   }
+  // Early move stamp: the read on every moneyline, spread, and total in
+  // the five sports from the first live date. A change line is logged
+  // when the action or the reason moved.
+  if (earlyMovePolicy && earlyMovePolicy.action !== 'EXEMPT') {
+    Object.assign(patch, earlyMoveStamp(earlyMovePolicy));
+    const loTxt = earlyMovePolicy.lo == null ? '—' : earlyMovePolicy.lo.toFixed(2);
+    if (earlyMuted) {
+      if (sd.v8_earlyMoveAction !== 'MUTE') {
+        changes.push(`EARLY-MOVE: early=${loTxt} n=${earlyMovePolicy.n} ${earlyMovePolicy.unitsPre}u → 0u`);
+      }
+    } else if ((sd.v8_earlyMoveAction ?? null) !== earlyMovePolicy.action
+        || (sd.v8_earlyMoveReason ?? null) !== earlyMovePolicy.reason) {
+      changes.push(
+        `EARLY-MOVE: ${sd.v8_earlyMoveAction ?? '∅'}/${sd.v8_earlyMoveReason ?? '∅'} → ${earlyMovePolicy.action}/${earlyMovePolicy.reason}`
+        + ` early=${loTxt}${earlyMovePolicy.shadow ? ` (stamp only: ${earlyMovePolicy.unitsPre}u would be 0u)` : ' (stamp)'}`,
+      );
+    }
+  } else if (sd.v8_earlyMoveAction != null) {
+    patch.v8_earlyMoveAction = admin.firestore.FieldValue.delete();
+    patch.v8_earlyMoveReason = admin.firestore.FieldValue.delete();
+    patch.v8_earlyMoveLo = admin.firestore.FieldValue.delete();
+    patch.v8_earlyMoveHi = admin.firestore.FieldValue.delete();
+    patch.v8_earlyMoveN = admin.firestore.FieldValue.delete();
+    patch.v8_unitsPreEarlyMove = admin.firestore.FieldValue.delete();
+  }
   // The trusted list's count on this side, every market, for the record.
   // Written when it is new or the margin moved.
   {
@@ -10906,7 +11029,8 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
       && (v13MlPolicy?.action === 'STAKE' || v13MlPolicy?.action === 'MUTE'
         || trustedSpreadPolicy?.action === 'STAKE' || trustedSpreadPolicy?.action === 'MUTE'
         || trustedTotalPolicy?.action === 'STAKE' || trustedTotalPolicy?.action === 'MUTE'
-        || boardPolicy?.applied === true)) {
+        || boardPolicy?.applied === true
+        || earlyMuted)) {
     const lockNow = Number(patch.lock?.units ?? sd.lock?.units);
     const peakNow = Number(patch.peak?.units ?? sd.peak?.units);
     if (lockNow !== finalUnitsApplied || peakNow !== finalUnitsApplied) {
@@ -11042,8 +11166,12 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
       : {
         units: appliedLockStage === 'SHADOW' ? 0 : finalUnitsApplied,
         unitsPre: boardPolicy?.action === 'EXEMPT' ? finalUnitsApplied : (boardPolicy?.unitsPre ?? finalUnitsApplied),
-        unitsRule: boardPolicy?.action === 'EXEMPT' ? finalUnitsApplied : (boardPolicy?.unitsRule ?? finalUnitsApplied),
-        rescue: boardPolicy?.rescue === true,
+        // A stake the early move took to 0 does not hold the other team's
+        // card off the board.
+        unitsRule: earlyMuted
+          ? 0
+          : boardPolicy?.action === 'EXEMPT' ? finalUnitsApplied : (boardPolicy?.unitsRule ?? finalUnitsApplied),
+        rescue: !earlyMuted && boardPolicy?.rescue === true,
         manual: skipManualFlinch,
         team: boardPolicy?.read?.teamScore ?? null,
       },
@@ -11684,6 +11812,9 @@ async function main() {
   console.log(`Loaded ${positions.length} sharp_action_positions in ${groups.size} game-market clusters`);
   const morning = await loadMorningRanks(db, TARGET_DATE, { write: !DRY_RUN });
   console.log(`SPREAD-STEAM book: ${morning.spreadSteam ?? 0} wallets`);
+  console.log(`EARLY MOVE mute: ${TARGET_DATE >= earlyMoveFrom()
+    ? `stakes ${earlyMoveStakes() ? 'ON' : 'OFF (stamp only)'}`
+    : 'not live'} from ${earlyMoveFrom()}`);
   if (isBoardScoreLive(TARGET_DATE)) {
     console.log(`BOARD SCORE book: ${morning.boardSource}, ${morning.boardWallets ?? 0} wallets on ${morning.boardSides ?? '—'} board sides`
       + ` · stakes ${boardScoreStakes() ? 'ON' : 'OFF (stamp only)'} from ${boardScoreFrom()}`);
