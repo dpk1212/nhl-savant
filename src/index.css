@@ -1792,7 +1792,8 @@ html[data-locktop] .sf-aurora { display: none; }
     background-color 180ms cubic-bezier(.2, .8, .2, 1),
     border-color 180ms cubic-bezier(.2, .8, .2, 1),
     backdrop-filter 180ms cubic-bezier(.2, .8, .2, 1),
-    -webkit-backdrop-filter 180ms cubic-bezier(.2, .8, .2, 1);
+    -webkit-backdrop-filter 180ms cubic-bezier(.2, .8, .2, 1),
+    transform 260ms cubic-bezier(.2, .8, .2, 1);
 }
 html[data-locktop="collapsed"] .sf-nav-lock,
 html[data-locktop="shell"] .sf-nav-lock {
@@ -1881,7 +1882,8 @@ html[data-locktop] .sf-nav-brand {
     background-color 180ms cubic-bezier(.2, .8, .2, 1),
     border-color 180ms cubic-bezier(.2, .8, .2, 1),
     backdrop-filter 180ms cubic-bezier(.2, .8, .2, 1),
-    -webkit-backdrop-filter 180ms cubic-bezier(.2, .8, .2, 1);
+    -webkit-backdrop-filter 180ms cubic-bezier(.2, .8, .2, 1),
+    transform 260ms cubic-bezier(.2, .8, .2, 1);
 }
 html[data-locktop="collapsed"] .sf-lock-sticky {
   background-color: rgba(11, 14, 28, 0.92);
@@ -2202,7 +2204,14 @@ html[data-locktop="guest"] .sf-nav-signin {
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   border-top: 0.5px solid rgba(255, 255, 255, 0.08);
+  transition: transform 260ms cubic-bezier(.2, .8, .2, 1);
 }
+/* A few seconds after scrolling stops the phone chrome slides off so the
+   card has the screen, and it is back as soon as scrolling starts
+   (lib/lockIdleChrome.js). Transform only: the page does not shift. */
+html[data-lockidle] .sf-nav-lock { transform: translate3d(0, -100%, 0); }
+html[data-lockidle] .sf-lock-tabbar { transform: translate3d(0, 100%, 0); }
+html[data-lockidle="full"] .sf-lock-sticky { transform: translate3d(0, calc(-100% - 48px), 0); }
 .sf-lock-btab {
   flex: 1;
   height: 44px;
@@ -2273,6 +2282,7 @@ html[data-locktop] .sf-locktop-retired { display: none !important; }
   .sf-nav-lock,
   .sf-lock-sticky,
   .sf-nav-collapse { transition: opacity 180ms linear; }
+  .sf-lock-tabbar { transition: none; }
   .sf-lock-pulse { animation: none; }
   .sf-lock-ink, .sf-lock-seg-ink, .sf-count-fade { transition: none; animation: none; }
 }

@@ -1,7 +1,7 @@
 /**
  * The locked page as a list: strongest plays first, one compact row per play,
  * the full card one tap away. On a wide screen the card sits beside the list.
- * Shown only when the preview switch is on (lib/cardFace.js). Display only:
+ * Shown to everyone unless a browser asked for the old card (lib/cardFace.js). Display only:
  * it orders and folds the feed it is given and never sizes or grades.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';

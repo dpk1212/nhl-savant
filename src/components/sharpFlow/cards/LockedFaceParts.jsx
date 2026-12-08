@@ -1,7 +1,7 @@
 /**
  * The new locked-card face, below the tear line: one plain sentence of
- * confidence, three tiles that open, and one panel. Shown only when the
- * preview switch is on (lib/cardFace.js). Display only: nothing here sizes,
+ * confidence, three tiles that open, and one panel. Shown to everyone
+ * unless a browser asked for the old card (lib/cardFace.js). Display only: nothing here sizes,
  * grades or writes.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';

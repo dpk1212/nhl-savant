@@ -3,10 +3,14 @@
  * Open at #/locked-card-states.
  */
 import { useEffect, useState } from 'react';
+import Navigation from '../Navigation';
 import { publishCardRecords } from '../../lib/cardRecords.js';
 import { LockedPositionCardView } from '../sharpFlow/cards/PositionCards';
 import LockedPlayList from '../sharpFlow/LockedPlayList.jsx';
 import LockedPlayRow from '../sharpFlow/cards/LockedPlayRow.jsx';
+import LockedMobileTop from '../sharpFlow/LockedMobileTop';
+import LockedFilterBar from '../sharpFlow/LockedFilterBar';
+import { defaultLockedFilter, describeLockedSlate } from '../../lib/lockedFilter.js';
 import { normalizeWalletShort } from '../../lib/mySharps.js';
 
 const tape = (day, marks) => marks.split('').map((mark, i) => ({
@@ -637,8 +641,57 @@ function PagePreview() {
   );
 }
 
+/**
+ * The plays page inside the phone chrome a member sees
+ * (#/locked-card-states?view=phone): the top bar, the status strip, the
+ * list, and the bottom menu, on the sample slate.
+ */
+function PhonePreview() {
+  const [plays] = useState(() => samplePlays().map((p) => ({ ...p, slateDay: 'today' })));
+  const [filter, setFilter] = useState(defaultLockedFilter);
+  const [tab, setTab] = useState('whaleSignals');
+  const picksByDay = { today: plays, yesterday: [] };
+  const view = describeLockedSlate(plays, filter);
+  return (
+    <div className="sf-locktop-page">
+      <Navigation />
+      <LockedMobileTop
+        dateLabel="TUESDAY, DEC 8"
+        statsText={view.dayLine.text}
+        dayMini={view.dayLine.mini}
+        section="locked"
+        sections={[
+          { id: 'watchlist', label: 'My Sharps', count: 3 },
+          { id: 'locked', label: 'Locked' },
+          { id: 'hc', label: 'HC', count: 4 },
+          { id: 'positions', label: 'Live' },
+        ]}
+        onSection={() => {}}
+        viewMode={tab}
+        onViewMode={setTab}
+        onOpenModel={() => {}}
+        model={{ profit: null, record: '', winPct: null, series: [], liveN: 2, dots: [], sharps: '214', filtered: 0, sharpMoney: '$1.2M' }}
+        filters={(
+          <LockedFilterBar flush picksByDay={picksByDay} filter={filter} view={view} onChange={setFilter} hideSort />
+        )}
+      >
+        <LockedPlayList
+          picks={view.feed}
+          day={filter.day}
+          sort={filter.sort}
+          onSort={(sort) => setFilter({ ...filter, sort })}
+          showTitle={false}
+          renderRow={(p, row) => <LockedPlayRow key={p.key} f={p.f} rowKey={p.key} open={row.open} onTap={row.onTap} />}
+          renderCard={(p) => <LockedPositionCardView f={p.f} />}
+        />
+      </LockedMobileTop>
+    </div>
+  );
+}
+
 export default function LockedCardStates() {
   const page = typeof window !== 'undefined' && /[?&]view=page/.test(window.location.hash);
+  const phone = typeof window !== 'undefined' && /[?&]view=phone/.test(window.location.hash);
   // The new face reads our own record from the same file the live page loads.
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}sharp-flow-pnl.json`)
@@ -646,6 +699,7 @@ export default function LockedCardStates() {
       .then((d) => { if (Array.isArray(d?.picks)) publishCardRecords(d.picks); })
       .catch(() => {});
   }, []);
+  if (phone) return <PhonePreview />;
   if (page) {
     return (
       <div style={{ minHeight: '100vh', background: '#0B0F1F', padding: '1.5rem 1rem' }}>
