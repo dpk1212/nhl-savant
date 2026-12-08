@@ -62,7 +62,7 @@ TodayYesterday
 
 ![logo-NHL](https://otcdn.virginia.us-east-1.oddstrader.com/leagues/NHL.svg)
 
-NHLSun 12/06
+NHLMon 12/07
 
 Opener
 
@@ -79,35 +79,47 @@ Opener
 |     |     |     |     |     |     |     |
 | --- | --- | --- | --- | --- | --- | --- |
 
-| LIVE3rd 4:25<br>![](https://logos.oddstrader.com/logos-original/55aefa80-000e-4366-838e-823121bb29d3-original.PNG?d=100x100)<br>San Jose<br>13-19<br>2<br>+124BetOnline | +119 | +124 | +120 | +120 | +120 | +115 |
-| ![](https://logos.oddstrader.com/logos-original/06d6dbf2-55cf-4e61-b546-d45f94f9b911-original.PNG?d=100x100)<br>Pittsburgh<br>10-19<br>2<br>-129Bet105 | -135 | -141 | -140 | -140 | -132 | -135 |
+| TUE 12/087:00 PM<br>![](https://logos.oddstrader.com/logos-original/2b914c97-fab4-4d52-820e-a63fc28f1fe6-original.png?d=100x100)<br>N.Y. Rangers<br>15-15<br>+258Heritage | +248 | +252 | +240 | +250 | +258 | +245 |
+| ![](https://logos.oddstrader.com/logos-original/2f371caa-925a-4a48-a5ed-7cc4c841cb4a-original.png?d=100x100)<br>Carolina<br>22-7<br>-292Heritage | -290 | -295 | -300 | -300 | -292 | -300 |
 
-| LIVE1st 11:52<br>![](https://logos.oddstrader.com/logos-original/5e8d35d8-0bed-4ae7-a56f-519fdfc050f0-original.PNG?d=100x100)<br>Nashville<br>15-14<br>![Action Icon](https://otcdn.virginia.us-east-1.oddstrader.com/livePosessionIcons/pp-icon.svg)<br>0<br>+126MyBookie | +132 | +102 | +125 | +102 | +111 | +105 |
-| ![](https://logos.oddstrader.com/logos-original/c1442ea3-f57e-4147-87c3-d0b03c05f2dc-original.PNG?d=100x100)<br>St. Louis<br>15-14<br>0<br>-116BetOnline | -150 | -116 | -145 | -122 | -123 | -125 |
+| TUE 12/087:00 PM<br>![](https://logos.oddstrader.com/logos-original/e3199119-49e3-4bf8-9f6f-bcf997eb1105-original.PNG?d=100x100)<br>Vegas<br>18-13<br>-105Bet105 | -107 | -107 | -108 | -108 | -106 | -110 |
+| ![](https://logos.oddstrader.com/logos-original/6432ba21-81ac-41aa-b925-7c3894f313ff-original.png?d=100x100)<br>Montreal<br>15-16<br>-104Heritage | -107 | -107 | -112 | -112 | -104 | -110 |
 
-| STARTS IN 01:28:43 ![tv](https://otcdn.virginia.us-east-1.oddstrader.com/ModernTv.svg)ESPN+...<br>![](https://logos.oddstrader.com/logos-original/048d93e0-fc31-4098-9870-b2bc9ab4ed16-original.png?d=100x100)<br>Edmonton<br>20-11<br>-205Everygame | -200 | -213 | -225 | -225 | -206 | -215 |
-| ![](https://logos.oddstrader.com/logos-original/57746aad-944c-4746-a88e-276959c6ed99-original.PNG?d=100x100)<br>Chicago<br>12-18<br>+186BetOnline | +175 | +186 | +185 | +185 | +184 | +180 |
+| TUE 12/087:00 PM<br>![](https://logos.oddstrader.com/logos-original/b43cb96f-6406-45ff-9f63-bbc3399c442a-original.png?d=100x100)<br>Boston<br>17-11<br>+132Bet105 | +128 | +128 | +130 | +130 | +131 | +125 |
+| ![](https://logos.oddstrader.com/logos-original/9efd6fc1-bc83-444a-95e0-3482b7f33dab-original.PNG?d=100x100)<br>Florida<br>17-13<br>-145BetOnline | -145 | -145 | -150 | -150 | -145 | -145 |
 
-| STARTS IN 01:28:43 ![tv](https://otcdn.virginia.us-east-1.oddstrader.com/ModernTv.svg)ESPN+...<br>![](https://logos.oddstrader.com/logos-original/2c3e122c-e355-4a23-a013-3003db82fbdd-original.png?d=100x100)<br>Ottawa<br>19-12<br>+108Bet105 | -104 | +106 | +102 | +105 | +104 | +105 |
-| ![](https://logos.oddstrader.com/logos-original/6432ba21-81ac-41aa-b925-7c3894f313ff-original.png?d=100x100)<br>Montreal<br>15-15<br>-116Heritage | -110 | -120 | -122 | -125 | -116 | -125 |
+| TUE 12/087:00 PM<br>![](https://logos.oddstrader.com/logos-original/f36fb8a1-4957-4a00-8c46-1020504965c6-original.png?d=100x100)<br>Anaheim<br>14-17<br>+171Bet105 | +154 | +166 | +168 | +168 | +167 | +160 |
+| ![](https://logos.oddstrader.com/logos-original/2c3e122c-e355-4a23-a013-3003db82fbdd-original.png?d=100x100)<br>Ottawa<br>20-12<br>-185Heritage | -176 | -190 | -198 | -198 | -185 | -185 |
 
-| SUN 12/068:00 PM<br>![](https://logos.oddstrader.com/logos-original/123032e4-9790-4cf7-a998-d0823baa9c08-original.PNG?d=100x100)<br>Buffalo<br>13-16<br>-161Heritage | -140 | -166 | -170 | -170 | -161 | -166 |
-| ![](https://logos.oddstrader.com/logos-original/93549a45-665b-4fd3-b583-19cdf9d7816b-original.PNG?d=100x100)<br>Seattle<br>13-14<br>+147Bet105 | +123 | +146 | +145 | +145 | +145 | +145 |
+| TUE 12/087:00 PM<br>![](https://logos.oddstrader.com/logos-original/bc9d04d7-beb9-424c-afb4-18c0ca618b1b-original.png?d=100x100)<br>Philadelphia<br>10-22<br>+122Bet105 | +135 | +121 | +120 | +120 | +121 | +110 |
+| ![](https://logos.oddstrader.com/logos-original/0802704d-17c8-448b-8814-6d45002867a7-original.png?d=100x100)<br>Winnipeg<br>14-18<br>-130Bookmaker | -153 | -137 | -140 | -140 | -135 | -130 |
 
-| SUN 12/068:00 PM<br>![](https://logos.oddstrader.com/logos-original/0802704d-17c8-448b-8814-6d45002867a7-original.png?d=100x100)<br>Winnipeg<br>14-17<br>+130BetOnline | +123 | +130 | +125 | +125 | +130 | +121 |
-| ![](https://logos.oddstrader.com/logos-original/f36fb8a1-4957-4a00-8c46-1020504965c6-original.png?d=100x100)<br>Anaheim<br>13-17<br>-141Bookmaker | -140 | -148 | -145 | -145 | -144 | -141 |
+| TUE 12/087:30 PM<br>![](https://logos.oddstrader.com/logos-original/57746aad-944c-4746-a88e-276959c6ed99-original.PNG?d=100x100)<br>Chicago<br>12-19<br>+181BetOnline | +166 | +181 | +170 | +175 | +177 | +170 |
+| ![](https://logos.oddstrader.com/logos-original/06d6dbf2-55cf-4e61-b546-d45f94f9b911-original.PNG?d=100x100)<br>Pittsburgh<br>11-19<br>-197Heritage | -190 | -208 | -210 | -210 | -197 | -200 |
 
-| MON 12/071:00 PM<br>![](https://logos.oddstrader.com/logos-original/8181bcbe-a16c-485a-9be0-bd09a24cff6b-original.PNG?d=100x100)<br>Colorado<br>19-10<br>-141Heritage | -166 | -145 | - | -147 | -141 | -150 |
-| ![](https://logos.oddstrader.com/logos-original/c30f689c-1201-478a-8d34-f52feba31072-original.PNG?d=100x100)<br>N.Y. Islanders<br>14-15<br>+130Bookmaker | +146 | +128 | - | +127 | +127 | +130 |
+| TUE 12/088:00 PM<br>![](https://logos.oddstrader.com/logos-original/8181bcbe-a16c-485a-9be0-bd09a24cff6b-original.PNG?d=100x100)<br>Colorado<br>20-10<br>-104BetOnline | -105 | -104 | -112 | -112 | -104 | -115 |
+| ![](https://logos.oddstrader.com/logos-original/c1442ea3-f57e-4147-87c3-d0b03c05f2dc-original.PNG?d=100x100)<br>St. Louis<br>16-14<br>-103Bet105 | -109 | -110 | -108 | -108 | -106 | -105 |
 
-| MON 12/077:00 PM<br>![](https://logos.oddstrader.com/logos-original/1690b138-a2a2-4ea9-9d8b-284c29f6370f-original.PNG?d=100x100)<br>Columbus<br>12-15<br>+140Bookmaker | +156 | +136 | - | +133 | +137 | +140 |
-| ![](https://logos.oddstrader.com/logos-original/c8d52a39-5aa1-4997-8c81-7618dfbd5e22-original.PNG?d=100x100)<br>Tampa Bay<br>17-11<br>-151Heritage | -178 | -155 | - | -155 | -151 | -160 |
+| TUE 12/088:00 PM<br>![](https://logos.oddstrader.com/logos-original/5e8d35d8-0bed-4ae7-a56f-519fdfc050f0-original.PNG?d=100x100)<br>Nashville<br>15-15<br>-135Heritage | -130 | -143 | -142 | -142 | -135 | -140 |
+| ![](https://logos.oddstrader.com/logos-original/3e689bd8-9b9d-4d02-ac49-cd5942e18007-original.png?d=100x100)<br>Calgary<br>12-19<br>+126BetOnline | +115 | +126 | +122 | +122 | +123 | +120 |
 
-| MON 12/077:00 PM<br>![](https://logos.oddstrader.com/logos-original/4a8be655-2cf4-4eb4-b4ab-9e303e29b09e-original.png?d=100x100)<br>New Jersey<br>22-8<br>-141Heritage | -136 | -144 | - | -150 | -141 | -150 |
-| ![](https://logos.oddstrader.com/logos-original/2b914c97-fab4-4d52-820e-a63fc28f1fe6-original.png?d=100x100)<br>N.Y. Rangers<br>15-14<br>+130Bovada | +120 | +127 | - | +130 | +127 | +130 |
+| TUE 12/088:00 PM<br>![](https://logos.oddstrader.com/logos-original/048d93e0-fc31-4098-9870-b2bc9ab4ed16-original.png?d=100x100)<br>Edmonton<br>21-11<br>+140Everygame | +138 | +136 | +135 | +133 | +136 | +135 |
+| ![](https://logos.oddstrader.com/logos-original/a5a350db-3367-47d7-b9de-7d1d358eab99-original.PNG?d=100x100)<br>Minnesota<br>21-11<br>-152Heritage | -157 | -155 | -155 | -155 | -152 | -155 |
 
-| MON 12/079:00 PM<br>![](https://logos.oddstrader.com/logos-original/e83b8824-4198-4a1c-8edb-ff6a63acaeb1-original.PNG?d=100x100)<br>Washington<br>14-13<br>-263Heritage | -245 | -275 | - | -285 | -263 | -275 |
-| ![](https://logos.oddstrader.com/logos-original/1772417e-ab44-4577-9fba-8607bceb834b-original.PNG?d=100x100)<br>Vancouver<br>6-26<br>+241Bet105 | +212 | +236 | - | +235 | +233 | +226 |
+| TUE 12/0810:00 PM<br>![](https://logos.oddstrader.com/logos-original/93549a45-665b-4fd3-b583-19cdf9d7816b-original.PNG?d=100x100)<br>Seattle<br>14-14<br>+115BetOnline | +104 | +115 | +110 | +110 | +114 | +110 |
+| ![](https://logos.oddstrader.com/logos-original/55aefa80-000e-4366-838e-823121bb29d3-original.PNG?d=100x100)<br>San Jose<br>13-20<br>-126Heritage | -118 | -130 | -130 | -130 | -126 | -130 |
+
+| FINAL SO<br>![](https://logos.oddstrader.com/logos-original/8181bcbe-a16c-485a-9be0-bd09a24cff6b-original.PNG?d=100x100)<br>Colorado<br>20-10<br>2<br>-145BetAnything | -166 | -155 | -145 | -160 | -150 | -157 |
+| ![](https://logos.oddstrader.com/logos-original/c30f689c-1201-478a-8d34-f52feba31072-original.PNG?d=100x100)<br>N.Y. Islanders<br>14-16<br>1<br>+138Bet105 | +146 | +136 | +125 | +135 | +136 | +137 |
+
+| FINAL SO<br>![](https://logos.oddstrader.com/logos-original/1690b138-a2a2-4ea9-9d8b-284c29f6370f-original.PNG?d=100x100)<br>Columbus<br>13-15<br>3<br>+120Bovada | +156 | +112 | +115 | +120 | +118 | +118 |
+| ![](https://logos.oddstrader.com/logos-original/c8d52a39-5aa1-4997-8c81-7618dfbd5e22-original.PNG?d=100x100)<br>Tampa Bay<br>17-12<br>2<br>-127BetOnline | -178 | -127 | -135 | -140 | -130 | -139 |
+
+| FINAL<br>![](https://logos.oddstrader.com/logos-original/4a8be655-2cf4-4eb4-b4ab-9e303e29b09e-original.png?d=100x100)<br>New Jersey<br>23-8<br>9<br>-129Bet105 | -136 | -133 | -150 | -137 | -138 | -135 |
+| ![](https://logos.oddstrader.com/logos-original/2b914c97-fab4-4d52-820e-a63fc28f1fe6-original.png?d=100x100)<br>N.Y. Rangers<br>15-15<br>2<br>+130BetAnything | +120 | +117 | +130 | +117 | +124 | +115 |
+
+| FINAL<br>![](https://logos.oddstrader.com/logos-original/e83b8824-4198-4a1c-8edb-ff6a63acaeb1-original.PNG?d=100x100)<br>Washington<br>14-13<br>4<br>-276Heritage | -245 | -290 | -315 | -300 | -276 | -287 |
+| ![](https://logos.oddstrader.com/logos-original/1772417e-ab44-4577-9fba-8607bceb834b-original.PNG?d=100x100)<br>Vancouver<br>6-26<br>2<br>+250Bovada | +212 | +248 | +240 | +250 | +244 | +235 |
 
 ## Best NHL Betting Odds and Spreads for Tonight’s Games
 
@@ -258,7 +270,7 @@ NHL
 [Spread Astaire](https://www.oddstrader.com/betting/author/spreadastaire/)
 November 20, 2026
 
-[Load More](https://www.oddstrader.com/nhl/?eid&g=game&m=money&_=1796596273392#)
+[Load More](https://www.oddstrader.com/nhl/?eid&g=game&m=money&_=1796704995362#)
 
 ![oddstraderLogo](https://otcdn.virginia.us-east-1.oddstrader.com/OT-LogoWhiteGreen.svg)
 
