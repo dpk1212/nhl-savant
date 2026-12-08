@@ -5,6 +5,8 @@
 import { useEffect, useState } from 'react';
 import { publishCardRecords } from '../../lib/cardRecords.js';
 import { LockedPositionCardView } from '../sharpFlow/cards/PositionCards';
+import LockedPlayList from '../sharpFlow/LockedPlayList.jsx';
+import LockedPlayRow from '../sharpFlow/cards/LockedPlayRow.jsx';
 import { normalizeWalletShort } from '../../lib/mySharps.js';
 
 const tape = (day, marks) => marks.split('').map((mark, i) => ({
@@ -569,7 +571,74 @@ function LabCard({ title, f }) {
   );
 }
 
+/**
+ * A sample slate for the plays list (#/locked-card-states?view=page). Each
+ * row is one of the sample cards above with its own pick, stake and start.
+ */
+function samplePlays() {
+  const pickOf = (id) => FIXTURES.find((x) => x.f.id === id).f;
+  const under = pickOf('face-small');
+  const nets = pickOf('face-press');
+  const quiet = FIXTURES.find((x) => x.title.startsWith('NO PLAY')).f;
+  const mk = (src, id, o) => ({
+    ...src, id, ...o,
+    ourMarketLabel: o.pickLabel,
+    heroOdds: o.px, lockOdds: o.px, gotOdds: o.px, bestOdds: o.px, liveBestOdds: o.px,
+    bestBook: o.book, liveBestBook: o.book,
+    books: (src.books || []).map((b) => (b.best ? { ...b, name: o.book, odds: o.px } : b)),
+    toWin: o.units * (o.px > 0 ? o.px / 100 : 100 / Math.abs(o.px)),
+    commenceMs: now + o.start * 60000,
+  });
+  const staked = [
+    mk(nets, 'pg-max', { sport: 'ATP', away: 'Liam Cooper', home: 'Nicolas Hollender', side: 'home', pickLabel: 'Nicolas Hollender ML', units: 4, px: -115, book: 'FanDuel', start: 9, gameTime: '5:10 PM' }),
+    mk(nets, 'pg-vs', { sport: 'NHL', away: 'Boston Bruins', home: 'Toronto Maple Leafs', side: 'home', pickLabel: 'Maple Leafs ML', units: 3, px: -128, book: 'DraftKings', start: 52, gameTime: '7:00 PM' }),
+    mk(under, 'pg-s1', { pickLabel: 'Under 140.5', units: 2, px: -108, book: 'Novig', start: 107, gameTime: '7:00 PM' }),
+    mk(under, 'pg-s2', { sport: 'NBA', away: 'Miami Heat', home: 'Indiana Pacers', pickLabel: 'Under 236.5', units: 2, px: 104, book: 'BetMGM', start: 110, gameTime: '7:00 PM' }),
+    mk(nets, 'pg-l1', { pickLabel: 'Nets ML', units: 1, px: 135, book: 'Novig', start: 180, gameTime: '8:10 PM' }),
+    mk(nets, 'pg-l2', { sport: 'CBB', away: 'Penn Quakers', home: 'Lafayette Leopards', side: 'away', pickLabel: 'Penn Quakers ML', units: 1, px: -100, book: 'FanDuel', start: 110, gameTime: '7:00 PM' }),
+    mk(nets, 'pg-l3', { sport: 'NHL', away: 'Dallas Stars', home: 'Colorado Avalanche', side: 'away', pickLabel: 'Stars ML', units: 1, px: 122, book: 'DraftKings', start: 240, gameTime: '9:10 PM' }),
+    mk(under, 'pg-l4', { sport: 'NBA', away: 'Denver Nuggets', home: 'Phoenix Suns', pickLabel: 'Over 228.5', units: 1, px: -110, book: 'FanDuel', start: 250, gameTime: '9:25 PM' }),
+    mk(nets, 'pg-l5', { sport: 'NFL', away: 'Green Bay Packers', home: 'Chicago Bears', side: 'away', marketType: 'spread', pickLabel: 'Packers \u22122.5', units: 0.5, px: -105, book: 'BetMGM', start: 300, gameTime: '10:15 PM' }),
+    mk(nets, 'pg-l6', { sport: 'CBB', away: 'Gonzaga Bulldogs', home: 'Saint Mary\u2019s Gaels', side: 'home', pickLabel: 'Saint Mary\u2019s ML', units: 0.5, px: 150, book: 'Novig', start: 320, gameTime: '10:30 PM' }),
+  ];
+  const names = [
+    ['NBA', 'Orlando Magic', 'Atlanta Hawks', 'Hawks ML'], ['NHL', 'Ottawa Senators', 'Buffalo Sabres', 'Sabres ML'],
+    ['CBB', 'Yale Bulldogs', 'Brown Bears', 'Yale ML'], ['NBA', 'Utah Jazz', 'Portland Trail Blazers', 'Jazz ML'],
+    ['NHL', 'Seattle Kraken', 'Calgary Flames', 'Flames ML'], ['CBB', 'Drake Bulldogs', 'Bradley Braves', 'Bradley ML'],
+  ];
+  const tracked = names.map(([sport, away, home, pickLabel], i) => ({
+    ...quiet, id: `pg-t${i}`, sport, away, home, pickLabel, ourMarketLabel: pickLabel,
+    awayShort: null, homeShort: null,
+    side: pickLabel.startsWith(home.split(' ').pop()) ? 'home' : 'away',
+    gameTime: `${7 + (i % 3)}:${i % 2 ? '30' : '00'} PM`, commenceMs: now + (120 + i * 25) * 60000,
+  }));
+  return [...staked, ...tracked].map((f) => ({
+    f,
+    key: f.id,
+    units: f.units || 0,
+    sport: f.sport,
+    commenceMs: f.commenceMs,
+    gameTime: new Date(f.commenceMs).toISOString(),
+    isMonitoring: !(f.units > 0),
+  }));
+}
+
+function PagePreview() {
+  const [plays] = useState(samplePlays);
+  const [sort, setSort] = useState('units');
+  return (
+    <LockedPlayList
+      picks={plays}
+      sort={sort}
+      onSort={setSort}
+      renderRow={(p, row) => <LockedPlayRow key={p.key} f={p.f} rowKey={p.key} open={row.open} onTap={row.onTap} />}
+      renderCard={(p) => <LockedPositionCardView f={p.f} />}
+    />
+  );
+}
+
 export default function LockedCardStates() {
+  const page = typeof window !== 'undefined' && /[?&]view=page/.test(window.location.hash);
   // The new face reads our own record from the same file the live page loads.
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}sharp-flow-pnl.json`)
@@ -577,6 +646,15 @@ export default function LockedCardStates() {
       .then((d) => { if (Array.isArray(d?.picks)) publishCardRecords(d.picks); })
       .catch(() => {});
   }, []);
+  if (page) {
+    return (
+      <div style={{ minHeight: '100vh', background: '#0B0F1F', padding: '1.5rem 1rem' }}>
+        <div style={{ maxWidth: 1168, margin: '0 auto' }}>
+          <PagePreview />
+        </div>
+      </div>
+    );
+  }
   return (
     <div style={{ minHeight: '100vh', background: '#0B0F1F', padding: '1.5rem 1rem' }}>
       {/* Same width and gap as the live board: 1200 wide, two columns. */}

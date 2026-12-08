@@ -3,7 +3,7 @@
  * Display-only. Never changes stake formulas or stamps.
  */
 import { AGS_V12_STAKE_TIER_META, HC_RATIO } from '../../../lib/ags.js';
-import { scaleUnits } from '../../../lib/unitDisplayScale.js';
+import { scaleUnits, unscaleUnits } from '../../../lib/unitDisplayScale.js';
 import { CLV_SKILL_MIN_N, EDGE_PRIOR_AG_WR, NET_CLV_PRIOR_AG } from '../../../lib/walletClvSkill.js';
 import {
   matchSizeRatioBand,
@@ -2193,6 +2193,9 @@ export function mapLockedPickToCardFixture(pick, {
   return {
     id: pick.key || `${pick.sport}-${pickLabel}`,
     sport: pick.sport,
+    // Stake on the full book. Strength and our record are kept on it, so a
+    // half-size unit book does not turn a Max play into a Strong one.
+    fullUnits: unscaleUnits(units, unitDisplayScale),
     gameKey: pick.gameKey || null,
     away: pick.away || '',
     home: pick.home || '',

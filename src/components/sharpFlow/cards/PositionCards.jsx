@@ -3093,7 +3093,7 @@ function CollapsedHero({ live, pickClass }) {
         >
           {stakeLabel}
         </span>
-        {v2 && !tracked ? <StakeStrength units={f.units} /> : null}
+        {v2 && !tracked ? <StakeStrength units={f.fullUnits ?? f.units} /> : null}
         {!tracked && facePayout && (
           <span style={{
             fontSize: '0.84rem', fontWeight: 650, fontFeatureSettings: "'tnum'",
