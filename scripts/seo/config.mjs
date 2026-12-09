@@ -19,12 +19,16 @@ export const FREEZE_MINUTES = 15;
 // What the public pages show, and when. The members' board stays ahead:
 //   - Every game with a staked side: matchup, lock time, and how many
 //     proven bettors are on each side. The side itself is members-only.
-//   - FREE_READS_PER_SPORT games a day per sport (the earliest starts)
-//     also show the side, labelled as a lean until it locks. No price or
-//     units before the start.
+//   - In FREE_READ_SPORTS, on a date with at least FREE_READ_MIN_GAMES
+//     staked games, the FREE_READS_PER_SPORT earliest-starting games of
+//     the day also show the side, labelled as a lean until it locks. The
+//     pick is fixed for the day: once those games start, no other game
+//     takes their place. No price or units before the start.
 //   - Side, price and units for every play once the game has started,
 //     which is too late to bet but keeps the record and day pages complete.
 export const FREE_READS_PER_SPORT = 1;
+export const FREE_READ_SPORTS = ['NBA', 'NHL', 'NFL', 'CBB', 'CFB'];
+export const FREE_READ_MIN_GAMES = 3;
 export const PUBLISH_PLAYS_AT_START = true;
 
 // First day of the current model. The public record counts from here,
