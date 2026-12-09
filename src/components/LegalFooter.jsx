@@ -7,6 +7,14 @@ import { Link } from 'react-router-dom';
 import { AlertTriangle, Scale, Phone } from 'lucide-react';
 import { Wordmark } from './brand/Brand';
 
+const PUBLIC_PAGE_LINKS = [
+  { href: '/picks/', label: "Today's picks" },
+  { href: '/nba/', label: 'NBA picks' },
+  { href: '/nhl/', label: 'NHL picks' },
+  { href: '/college-basketball/', label: 'College basketball picks' },
+  { href: '/record/', label: 'Full record' },
+];
+
 const LegalFooter = () => {
   return (
     <footer style={{
@@ -155,6 +163,35 @@ const LegalFooter = () => {
                   Responsible Gambling
                 </a>
               </li>
+            </ul>
+          </div>
+
+          {/* Public pages (static HTML from scripts/seo, outside the app router) */}
+          <div>
+            <h3 style={{
+              fontSize: '0.875rem',
+              fontWeight: '800',
+              color: 'var(--color-text-primary)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em',
+              marginBottom: '0.75rem',
+              minHeight: '1.2em'
+            }}>
+              Picks &amp; record
+            </h3>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+              {PUBLIC_PAGE_LINKS.map(({ href, label }) => (
+                <li key={href} style={{ marginBottom: '0.5rem' }}>
+                  <a
+                    href={href}
+                    style={{ fontSize: '0.813rem', color: '#3B82F6', textDecoration: 'none', transition: 'color 0.2s' }}
+                    onMouseEnter={(e) => e.target.style.color = '#60A5FA'}
+                    onMouseLeave={(e) => e.target.style.color = '#3B82F6'}
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
