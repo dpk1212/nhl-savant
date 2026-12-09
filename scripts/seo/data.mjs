@@ -10,7 +10,7 @@
  * so the numbers here match the board.
  */
 import { AGS_TIER_META } from '../../src/lib/ags.js';
-import { FREEZE_MINUTES, RECORD_START, sportMeta } from './config.mjs';
+import { FREE_READS_PER_SPORT, FREEZE_MINUTES, PUBLISH_PLAYS_AT_START, RECORD_START, sportMeta } from './config.mjs';
 
 const DAY_MS = 86400000;
 
@@ -137,14 +137,17 @@ function sideCancelled(sd) {
 
 /**
  * Firestore docs ({ id, marketType, ...data }) → public plays and the
- * pre-lock board.
+ * pre-start board.
  *
- *   plays  — staked LOCKED sides past the T-15 freeze. Side, price and
- *            units are final, so they can be printed.
- *   board  — games with a staked LOCKED side that has not frozen yet.
- *            Only the game and its lock time are exposed, never the side.
+ *   plays  — staked LOCKED sides whose game has started. Side, price and
+ *            units are final and too late to bet, so they can be printed.
+ *   board  — games with a staked LOCKED side that has not started. Each
+ *            entry has the matchup, lock time and proven-bettor counts.
+ *            Only the first FREE_READS_PER_SPORT games per sport and date
+ *            (earliest start) carry the side, as `read`; no entry ever
+ *            carries a price or units.
  */
-export function normalizeFirestoreDocs(docs, nowMs) {
+export function normalizeFirestoreDocs(docs, nowMs, { freePerSport = FREE_READS_PER_SPORT } = {}) {
   const byId = new Map();
   for (const d of docs || []) if (d?.id) byId.set(d.id, d);
   for (const [id, d] of [...byId]) {
@@ -156,6 +159,7 @@ export function normalizeFirestoreDocs(docs, nowMs) {
   const plays = [];
   const boardByGame = new Map();
   const freezeMs = FREEZE_MINUTES * 60000;
+  const revealAt = (commenceMs) => (PUBLISH_PLAYS_AT_START ? commenceMs : commenceMs - freezeMs);
 
   for (const d of byId.values()) {
     if (!d?.sides || !sportMeta(d.sport) || !d.date || d.date < RECORD_START) continue;
@@ -167,12 +171,19 @@ export function normalizeFirestoreDocs(docs, nowMs) {
       if (!resolveAgsuTier({ v8_agsTier: sd.v8_agsTier, v8_lockTier: sd.v8_lockTier })) continue;
       if (commenceMs == null) continue;
 
-      if (nowMs < commenceMs - freezeMs) {
+      if (nowMs < revealAt(commenceMs)) {
         const key = `${d.date}|${d.sport}|${d.gameKey || `${d.away}@${d.home}`}`;
-        if (!boardByGame.has(key)) {
+        const prev = boardByGame.get(key);
+        // One entry per game: the biggest staked side speaks for it.
+        if (!prev || units > prev._units) {
           boardByGame.set(key, {
             date: d.date, sport: d.sport, away: d.away || null, home: d.home || null,
-            commenceMs, lockMs: commenceMs - freezeMs,
+            commenceMs, lockMs: commenceMs - freezeMs, locked: nowMs >= commenceMs - freezeMs,
+            provenFor: Number.isFinite(sd.v8_agsProvenForCount) ? sd.v8_agsProvenForCount : null,
+            provenAgainst: Number.isFinite(sd.v8_agsProvenAgCount) ? sd.v8_agsProvenAgCount : null,
+            _units: units,
+            _key: key,
+            _side: { team: sd.team || null, marketType: d.marketType, line: num(sd.peak?.line ?? sd.lock?.line) },
           });
         }
         continue;
@@ -199,8 +210,19 @@ export function normalizeFirestoreDocs(docs, nowMs) {
     }
   }
 
-  const board = [...boardByGame.values()];
-  return { plays: sortPlays(plays), board: board.sort((a, b) => a.commenceMs - b.commenceMs) };
+  const sorted = [...boardByGame.values()].sort((a, b) => a.commenceMs - b.commenceMs || a._key.localeCompare(b._key));
+  const freeCount = {};
+  const board = sorted.map((g) => {
+    const k = `${g.sport}|${g.date}`;
+    const free = (freeCount[k] || 0) < freePerSport;
+    if (free) freeCount[k] = (freeCount[k] || 0) + 1;
+    const { _units, _key, _side, ...pub } = g;
+    return {
+      ...pub,
+      read: free ? { team: _side.team, marketType: _side.marketType, line: _side.line, away: g.away, home: g.home, sport: g.sport } : null,
+    };
+  });
+  return { plays: sortPlays(plays), board };
 }
 
 /**

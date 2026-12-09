@@ -13,11 +13,19 @@ export const BRAND = 'Sharp Flow';
 export const X_HANDLE = 'Real_NHL_Savant';
 export const X_URL = `https://x.com/${X_HANDLE}`;
 
-// A play is printed only once the board has frozen it (T-15). Before that
-// the side, price and units can still change, and the X rules forbid
-// posting a play before lock. Same window as syncPickStateAuthoritative.
-export const PUBLISH_LOCKED_PLAYS = true;
+// Plays lock FREEZE_MINUTES before the start (syncPickStateAuthoritative).
 export const FREEZE_MINUTES = 15;
+
+// What the public pages show, and when. The members' board stays ahead:
+//   - Every game with a staked side: matchup, lock time, and how many
+//     proven bettors are on each side. The side itself is members-only.
+//   - FREE_READS_PER_SPORT games a day per sport (the earliest starts)
+//     also show the side, labelled as a lean until it locks. No price or
+//     units before the start.
+//   - Side, price and units for every play once the game has started,
+//     which is too late to bet but keeps the record and day pages complete.
+export const FREE_READS_PER_SPORT = 1;
+export const PUBLISH_PLAYS_AT_START = true;
 
 // First day of the current model. The public record counts from here,
 // the same population as the dashboard hero (SharpFlow.jsx V12_LAUNCH).

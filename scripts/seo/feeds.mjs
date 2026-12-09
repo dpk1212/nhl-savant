@@ -1,9 +1,10 @@
 /**
  * Machine-readable companions to the public pages: sitemap.xml, llms.txt
- * and api/llm-context.json. Same numbers as the HTML, from the same data.
+ * and api/llm-context.json. Same numbers and the same visibility rules as
+ * the HTML: free reads and counts before the start, full plays after.
  */
-import { BRAND, FREEZE_MINUTES, RECORD_START, SITE_ORIGIN, SPORT_ORDER, X_URL, sportMeta } from './config.mjs';
-import { longDate, monthDay, playSentence, matchup, signedUnits, sportPath } from './render.mjs';
+import { BRAND, RECORD_START, SITE_ORIGIN, SPORT_ORDER, X_URL, sportMeta } from './config.mjs';
+import { HOW_IT_PUBLISHES, longDate, monthDay, playSentence, matchup, selection, signedUnits, sportPath, timeET } from './render.mjs';
 
 const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -13,13 +14,19 @@ export function sitemapXml(entries) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
-export function llmsTxt({ today, record, playsBySport, sportsWithPages, updatedHuman }) {
+const counts = (g) => (Number.isFinite(g.provenFor) ? `${g.provenFor} proven bettors for, ${g.provenAgainst ?? 0} against` : null);
+
+function readText(g) {
+  return `free read ${selection(g.read)} in ${matchup(g)}${counts(g) ? ` (${counts(g)})` : ''}, ${g.locked ? `locked at ${timeET(g.lockMs)}` : `lean until it locks at ${timeET(g.lockMs)}`}`;
+}
+
+export function llmsTxt({ today, record, playsBySport, boardBySport, sportsWithPages, updatedHuman }) {
   const codes = SPORT_ORDER.filter((c) => sportsWithPages.includes(c));
   const a = record.all;
   const lines = [
     `# ${BRAND}`,
     '',
-    `> ${BRAND} (sharpflowhq.com, formerly NHL Savant) follows the money of bettors with long winning records and publishes each play after it locks, ${FREEZE_MINUTES} minutes before the start. Every play is graded after the final, losses included.`,
+    `> ${BRAND} (sharpflowhq.com, formerly NHL Savant). ${HOW_IT_PUBLISHES}`,
     '',
     `Updated ${updatedHuman}.`,
     '',
@@ -27,12 +34,18 @@ export function llmsTxt({ today, record, playsBySport, sportsWithPages, updatedH
     '',
     `## Today (${longDate(today)})`,
     '',
-    `- [All sports: locked plays today](${SITE_ORIGIN}/picks/)`,
+    `- [All sports: free reads, the board and started plays](${SITE_ORIGIN}/picks/)`,
   ];
   for (const c of codes) {
-    const plays = playsBySport[c] || [];
     const m = sportMeta(c);
-    lines.push(`- [${m.name} picks today](${SITE_ORIGIN}${sportPath(c)})${plays.length ? `: ${plays.map((p) => `${playSentence(p)}, ${matchup(p)}`).join('; ')}` : ''}`);
+    const board = boardBySport[c] || [];
+    const plays = playsBySport[c] || [];
+    const bits = [
+      ...board.filter((g) => g.read).map(readText),
+      board.filter((g) => !g.read).length ? `${board.filter((g) => !g.read).length} more game(s) with sharp money, sides for members` : null,
+      plays.length ? `started: ${plays.map((p) => `${playSentence(p)}, ${matchup(p)}`).join('; ')}` : null,
+    ].filter(Boolean);
+    lines.push(`- [${m.name} picks today](${SITE_ORIGIN}${sportPath(c)})${bits.length ? `: ${bits.join('; ')}` : ''}`);
   }
   lines.push(
     '',
@@ -40,7 +53,7 @@ export function llmsTxt({ today, record, playsBySport, sportsWithPages, updatedH
     '',
     `- [Full record by sport, market and month](${SITE_ORIGIN}/record/)`,
     `- [About ${BRAND} and how it works](${SITE_ORIGIN}/about/)`,
-    `- [Live board](${SITE_ORIGIN}/): members see plays before lock`,
+    `- [Live board](${SITE_ORIGIN}/): members see every side before lock`,
     `- [${BRAND} on X](${X_URL})`,
     '',
     'Each sport page links to a permanent page for every past day, with every play and its result.',
@@ -57,7 +70,7 @@ export function llmContextJson({ today, record, playsBySport, boardBySport, spor
     formerly: 'NHL Savant',
     website: `${SITE_ORIGIN}/`,
     x: X_URL,
-    what_it_is: `Follows the money of bettors with long winning records and publishes each play after it locks, ${FREEZE_MINUTES} minutes before the start. Every play is graded after the final, losses included. Not a sportsbook.`,
+    what_it_is: `${HOW_IT_PUBLISHES} Not a sportsbook.`,
     updated: updatedIso,
     date: today,
     record: {
@@ -67,16 +80,32 @@ export function llmContextJson({ today, record, playsBySport, boardBySport, spor
       last_7_days: t(record.l7),
       page: `${SITE_ORIGIN}/record/`,
     },
-    sports: codes.map((c) => ({
-      sport: sportMeta(c).name,
-      page: `${SITE_ORIGIN}${sportPath(c)}`,
-      locked_today: (playsBySport[c] || []).map((p) => ({
-        game: matchup(p),
-        play: playSentence(p),
-        result: p.outcome || 'pending',
-      })),
-      games_still_to_lock: (boardBySport[c] || []).length,
-      record_last_30_days: t(record.sports[c]?.l30),
-    })),
+    sports: codes.map((c) => {
+      const board = boardBySport[c] || [];
+      return {
+        sport: sportMeta(c).name,
+        page: `${SITE_ORIGIN}${sportPath(c)}`,
+        free_reads: board.filter((g) => g.read).map((g) => ({
+          game: matchup(g),
+          lean: selection(g.read),
+          proven_for: g.provenFor,
+          proven_against: g.provenAgainst,
+          status: g.locked ? 'locked' : 'lean',
+          locks_at: new Date(g.lockMs).toISOString(),
+        })),
+        other_games_on_board: board.filter((g) => !g.read).map((g) => ({
+          game: matchup(g),
+          proven_for: g.provenFor,
+          proven_against: g.provenAgainst,
+          locks_at: new Date(g.lockMs).toISOString(),
+        })),
+        started_today: (playsBySport[c] || []).map((p) => ({
+          game: matchup(p),
+          play: playSentence(p),
+          result: p.outcome || 'in play',
+        })),
+        record_last_30_days: t(record.sports[c]?.l30),
+      };
+    }),
   }, null, 2);
 }

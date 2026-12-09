@@ -56,10 +56,17 @@ const docs = [
   { id: '2026-12-09_NBA_mia-orl', marketType: 'ml', date: '2026-12-09', sport: 'NBA', gameKey: 'mia-orl', away: 'Heat', home: 'Magic',
     commenceTime: ET('2026-12-09T19:00:00'),
     sides: { home: side({ team: 'MutedMagic', finalUnits: 2, health: { status: 'MUTED' } }), away: side({ team: 'LeanHeat', finalUnits: 1, lockStage: 'LEAN' }) } },
-  // starts at 10pm: still before the freeze, so only the game shows
+  // starts at 10pm: earliest NBA game not yet started, so it is the free read
   { id: '2026-12-09_NBA_lal-gsw', marketType: 'spread', date: '2026-12-09', sport: 'NBA', gameKey: 'lal-gsw', away: 'Lakers', home: 'Warriors',
     commenceTime: { _seconds: ET('2026-12-09T22:00:00') / 1000 },
-    sides: { away: side({ team: 'SecretLakersSide', finalUnits: 3, peak: { odds: -105, line: 4.5 } }) } },
+    sides: { away: side({ team: 'FreeLakers', finalUnits: 3, peak: { odds: -177, line: 4.5 }, v8_agsProvenForCount: 4, v8_agsProvenAgCount: 0 }) } },
+  // starts at 10:30pm: members-only side, two staked markets on one game
+  { id: '2026-12-09_NBA_den-sac', marketType: 'ml', date: '2026-12-09', sport: 'NBA', gameKey: 'den-sac', away: 'Nuggets', home: 'Kings',
+    commenceTime: ET('2026-12-09T22:30:00'),
+    sides: { home: side({ team: 'SecretKings', finalUnits: 2, peak: { odds: 155 }, v8_agsProvenForCount: 3, v8_agsProvenAgCount: 1 }) } },
+  { id: '2026-12-09_NBA_den-sac-t', marketType: 'total', date: '2026-12-09', sport: 'NBA', gameKey: 'den-sac', away: 'Nuggets', home: 'Kings',
+    commenceTime: ET('2026-12-09T22:30:00'),
+    sides: { over: side({ team: 'Over 231.5 SecretTotal', finalUnits: 1, peak: { odds: -110 } }) } },
   // legacy id duplicated by the canonical one: counted once
   { id: '2026-12-09_bos-nyk', marketType: 'ml', date: '2026-12-09', sport: 'NBA', gameKey: 'bos-nyk', away: 'Celtics', home: 'Knicks',
     commenceTime: ET('2026-12-09T19:00:00'),
@@ -74,25 +81,34 @@ const docs = [
     sides: { away: side({ team: 'Suns', finalUnits: 3, peak: { odds: -105, line: 2.5 }, status: 'COMPLETED', result: { outcome: 'WIN', profit: 2.86 } }) } },
 ];
 
-// ── normalizeFirestoreDocs: the lock rule ───────────────────────────────
+// ── normalizeFirestoreDocs: what is public when ─────────────────────────
 {
   const { plays, board } = normalizeFirestoreDocs(docs, NOW_MS);
   const teams = plays.map((p) => p.team).sort();
-  eq(teams, ['Knicks', 'Suns', 'Under 6.5'], 'only staked, locked, frozen, unmuted sides print; legacy duplicate dropped');
-  eq(board.length, 1, 'one game still to lock');
-  eq(board[0].away, 'Lakers', 'pre-freeze game listed');
-  ok(!('team' in board[0]) && !('odds' in board[0]), 'board entry carries no side or price');
-  eq(board[0].lockMs, ET('2026-12-09T21:45:00'), 'lock time is start minus 15 minutes');
+  eq(teams, ['Knicks', 'Suns', 'Under 6.5'], 'only staked, locked, started, unmuted sides print in full; legacy duplicate dropped');
+  eq(board.map((g) => g.away), ['Lakers', 'Nuggets'], 'not-started games on the board, one entry per game, earliest first');
+  const [lal, den] = board;
+  eq(lal.read?.team, 'FreeLakers', 'earliest game per sport is the free read');
+  eq(den.read, null, 'other games carry no side');
+  for (const g of board) {
+    ok(!('odds' in g) && !('units' in g) && !('team' in g), 'board entry carries no price, units or side at top level');
+    ok(!g.read || (!('odds' in g.read) && !('units' in g.read)), 'free read carries no price or units');
+  }
+  eq([den.provenFor, den.provenAgainst], [3, 1], 'counts from the biggest staked side');
+  eq(lal.lockMs, ET('2026-12-09T21:45:00'), 'lock time is start minus 15 minutes');
   const suns = plays.find((p) => p.team === 'Suns');
   eq([suns.outcome, suns.profit, suns.line], ['WIN', 2.86, 2.5], 'graded result carried');
   eq(selection(suns), 'Suns +2.5', 'spread selection is sign-correct');
 
-  // exactly at the freeze the play is public; a minute earlier it is not
-  const lal = docs[2];
-  const atFreeze = normalizeFirestoreDocs([lal], ET('2026-12-09T21:45:00'));
-  eq(atFreeze.plays.length, 1, 'public at T-15');
-  const before = normalizeFirestoreDocs([lal], ET('2026-12-09T21:44:00'));
-  eq([before.plays.length, before.board.length], [0, 1], 'hidden at T-16');
+  // price and units go public at the start, not at lock
+  const lalDoc = docs[2];
+  const atLock = normalizeFirestoreDocs([lalDoc], ET('2026-12-09T21:45:00'));
+  eq([atLock.plays.length, atLock.board[0].locked], [0, true], 'locked at T-15 but still on the board');
+  const atStart = normalizeFirestoreDocs([lalDoc], ET('2026-12-09T22:00:00'));
+  eq([atStart.plays.length, atStart.board.length], [1, 0], 'full play public at the start');
+  const early = normalizeFirestoreDocs([lalDoc], ET('2026-12-09T21:00:00'));
+  eq(early.board[0].locked, false, 'lean before T-15');
+  eq(normalizeFirestoreDocs(docs, NOW_MS, { freePerSport: 0 }).board.filter((g) => g.read).length, 0, 'free reads can be turned off');
 }
 
 // ── record matches the dashboard gate ───────────────────────────────────
@@ -122,17 +138,21 @@ const allHtml = [...first.files.entries()].filter(([k]) => k.endsWith('.html'));
 for (const rel of first.files.keys()) {
   ok(OWNED_TOP_LEVEL.has(rel.split('/')[0]) && rel !== 'index.html', `owned path ${rel}`);
 }
-ok(!allHtml.some(([, h]) => h.includes('SecretLakersSide')), 'pre-lock side never printed anywhere');
-ok(!first.files.get('llms.txt').includes('SecretLakersSide') && !first.files.get('api/llm-context.json').includes('SecretLakersSide'), 'pre-lock side not in feeds');
+const everything = [...first.files.values()].join('\n');
+ok(!everything.includes('SecretKings') && !everything.includes('SecretTotal'), 'members-only sides never printed in any page or feed');
+ok(!everything.includes('-177') && !everything.includes('+155'), 'no price before the start');
+ok(read('nba/index.html').includes('Free NBA read for Wednesday, December 9, 2026: Proven money leans FreeLakers +4.5 in Lakers @ Warriors, with 4 proven bettors on that side, none against (updated 7:10 PM ET).'), 'free read sentence with counts and time');
+ok(read('nba/index.html').includes('Nuggets @ Kings: 3 proven bettors on one side, 1 on the other. Locks at 10:15 PM ET; side on the live board.'), 'members-only game shows counts and lock time');
+ok(first.files.get('llms.txt').includes('free read FreeLakers +4.5') && first.files.get('api/llm-context.json').includes('"lean": "FreeLakers +4.5"'), 'free read in the feeds');
 ok(!allHtml.some(([, h]) => /MutedMagic|LeanHeat|CancelledTeam|TrackedTeam|Xteam/.test(h)), 'muted, lean, cancelled, tracked, unknown sport never printed');
 ok(!allHtml.some(([, h]) => h.includes('Ducks <b>')) && read('nhl/index.html').includes(esc('Ducks <b>')), 'names escaped');
 ok(!allHtml.some(([, h]) => /__SF_[A-Z_]+__/.test(h)), 'no tokens left');
 
 const nba = read('nba/index.html');
 ok(nba.includes('<h1>NBA picks for Wednesday, December 9, 2026</h1>'), 'dated H1');
-ok(nba.includes('Knicks moneyline at -138 (2 units)'), 'lead names the play, price and units');
+ok(nba.includes('Knicks moneyline at -138 (2 units)'), 'started play named with price and units');
 ok(nba.includes('Celtics @ Knicks'), 'matchup');
-ok(nba.includes('Lakers @ Warriors: locks at 9:45 PM ET'), 'still-to-lock game with lock time');
+ok(nba.includes('1 more NBA game has sharp money on the board'), 'lead counts the members-only games');
 ok(nba.includes('<link rel="canonical" href="https://sharpflowhq.com/nba/">'), 'canonical on the new address');
 ok(nba.includes('Suns +2.5'), 'yesterday results on the sport page');
 for (const [rel, h] of allHtml) {
@@ -158,9 +178,9 @@ n++;
   const second = await buildPublicPages({ out: join(root, 'out2'), prev: out, pnl: pnlFile, now: later, fixtureDocs: docs, log: quiet });
   const meta = (h) => h.match(/<meta name="sf-updated" content="([^"]+)">/)[1];
   eq(meta(second.files.get('record/index.html')), meta(first.files.get('record/index.html')), 'unchanged page keeps its time');
-  const docs2 = docs.map((d) => (d.id === '2026-12-09_NBA_lal-gsw' ? { ...d, commenceTime: ET('2026-12-09T19:30:00') } : d));
+  const docs2 = docs.map((d) => (d.id.startsWith('2026-12-09_NBA_den-sac') ? { ...d, commenceTime: ET('2026-12-09T19:15:00') } : d));
   const third = await buildPublicPages({ prev: out, pnl: pnlFile, now: later, fixtureDocs: docs2, log: quiet });
-  ok(third.files.get('nba/index.html').includes('SecretLakersSide +4.5'), 'game that reached T-15 now prints');
+  ok(third.files.get('nba/index.html').includes('SecretKings moneyline') && third.files.get('nba/index.html').includes('+155'), 'game that started now prints in full');
   ok(meta(third.files.get('nba/index.html')) !== meta(first.files.get('nba/index.html')), 'changed page gets a new time');
 }
 

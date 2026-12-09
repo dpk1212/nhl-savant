@@ -24,11 +24,11 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OWNED_TOP_LEVEL, PUBLISH_LOCKED_PLAYS, RECENT_DAYS_LINKED, SPORT_ORDER, sportMeta } from './config.mjs';
+import { OWNED_TOP_LEVEL, RECENT_DAYS_LINKED, SPORT_ORDER, sportMeta } from './config.mjs';
 import { addDays, archiveIndex, buildRecord, etDate, groupBy, normalizeFirestoreDocs, pnlPlaysForDates } from './data.mjs';
 import {
-  CONTENT_HASH, UPDATED_HUMAN, UPDATED_ISO, aboutPage, humanUpdated, picksHubPage, recordPage,
-  signedUnits, sportDayPage, sportHubPage,
+  CONTENT_HASH, UPDATED_HUMAN, UPDATED_ISO, UPDATED_TIME, aboutPage, humanUpdated, picksHubPage, recordPage,
+  signedUnits, sportDayPage, sportHubPage, timeET,
 } from './render.mjs';
 import { llmContextJson, llmsTxt, sitemapXml } from './feeds.mjs';
 
@@ -150,11 +150,10 @@ export async function buildPublicPages(opts = {}) {
     todayPlays = fresh.plays.filter((p) => p.date === today);
     yesterdayPlays = fresh.plays.filter((p) => p.date === yesterday);
   } else {
-    // Without lock times only graded plays are safe to print.
+    // Without start times only graded plays are safe to print.
     todayPlays = pnlRecent.filter((p) => p.date === today && p.outcome);
     yesterdayPlays = pnlRecent.filter((p) => p.date === yesterday);
   }
-  if (!PUBLISH_LOCKED_PLAYS) todayPlays = todayPlays.filter((p) => p.outcome);
   const board = fresh.board.filter((g) => g.date === today);
 
   const record = buildRecord(pnlPicks, today);
@@ -223,14 +222,15 @@ export async function buildPublicPages(opts = {}) {
     const html = page.html
       .replaceAll(CONTENT_HASH, hash)
       .replaceAll(UPDATED_ISO, updatedIso)
-      .replaceAll(UPDATED_HUMAN, humanUpdated(Date.parse(updatedIso)));
+      .replaceAll(UPDATED_HUMAN, humanUpdated(Date.parse(updatedIso)))
+      .replaceAll(UPDATED_TIME, timeET(Date.parse(updatedIso)));
     files.set(`${page.path.replace(/^\//, '')}index.html`, html);
     sitemap.push({ path: page.path, lastmod: updatedIso, priority: page.priority });
   }
 
   const latestIso = new Date(latestMs || nowMs).toISOString();
   files.set('sitemap.xml', sitemapXml(sitemap));
-  files.set('llms.txt', llmsTxt({ today, record, playsBySport, sportsWithPages, updatedHuman: humanUpdated(Date.parse(latestIso)) }));
+  files.set('llms.txt', llmsTxt({ today, record, playsBySport, boardBySport, sportsWithPages, updatedHuman: humanUpdated(Date.parse(latestIso)) }));
   files.set('api/llm-context.json', llmContextJson({ today, record, playsBySport, boardBySport, sportsWithPages, updatedIso: latestIso }));
 
   for (const rel of files.keys()) {
@@ -243,8 +243,9 @@ export async function buildPublicPages(opts = {}) {
     firestore: !!docs,
     pages: pages.length,
     changed,
-    lockedToday: todayPlays.length,
-    stillToLock: board.length,
+    startedToday: todayPlays.length,
+    onBoard: board.length,
+    freeReads: board.filter((g) => g.read).length,
     sports: sportsWithPages.map((c) => sportMeta(c).slug),
   };
 
@@ -263,7 +264,7 @@ export async function buildPublicPages(opts = {}) {
   renameSync(tmp, out);
   rmSync(old, { recursive: true, force: true });
 
-  log(`[public-pages] ${today}: ${stats.pages} pages (${changed} changed), ${stats.lockedToday} locked today, ${stats.stillToLock} still to lock, Firestore ${stats.firestore ? 'on' : 'off'} → ${out}`);
+  log(`[public-pages] ${today}: ${stats.pages} pages (${changed} changed), ${stats.onBoard} on the board (${stats.freeReads} free reads), ${stats.startedToday} started, Firestore ${stats.firestore ? 'on' : 'off'} → ${out}`);
   return { written: true, files, stats };
 }
 

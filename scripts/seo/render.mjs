@@ -13,6 +13,9 @@ import {
 export const UPDATED_ISO = '__SF_UPDATED_ISO__';
 export const UPDATED_HUMAN = '__SF_UPDATED_HUMAN__';
 export const CONTENT_HASH = '__SF_CONTENT_HASH__';
+export const UPDATED_TIME = '__SF_UPDATED_TIME__';
+
+export const HOW_IT_PUBLISHES = `${BRAND} follows the money of bettors with long winning records. Members see every play on the live board before it locks, ${FREEZE_MINUTES} minutes before the start. These pages show one free read per sport each day, how many proven bettors are on every other game, and every play with its price and units once the game begins. Every play is graded after the final, losses included.`;
 
 const NAV_SPORTS = ['NBA', 'NHL', 'NFL', 'CBB', 'CFB', 'MLB'];
 
@@ -95,7 +98,33 @@ function resultCell(p) {
   if (p.outcome === 'WIN') return `<span class="r win">Won ${esc(signedShort(p.profit))}</span>`;
   if (p.outcome === 'LOSS') return `<span class="r loss">Lost ${esc(signedShort(p.profit))}</span>`;
   if (p.outcome === 'PUSH') return '<span class="r push">Push</span>';
-  return '<span class="r open">Locked</span>';
+  return '<span class="r open">In play</span>';
+}
+
+/** "4 proven bettors on that side, none against" */
+function countsPhrase(g, sideWord) {
+  const f = g.provenFor;
+  const a = g.provenAgainst;
+  if (!Number.isFinite(f)) return null;
+  const n = (x) => `${x} proven bettor${x === 1 ? '' : 's'}`;
+  const against = !Number.isFinite(a) ? '' : a === 0 ? (sideWord ? ', none against' : ', none on the other') : `, ${a} ${sideWord ? 'against' : 'on the other'}`;
+  return `${n(f)} on ${sideWord || 'one side'}${against}`;
+}
+
+/** Sentence for the free read on a board game. */
+export function freeReadSentence(g) {
+  const sel = selection(g.read);
+  const counts = countsPhrase(g, 'that side');
+  const state = g.locked
+    ? `It locked at ${timeET(g.lockMs)}; the price and units go up when the game starts.`
+    : `It is a lean, not a locked play, and can still change before it locks at ${timeET(g.lockMs)}.`;
+  return `Proven money leans ${sel} in ${matchup(g)}${counts ? `, with ${counts}` : ''} (updated ${UPDATED_TIME}). ${state}`;
+}
+
+function boardGameLine(g) {
+  if (g.read) return `<li><b>Free read: ${esc(selection(g.read))}</b> in ${esc(matchup(g))}. ${esc(countsPhrase(g, 'that side') ? `${countsPhrase(g, 'that side')}. ` : '')}${g.locked ? `Locked at ${esc(timeET(g.lockMs))}.` : `Lean until it locks at ${esc(timeET(g.lockMs))}.`} Starts ${esc(timeET(g.commenceMs))}.</li>`;
+  const c = countsPhrase(g, null);
+  return `<li>${esc(matchup(g))}: ${esc(c ? `${c}` : 'sharp money on the board')}. ${g.locked ? `Locked at ${esc(timeET(g.lockMs))}` : `Locks at ${esc(timeET(g.lockMs))}`}; side on the live board. Starts ${esc(timeET(g.commenceMs))}.</li>`;
 }
 
 export const sportPath = (code) => `/${sportMeta(code).slug}/`;
@@ -258,7 +287,7 @@ ${crumbs.length > 1 ? `<div class="crumbs">${crumbs.map((c, i) => (i < crumbs.le
 ${body}
 </div></main>
 <footer class="bottom"><div class="wrap">
-<p>${BRAND} follows the money of bettors with long winning records and publishes each play after it locks, ${FREEZE_MINUTES} minutes before the start. Every play is graded after the final, losses included. ${BRAND} is not a sportsbook and does not take bets. For information and entertainment only; this is not betting advice.</p>
+<p>${HOW_IT_PUBLISHES} ${BRAND} is not a sportsbook and does not take bets. For information and entertainment only; this is not betting advice.</p>
 <p>21+. If you or someone you know has a gambling problem, call 1-800-GAMBLER.</p>
 <p><a href="/picks/">Today's picks</a> · <a href="/record/">Record</a> · <a href="/about/">About</a> · <a href="${X_URL}">@${X_HANDLE} on X</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
 </div></footer>
@@ -280,8 +309,26 @@ ${rows}
 </tbody></table></div>`;
 }
 
+const hiddenSides = (board) => board.filter((g) => !g.read).length;
+
 function boardList(board) {
-  return `<ul class="plain">${board.map((g) => `<li>${esc(matchup(g))}: locks at ${esc(timeET(g.lockMs))}, starts ${esc(timeET(g.commenceMs))}</li>`).join('')}</ul>`;
+  return `<ul class="plain">${board.map(boardGameLine).join('')}</ul>`;
+}
+
+/** Lead sentences for one sport on one day: free read, board, started plays. */
+function sportDayLead(m, dateLong, plays, board) {
+  const parts = [];
+  const reads = board.filter((g) => g.read);
+  const others = board.filter((g) => !g.read);
+  for (const g of reads) parts.push(`Free ${m.long} read for ${dateLong}: ${freeReadSentence(g)}`);
+  if (others.length) {
+    parts.push(`${others.length}${reads.length ? ' more' : ''} ${m.long} game${others.length === 1 ? ' has' : 's have'} sharp money on the board; members see ${others.length === 1 ? 'the side' : 'every side'} on the live board, and each play locks ${FREEZE_MINUTES} minutes before ${m.start}.`);
+  }
+  if (plays.length) {
+    parts.push(`${plays.length} ${m.long} play${plays.length === 1 ? ' has' : 's have'} started: ${playsSummary(plays)}.`);
+  }
+  if (!parts.length) parts.push(`${BRAND} has no ${m.long} plays on the board for ${dateLong}.`);
+  return parts.join(' ');
 }
 
 function recordTiles(r) {
@@ -330,7 +377,7 @@ function dayResultSentence(plays) {
 // ─── Pages ───────────────────────────────────────────────────────────────
 
 /**
- * Sport page (/nba/). Today's locked plays, games still to lock,
+ * Sport page (/nba/). Today's free read and board, started plays,
  * yesterday's results, the record and links to recent days.
  */
 export function sportHubPage({ code, today, yesterday, todayPlays, board, yesterdayPlays, record, recentDays, nextBoard }) {
@@ -339,17 +386,8 @@ export function sportHubPage({ code, today, yesterday, todayPlays, board, yester
   const rec = record || { all: { n: 0 }, l7: { n: 0 }, l30: { n: 0 }, byMarket: {} };
   const dateLong = longDate(today);
 
-  const leadParts = [];
-  if (todayPlays.length) {
-    leadParts.push(`${BRAND} has ${todayPlays.length} ${m.name} play${todayPlays.length === 1 ? '' : 's'} locked for ${dateLong}: ${playsSummary(todayPlays)}.`);
-  } else if (board.length) {
-    leadParts.push(`No ${m.name} plays have locked yet for ${dateLong}.`);
-  } else {
-    leadParts.push(`${BRAND} has no ${m.name} plays for ${dateLong}.`);
-  }
-  if (board.length) {
-    leadParts.push(`${board.length} more ${m.name} game${board.length === 1 ? ' has' : 's have'} sharp money on the board. Each play locks ${FREEZE_MINUTES} minutes before ${m.start}; the next lock is at ${timeET(board[0].lockMs)}.`);
-  } else if (!todayPlays.length && nextBoard) {
+  const leadParts = [sportDayLead(m, dateLong, todayPlays, board)];
+  if (!todayPlays.length && !board.length && nextBoard) {
     leadParts.push(`The next ${m.name} play on the board locks ${shortDate(nextBoard.date)} at ${timeET(nextBoard.lockMs)}.`);
   }
   const r30 = recordSentence(rec.l30);
@@ -360,9 +398,7 @@ export function sportHubPage({ code, today, yesterday, todayPlays, board, yester
   const lead = leadParts.join(' ');
 
   const yRes = dayResultSentence(yesterdayPlays);
-  const description = todayPlays.length
-    ? `${todayPlays.length} ${m.name} play${todayPlays.length === 1 ? '' : 's'} locked for ${shortDate(today)}, with price, units and lock time. Graded results and the ${m.name} record, losses included.`
-    : `${m.name} picks for ${shortDate(today)} from ${BRAND}: plays lock ${FREEZE_MINUTES} minutes before ${m.start}. Yesterday's graded results and the full ${m.name} record, losses included.`;
+  const description = `${m.name} picks for ${shortDate(today)} from ${BRAND}: a free sharp money read, how many proven bettors are on every game, and each play with price and units once it starts. Graded results and the ${m.name} record, losses included.`;
 
   const recentList = recentDays.length
     ? `<h2>Recent ${esc(m.name)} days</h2><ul class="days">${recentDays.map((d) => `<li><a href="${dayPath(code, d.date)}">${esc(shortDate(d.date))}</a>: ${esc(d.summary)}</li>`).join('')}</ul>`
@@ -374,14 +410,15 @@ export function sportHubPage({ code, today, yesterday, todayPlays, board, yester
 
   const faq = [
     { q: `What are ${BRAND}'s ${m.name} picks today?`, a: lead },
-    { q: `When do ${BRAND} ${m.name} plays lock?`, a: `${FREEZE_MINUTES} minutes before ${m.start}. Until then the side can still change as sharp money moves, so a play is published here only after it locks. Members watch the board before lock.` },
+    { q: `When do ${BRAND} ${m.name} plays lock?`, a: `${FREEZE_MINUTES} minutes before ${m.start}. Until then a side can still change as sharp money moves. Members see every side on the live board before lock and get an alert when it locks. This page shows one free read a day, the proven-bettor counts on every game, and each play with its price and units once the game starts.` },
     { q: `What is ${BRAND}'s ${m.name} record?`, a: recordLine },
   ];
 
   const body = `
 <p class="lead">${esc(lead)}</p>
-${todayPlays.length ? `<h2>Locked ${esc(m.name)} plays for ${esc(shortDate(today))}</h2>${playsTable(todayPlays)}<p><a href="${dayPath(code, today)}">${esc(m.name)} picks for ${esc(monthDay(today))}</a></p>` : ''}
-${board.length ? `<h2>Still to lock today</h2><p>These games have sharp money on the board. The play is published here when it locks.</p>${boardList(board)}` : ''}
+${board.length ? `<h2>On the board today</h2><p>Games with proven money on them. The free read shows its side; members see every side, price and units before lock.</p>${boardList(board)}` : ''}
+${todayPlays.length ? `<h2>${esc(m.name)} plays that have started</h2>${playsTable(todayPlays)}` : ''}
+${todayPlays.length || board.length ? `<p><a href="${dayPath(code, today)}">${esc(m.name)} picks for ${esc(monthDay(today))}</a></p>` : ''}
 ${yesterdayPlays.length ? `<h2>Yesterday: ${esc(shortDate(yesterday))}${yRes ? `, ${esc(yRes.record)}, ${esc(signedUnits(yRes.profit))}` : ''}</h2>${playsTable(yesterdayPlays)}<p><a href="${dayPath(code, yesterday)}">All ${esc(m.name)} results for ${esc(monthDay(yesterday))}</a></p>` : ''}
 <h2>${esc(m.name)} record</h2>
 <p>${esc(recordLine)} Every staked play counts, graded after the final. Plays that were cancelled before lock do not.</p>
@@ -392,7 +429,7 @@ ${recentList}
 <h2>How ${esc(BRAND)} picks ${esc(m.long)} games</h2>
 <p>${esc(BRAND)} does not handicap games. It tracks a group of bettors with long, verified winning records in ${esc(m.long)} and follows where their money goes. When enough proven money lands on one side, and the bettors on the other side are weaker, the play goes on the board. The play locks ${FREEZE_MINUTES} minutes before ${esc(m.start)}.</p>
 ${faqBlock(faq)}
-${cta(`seo_${m.slug}`, `${m.name} plays appear here after they lock.`)}
+${cta(`seo_${m.slug}`, hiddenSides(board) ? `${hiddenSides(board)} more ${m.name} side${hiddenSides(board) === 1 ? ' is' : 's are'} on the live board right now.` : `Every ${m.name} side is on the live board before it locks.`)}
 `;
 
   const title = `${m.name} Picks Today (${shortDate(today)}): Sharp Money Plays & Record | ${BRAND}`;
@@ -401,7 +438,7 @@ ${cta(`seo_${m.slug}`, `${m.name} plays appear here after they lock.`)}
     html: layout({
       path, title, description, h1: `${m.name} picks for ${dateLong}`, body,
       crumbs: [{ name: 'Today', path: '/picks/' }, { name: m.name, path }],
-      ld: [faqLd(faq), ...eventsLd(todayPlays)],
+      ld: [faqLd(faq), ...eventsLd([...board, ...todayPlays])],
     }),
   };
 }
@@ -416,10 +453,7 @@ export function sportDayPage({ code, date, today, plays, board = [], prevDate, n
 
   let lead;
   if (isToday) {
-    lead = plays.length
-      ? `${BRAND} has ${plays.length} ${m.name} play${plays.length === 1 ? '' : 's'} locked for ${dateLong}: ${playsSummary(plays)}.`
-      : `No ${m.name} plays have locked yet for ${dateLong}.`;
-    if (board.length) lead += ` ${board.length} more game${board.length === 1 ? '' : 's'} lock later today, ${FREEZE_MINUTES} minutes before ${m.start}.`;
+    lead = sportDayLead(m, dateLong, plays, board);
   } else {
     lead = `${BRAND} published ${plays.length} ${m.name} play${plays.length === 1 ? '' : 's'} for ${dateLong}`;
     lead += res ? ` and went ${res.record}, ${signedUnits(res.profit)}${res.graded < res.total ? ` with ${res.total - res.graded} still to be graded` : ''}.` : '.';
@@ -430,7 +464,7 @@ export function sportDayPage({ code, date, today, plays, board = [], prevDate, n
     ? `${m.name} Picks for ${monthDay(date)} | ${BRAND}`
     : `${m.name} Picks ${monthDay(date)}: Results${res ? ` ${res.record}, ${signedShort(res.profit)}` : ''} | ${BRAND}`;
   const description = isToday
-    ? `${m.name} plays locked for ${dateLong}, with price, units and lock time, graded after the final.`
+    ? `${m.name} picks for ${dateLong}: a free sharp money read, proven-bettor counts on every game, and each play with price and units once it starts.`
     : `Every ${m.name} play ${BRAND} published for ${dateLong}, with price, units and result${res ? `: ${res.record}, ${signedUnits(res.profit)}` : ''}.`;
 
   const nav = [
@@ -441,8 +475,8 @@ export function sportDayPage({ code, date, today, plays, board = [], prevDate, n
 
   const body = `
 <p class="lead">${esc(lead)}</p>
-${plays.length ? `<h2>${isToday ? 'Locked plays' : 'Plays and results'}</h2>${playsTable(plays)}` : ''}
-${board.length ? `<h2>Still to lock</h2>${boardList(board)}` : ''}
+${board.length ? `<h2>On the board</h2>${boardList(board)}` : ''}
+${plays.length ? `<h2>${isToday ? 'Plays that have started' : 'Plays and results'}</h2>${playsTable(plays)}` : ''}
 <p>Prices are the price at lock. Units are the stake ${esc(BRAND)} published; a win pays the profit shown, a loss costs the units.</p>
 <p>${nav}</p>
 ${cta(`seo_${m.slug}_day`, `Every ${m.name} play is posted on the live board before it locks.`)}
@@ -452,7 +486,7 @@ ${cta(`seo_${m.slug}_day`, `Every ${m.name} play is posted on the live board bef
     html: layout({
       path, title, description, h1: `${m.name} picks for ${dateLong}${isToday ? '' : ': results'}`, body,
       crumbs: [{ name: 'Today', path: '/picks/' }, { name: m.name, path: sportPath(code) }, { name: monthDay(date), path }],
-      ld: eventsLd(plays),
+      ld: eventsLd([...board, ...plays]),
       ogType: 'article',
     }),
   };
@@ -467,13 +501,16 @@ export function picksHubPage({ today, yesterday, playsBySport, boardBySport, yes
   const boardTotal = codes.reduce((s, c) => s + (boardBySport[c]?.length || 0), 0);
   const activeNames = codes.filter((c) => playsBySport[c]?.length || boardBySport[c]?.length).map((c) => sportMeta(c).long);
 
+  const reads = codes.flatMap((c) => (boardBySport[c] || []).filter((g) => g.read));
   const parts = [];
-  if (lockedTotal) parts.push(`${BRAND} has ${lockedTotal} play${lockedTotal === 1 ? '' : 's'} locked for ${dateLong}${activeNames.length ? ` across ${listJoin(activeNames, ',')}` : ''}.`);
-  else parts.push(`No ${BRAND} plays have locked yet for ${dateLong}.`);
   if (boardTotal) {
-    const firstLock = Math.min(...codes.flatMap((c) => (boardBySport[c] || []).map((g) => g.lockMs)));
-    parts.push(`${boardTotal} more game${boardTotal === 1 ? ' has' : 's have'} sharp money on the board, and each play locks ${FREEZE_MINUTES} minutes before the start; the next lock is at ${timeET(firstLock)}.`);
+    parts.push(`${boardTotal} game${boardTotal === 1 ? ' has' : 's have'} sharp money on the ${BRAND} board for ${dateLong}${activeNames.length ? ` across ${listJoin(activeNames, ',')}` : ''}.`);
   }
+  if (reads.length) {
+    parts.push(`Today's free reads: ${listJoin(reads.map((g) => `${selection(g.read)} (${sportMeta(g.sport).name}, ${matchup(g)}${Number.isFinite(g.provenFor) ? `, ${g.provenFor} proven for, ${g.provenAgainst ?? 0} against` : ''})`))}, updated ${UPDATED_TIME}. Each is a lean until it locks ${FREEZE_MINUTES} minutes before the start.`);
+  }
+  if (lockedTotal) parts.push(`${lockedTotal} play${lockedTotal === 1 ? ' has' : 's have'} started and ${lockedTotal === 1 ? 'is' : 'are'} listed with price and units.`);
+  if (!parts.length) parts.push(`Nothing is on the ${BRAND} board yet for ${dateLong}.`);
   const r = recordSentence(record.l30);
   if (r) parts.push(`Across every sport, ${BRAND} is ${r} over the last 30 days and ${record.all.record}, ${signedUnits(record.all.profit)} since ${monthDay(RECORD_START)}.`);
   const lead = parts.join(' ');
@@ -484,8 +521,8 @@ export function picksHubPage({ today, yesterday, playsBySport, boardBySport, yes
     const board = boardBySport[c] || [];
     if (!plays.length && !board.length) return '';
     return `<h2><a href="${sportPath(c)}">${esc(m.name)}</a></h2>
-${plays.length ? playsTable(plays) : `<p>No ${esc(m.name)} plays have locked yet.</p>`}
-${board.length ? `<p>Still to lock: ${board.map((g) => `${esc(matchup(g))} (${esc(timeET(g.lockMs))})`).join(', ')}.</p>` : ''}`;
+${board.length ? boardList(board) : ''}
+${plays.length ? playsTable(plays) : ''}`;
   }).join('\n');
 
   const yRows = codes.map((c) => {
@@ -507,18 +544,18 @@ ${recordTiles(record)}
 <p><a href="/record/">Full record by sport, market and month</a></p>
 <h2>Picks by sport</h2>
 <ul class="plain">${sportLinks}</ul>
-${cta('seo_picks', 'Plays appear here after they lock.')}
+${cta('seo_picks', boardTotal > reads.length ? `${boardTotal - reads.length} more side${boardTotal - reads.length === 1 ? ' is' : 's are'} on the live board right now.` : 'Every side is on the live board before it locks.')}
 `;
   return {
     path,
     html: layout({
       path,
-      title: `Sharp Money Picks Today (${shortDate(today)}): Every Locked Play | ${BRAND}`,
-      description: `Every ${BRAND} play locked for ${shortDate(today)} across sports, with price and units, plus yesterday's results and the full record, losses included.`,
+      title: `Sharp Money Picks Today (${shortDate(today)}): Free Reads & Record | ${BRAND}`,
+      description: `${BRAND} picks for ${shortDate(today)}: a free sharp money read per sport, proven-bettor counts on every game, plays with price and units once they start, and the full record.`,
       h1: `Sharp money picks for ${dateLong}`,
       body,
       crumbs: [{ name: 'Today', path }],
-      ld: eventsLd(codes.flatMap((c) => playsBySport[c] || [])),
+      ld: eventsLd(codes.flatMap((c) => [...(boardBySport[c] || []), ...(playsBySport[c] || [])])),
     }),
   };
 }
@@ -576,7 +613,7 @@ export function aboutPage({ record }) {
   const path = '/about/';
   const a = record.all;
   const recLine = a.n ? ` Since ${monthDay(RECORD_START)} its staked plays are ${a.record}, ${signedUnits(a.profit)}.` : '';
-  const lead = `${BRAND} (sharpflowhq.com) tracks bettors who have beaten the market for a long time and shows where their money goes before games start. It publishes every play after it locks and grades every play after the final, losses included.${recLine}`;
+  const lead = `${BRAND} (sharpflowhq.com) tracks bettors who have beaten the market for a long time and shows where their money goes before games start. Every play is graded after the final, losses included.${recLine}`;
   const faq = [
     { q: `What is ${BRAND}?`, a: lead },
     { q: `Who runs ${BRAND}?`, a: `${BRAND} is run by Dale, who posts as @${X_HANDLE} on X. It started in November 2025 as NHL Savant, a hockey model, and became ${BRAND} in December 2026 as it grew to cover more sports.` },
@@ -587,14 +624,15 @@ export function aboutPage({ record }) {
 <p class="lead">${esc(lead)}</p>
 <h2>How it works</h2>
 <p>${esc(BRAND)} does not handicap games or build power ratings. It watches the bets of a group of accounts with long, verified winning records, sport by sport and market by market. When enough of that proven money agrees on one side, and the money on the other side comes from weaker bettors, the side goes on the board.</p>
-<p>Sharp money moves through the day, so the board can change until ${FREEZE_MINUTES} minutes before the start. At that point the play locks, and it is published on the public pages with its price and units. After the game it is graded and added to the record.</p>
+<p>Sharp money moves through the day, so the board can change until ${FREEZE_MINUTES} minutes before the start, when the play locks. After the game it is graded and added to the record.</p>
 <h2>What is public</h2>
 <ul class="plain">
-<li><a href="/picks/">Today's locked plays</a> for every sport, after they lock.</li>
+<li><a href="/picks/">One free read per sport each day</a>, and how many proven bettors are on every other game on the board.</li>
+<li>Every play with its price and units once the game starts.</li>
 <li>Every past day's plays and results, on each sport page.</li>
 <li><a href="/record/">The full record</a> by sport, market and month.</li>
 </ul>
-<p>Members also see the live board before lock, get an alert when a play locks, and can open the betting history of the accounts behind each play.</p>
+<p>Members see every side on the live board before lock with its price and units, get an alert when a play locks, and can open the betting history of the accounts behind each play.</p>
 ${faqBlock(faq)}
 ${cta('seo_about', 'Start with today\'s board.')}
 `;
