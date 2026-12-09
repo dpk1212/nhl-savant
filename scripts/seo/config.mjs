@@ -13,6 +13,11 @@ export const BRAND = 'Sharp Flow';
 export const X_HANDLE = 'Real_NHL_Savant';
 export const X_URL = `https://x.com/${X_HANDLE}`;
 
+// GA4 web stream of the Firebase project the app reports to. The app gets
+// it at runtime from Firebase (VITE_FIREBASE_MEASUREMENT_ID is not set in
+// the loop build); these pages have no Firebase, so it is written here.
+export const GA_MEASUREMENT_ID = 'G-CD4CG06J6B';
+
 // Plays lock FREEZE_MINUTES before the start (syncPickStateAuthoritative).
 export const FREEZE_MINUTES = 15;
 
