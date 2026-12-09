@@ -163,6 +163,7 @@ ok(read('nba/index.html').includes('Nuggets @ Kings: 3 proven bettors on one sid
 ok(!allHtml.some(([, h]) => /MutedMagic|LeanHeat|CancelledTeam|TrackedTeam|Xteam/.test(h)), 'muted, lean, cancelled, tracked, unknown sport never printed');
 ok(!allHtml.some(([, h]) => h.includes('Ducks <b>')) && read('nhl/index.html').includes(esc('Ducks <b>')), 'names escaped');
 ok(!allHtml.some(([, h]) => /__SF_[A-Z_]+__/.test(h)), 'no tokens left');
+ok(allHtml.every(([, h]) => h.includes('googletagmanager.com/gtag/js?id=G-CD4CG06J6B') && h.includes("content_group:'Public pages'")), 'GA4 tag on every page');
 
 const nba = read('nba/index.html');
 ok(nba.includes('<h1>NBA picks for Wednesday, December 9, 2026</h1>'), 'dated H1');

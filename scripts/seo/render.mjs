@@ -6,7 +6,7 @@
  * page whose content did not change keeps its previous "Updated" time.
  */
 import {
-  BRAND, FREEZE_MINUTES, MARKET_LABEL, OLD_HOSTS, RECORD_START, SITE_ORIGIN,
+  BRAND, FREEZE_MINUTES, GA_MEASUREMENT_ID, MARKET_LABEL, OLD_HOSTS, RECORD_START, SITE_ORIGIN,
   SPORT_ORDER, X_HANDLE, X_URL, sportMeta,
 } from './config.mjs';
 
@@ -181,6 +181,13 @@ const FIN = '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" hei
 // app's index.html does. ?nomove=1 stays put.
 const MOVE_SCRIPT = `<script>(function(){var h=${JSON.stringify(Object.fromEntries(OLD_HOSTS.map((x) => [x, 1])))};var l=location;if(h[l.hostname]&&!/(^|[?&])nomove=1(&|$)/.test(l.search)){l.replace(${JSON.stringify(SITE_ORIGIN)}+l.pathname+l.search+l.hash)}})();</script>`;
 
+// Same GA4 property as the app. content_group separates these pages in
+// reports; open_live_board records which page sent someone to the board.
+const GA_SCRIPT = GA_MEASUREMENT_ID
+  ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(GA_MEASUREMENT_ID)},{content_group:'Public pages'});document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="?ref=seo"]');if(a){gtag('event','open_live_board',{source_page:location.pathname,link_ref:new URL(a.href).searchParams.get('ref')})}});</script>`
+  : '';
+
 function orgLd() {
   return {
     '@type': 'Organization',
@@ -271,6 +278,7 @@ function layout({ path, title, description, h1, body, crumbs = [], ld = [], ogTy
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#0A0E27">
 ${MOVE_SCRIPT}
+${GA_SCRIPT}
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>
 <style>${CSS}</style>
 </head>
