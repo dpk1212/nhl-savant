@@ -10,7 +10,7 @@
  * so the numbers here match the board.
  */
 import { AGS_TIER_META } from '../../src/lib/ags.js';
-import { FREE_READS_PER_SPORT, FREEZE_MINUTES, PUBLISH_PLAYS_AT_START, RECORD_START, sportMeta } from './config.mjs';
+import { FREE_READ_MIN_GAMES, FREE_READ_SPORTS, FREE_READS_PER_SPORT, FREEZE_MINUTES, PUBLISH_PLAYS_AT_START, RECORD_START, sportMeta } from './config.mjs';
 
 const DAY_MS = 86400000;
 
@@ -143,11 +143,14 @@ function sideCancelled(sd) {
  *            units are final and too late to bet, so they can be printed.
  *   board  — games with a staked LOCKED side that has not started. Each
  *            entry has the matchup, lock time and proven-bettor counts.
- *            Only the first FREE_READS_PER_SPORT games per sport and date
- *            (earliest start) carry the side, as `read`; no entry ever
- *            carries a price or units.
+ *            Only the day's free-read games (see config) carry the side,
+ *            as `read`; no entry ever carries a price or units.
  */
-export function normalizeFirestoreDocs(docs, nowMs, { freePerSport = FREE_READS_PER_SPORT } = {}) {
+export function normalizeFirestoreDocs(docs, nowMs, {
+  freePerSport = FREE_READS_PER_SPORT,
+  freeSports = FREE_READ_SPORTS,
+  minGames = FREE_READ_MIN_GAMES,
+} = {}) {
   const byId = new Map();
   for (const d of docs || []) if (d?.id) byId.set(d.id, d);
   for (const [id, d] of [...byId]) {
@@ -158,6 +161,7 @@ export function normalizeFirestoreDocs(docs, nowMs, { freePerSport = FREE_READS_
 
   const plays = [];
   const boardByGame = new Map();
+  const dayGames = new Map(); // every staked game, started or not
   const freezeMs = FREEZE_MINUTES * 60000;
   const revealAt = (commenceMs) => (PUBLISH_PLAYS_AT_START ? commenceMs : commenceMs - freezeMs);
 
@@ -171,8 +175,10 @@ export function normalizeFirestoreDocs(docs, nowMs, { freePerSport = FREE_READS_
       if (!resolveAgsuTier({ v8_agsTier: sd.v8_agsTier, v8_lockTier: sd.v8_lockTier })) continue;
       if (commenceMs == null) continue;
 
+      const key = `${d.date}|${d.sport}|${d.gameKey || `${d.away}@${d.home}`}`;
+      if (!dayGames.has(key)) dayGames.set(key, { sport: d.sport, date: d.date, commenceMs, key });
+
       if (nowMs < revealAt(commenceMs)) {
-        const key = `${d.date}|${d.sport}|${d.gameKey || `${d.away}@${d.home}`}`;
         const prev = boardByGame.get(key);
         // One entry per game: the biggest staked side speaks for it.
         if (!prev || units > prev._units) {
@@ -210,16 +216,24 @@ export function normalizeFirestoreDocs(docs, nowMs, { freePerSport = FREE_READS_
     }
   }
 
+  // Free reads are chosen from the whole day's staked games, not just the
+  // ones still on the board, so when a free-read game starts the next game
+  // does not inherit its place.
+  const freeKeys = new Set();
+  const bySportDay = {};
+  for (const g of dayGames.values()) (bySportDay[`${g.sport}|${g.date}`] ||= []).push(g);
+  for (const games of Object.values(bySportDay)) {
+    if (!freeSports.includes(games[0].sport) || games.length < minGames) continue;
+    games.sort((a, b) => a.commenceMs - b.commenceMs || a.key.localeCompare(b.key));
+    for (const g of games.slice(0, freePerSport)) freeKeys.add(g.key);
+  }
+
   const sorted = [...boardByGame.values()].sort((a, b) => a.commenceMs - b.commenceMs || a._key.localeCompare(b._key));
-  const freeCount = {};
   const board = sorted.map((g) => {
-    const k = `${g.sport}|${g.date}`;
-    const free = (freeCount[k] || 0) < freePerSport;
-    if (free) freeCount[k] = (freeCount[k] || 0) + 1;
     const { _units, _key, _side, ...pub } = g;
     return {
       ...pub,
-      read: free ? { team: _side.team, marketType: _side.marketType, line: _side.line, away: g.away, home: g.home, sport: g.sport } : null,
+      read: freeKeys.has(_key) ? { team: _side.team, marketType: _side.marketType, line: _side.line, away: g.away, home: g.home, sport: g.sport } : null,
     };
   });
   return { plays: sortPlays(plays), board };
