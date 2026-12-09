@@ -1,0 +1,65 @@
+/**
+ * Settings for the public pages (sharpflowhq.com/picks/, /nba/, /record/ …).
+ *
+ * These pages are plain HTML written by buildPublicPages.mjs so search
+ * engines and AI assistants can read the day's plays and the record
+ * without running the app. Everything here is public: people and crawlers
+ * get the same file.
+ */
+
+export const SITE_ORIGIN = 'https://sharpflowhq.com';
+export const OLD_HOSTS = ['nhlsavant.com', 'www.nhlsavant.com'];
+export const BRAND = 'Sharp Flow';
+export const X_HANDLE = 'Real_NHL_Savant';
+export const X_URL = `https://x.com/${X_HANDLE}`;
+
+// A play is printed only once the board has frozen it (T-15). Before that
+// the side, price and units can still change, and the X rules forbid
+// posting a play before lock. Same window as syncPickStateAuthoritative.
+export const PUBLISH_LOCKED_PLAYS = true;
+export const FREEZE_MINUTES = 15;
+
+// First day of the current model. The public record counts from here,
+// the same population as the dashboard hero (SharpFlow.jsx V12_LAUNCH).
+export const RECORD_START = '2026-06-01';
+
+// Days of archive links shown on a sport page.
+export const RECENT_DAYS_LINKED = 14;
+
+/**
+ * Sport codes as stored on picks → URL slug and wording.
+ * `start` is the word used for "locks 15 minutes before ___".
+ */
+export const SPORTS = {
+  NBA: { slug: 'nba', name: 'NBA', long: 'NBA', start: 'tip-off', sep: '@' },
+  NHL: { slug: 'nhl', name: 'NHL', long: 'NHL', start: 'puck drop', sep: '@' },
+  NFL: { slug: 'nfl', name: 'NFL', long: 'NFL', start: 'kickoff', sep: '@' },
+  MLB: { slug: 'mlb', name: 'MLB', long: 'MLB', start: 'first pitch', sep: '@' },
+  CBB: { slug: 'college-basketball', name: 'College basketball', long: 'college basketball', start: 'tip-off', sep: '@' },
+  CFB: { slug: 'college-football', name: 'College football', long: 'college football', start: 'kickoff', sep: '@' },
+  WNBA: { slug: 'wnba', name: 'WNBA', long: 'WNBA', start: 'tip-off', sep: '@' },
+  SOC: { slug: 'soccer', name: 'Soccer', long: 'soccer', start: 'kickoff', sep: 'vs' },
+  ATP: { slug: 'tennis', name: 'Tennis (ATP)', long: 'ATP tennis', start: 'the first serve', sep: 'vs' },
+  UFC: { slug: 'ufc', name: 'UFC', long: 'UFC', start: 'the fight', sep: 'vs' },
+  CS2: { slug: 'cs2', name: 'Counter-Strike 2', long: 'Counter-Strike 2', start: 'the match', sep: 'vs' },
+  LOL: { slug: 'league-of-legends', name: 'League of Legends', long: 'League of Legends', start: 'the match', sep: 'vs' },
+};
+
+// Display order on the all-sports pages.
+export const SPORT_ORDER = ['NBA', 'NHL', 'NFL', 'CBB', 'CFB', 'MLB', 'WNBA', 'SOC', 'ATP', 'UFC', 'CS2', 'LOL'];
+
+// Top-level paths this generator owns. Anything it writes lives under one
+// of these, so copying its output over the app build can never replace an
+// app file. tests/testPublicPages.mjs checks this.
+export const OWNED_TOP_LEVEL = new Set([
+  'picks', 'record', 'about',
+  ...Object.values(SPORTS).map((s) => s.slug),
+  'sitemap.xml', 'llms.txt', 'api',
+]);
+
+/** Known sports only. A sport missing from SPORTS gets no public page. */
+export function sportMeta(code) {
+  return SPORTS[code] ? { code, ...SPORTS[code] } : null;
+}
+
+export const MARKET_LABEL = { ml: 'Moneyline', spread: 'Spread', total: 'Total' };
