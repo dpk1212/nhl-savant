@@ -169,6 +169,13 @@ export function buildSharpFlowPnl(docs) {
                 : Number.isFinite(sd.peak?.odds) ? sd.peak.odds
                 : null,
       };
+      // Spread number for the public results pages (scripts/seo). Same
+      // snapshot order as oddsLock so line and price stay a pair.
+      if (mt === 'spread') {
+        const ln = Number.isFinite(sd.lock?.line) ? sd.lock.line
+          : Number.isFinite(sd.peak?.line) ? sd.peak.line : null;
+        if (ln != null) pick.line = ln;
+      }
       if (sd.status === 'COMPLETED') {
         pick.outcome = sd.result?.outcome || null;
         if (isTrackedOnly) { pick.profit = 0; }

@@ -1,0 +1,35 @@
+name: IndexNow ping (public pages)
+
+# Tells IndexNow (Bing → ChatGPT search, Copilot) which public pages on
+# sharpflowhq.com changed in the last 70 minutes. Reads the live sitemap
+# only; it never touches the site or main. Runs separately from the fetch
+# loop so a slow or failed ping can never hold up a cycle.
+
+on:
+  schedule:
+    - cron: '50 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-ping
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/seo/indexNowPing.mjs
+            scripts/seo/config.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ping changed pages
+        run: node scripts/seo/indexNowPing.mjs --minutes 70
