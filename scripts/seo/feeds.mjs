@@ -14,7 +14,7 @@ export function sitemapXml(entries) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
-const counts = (g) => (Number.isFinite(g.provenFor) ? `${g.provenFor} proven bettors for, ${g.provenAgainst ?? 0} against` : null);
+const counts = (g) => (Number.isFinite(g.provenFor) ? `${g.provenFor} proven bettor${g.provenFor === 1 ? '' : 's'} for, ${g.provenAgainst ?? 0} against` : null);
 
 function readText(g) {
   return `free read ${selection(g.read)} in ${matchup(g)}${counts(g) ? ` (${counts(g)})` : ''}, ${g.locked ? `locked at ${timeET(g.lockMs)}` : `lean until it locks at ${timeET(g.lockMs)}`}`;
