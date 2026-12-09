@@ -86,6 +86,8 @@ import {
 } from '../lib/lockedFilter.js';
 import LockedFilterBar from '../components/sharpFlow/LockedFilterBar';
 import LockedMobileTop, { SectionTabs, SharpFlowMobileNav } from '../components/sharpFlow/LockedMobileTop';
+import { SeasonChart, ResultDots } from '../components/sharpFlow/PaywallProof.jsx';
+import { proofSeries, lastResults } from '../lib/paywallProof.js';
 import { climateProgressScore } from '../lib/climateTurnoutCap.js';
 import { isSportSlateActive } from '../lib/sportSlateActive.js';
 import { lookupPinnGame, flipUFCGameKey, isUFCFlipAlias } from '../../scripts/lib/ufcFighters.js';
@@ -1011,11 +1013,16 @@ function resolveAgsuTier(p) {
 //   • date ≥ V12_LAUNCH, not cancelled, not tracked-only, has outcome
 //   • must resolve to a known AGS-U tier (same gate as rawAgsuPicks)
 //   • profit = Σ stored result.profit (not recomputed from units)
-function computeV12EraStats(picks) {
-  if (!Array.isArray(picks) || picks.length === 0) return { ready: false };
-  const graded = picks.filter(p =>
+function v12GradedPicks(picks) {
+  if (!Array.isArray(picks)) return [];
+  return picks.filter(p =>
     p && p.date && !p.cancelled && p.date >= V12_LAUNCH && !p.tracked && p.outcome && resolveAgsuTier(p)
   );
+}
+
+function computeV12EraStats(picks) {
+  if (!Array.isArray(picks) || picks.length === 0) return { ready: false };
+  const graded = v12GradedPicks(picks);
   let w = 0, l = 0, pu = 0, profit = 0, units = 0;
   for (const p of graded) {
     units += (p.units || 0);
@@ -13479,7 +13486,6 @@ export default function SharpFlow() {
                     return (
                       <LockedMobileTop
                         guest={isFreeUser}
-                        user={user}
                         dateLabel={dateLabel}
                         statsText={lockedView.dayLine.text}
                         dayMini={lockedView.dayLine.mini}
@@ -13521,7 +13527,11 @@ export default function SharpFlow() {
                           />
                         )}
                       >
-                        <div className={isFreeUser ? 'sf-lock-guest-feed' : undefined}>{lockFeed}</div>
+                        {isFreeUser ? (
+                          <div style={{ padding: '0 12px 104px' }}>
+                            <SharpFlowPaywall isMobile page pnlData={allTimePnL} />
+                          </div>
+                        ) : lockFeed}
                       </LockedMobileTop>
                     );
                   })() : (sortBy === 'hcPositions' || sortBy === 'myPicks') ? null : (
@@ -14425,7 +14435,7 @@ function SportTabs({ active, onChange, isMobile, climateBySport = null, sports =
   );
 }
 
-function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
+export function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames, page = false }) {
   const [now, setNow] = useState(Date.now());
   const { user } = useAuth();
   // Default Monthly during flash — Annual was converting too hard as the
@@ -14438,8 +14448,10 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
   // hides while the real CTA button is on screen (no duplicate buttons).
   const paywallRef = useRef(null);
   const ctaRef = useRef(null);
+  const topCtaRef = useRef(null);
   const [paywallSeen, setPaywallSeen] = useState(false);
   const [ctaVisible, setCtaVisible] = useState(false);
+  const [topCtaVisible, setTopCtaVisible] = useState(false);
 
   const { endMs, code: promoCode, label: promoLabel, discount: promoDiscount } = PAYWALL_PROMO;
   const promoPct = Math.round((promoDiscount || 0) * 100);
@@ -14475,6 +14487,18 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
     return () => obs.disconnect();
   }, [isMobile]);
 
+  // Phone only: the button under the headline. The sticky bar waits until
+  // neither button is on screen.
+  useEffect(() => {
+    if (!isMobile || !topCtaRef.current) return;
+    const obs = new IntersectionObserver(
+      ([e]) => setTopCtaVisible(e.isIntersecting),
+      { threshold: 0.05 }
+    );
+    obs.observe(topCtaRef.current);
+    return () => obs.disconnect();
+  }, [isMobile]);
+
   const startCheckout = async () => {
     if (checkingOut) return;
     if (!user) { setAuthOpen(true); return; }
@@ -14486,7 +14510,7 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
     }
   };
 
-  const showStickyCta = isMobile && paywallSeen && !ctaVisible && !authOpen;
+  const showStickyCta = isMobile && paywallSeen && !ctaVisible && !topCtaVisible && !authOpen;
 
   const remaining = Math.max(0, endMs - now);
   const days = Math.floor(remaining / 86400000);
@@ -14499,6 +14523,11 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
   // Hot-streak strip: trailing 7 days, only shown when profitable.
   const recent7 = computeRecentWindowStats(pnlData?.picks || [], 7);
   const showHotStreak = recent7.ready && recent7.profit > 0;
+  // Phone pictures: the season line and the last 90 results, from the same
+  // graded picks as the record above.
+  const proofPicks = useMemo(() => v12GradedPicks(pnlData?.picks || []), [pnlData]);
+  const seasonSeries = useMemo(() => proofSeries(proofPicks), [proofPicks]);
+  const lastPlays = useMemo(() => lastResults(proofPicks, 90), [proofPicks]);
 
   // Value stack under the one idea (Hormozi: raise likelihood, cut time + effort).
   // Hero already has the public ledger — don't repeat the W-L here.
@@ -14523,8 +14552,7 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
 
   const featuresGrid = (
     <div style={{
-      marginBottom: isMobile ? 0 : '1.4rem',
-      marginTop: isMobile ? '1.5rem' : 0,
+      marginBottom: isMobile ? '1.6rem' : '1.4rem',
       maxWidth: '600px', marginLeft: 'auto', marginRight: 'auto',
     }}>
       <div style={{ textAlign: 'center', marginBottom: '0.7rem' }}>
@@ -14534,7 +14562,7 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
       </div>
       <div style={{
         display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
-        gap: isMobile ? '0.7rem' : '0.85rem 1.35rem',
+        gap: isMobile ? '0.8rem' : '0.85rem 1.35rem',
       }}>
       {features.map((f, i) => (
         <div key={i} style={{
@@ -14551,10 +14579,10 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
             <CheckCircle size={10} color={B.green} strokeWidth={3} />
           </div>
           <div style={{ minWidth: 0 }}>
-            <div style={{ ...T.label, color: B.text, fontWeight: 700, lineHeight: 1.35, fontSize: '0.78rem' }}>
+            <div style={{ ...T.label, color: B.text, fontWeight: 700, lineHeight: 1.35, fontSize: isMobile ? '0.9rem' : '0.78rem' }}>
               {f.label}
             </div>
-            <div style={{ ...T.micro, color: B.textMuted, fontSize: '0.62rem', lineHeight: 1.45, marginTop: '0.15rem' }}>
+            <div style={{ ...T.micro, color: isMobile ? B.textSec : B.textMuted, fontSize: isMobile ? '0.72rem' : '0.62rem', lineHeight: 1.45, marginTop: '0.15rem' }}>
               {f.sub}
             </div>
           </div>
@@ -14564,47 +14592,14 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
     </div>
   );
 
-  return (
-    <div ref={paywallRef} style={{
-      marginTop: '2rem', borderRadius: '16px', overflow: 'hidden',
-      background: `linear-gradient(145deg, rgba(212,175,55,0.08) 0%, ${B.card} 35%, rgba(16,185,129,0.05) 100%)`,
-      border: `1px solid rgba(212,175,55,0.3)`,
-      boxShadow: '0 4px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(212,175,55,0.10)',
-      position: 'relative',
-    }}>
-      {/* Gold hairline glint along the top — matches the dashboard body */}
-      <div style={{
-        position: 'absolute', top: 0, left: 0, right: 0, height: '1px',
-        background: 'linear-gradient(90deg, transparent 0%, rgba(212,175,55,0.55) 50%, transparent 100%)',
-        pointerEvents: 'none',
-      }} />
-
-      {/* Promo banner strip — monthly/weekly only */}
-      {promoActive && (
-        <div style={{
-          background: 'linear-gradient(90deg, #D4AF37 0%, #F5D060 50%, #D4AF37 100%)',
-          padding: '0.55rem 1rem',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
-          letterSpacing: '0.06em',
-          flexWrap: 'wrap',
-          textAlign: 'center',
-        }}>
-          <span style={{ fontSize: '0.72rem', fontWeight: 900, color: '#0B1120', textTransform: 'uppercase', lineHeight: 1.35 }}>
-            {promoLabel.toUpperCase()} · CODE {promoCode} · {promoPct}% OFF {PAYWALL_PROMO.durationCopy.toUpperCase()} — ENDS {PAYWALL_PROMO.endCopy.toUpperCase()}
-          </span>
-        </div>
-      )}
-
-      <div style={{ padding: isMobile ? '1.75rem 1.25rem 1.5rem' : '2rem 2rem 1.75rem', position: 'relative' }}>
-
-        {/* ── PROOF HERO ──────────────────────────────────────
+  /* ── PROOF HERO ──────────────────────────────────────
             The bridge from "you just scrolled past 86-73-2 ·
             +26.80u of proof" to "now buy this". Free users see
             the dashboard fully — this banner makes sure those
             numbers don't evaporate when they hit the upgrade
             wall. If the PnL feed hasn't loaded yet, we still
-            show premium chrome but skip the bragging numbers. */}
-        {v12Proof.ready ? (
+            show premium chrome but skip the bragging numbers. */
+  const proofHero = v12Proof.ready ? (
           <div style={{ marginBottom: isMobile ? '1.5rem' : '1.75rem' }}>
             {/* Section eyebrow — matches dashboard "since launch" telemetry row. */}
             <div style={{
@@ -14661,7 +14656,7 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
               const heroShadow = v12Proof.isProfit
                 ? '0 8px 28px -10px rgba(16,185,129,0.25), inset 0 1px 0 rgba(255,255,255,0.04)'
                 : '0 8px 28px -10px rgba(239,68,68,0.25), inset 0 1px 0 rgba(255,255,255,0.04)';
-              const supportCard = (eyebrow, value, valueColor, sub) => (
+              const supportCard = (eyebrow, value, valueColor, sub, tight = false) => (
                 <div style={{
                   padding: '0.7rem 0.8rem',
                   borderRadius: '10px',
@@ -14681,8 +14676,8 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
                     {eyebrow}
                   </div>
                   <div style={{
-                    fontSize: isMobile ? '1.2rem' : '1.35rem', fontWeight: 900,
-                    color: valueColor, lineHeight: 1.1,
+                    fontSize: isMobile ? (tight ? '0.9rem' : '1.1rem') : '1.35rem', fontWeight: 900,
+                    color: valueColor, lineHeight: 1.1, whiteSpace: isMobile && tight ? 'nowrap' : undefined,
                     fontFeatureSettings: "'tnum'", fontVariantNumeric: 'tabular-nums',
                     letterSpacing: '-0.01em', marginTop: '0.35rem',
                   }}>
@@ -14753,15 +14748,16 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
                     }}>
                       ≈ <span style={{ color: B.text, fontWeight: 800 }}>{dollarSign}{dollarFmt}</span> if you wagered <span style={{ color: B.textMuted }}>$100/unit</span>
                     </div>
+                    {isMobile && <SeasonChart series={seasonSeries} up={v12Proof.isProfit} />}
                   </div>
 
                   {/* Supporting trio */}
                   <div style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
+                    gridTemplateColumns: isMobile ? 'minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr)' : 'repeat(3, 1fr)',
                     gap: '0.5rem',
                   }}>
-                    {supportCard('RECORD', v12Proof.record, B.text, `${v12Proof.totalGraded} graded`)}
+                    {supportCard('RECORD', v12Proof.record, B.text, `${v12Proof.totalGraded} graded`, v12Proof.record.length > 8)}
                     {supportCard(
                       'WIN %',
                       `${v12Proof.winPct.toFixed(1)}%`,
@@ -14807,9 +14803,10 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
               LIVE SYSTEM TRACKING
             </span>
           </div>
-        )}
+        );
 
-        {/* ── Headline + subhead ────────────────────────────── */}
+  /* ── Headline + subhead ────────────────────────────── */
+  const headlineBlock = (
         <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
           {/* Lock badge — replaces the old 🏒🏀 emoji.
               Circular gold-haloed glyph that visually anchors
@@ -14842,10 +14839,102 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
             ...T.body, color: B.textSec, margin: '0 auto', maxWidth: '540px', lineHeight: 1.7,
           }}>
             {v12Proof.ready
-              ? <>The <span style={{ color: B.text, fontWeight: 700 }}>{v12Proof.record}</span> above is public. Tonight&rsquo;s locks aren&rsquo;t. Members got the same sized tickets before the market moved. 7 days free — grade it yourself.</>
+              ? <>The <span style={{ color: B.text, fontWeight: 700 }}>{v12Proof.record}</span> {isMobile ? 'record' : 'above'} is public. Tonight&rsquo;s locks aren&rsquo;t. Members got the same sized tickets before the market moved. 7 days free — grade it yourself.</>
               : <>We track <span style={{ color: B.text, fontWeight: 700 }}>200+ verified sharp bettors</span> and lock what they size. 7 days free — grade it yourself.</>}
           </p>
         </div>
+  );
+
+  // Phone only: the offer right under the headline, on the first screen.
+  const topCta = (() => {
+    const plan = PAYWALL_PLANS.find(p => p.id === selectedPlan) || PAYWALL_PLANS[0];
+    const planOnSale = promoActive && plan.promoEligible;
+    const charge = planOnSale ? plan.chargePromo : plan.chargeFull;
+    return (
+      <div style={{ marginBottom: '1.5rem' }}>
+        <button
+          ref={topCtaRef}
+          onClick={startCheckout}
+          className="sharpflow-paywall-cta"
+          data-testid="paywall-top-cta"
+          style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.6rem',
+            width: '100%', cursor: checkingOut ? 'wait' : 'pointer',
+            padding: '1rem 1.25rem', borderRadius: '13px',
+            background: `linear-gradient(135deg, ${B.green} 0%, #059669 100%)`,
+            color: '#fff', fontWeight: 900, fontSize: '1.05rem', letterSpacing: '0.01em',
+            boxShadow: '0 8px 32px rgba(16,185,129,0.45), 0 0 0 1px rgba(16,185,129,0.25), inset 0 1px 0 rgba(255,255,255,0.20)',
+            border: '1px solid rgba(255,255,255,0.12)',
+            opacity: checkingOut ? 0.7 : 1,
+          }}
+        >
+          <span>{checkingOut ? 'Opening checkout…' : `Start ${plan.trialDays} days free`}</span>
+          {!checkingOut && (
+            <span style={{
+              fontSize: '0.62rem', fontWeight: 900, letterSpacing: '0.06em',
+              padding: '0.25rem 0.5rem', borderRadius: '6px', lineHeight: 1,
+              background: 'rgba(255,255,255,0.18)', color: '#fff',
+            }}>
+              $0 TODAY
+            </span>
+          )}
+        </button>
+        <div style={{ ...T.micro, color: B.textMuted, fontSize: '0.64rem', textAlign: 'center', marginTop: '0.55rem' }}>
+          Then {charge}. Cancel in 2 clicks.
+        </div>
+      </div>
+    );
+  })();
+
+  return (
+    <div ref={paywallRef} style={{
+      marginTop: page ? '0.75rem' : '2rem', borderRadius: '16px', overflow: 'hidden',
+      background: `linear-gradient(145deg, rgba(212,175,55,0.08) 0%, ${B.card} 35%, rgba(16,185,129,0.05) 100%)`,
+      border: `1px solid rgba(212,175,55,0.3)`,
+      boxShadow: '0 4px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(212,175,55,0.10)',
+      position: 'relative',
+    }}>
+      {/* Gold hairline glint along the top — matches the dashboard body */}
+      <div style={{
+        position: 'absolute', top: 0, left: 0, right: 0, height: '1px',
+        background: 'linear-gradient(90deg, transparent 0%, rgba(212,175,55,0.55) 50%, transparent 100%)',
+        pointerEvents: 'none',
+      }} />
+
+      {/* Promo banner strip — monthly/weekly only */}
+      {promoActive && (
+        <div style={{
+          background: 'linear-gradient(90deg, #D4AF37 0%, #F5D060 50%, #D4AF37 100%)',
+          padding: '0.55rem 1rem',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
+          letterSpacing: '0.06em',
+          flexWrap: 'wrap',
+          textAlign: 'center',
+        }}>
+          <span style={{ fontSize: '0.72rem', fontWeight: 900, color: '#0B1120', textTransform: 'uppercase', lineHeight: 1.35 }}>
+            {promoLabel.toUpperCase()} · CODE {promoCode} · {promoPct}% OFF {PAYWALL_PROMO.durationCopy.toUpperCase()} — ENDS {PAYWALL_PROMO.endCopy.toUpperCase()}
+          </span>
+        </div>
+      )}
+
+      <div style={{ padding: isMobile ? '1.75rem 1.25rem 1.5rem' : '2rem 2rem 1.75rem', position: 'relative' }}>
+
+        {/* Phone: headline, offer, and the difference first, then the
+            proof. Desktop: the proof strip, then the headline. */}
+        {isMobile ? (
+          <>
+            {headlineBlock}
+            {topCta}
+            {featuresGrid}
+            {proofHero}
+            <ResultDots results={lastPlays} total={v12Proof.ready ? v12Proof.totalGraded : null} />
+          </>
+        ) : (
+          <>
+            {proofHero}
+            {headlineBlock}
+          </>
+        )}
 
         {/* ── Behind-the-wall teaser — REAL locked games, matchup blurred.
             The most concrete FOMO available: these plays exist right now
@@ -14897,9 +14986,8 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
           </div>
         )}
 
-        {/* ── Features grid — desktop only in this slot. On mobile the
-            plan picker moves up and the features render BELOW the CTA
-            as reassurance instead of blocking the path to the price. */}
+        {/* ── Features grid — desktop only in this slot. On a phone it
+            sits under the headline and the first button. */}
         {!isMobile && featuresGrid}
 
         {/* ── Pricing + promo card ──────────────────────────── */}
@@ -15241,8 +15329,6 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
           </div>
         </div>
 
-        {/* Mobile: features render below the CTA as reassurance */}
-        {isMobile && featuresGrid}
       </div>
 
       {/* Auth modal — after sign-in it auto-continues to checkout for the selected plan */}
@@ -15261,7 +15347,7 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
           const charge = planOnSale ? plan.chargePromo : plan.chargeFull;
           return (
             <div style={{
-              position: 'fixed', left: 0, right: 0, bottom: isMobile ? 'calc(82px + env(safe-area-inset-bottom, 0px))' : 0, zIndex: 9999,
+              position: 'fixed', left: 0, right: 0, bottom: isMobile && !page ? 'calc(82px + env(safe-area-inset-bottom, 0px))' : 0, zIndex: 9999,
               padding: '0.6rem 0.85rem calc(0.6rem + env(safe-area-inset-bottom, 0px))',
               background: 'linear-gradient(180deg, rgba(11,17,32,0.92) 0%, rgba(11,17,32,0.99) 100%)',
               backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
@@ -15272,14 +15358,25 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
                 display: 'flex', alignItems: 'center', gap: '0.75rem',
                 maxWidth: '520px', margin: '0 auto',
               }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#F1F5F9', lineHeight: 1.2 }}>
-                    {planOnSale ? 'First week free — grade it yourself' : `${plan.trialDays} days free — grade it yourself`}
+                {v12Proof.ready ? (
+                  <div style={{ flex: 1, minWidth: 0, fontFeatureSettings: "'tnum'", fontVariantNumeric: 'tabular-nums' }}>
+                    <div style={{ fontSize: '0.95rem', fontWeight: 900, color: v12Proof.isProfit ? B.green : B.red, lineHeight: 1.15, letterSpacing: '-0.01em' }}>
+                      {v12Proof.isProfit ? '+' : ''}{v12Proof.profit.toFixed(2)}u
+                    </div>
+                    <div style={{ fontSize: '0.6rem', fontWeight: 600, color: 'rgba(241,245,249,0.6)', marginTop: '0.1rem' }}>
+                      {v12Proof.record} · then {charge}
+                    </div>
                   </div>
-                  <div style={{ fontSize: '0.6rem', fontWeight: 600, color: 'rgba(241,245,249,0.55)', marginTop: '0.1rem', fontFeatureSettings: "'tnum'" }}>
-                    then {charge}{planOnSale ? ` · ${promoPct}% off ${PAYWALL_PROMO.durationCopy}` : ''}
+                ) : (
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#F1F5F9', lineHeight: 1.2 }}>
+                      {planOnSale ? 'First week free — grade it yourself' : `${plan.trialDays} days free — grade it yourself`}
+                    </div>
+                    <div style={{ fontSize: '0.6rem', fontWeight: 600, color: 'rgba(241,245,249,0.55)', marginTop: '0.1rem', fontFeatureSettings: "'tnum'" }}>
+                      then {charge}{planOnSale ? ` · ${promoPct}% off ${PAYWALL_PROMO.durationCopy}` : ''}
+                    </div>
                   </div>
-                </div>
+                )}
                 <button
                   onClick={startCheckout}
                   style={{
@@ -15293,7 +15390,7 @@ function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames }) {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {checkingOut ? 'Opening…' : 'Grade it yourself'}
+                  {checkingOut ? 'Opening…' : `Start ${plan.trialDays} days free`}
                 </button>
               </div>
             </div>

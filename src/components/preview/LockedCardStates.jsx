@@ -9,6 +9,7 @@ import { LockedPositionCardView } from '../sharpFlow/cards/PositionCards';
 import LockedPlayList from '../sharpFlow/LockedPlayList.jsx';
 import LockedPlayRow from '../sharpFlow/cards/LockedPlayRow.jsx';
 import LockedMobileTop from '../sharpFlow/LockedMobileTop';
+import { SharpFlowPaywall } from '../../pages/SharpFlow';
 import LockedFilterBar from '../sharpFlow/LockedFilterBar';
 import { defaultLockedFilter, describeLockedSlate } from '../../lib/lockedFilter.js';
 import { normalizeWalletShort } from '../../lib/mySharps.js';
@@ -689,8 +690,33 @@ function PhonePreview() {
   );
 }
 
+/**
+ * The phone page a free visitor sees (#/locked-card-states?view=paywall):
+ * the top bar and the paywall, on the public record file.
+ */
+function PaywallPreview() {
+  const [pnl, setPnl] = useState(null);
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}sharp-flow-pnl.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setPnl(d))
+      .catch(() => {});
+  }, []);
+  return (
+    <div className="sf-locktop-page">
+      <Navigation />
+      <LockedMobileTop guest>
+        <div style={{ padding: '0 12px 104px' }}>
+          <SharpFlowPaywall isMobile page pnlData={pnl} />
+        </div>
+      </LockedMobileTop>
+    </div>
+  );
+}
+
 export default function LockedCardStates() {
   const page = typeof window !== 'undefined' && /[?&]view=page/.test(window.location.hash);
+  const paywall = typeof window !== 'undefined' && /[?&]view=paywall/.test(window.location.hash);
   const phone = typeof window !== 'undefined' && /[?&]view=phone/.test(window.location.hash);
   // The new face reads our own record from the same file the live page loads.
   useEffect(() => {
@@ -699,6 +725,7 @@ export default function LockedCardStates() {
       .then((d) => { if (Array.isArray(d?.picks)) publishCardRecords(d.picks); })
       .catch(() => {});
   }, []);
+  if (paywall) return <PaywallPreview />;
   if (phone) return <PhonePreview />;
   if (page) {
     return (
