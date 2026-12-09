@@ -1,7 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Activity, BarChart3, Lock, Zap } from 'lucide-react';
-import AuthModal from '../AuthModal';
 import { clearLockChrome, setLockChrome } from '../../lib/lockTopChrome.js';
 import { useLockIdleChrome } from '../../lib/lockIdleChrome.js';
 
@@ -186,7 +184,6 @@ export function SharpFlowMobileNav({ viewMode, onViewMode, enabled }) {
 
 export default function LockedMobileTop({
   guest = false,
-  user = null,
   dateLabel = '',
   statsText = '',
   dayMini = '',
@@ -200,8 +197,6 @@ export default function LockedMobileTop({
   filters = null,
   children,
 }) {
-  const navigate = useNavigate();
-  const [authOpen, setAuthOpen] = useState(false);
   const profit = Number.isFinite(model?.profit) ? model.profit : null;
   const pnl = profit == null ? '' : `${profit > 0 ? '+' : profit < 0 ? '−' : ''}${Math.abs(profit).toFixed(2)}u`;
 
@@ -218,7 +213,20 @@ export default function LockedMobileTop({
     if (guest) {
       document.documentElement.style.setProperty('--sf-lock-p', '0');
       setLockChrome({ mode: 'guest' });
-      return () => clearLockChrome();
+      // The paywall is a long page: the top bar goes solid once it scrolls,
+      // so the page does not show through it.
+      const root = document.documentElement;
+      const mark = () => {
+        if ((window.scrollY || 0) > 8) root.dataset.lockscrolled = '1';
+        else delete root.dataset.lockscrolled;
+      };
+      mark();
+      window.addEventListener('scroll', mark, { passive: true });
+      return () => {
+        window.removeEventListener('scroll', mark);
+        delete root.dataset.lockscrolled;
+        clearLockChrome();
+      };
     }
     // Fade the nav title with scroll. Do not shrink layout height from
     // scrollY — that feedback loop jumps the page on the first drag.
@@ -250,11 +258,6 @@ export default function LockedMobileTop({
   // after scrolling stops. A free visitor's page keeps its bars.
   useLockIdleChrome(!guest);
 
-  const unlock = () => {
-    if (!user) setAuthOpen(true);
-    else navigate('/pricing');
-  };
-
   return (
     <div className={guest ? 'sf-locktop is-guest' : 'sf-locktop'} data-testid="locked-mobile-top">
       <div className="sf-lock-atmos" aria-hidden="true">
@@ -262,31 +265,14 @@ export default function LockedMobileTop({
         <div className="sf-lock-noise" />
       </div>
       <div className="sf-lock-collapse">
-        {guest ? (
-          <header className="sf-lock-guest-hero">
-            <h1>We follow winning bettors&rsquo; money.</h1>
-            <p>Every result posted, losses included.</p>
-          </header>
-        ) : (
+        {!guest && (
           <header className="sf-lock-hero">
             <div className="sf-lock-date">{dateLabel}</div>
             <h1 className="sf-lock-title" data-testid="lock-hero-title">Locked Picks</h1>
             <HeroStats text={statsText} />
           </header>
         )}
-        {guest && (
-          <div className="sf-lock-guest-stats">
-            <div>
-              <strong style={NUM}>{model?.sharps || '0'}</strong>
-              <span>sharp bettors{model?.filtered ? ` · ${model.filtered} filtered` : ''}</span>
-            </div>
-            <div>
-              <strong style={NUM}>{model?.sharpMoney || '$0'}</strong>
-              <span>sharp money today</span>
-            </div>
-          </div>
-        )}
-        <ModelLine model={model} onOpen={onOpenModel} />
+        {!guest && <ModelLine model={model} onOpen={onOpenModel} />}
         {!guest && (
           <SectionTabs tabs={sections} value={section} onChange={onSection} />
         )}
@@ -298,14 +284,8 @@ export default function LockedMobileTop({
       )}
       {!guest && <div id="sf-lock-chip-slot" />}
       {filters}
-      {guest && (
-        <button type="button" className="sf-lock-cta" onClick={unlock}>
-          Unlock today&rsquo;s locked picks
-        </button>
-      )}
       <div className={guest ? 'sf-lock-body is-guest' : 'sf-lock-body'}>{children}</div>
       {!guest && <BottomTabs value={viewMode} onChange={onViewMode} />}
-      <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
     </div>
   );
 }
