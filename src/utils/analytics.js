@@ -45,25 +45,27 @@ export const trackEvent = (eventName, params = {}) => safeLogEvent(eventName, pa
 export const trackPageView = (pageName, additionalParams = {}) => {
   // HashRouter: the real route lives in the hash (nhlsavant.com/#/pricing),
   // so window.location.pathname is always "/" and GA4's pagePath dimension
-  // collapses every page into one row. Send a synthetic page_location with
-  // the hash route promoted to a path so GA reports per-page traffic.
-  const hashPath = (window.location.hash || '').replace(/^#/, '') || '/';
+  // collapses every page into one row. Keep ?ref= / UTM on page_location
+  // (search + hash) so attribution survives the synthetic path.
+  const hashRaw = (window.location.hash || '').replace(/^#/, '') || '/';
+  const hashPath = hashRaw.split('?')[0] || '/';
+  const search = window.location.search || '';
   safeLogEvent('page_view', {
     page_title: pageName,
-    page_location: window.location.origin + hashPath,
+    page_location: window.location.origin + search + (window.location.hash || ''),
     page_path: hashPath,
     ...additionalParams
   });
 };
 
 /**
- * Track user engagement time on a page
+ * Track time spent on a page (custom — do not reuse GA automatic user_engagement).
  * Called when user leaves a page
  */
 export const trackEngagement = (pageName, timeSpentSeconds) => {
   if (timeSpentSeconds < 3) return; // Ignore very short visits (< 3 seconds)
   
-  safeLogEvent('user_engagement', {
+  safeLogEvent('time_on_page', {
     page_name: pageName,
     engagement_time_msec: timeSpentSeconds * 1000,
     engagement_time_seconds: timeSpentSeconds
@@ -299,13 +301,13 @@ export const setUserPreferences = (preferences) => {
 };
 
 /**
- * Track first visit
+ * Track first visit (custom sf_first_visit — do not reuse GA automatic first_visit).
  */
 export const trackFirstVisit = () => {
   const hasVisited = localStorage.getItem('nhl_savant_visited');
   
   if (!hasVisited) {
-    safeLogEvent('first_visit', {
+    safeLogEvent('sf_first_visit', {
       timestamp: new Date().toISOString()
     });
     localStorage.setItem('nhl_savant_visited', 'true');
@@ -313,6 +315,21 @@ export const trackFirstVisit = () => {
     setUserType('new');
   } else {
     setUserType('returning');
+  }
+};
+
+/**
+ * Non-PII membership segment for GA: free | paid.
+ * Do not send email, uid, or plan price here.
+ */
+export const setMembershipTier = (membershipTier) => {
+  if (!analytics) return;
+  const membership_tier = membershipTier === 'paid' ? 'paid' : 'free';
+  try {
+    setUserProperties(analytics, { membership_tier });
+    console.log('📊 [Analytics] membership_tier set:', membership_tier);
+  } catch (error) {
+    console.error('Failed to set membership_tier:', error);
   }
 };
 

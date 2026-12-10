@@ -215,6 +215,11 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
     const canvas = document.createElement('canvas');
     drawAchievement(canvas, { handle: handleRef.current, achievement: a });
     const r = await shareCanvas(canvas, { filename: `my-flow-${a.id}.png`, text: `${a.name} (${tierLabel(a)}) on Sharp Flow. ${refLink(handleRef.current)}` });
+    track('share', {
+      method: r === 'shared' ? 'native' : r === 'downloaded' ? 'download' : (r || 'native'),
+      content_type: 'my_flow_achievement',
+      item_id: a?.id || 'achievement',
+    });
     if (r === 'downloaded') showToast('Image saved. Post it anywhere.', null);
   }, [showToast]);
 

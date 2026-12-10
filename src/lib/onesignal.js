@@ -204,6 +204,11 @@ export async function onesignalEnableForPaidUser({ uid, mode = LOCK_ALERT_MODE.A
       lockMode: lockMode,
     };
   });
+  // Non-PII funnel signal only (result + mode). Never send uid/email to GA.
+  try {
+    const { track } = await import('./track.js');
+    track('push_opt_in', { result: outcome.reason || (outcome.ok ? 'subscribed' : 'failed'), lock_mode: lockMode });
+  } catch { /* analytics never blocks push */ }
   return outcome;
 }
 

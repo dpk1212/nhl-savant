@@ -3,10 +3,23 @@ const admin = require('firebase-admin');
 const Stripe = require('stripe');
 const { syncOnesignalPaidTags } = require('./onesignalTags');
 const { SHARPFLOW_REST_API_KEY } = require('./onesignalApps');
+const {
+  GA4_MP_API_SECRET,
+  shouldSendPurchase,
+  buildPurchasePayload,
+  buildTrialStartPayload,
+  sendGa4Once,
+} = require('./ga4MeasurementProtocol');
 
 const db = admin.firestore();
 
 const PAID_TIERS = new Set(['scout', 'elite', 'pro']);
+
+/** GA client_id from Stripe metadata only — never invent PII. */
+function gaClientIdFrom(meta) {
+  const id = meta?.ga_client_id;
+  return id && String(id).length < 64 ? String(id) : null;
+}
 
 /** Push entitlement tags to OneSignal (best-effort; never fails the webhook). */
 async function syncPushEntitlement(userId, { tier, status, isActive }) {
@@ -46,9 +59,9 @@ const getStripe = () => {
  * Stripe Webhook Handler
  * Handles subscription lifecycle events and updates Firestore
  */
-// The SharpFlow REST key is bound so paid-tag sync can reach the SharpFlow
-// OneSignal app too. Nothing else about this function changes.
-exports.handleStripeWebhook = functions.runWith({ secrets: [SHARPFLOW_REST_API_KEY] }).https.onRequest(async (req, res) => {
+// SharpFlow OneSignal REST key + GA4 Measurement Protocol API secret.
+// GA4 no-ops when GA4_MP_API_SECRET is unset (see ga4MeasurementProtocol.js).
+exports.handleStripeWebhook = functions.runWith({ secrets: [SHARPFLOW_REST_API_KEY, GA4_MP_API_SECRET] }).https.onRequest(async (req, res) => {
   const sig = req.headers['stripe-signature'];
   
   // Debug logging
@@ -196,6 +209,18 @@ async function handleCheckoutCompleted(session) {
 
     console.log(`✅ User ${userId} upgraded to ${tier} (${subscription.status}, isActive: ${isActive})`);
     await syncPushEntitlement(userId, { tier, status: subscription.status, isActive });
+
+    // Trial start (no revenue). Paid conversions use invoice.payment_succeeded.
+    if (isTrial) {
+      const clientId =
+        gaClientIdFrom(session.metadata) ||
+        gaClientIdFrom(subscription.metadata);
+      await sendGa4Once(
+        db,
+        `trial_start_${session.id}`,
+        buildTrialStartPayload({ clientId, sessionId: session.id, tier }),
+      );
+    }
   } catch (error) {
     console.error('Error handling checkout:', error);
     throw error;
@@ -392,7 +417,20 @@ async function handlePaymentSucceeded(invoice) {
 
     const userDoc = usersSnapshot.docs[0];
     const priorTier = userDoc.data()?.tier;
-    const tier = PAID_TIERS.has(priorTier) ? priorTier : 'scout';
+    let tier = PAID_TIERS.has(priorTier) ? priorTier : 'scout';
+    let gaClientId = null;
+
+    // Prefer subscription metadata (tier + ga_client_id from checkout).
+    if (subscriptionId) {
+      try {
+        const sub = await getStripe().subscriptions.retrieve(subscriptionId);
+        const fromSub = await getTierFromSubscription(sub);
+        if (PAID_TIERS.has(fromSub)) tier = fromSub;
+        gaClientId = gaClientIdFrom(sub.metadata);
+      } catch (err) {
+        console.warn('Could not load subscription for GA purchase:', err.message || err);
+      }
+    }
 
     // Update status to active if it was past_due
     await userDoc.ref.update({
@@ -403,6 +441,15 @@ async function handlePaymentSucceeded(invoice) {
 
     console.log(`✅ Payment succeeded for user ${userDoc.id} (isActive: true)`);
     await syncPushEntitlement(userDoc.id, { tier, status: 'active', isActive: true });
+
+    // Real money only — $0 trial invoices are not purchases.
+    if (shouldSendPurchase(invoice)) {
+      await sendGa4Once(
+        db,
+        `purchase_${invoice.id}`,
+        buildPurchasePayload({ clientId: gaClientId, invoice, tier }),
+      );
+    }
   } catch (error) {
     console.error('Error handling payment succeeded:', error);
   }

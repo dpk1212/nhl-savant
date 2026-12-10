@@ -5,9 +5,15 @@
  * attached to the account if the visitor signs up.
  */
 import { analytics, logEvent } from '../firebase/config';
+import {
+  REF_MAX,
+  refFromHref,
+  prepareReferralCapture,
+  storedRef as storedRefCore,
+  gaClientId as gaClientIdCore,
+} from './trackRef.js';
 
-const REF_KEY = 'sf_ref';
-const REF_DAYS = 30;
+export { REF_MAX, refFromHref };
 
 export function track(name, params = {}) {
   try {
@@ -16,30 +22,20 @@ export function track(name, params = {}) {
   } catch { /* analytics never blocks the page */ }
 }
 
-/** The handle in `ref=` from a URL, cleaned; null when absent. */
-export function refFromHref(href) {
-  const m = /[?&]ref=([a-z0-9_-]{3,20})(?![a-z0-9_-])/i.exec(String(href || ''));
-  return m ? m[1].toLowerCase() : null;
-}
-
-/** Call once on load. Keeps the first referrer for 30 days. */
+/** Call once on load. Keeps the first referrer for 30 days; referral_visit once per tab session. */
 export function captureRef(href = typeof window !== 'undefined' ? window.location.href : '', now = Date.now()) {
-  const h = refFromHref(href);
-  if (!h) return null;
-  try {
-    const old = JSON.parse(localStorage.getItem(REF_KEY) || 'null');
-    if (!old || !(now - old.at < REF_DAYS * 864e5)) localStorage.setItem(REF_KEY, JSON.stringify({ h, at: now }));
-  } catch { /* private mode */ }
-  track('referral_visit', { ref: h });
-  return h;
+  const prep = prepareReferralCapture(href, { now });
+  if (!prep) return null;
+  if (prep.fire) track('referral_visit', { ref: prep.ref, ref_stored: prep.stored });
+  return prep.ref;
 }
 
 /** The stored referrer, if still within 30 days. */
 export function storedRef(now = Date.now()) {
-  try {
-    const r = JSON.parse(localStorage.getItem(REF_KEY) || 'null');
-    return r && now - r.at < REF_DAYS * 864e5 ? r.h : null;
-  } catch {
-    return null;
-  }
+  return storedRefCore(now);
+}
+
+/** GA4 client_id from `_ga` for Stripe checkout metadata → Measurement Protocol. */
+export function gaClientId() {
+  return gaClientIdCore();
 }

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { doc, onSnapshot, getDoc } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '../firebase/config';
+import { setMembershipTier } from '../utils/analytics';
 
 /**
  * Subscription hook for managing user subscription state
@@ -180,6 +181,12 @@ export function useSubscription(user) {
       localStorage.setItem('nhlsavant_has_visited', 'true');
     }
   }, []);
+
+  // Non-PII GA user property: free | paid (never email/uid).
+  useEffect(() => {
+    if (loading) return;
+    setMembershipTier(subscription?.isActive ? 'paid' : 'free');
+  }, [loading, subscription?.isActive]);
 
   return {
     ...subscription,

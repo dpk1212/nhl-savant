@@ -174,6 +174,12 @@ exports.createCheckoutSession = functions.https.onCall(async (data, context) => 
   const userId = context.auth.uid;
   const userEmail = context.auth.token.email;
   const tier = data.tier;
+  // GA4 client_id from the browser (_ga cookie). Used by the Stripe webhook
+  // Measurement Protocol purchase / trial_start events. Never store email here.
+  const gaClientId =
+    typeof data.gaClientId === 'string' && /^[\w.-]{3,64}$/.test(data.gaClientId)
+      ? data.gaClientId
+      : '';
 
   if (!tier || !['scout', 'elite', 'pro'].includes(tier)) {
     throw new functions.https.HttpsError('invalid-argument', 'Valid tier required: scout, elite, or pro');
@@ -208,6 +214,9 @@ exports.createCheckoutSession = functions.https.onCall(async (data, context) => 
     const successUrl = safeReturnUrl(data.successUrl, `${SITE_ORIGIN}/?checkout=success`);
     const cancelUrl = safeReturnUrl(data.cancelUrl, `${SITE_ORIGIN}/#/pricing`);
 
+    const meta = { firebaseUID: userId, tier };
+    if (gaClientId) meta.ga_client_id = gaClientId;
+
     const sessionParams = {
       customer: customer.id,
       mode: 'subscription',
@@ -215,9 +224,9 @@ exports.createCheckoutSession = functions.https.onCall(async (data, context) => 
       success_url: successUrl,
       cancel_url: cancelUrl,
       client_reference_id: userId,
-      metadata: { firebaseUID: userId, tier },
+      metadata: meta,
       subscription_data: {
-        metadata: { firebaseUID: userId, tier },
+        metadata: { ...meta },
       },
     };
 
