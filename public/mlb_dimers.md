@@ -1,19 +1,23 @@
-Search for teams
+# MLB Predictions
+
+MLB predictions for Monday, November 16, 2026, powered by advanced data science. Compare win probabilities with the best available odds for the moneyline, run line, and total.
+
+[Take your betting further. Explore Dimers Pro plans.](https://www.dimers.com/subscription)Search for teams
 
 Date: Oct 28 2026
 
-[Oct 28, 8:00 PM ET\\
-\\
-RHE\\
-\\
-![](https://www.dimers.com/cdn/images/MLB/official/MIL.svg)Brewers\\
-\\
-**4** 82◀\\
-\\
-![](https://www.dimers.com/cdn/images/MLB/official/TB.svg)Rays\\
-\\
-**1** 40\\
-\\
+[Oct 28, 8:00 PM ET\
+\
+RHE\
+\
+![](https://www.dimers.com/cdn/images/MLB/official/MIL.svg)Brewers\
+\
+**4** 82◀\
+\
+![](https://www.dimers.com/cdn/images/MLB/official/TB.svg)Rays\
+\
+**1** 40\
+\
 **FINAL**See Game Recap](https://www.dimers.com/mlb/predictions/2026_218_tb_mil)
 
 - ![](data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20id='Layer_1'%20data-name='Layer%201'%20viewBox='0%200%2045%2045'%3e%3cdefs%3e%3cstyle%3e.cls-2{fill:%23fff}%3c/style%3e%3c/defs%3e%3crect%20width='45'%20height='45'%20rx='4.5'%20ry='4.5'%20style='fill:%230078ff'/%3e%3cpath%20d='M13.91%2019.02c2-.93%204.12-1.49%206.19-1.74.22-.03.32.13.3.3-.27%201.59-.44%203.21-.51%204.85-.02.19-.11.31-.33.35-1.15.22-2.28.58-3.51%201.15%201.12%201.94%202.46%203.71%203.95%205.19.17.18.27.36.32.66.39%202.49%201.06%204.99%201.96%207.36.05.13.05.22-.02.3-.08.08-.22.08-.34%200-9-5.46-14.42-15.27-14.51-25.54%200-.25.08-.43.3-.55%204.76-2.67%2010.13-3.96%2015.51-3.84.24%200%20.33.22.23.41-.74%201.54-1.36%203.11-1.85%204.68-.05.19-.17.28-.37.28-2.88.14-5.68.8-8.25%201.86.19%201.46.5%202.89.92%204.27Z'%20class='cls-2'/%3e%3cpath%20d='M23.85%2012.9c-.18-.02-.3-.18-.25-.36.57-1.64%201.21-3.19%201.95-4.63.08-.17.23-.24.43-.22%204.06.46%207.89%201.73%2011.31%203.65.21.11.3.3.3.55-.07%209.73-4.94%2019.05-13.15%2024.68-.16.11-.36.05-.43-.13-.6-1.6-1.08-3.23-1.43-4.8-.05-.21%200-.37.16-.49%204.97-3.92%208.45-9.76%209.28-16.4-2.53-1.04-5.27-1.7-8.18-1.85Z'%20class='cls-2'/%3e%3c/svg%3e)FanDuel

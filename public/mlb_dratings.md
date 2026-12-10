@@ -38,27 +38,27 @@ Close
 
 # MLB Baseball Predictions
 
-Updated 41 days ago
+Updated 42 days ago
 
 All ConferencesALNL
 
-- [Completed](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796778796965#scroll-completed)
-- [Season](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796778796965#scroll-season)
-- [Simulation](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796778796965#scroll-simulation)
-- [Methodology](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796778796965#scroll-methodology)
-- [Related](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796778796965#scroll-related)
+- [Completed](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796880924819#scroll-completed)
+- [Season](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796880924819#scroll-season)
+- [Simulation](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796880924819#scroll-simulation)
+- [Methodology](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796880924819#scroll-methodology)
+- [Related](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796880924819#scroll-related)
 
-## Upcoming Games for December 8, 2026
+## Upcoming Games for December 10, 2026
 
 There are no games on the schedule today.
 
-Games for Dec 7, 2026
-
 Games for Dec 9, 2026
+
+Games for Dec 11, 2026
 
 ## Completed Games
 
-[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796778796965#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796778796965#)
+[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796880924819#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796880924819#)
 
 | Time | Teams | Win | Best<br>ML | Best<br>Spread | Final<br>Runs | Sportsbook<br>Log Loss | DRatings<br>Log Loss |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ Games for Dec 9, 2026
 
 Time PeriodLast 24 HoursLast WeekLast MonthThis SeasonAll Time
 
-[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796778796965#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796778796965#)
+[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796880924819#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1796880924819#)
 
 |  | Games | Record (Pct) | No Pick | Log Loss<br>#### Log Loss<br>Log loss is used to determine the accuracy of a model.<br>[More on Log Loss](https://www.dratings.com/explaining-log-loss/) Close | +/- |
 | --- | --- | --- | --- | --- | --- |
@@ -101,14 +101,14 @@ Beginning in the 2014 season, we have begun including probable starting pitcher 
 
 ## Related Blog Posts
 
-[**How to Maximize Your Casino Rewards Program** Nov 4, 2026\\
-\\
-A statistician explains how casinos score players](https://www.dratings.com/how-to-maximize-your-casino-rewards-program/) [**BetOnline vs. SportsBetting.ag: Which Should You Pick?** Oct 29, 2026\\
-\\
-We compare BetOnline and SportsBetting.ag head to head and tell you which one account to open.](https://www.dratings.com/betonline-vs-sportsbetting-ag-which-should-you-pick/) [**Where Should You Bet on Sports in 2026?** Oct 15, 2026\\
-\\
-We weigh the pros and cons of all four ways to bet on sports in 2026.](https://www.dratings.com/offshore-vs-state-licensed-vs-prediction-markets/) [**Bovada vs. BetOnline: Which Sportsbook Wins in 2026?** Oct 14, 2026\\
-\\
-We put them head to head on odds, limits, payouts, bonuses, mobile and more.](https://www.dratings.com/bovada-vs-betonline-which-sportsbook-wins-in-2026/) [**EROI vs. EV: Why You Should Focus On Both** Oct 5, 2026\\
-\\
+[**How to Maximize Your Casino Rewards Program** Nov 4, 2026\
+\
+A statistician explains how casinos score players](https://www.dratings.com/how-to-maximize-your-casino-rewards-program/) [**BetOnline vs. SportsBetting.ag: Which Should You Pick?** Oct 29, 2026\
+\
+We compare BetOnline and SportsBetting.ag head to head and tell you which one account to open.](https://www.dratings.com/betonline-vs-sportsbetting-ag-which-should-you-pick/) [**Where Should You Bet on Sports in 2026?** Oct 15, 2026\
+\
+We weigh the pros and cons of all four ways to bet on sports in 2026.](https://www.dratings.com/offshore-vs-state-licensed-vs-prediction-markets/) [**Bovada vs. BetOnline: Which Sportsbook Wins in 2026?** Oct 14, 2026\
+\
+We put them head to head on odds, limits, payouts, bonuses, mobile and more.](https://www.dratings.com/bovada-vs-betonline-which-sportsbook-wins-in-2026/) [**EROI vs. EV: Why You Should Focus On Both** Oct 5, 2026\
+\
 A discussion about Expected Return on Investment versus Expected Value.](https://www.dratings.com/eroi-vs-ev-why-you-should-focus-on-both/) [All Blog Posts](https://www.dratings.com/blog)
