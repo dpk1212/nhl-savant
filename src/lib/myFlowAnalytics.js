@@ -3,7 +3,7 @@
  * with each sharp, and the ledger. Pure; the Analytics and Beat the
  * Sharps views draw from these. Everything works on graded positions.
  */
-import { addDaysStr, gradePosition, indexPnl, isBoardPlay, periodStart, tally } from './myFlow.js';
+import { addDaysStr, gradePosition, indexPnl, isBoardPlay, periodStart, priceOf, tally } from './myFlow.js';
 
 export const ALL = 'all';
 
@@ -55,7 +55,7 @@ export const DIMENSIONS = {
   market: { label: 'Market', key: (p) => MARKET[p.marketType] || p.marketType, order: ['Moneyline', 'Spread', 'Total'] },
   stance: { label: 'Tail or fade', key: (p) => (p.stance === 'fade' ? 'Fade' : 'Tail'), order: ['Tail', 'Fade'] },
   level: { label: 'Strength', key: (p) => p.level || 'No stake from us', order: ['Max', 'Very strong', 'Strong', 'Solid', 'No stake from us'] },
-  price: { label: 'Price', key: (p) => PRICE_BANDS.find((b) => b.id === priceBand(p.odds)).label, order: PRICE_BANDS.map((b) => b.label) },
+  price: { label: 'Price', key: (p) => PRICE_BANDS.find((b) => b.id === priceBand(priceOf(p))).label, order: PRICE_BANDS.map((b) => b.label) },
   weekday: { label: 'Day', key: weekday, order: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
   lead: { label: 'When you tapped', key: (p) => LEAD_BANDS.find((b) => b.id === leadBand(p))?.label || 'Unknown', order: [...LEAD_BANDS.map((b) => b.label), 'Unknown'] },
   book: { label: 'Book', key: (p) => p.book || 'Unknown' },
@@ -89,7 +89,7 @@ export function summary(list) {
   const t = tally(list);
   const wins = list.filter((p) => p.outcome === 'WIN');
   const losses = list.filter((p) => p.outcome === 'LOSS');
-  const odds = list.map((p) => Number(p.odds)).filter(Number.isFinite);
+  const odds = list.map((p) => Number(priceOf(p))).filter(Number.isFinite);
   const avgDec = odds.length ? odds.reduce((s, o) => s + (o > 0 ? 1 + o / 100 : 1 + 100 / -o), 0) / odds.length : null;
   const avgOdds = avgDec == null ? null : avgDec >= 2 ? Math.round((avgDec - 1) * 100) : Math.round(-100 / (avgDec - 1));
   return {
@@ -216,14 +216,14 @@ export function boardWeeks(list, pnlPicks, today, min = 5) {
 // ─── Ledger ─────────────────────────────────────────────────────────────
 
 export function ledgerCsv(list) {
-  const cols = ['date', 'sport', 'market', 'stance', 'selection', 'game', 'odds', 'book', 'units', 'result', 'profit_units', 'our_strength', 'tapped'];
+  const cols = ['date', 'sport', 'market', 'stance', 'selection', 'game', 'odds', 'odds_source', 'book', 'units', 'result', 'profit_units', 'our_strength', 'tapped', 'we_dropped_it'];
   const esc = (v) => {
     const s = String(v ?? '');
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const rows = [...list].sort((a, b) => (a.date < b.date ? 1 : -1)).map((p) => [
     p.date, p.sport, p.marketType, p.stance, p.selection, [p.away, p.home].filter(Boolean).join(' @ '),
-    p.odds, p.book, p.units, p.outcome || 'OPEN', p.profit ?? '', p.level || '', p.phase === 'post_lock' ? 'after lock' : 'before lock',
+    priceOf(p), Number.isFinite(p.myOdds) ? 'yours' : 'at tap', p.book, p.units, p.outcome || 'OPEN', p.profit ?? '', p.level || '', p.phase === 'post_lock' ? 'after lock' : 'before lock', p.dropped ? 'yes' : '',
   ].map(esc).join(','));
   return [cols.join(','), ...rows].join('\n');
 }
