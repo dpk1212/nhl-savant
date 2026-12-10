@@ -1,27 +1,17 @@
 /**
- * Beat the Sharps: the member against the board week by week, their
- * rivals among the proven sharps, head-to-head with each, and tiered
- * achievements. The public leaderboard and weekly contest come later.
+ * Beat the Sharps: the weekly contest and standings, the member's own
+ * weeks against the board, their rivals among the proven sharps,
+ * head-to-head with each, and the trophy case.
  */
 import { useMemo, useState } from 'react';
-import { FinMark } from '../brand/Brand';
-import { FACE } from '../sharpFlow/cards/faceTokens.js';
 import { boardWeeks, headToHead } from '../../lib/myFlowAnalytics.js';
 import { achievements } from '../../lib/myFlowAchievements.js';
 import { sharpName } from '../../lib/sharpNames.js';
+import Contest from './Contest.jsx';
+import TrophyCase from './TrophyCase.jsx';
 
-const TIER = { bronze: '#C9935A', silver: '#C9CDE0', gold: FACE.gold };
 const tone = (u) => (u > 0.05 ? 'w' : u < -0.05 ? 'l' : '');
 const md = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
-
-function Medal({ a }) {
-  const ring = a.tierName ? TIER[a.tierName] : 'rgba(180,186,212,0.22)';
-  return (
-    <span className="sfm-medal" style={{ borderColor: ring, opacity: a.tier ? 1 : 0.55 }} aria-hidden>
-      <FinMark width={18} color={a.tier ? FACE.gold : FACE.mut} />
-    </span>
-  );
-}
 
 function Rival({ kind, r, line, cls }) {
   return (
@@ -38,18 +28,19 @@ function Rival({ kind, r, line, cls }) {
   );
 }
 
-export default function BeatTheSharps({ graded, pnlPicks, today, thisWeek, amt }) {
+export default function BeatTheSharps({ graded, pnlPicks, today, thisWeek, amt, standing, onShareAchievement }) {
   const [showAll, setShowAll] = useState(false);
   const h2h = useMemo(() => headToHead(graded), [graded]);
   const weeks = useMemo(() => boardWeeks(graded, pnlPicks, today), [graded, pnlPicks, today]);
   const ach = useMemo(() => achievements(graded, pnlPicks, today), [graded, pnlPicks, today]);
-  const earned = ach.filter((a) => a.tier > 0).length;
   const gap = thisWeek.board.units - thisWeek.me.units;
   const rows = showAll ? h2h.rows : h2h.rows.slice(0, 6);
 
   return (
     <div className="sfm-bts">
-      <div className="sfm-card" style={{ marginTop: 0 }}>
+      <Contest standing={standing} />
+      <div className="sfm-k" style={{ margin: '22px 2px 0' }}>Your weeks</div>
+      <div className="sfm-card" style={{ marginTop: 10 }}>
         <div className="sfm-row"><span className="sfm-k">This week</span><span className="sfm-meta">Ends Sunday 11:59 PM ET</span></div>
         <div className="sfm-row" style={{ marginTop: 8, alignItems: 'flex-end' }}>
           <div>
@@ -112,31 +103,8 @@ export default function BeatTheSharps({ graded, pnlPicks, today, thisWeek, amt }
         </div>
       ) : <div className="sfm-empty">Your rivals show up once you have graded positions on games the sharps played.</div>}
 
-      <div className="sfm-row" style={{ margin: '20px 2px 10px' }}>
-        <span className="sfm-k">Achievements</span>
-        <span className="sfm-meta">{earned} of {ach.length} earned</span>
-      </div>
-      <div className="sfm-ach">
-        {ach.map((a) => (
-          <div key={a.id} className={`sfm-achv${a.tier ? ' on' : ''}`}>
-            <Medal a={a} />
-            <div className="t">
-              <div className="sfm-row" style={{ gap: 6 }}>
-                <b>{a.name}</b>
-                {a.tierName ? <span className="tier" style={{ color: TIER[a.tierName] }}>{a.single ? 'EARNED' : a.tierName.toUpperCase()}</span> : null}
-              </div>
-              <div className="sfm-meta">
-                {a.maxed ? `${a.value} ${a.unit}` : `${a.value} of ${a.next} ${a.unit}`}
-              </div>
-              {!a.maxed ? <div className="sfm-prog" style={{ marginTop: 6 }}><i style={{ width: `${a.progress * 100}%` }} /></div> : null}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="sfm-card" style={{ borderStyle: 'dashed' }}>
-        <div className="sfm-k">Coming next</div>
-        <div className="sfm-sub">A public leaderboard and a weekly Beat the Sharps contest, with Sharp Flow as the line to clear.</div>
+      <div style={{ marginTop: 22 }}>
+        <TrophyCase list={ach} rarity={standing?.rarity || null} onShare={onShareAchievement} />
       </div>
     </div>
   );

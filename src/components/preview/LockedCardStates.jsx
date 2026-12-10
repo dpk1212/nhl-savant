@@ -12,7 +12,8 @@ import LockedMobileTop, { SharpFlowMobileNav } from '../sharpFlow/LockedMobileTo
 import { MyFlowProvider } from '../myFlow/MyFlowContext.jsx';
 import TailFadeControl from '../myFlow/TailFadeControl.jsx';
 import MyFlowPage from '../myFlow/MyFlowPage.jsx';
-import { etDate } from '../../lib/myFlow.js';
+import { etDate, makeHandle } from '../../lib/myFlow.js';
+import { buildBoard } from '../../lib/myFlowBoard.js';
 import { SharpFlowPaywall } from '../../pages/SharpFlow';
 import LockedFilterBar from '../sharpFlow/LockedFilterBar';
 import { defaultLockedFilter, describeLockedSlate } from '../../lib/lockedFilter.js';
@@ -801,9 +802,35 @@ function flowSeed() {
   return { positions, pnl };
 }
 
+/** Thirty sample members over five weeks, so the board has a field. */
+function sampleBoard(pnl) {
+  let r = 11;
+  const rnd = () => { r = (r * 16807) % 2147483647; return (r - 1) / 2147483646; };
+  const members = Array.from({ length: 30 }, (_, m) => {
+    const skill = 0.42 + rnd() * 0.22;
+    const busy = 2 + Math.floor(rnd() * 5);
+    const positions = [];
+    for (let k = 0; k < 35; k++) {
+      if (rnd() > busy / 6) continue;
+      const date = etDate(now - k * 864e5);
+      const n = 1 + Math.floor(rnd() * 2);
+      for (let j = 0; j < n; j++) {
+        const win = rnd() < skill;
+        const odds = [-150, -120, -110, 100, 120, 150][Math.floor(rnd() * 6)];
+        const units = [1, 1, 2, 2, 3, 4][Math.floor(rnd() * 6)];
+        positions.push({ id: `s${m}-${k}-${j}`, date, stance: rnd() < 0.2 ? 'fade' : 'tail', units, odds, settled: { side: win ? 'WIN' : 'LOSS', at: now - k * 864e5 } });
+      }
+    }
+    positions.forEach((p) => { if (p.stance === 'fade') p.settled.side = p.settled.side === 'WIN' ? 'LOSS' : 'WIN'; });
+    return { handle: makeHandle(`sample-${m}`), positions };
+  });
+  return buildBoard({ members, pnlPicks: pnl, now });
+}
+
 function MyFlowPreview() {
   const [plays] = useState(() => samplePlays().map((p) => ({ ...p, slateDay: 'today', f: { ...p.f, ...oppOf(p.f) } })));
   const seed = useMemo(flowSeed, []);
+  const board = useMemo(() => sampleBoard(seed.pnl), [seed]);
   const store = useMemo(() => {
     let positions = seed.positions;
     // seenAch empty and seenAt null: the preview opens with an achievement
@@ -823,7 +850,7 @@ function MyFlowPreview() {
   const picksByDay = { today: plays, yesterday: [] };
   const view = describeLockedSlate(plays, filter);
   return (
-    <MyFlowProvider enabled store={store} pnlPicks={seed.pnl}>
+    <MyFlowProvider enabled store={store} pnlPicks={seed.pnl} board={board}>
       {tab === 'myFlow' ? (
         <div className="sf-locktop-page" style={{ padding: '76px 1rem 1rem' }}>
           <Navigation />
