@@ -1,12 +1,11 @@
 /**
  * Deploys firestore.rules through the Firebase Rules API, but only if the
- * live rules are exactly the repo's rules at --expect (a git ref), so
+ * live rules are exactly the file at --expect (the rules as last deployed), so
  * console edits are never overwritten. Prints the difference and stops
  * otherwise. --check reads and compares without deploying.
  *
- *   node scripts/ops/deployFirestoreRules.mjs --expect <ref> [--check]
+ *   node scripts/ops/deployFirestoreRules.mjs --expect <file> [--check]
  */
-import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { GoogleAuth } from 'google-auth-library';
 
@@ -29,7 +28,7 @@ const api = async (method, path, body) => {
 const release = await api('GET', `projects/${project}/releases/cloud.firestore`);
 const live = await api('GET', release.rulesetName);
 const liveSrc = norm(live.source?.files?.map((f) => f.content).join('\n'));
-const expected = norm(execSync(`git show ${EXPECT}:firestore.rules`).toString());
+const expected = norm(readFileSync(EXPECT, 'utf8'));
 const next = norm(readFileSync('firestore.rules', 'utf8'));
 console.log(`live ruleset ${release.rulesetName} (${live.createTime}), ${liveSrc.length} chars`);
 if (liveSrc === next) { console.log('Live rules already match firestore.rules. Nothing to deploy.'); process.exit(0); }

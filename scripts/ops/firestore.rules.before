@@ -1,0 +1,227 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Live scores - public read, function write only
+    match /live_scores/{document} {
+      allow read: if true;  // Anyone can read live scores
+      allow write: if false;  // Only Cloud Functions can write
+    }
+    
+    // Bet tracking - public read/write (for now)
+    match /bets/{document=**} {
+      allow read, write: if true;
+    }
+    
+    // Sharp Flow locked picks - public read, writes require source tag + pregame only
+    // Cloud Functions (Admin SDK) bypass these rules for grading
+    match /sharpFlowPicks/{document=**} {
+      allow read: if true;
+      allow create: if request.resource.data.source == 'ui_card_sync'
+                    && request.resource.data.commenceTime is number
+                    && request.resource.data.commenceTime > request.time.toMillis() + 300000;
+      allow update: if (request.resource.data.source == 'ui_card_sync'
+                    && resource.data.commenceTime is number
+                    && resource.data.commenceTime > request.time.toMillis() + 300000)
+                    || (request.resource.data.source == 'closing_odds_sync'
+                    && resource.data.status == 'PENDING'
+                    && resource.data.commenceTime is number
+                    && resource.data.commenceTime > request.time.toMillis());
+      allow delete: if false;
+    }
+    
+    // Sharp Flow spread picks - same rules as sharpFlowPicks
+    match /sharpFlowSpreads/{document=**} {
+      allow read: if true;
+      allow create: if request.resource.data.source == 'ui_card_sync'
+                    && request.resource.data.commenceTime is number
+                    && request.resource.data.commenceTime > request.time.toMillis() + 300000;
+      allow update: if (request.resource.data.source == 'ui_card_sync'
+                    && resource.data.commenceTime is number
+                    && resource.data.commenceTime > request.time.toMillis() + 300000)
+                    || (request.resource.data.source == 'closing_odds_sync'
+                    && resource.data.status == 'PENDING'
+                    && resource.data.commenceTime is number
+                    && resource.data.commenceTime > request.time.toMillis());
+      allow delete: if false;
+    }
+    
+    // Sharp wallet profiles - public read for Phase 2 wallet-consensus (UI
+    // badges + decideLockStage). Written only by the nightly
+    // exportWalletProfiles.js job via the Admin SDK, which bypasses rules.
+    match /sharpWalletProfiles/{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // The same wallet profiles, gzipped into a few documents, and the stamp
+    // of the last export. The page reads these instead of every
+    // sharpWalletProfiles document and falls back to that collection when
+    // they are missing or behind. Written only by the grade job via the
+    // Admin SDK, which bypasses rules.
+    match /walletProfilesPacked/{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /walletProfilesMeta/{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Sharp Flow total (O/U) picks - same rules as sharpFlowPicks
+    match /sharpFlowTotals/{document=**} {
+      allow read: if true;
+      allow create: if request.resource.data.source == 'ui_card_sync'
+                    && request.resource.data.commenceTime is number
+                    && request.resource.data.commenceTime > request.time.toMillis() + 300000;
+      allow update: if (request.resource.data.source == 'ui_card_sync'
+                    && resource.data.commenceTime is number
+                    && resource.data.commenceTime > request.time.toMillis() + 300000)
+                    || (request.resource.data.source == 'closing_odds_sync'
+                    && resource.data.status == 'PENDING'
+                    && resource.data.commenceTime is number
+                    && resource.data.commenceTime > request.time.toMillis());
+      allow delete: if false;
+    }
+    
+    // Basketball bets - public read, temp write for testing
+    match /basketball_bets/{document=**} {
+      allow read: if true;  // Basketball picks are free, everyone can read
+      allow write: if true;  // TEMP: Allow writes for testing (will restrict later to service account only)
+    }
+    
+    // MLB bets - public read, temp write for pipeline
+    match /mlb_bets/{document=**} {
+      allow read: if true;
+      allow write: if true;  // TEMP: Allow writes for pipeline (will restrict later to service account only)
+    }
+    
+    // User bookmarks - allow users to manage their own bookmarks
+    match /user_bookmarks/{document=**} {
+      allow read, write: if true; // Anonymous users can manage their bookmarks
+    }
+    
+    // Perplexity AI cache - Public read/write for GitHub Action
+    // Client code cannot write (removed from client), only reads cache
+    // GitHub Action needs write access to store analysis for all users
+    match /perplexityCache/{document=**} {
+      allow read: if true;   // Client can read cached content
+      allow write: if true;  // Allow GitHub Action to cache analysis
+    }
+    
+    // Social media content - Admin read only, GitHub Action writes
+    match /socialContent/{document=**} {
+      allow read: if request.auth != null;  // Authenticated users can read (admin page checks email separately)
+      allow write: if false;  // Only GitHub Action (Admin SDK) can write
+    }
+    
+    // API Secrets - public read only (keys stored here)
+    match /Secrets/{document=**} {
+      allow read: if true;  // Client needs to read API keys
+      allow write: if false;  // No writes from client
+    }
+
+    // AGS-U calibration (normalizers + quintile boundaries + drift snapshot).
+    // The cron writes once per day via Admin SDK (bypasses rules); the
+    // client's Performance Dashboard reads /agsCalibration/current to power
+    // the Calibration Health card (sample size, freshness, q-boundaries,
+    // observed mean/SD drift per z-feature). No PII; safe to expose.
+    match /agsCalibration/{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+    
+    // My Sharp alert beta. 20 seats. A signed-in user may add only
+    // themselves, or change only their own together / pressing / exiting
+    // switches. The sender writes with the Admin SDK.
+    function mySharpMemberOk(m) {
+      return m.keys().hasOnly(['together', 'pressing', 'exiting', 'joinedAt'])
+        && m.together is bool
+        && m.pressing is bool
+        && m.exiting is bool
+        && m.joinedAt is int;
+    }
+    function mySharpRosterUpdate() {
+      let uid = request.auth.uid;
+      let before = resource.data.members;
+      let after = request.resource.data.members;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+        && request.resource.data.cap == resource.data.cap
+        && resource.data.cap == 20
+        && after.size() <= 20
+        && after.diff(before).affectedKeys().hasOnly([uid])
+        && mySharpMemberOk(after[uid])
+        && (
+          (before.keys().hasAny([uid])
+            && after.size() == before.size()
+            && after[uid].joinedAt == before[uid].joinedAt)
+          || (!before.keys().hasAny([uid]) && after.size() == before.size() + 1)
+        );
+    }
+    match /mySharpAlertBeta/{docId} {
+      allow read: if request.auth != null && docId == 'roster';
+      allow create: if false;
+      allow delete: if false;
+      allow update: if request.auth != null && docId == 'roster' && mySharpRosterUpdate();
+    }
+
+    function userFieldSame(field) {
+      return request.resource.data.get(field, null) == resource.data.get(field, null);
+    }
+    function entitlementUnchanged() {
+      return userFieldSame('tier')
+        && userFieldSame('status')
+        && userFieldSame('isActive')
+        && userFieldSame('isTrial')
+        && userFieldSame('trialEndsAt')
+        && userFieldSame('currentPeriodEnd')
+        && userFieldSame('stripeCustomerId')
+        && userFieldSame('subscriptionId')
+        && userFieldSame('cancelAtPeriodEnd')
+        && userFieldSame('sharpflowConnectorKeyHash');
+    }
+
+    // User accounts. The owner can update profile fields. Plan fields stay
+    // with the Stripe webhook and the Admin SDK.
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.get('tier', 'free') == 'free'
+        && request.resource.data.get('status', 'active') == 'active'
+        && request.resource.data.get('isActive', false) == false
+        && request.resource.data.get('sharpflowConnectorKeyHash', null) == null;
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && entitlementUnchanged();
+      allow delete: if false;
+    }
+    
+    // User usage tracking - users can manage their own usage data
+    match /user_usage/{usageDoc} {
+      // Usage docs are formatted as {userId}_{date}
+      // Extract userId from the document ID
+      allow read: if request.auth != null && 
+                     usageDoc.matches('^' + request.auth.uid + '_.*$');
+      allow write: if request.auth != null && 
+                      usageDoc.matches('^' + request.auth.uid + '_.*$');
+    }
+    
+    // User sharp pick selections - users can manage their own picks
+    match /user_sharp_actions/{actionDoc} {
+      allow read: if request.auth != null && 
+                     actionDoc.matches('^' + request.auth.uid + '_.*$');
+      allow write: if request.auth != null && 
+                      actionDoc.matches('^' + request.auth.uid + '_.*$');
+    }
+    
+    // User daily spins - users can manage their own spin data
+    match /user_spins/{spinDoc} {
+      // Spin docs are formatted as {userId}_{date}
+      // Simplified rule: check if document starts with user's UID
+      allow read, write: if request.auth != null && 
+                            spinDoc.split('_')[0] == request.auth.uid;
+    }
+  }
+}
+
