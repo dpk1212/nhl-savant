@@ -174,7 +174,6 @@ function Header({ handle, prefs, setPrefs, onSettings, onInbox, unread, children
             <button type="button" role="tab" aria-selected={!dollars} className={`sfm-btn${!dollars ? ' on' : ''}`} onClick={() => setDisplay('units')}>Units</button>
             <button type="button" role="tab" aria-selected={dollars} className={`sfm-btn${dollars ? ' on' : ''}`} onClick={() => setDisplay('dollars')}>$</button>
           </div>
-          <span className="pv">PREVIEW</span>
           <InboxBell unread={unread} onOpen={onInbox} />
           <button type="button" className="sfm-btn sfm-gear" aria-label="My Flow settings" onClick={onSettings}><Settings size={16} /></button>
         </div>

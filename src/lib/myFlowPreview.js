@@ -1,7 +1,7 @@
 /**
- * Switch for My Flow (Tail / Fade and the My Flow tab). Off for everyone.
- * Add ?flow=1 to the address once to turn it on in this browser, ?flow=0
- * to turn it off again.
+ * Switch for My Flow (Tail / Fade and the My Flow tab). On for every
+ * member. ?flow=0 in the address turns it off in this browser (an
+ * emergency switch), ?flow=1 turns it back on.
  */
 const KEY = 'sf_my_flow';
 
@@ -11,11 +11,11 @@ export function flowFromHref(href) {
   return m ? m[1] : null;
 }
 
-/** On only when the address asks for it, or this browser last did. */
+/** On unless the address, or this browser last, asked for it off. */
 export function resolveMyFlow(href, stored) {
   const asked = flowFromHref(href);
   if (asked) return asked === '1';
-  return stored === '1';
+  return stored !== '0';
 }
 
 let cached = null;
@@ -26,8 +26,8 @@ export function myFlowOn() {
   let stored = null;
   try {
     const asked = flowFromHref(href);
-    if (asked === '1') window.localStorage.setItem(KEY, '1');
-    if (asked === '0') window.localStorage.removeItem(KEY);
+    if (asked === '1') window.localStorage.removeItem(KEY);
+    if (asked === '0') window.localStorage.setItem(KEY, '0');
     stored = window.localStorage.getItem(KEY);
   } catch {
     stored = null;
