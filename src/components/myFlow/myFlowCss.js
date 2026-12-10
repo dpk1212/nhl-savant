@@ -256,6 +256,25 @@ const CSS = `
 button.sfm-chipx:hover { border-color: rgba(245,184,46,0.5); }
 .sfm-vs .fl.grow { transform-origin: left; animation: sfm-grow 900ms cubic-bezier(.2,.8,.2,1) both; }
 @media (max-width: 560px) { .sfm-hero-main { grid-template-columns: 1fr; } .sfm-hero-n { font-size: 48px; } }
+.sfm-gap { margin: 18px 0 6px; padding: 30px 0 30px; }
+.sfm-gap-track { position: relative; height: 10px; border-radius: 5px; background: rgba(255,255,255,0.06); box-shadow: inset 0 1px 2px rgba(0,0,0,0.4); }
+.sfm-gap-track .zero { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: rgba(180,186,212,0.35); }
+.sfm-gap-track .zero span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px; font-size: 10px; font-weight: 700; color: ${FACE.mut}; }
+.sfm-gap-track .seg { position: absolute; top: 0; bottom: 0; border-radius: 5px; transform-origin: left; animation: sfm-grow 900ms cubic-bezier(.2,.8,.2,1) both 200ms; }
+.sfm-gap-track .seg.behind { background: repeating-linear-gradient(135deg, rgba(240,113,103,0.55) 0 6px, rgba(240,113,103,0.25) 6px 12px); }
+.sfm-gap-track .seg.ahead { background: linear-gradient(90deg, rgba(47,213,126,0.35), rgba(47,213,126,0.75)); }
+.sfm-gap-track .mk { position: absolute; top: 50%; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -50%); white-space: nowrap; z-index: 1; }
+.sfm-gap-track .mk > i { display: block; flex: none; }
+.sfm-gap-track .mk.me > i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #0B1029; background: ${FACE.green}; box-shadow: 0 0 0 2px ${FACE.green}, 0 0 16px rgba(47,213,126,0.6); }
+.sfm-gap-track .mk.me.down > i { background: ${FACE.coral}; box-shadow: 0 0 0 2px ${FACE.coral}, 0 0 16px rgba(240,113,103,0.6); }
+.sfm-gap-track .mk.bd > i { width: 14px; height: 14px; transform: rotate(45deg); background: ${FACE.gold}; border: 2px solid #0B1029; box-shadow: 0 0 0 2px ${FACE.gold}; }
+.sfm-gap-track .mk em { position: absolute; font-style: normal; font-size: 12px; color: ${FACE.sec}; }
+.sfm-gap-track .mk.me em { bottom: calc(100% + 6px); }
+.sfm-gap-track .mk.bd em { top: calc(100% + 6px); color: ${FACE.gold}; }
+.sfm-gap-track .mk em b { font-weight: 800; color: ${FACE.text}; margin-left: 3px; }
+.sfm-gap-track .mk.bd em b { color: ${FACE.gold}; }
+.sfm-gap-track .mk.l em { left: -9px; } .sfm-gap-track .mk.r em { right: -9px; }
+@media (prefers-reduced-motion: reduce) { .sfm-gap-track .seg { animation: none; } }
 
 .sfm-bell { position: relative; }
 .sfm-bell .n { position: absolute; top: -5px; right: -6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: ${FACE.gold}; color: ${FACE.navy}; font-size: 10px; font-weight: 800; line-height: 17px; text-align: center; animation: sfm-pulse 2.4s ease-in-out infinite; }

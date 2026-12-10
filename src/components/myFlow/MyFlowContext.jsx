@@ -92,7 +92,7 @@ function liveExtras(graded, ach, today) {
  * board: pass an object (or null) to skip loading the hourly standings;
  * the preview page passes a sample.
  */
-export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = null, unitScale = UNIT_DISPLAY_SCALE.FULL, board: boardProp, children }) {
+export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = null, unitScale = UNIT_DISPLAY_SCALE.FULL, board: boardProp, memberKey = null, children }) {
   const [handle, setHandle] = useState(null);
   const [byId, setById] = useState({});
   const [prefs, setPrefsState] = useState(null);
@@ -106,6 +106,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
   const board = boardProp !== undefined ? boardProp : remoteBoard;
   const toastTimer = useRef(null);
   const confirmRef = useRef(null);
+  const removeRef = useRef(null);
   const handleRef = useRef(null);
   handleRef.current = handle;
 
@@ -235,8 +236,8 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
   const stand = useMemo(() => {
     if (!enabled || !handle) return null;
     const base = board || { entries: [], line: lineFor(pnlPicks, week.start, today), week };
-    return { ...standing(base, handle, live), week: base.week || week, live: !board, rarity: board?.rarity || null, board };
-  }, [enabled, handle, board, live, pnlPicks, week, today]);
+    return { ...standing(base, handle, live, memberKey), key: memberKey, week: base.week || week, live: !board, rarity: board?.rarity || null, board };
+  }, [enabled, handle, board, live, pnlPicks, week, today, memberKey]);
 
   // The week that just ended, once: how the member did against the line.
   useEffect(() => {
@@ -286,6 +287,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
       buzz();
       confirmRef.current(pos);
     },
+    removePosition: (pos) => removeRef.current?.(pos),
     updatePosition: (id, patch) => { const p = byId[id]; if (p) put({ ...p, ...patch }, p); },
     markSeen: () => { if (prefs) setPrefs((p) => ({ ...p, seenAt: Date.now() })); },
     shareAchievement,
@@ -339,6 +341,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
     await drop(pos.id, pos);
     showToast(`Removed ${pos.selection}`, async () => { setToast(null); await put(pos, null); });
   };
+  removeRef.current = remove;
 
   return (
     <Ctx.Provider value={value}>

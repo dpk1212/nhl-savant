@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeHandle } from '../src/lib/myFlow.js';
-import { buildBoard } from '../src/lib/myFlowBoard.js';
+import { buildBoard, memberKey } from '../src/lib/myFlowBoard.js';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (name, dflt = null) => {
@@ -48,7 +48,8 @@ async function main() {
     .filter((d) => d.id.endsWith('_flow'))
     .map((d) => {
       const x = d.data();
-      return { handle: x.handle || makeHandle(d.id.slice(0, -'_flow'.length)), hidden: !!x.prefs?.hidden, positions: Object.values(x.positions || {}) };
+      const uid = d.id.slice(0, -'_flow'.length);
+      return { handle: x.handle || makeHandle(uid), key: memberKey(uid), hidden: !!x.prefs?.hidden, positions: Object.values(x.positions || {}) };
     });
   const board = buildBoard({ members, pnlPicks, now: Date.now() });
   const file = join(OUT, 'api', 'my-flow-board.json');

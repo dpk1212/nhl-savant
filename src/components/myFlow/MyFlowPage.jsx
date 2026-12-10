@@ -5,7 +5,7 @@
  * always in view. On a wide screen Today and Edge sit side by side.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeftRight, Settings, Share2 } from 'lucide-react';
+import { ArrowLeftRight, Settings, Share2, X } from 'lucide-react';
 import { FinMark } from '../brand/Brand';
 import { FACE } from '../sharpFlow/cards/faceTokens.js';
 import {
@@ -87,7 +87,7 @@ function PriceEdit({ p, onSave, onCancel }) {
   );
 }
 
-function Position({ p, now, amt, onShare, onPrice }) {
+function Position({ p, now, amt, onShare, onPrice, onRemove }) {
   const [editing, setEditing] = useState(false);
   const game = [p.away, p.home].filter(Boolean).join(' @ ');
   const own = Number.isFinite(p.myOdds);
@@ -116,6 +116,9 @@ function Position({ p, now, amt, onShare, onPrice }) {
         <span style={{ display: 'flex', gap: 6 }}>
           {onPrice && !editing ? <button type="button" className="sfm-btn sfm-mini" onClick={() => setEditing(true)}>{own ? 'Edit price' : 'Different price?'}</button> : null}
           {onShare ? <button type="button" className="sfm-btn sfm-mini" onClick={onShare}><Share2 size={12} /> Share</button> : null}
+          {onRemove && !p.graded && !(Number.isFinite(p.commenceMs) && now >= p.commenceMs)
+            ? <button type="button" className="sfm-btn sfm-mini bad" onClick={onRemove} aria-label={`Remove ${p.selection}`}><X size={12} /> Remove</button>
+            : null}
         </span>
       </div>
       {editing ? <PriceEdit p={p} onCancel={() => setEditing(false)} onSave={(o) => { setEditing(false); onPrice(p, o); }} /> : null}
@@ -181,7 +184,7 @@ function Header({ handle, prefs, setPrefs, onSettings, onInbox, unread, children
   );
 }
 
-function Today({ s, now, amt, onGoToPlays, onShareSlip, onSharePos, onPrice, fresh }) {
+function Today({ s, now, amt, onGoToPlays, onShareSlip, onSharePos, onPrice, onRemove, fresh }) {
   return (
     <>
       {fresh ? (
@@ -193,7 +196,7 @@ function Today({ s, now, amt, onGoToPlays, onShareSlip, onSharePos, onPrice, fre
         <span className="sfm-k">Open {'\u00b7'} {s.open.length} {'\u00b7'} {amt(s.open.reduce((a, p) => a + p.units, 0), true)}</span>
         {s.open.length ? <button type="button" className="sfm-btn sfm-mini" onClick={onShareSlip}><Share2 size={12} /> Share tonight</button> : null}
       </div>
-      {s.open.length ? s.open.map((p) => <Position key={p.id} p={p} now={now} amt={amt} onPrice={onPrice} onShare={() => onSharePos(p)} />) : (
+      {s.open.length ? s.open.map((p) => <Position key={p.id} p={p} now={now} amt={amt} onPrice={onPrice} onShare={() => onSharePos(p)} onRemove={() => onRemove(p)} />) : (
         <div className="sfm-empty">
           Nothing open. Tail or fade a play from the locked page and it shows up here.
           {onGoToPlays ? <div><button type="button" className="sfm-btn" onClick={onGoToPlays}>See today&apos;s plays</button></div> : null}
@@ -272,8 +275,14 @@ function Edge({ s, flowData, amt }) {
             </div>
           ) : (
             <div className="sfm-card">
-              <div className="sfm-sub" style={{ marginTop: 0 }}>{s.me.n} of {INSIGHT_MIN} graded to unlock your edge</div>
-              <div className="sfm-prog"><i style={{ width: `${Math.min(100, (s.me.n / INSIGHT_MIN) * 100)}%` }} /></div>
+              {s.me.n < INSIGHT_MIN ? (
+                <>
+                  <div className="sfm-sub" style={{ marginTop: 0 }}>{s.me.n} of {INSIGHT_MIN} graded to unlock your edge</div>
+                  <div className="sfm-prog"><i style={{ width: `${(s.me.n / INSIGHT_MIN) * 100}%` }} /></div>
+                </>
+              ) : (
+                <div className="sfm-sub" style={{ marginTop: 0 }}>No edge or leak yet. One shows once a single sport, market and stance has 5 graded positions.</div>
+              )}
             </div>
           )}
           <div className="sfm-quad" style={{ marginTop: 12 }}>
@@ -387,7 +396,7 @@ export default function MyFlowPage({ member = true, onGoToPlays = null, now: now
   const todayView = (
     <Today
       s={s} now={now} amt={amt} onPrice={onPrice}
-      onGoToPlays={onGoToPlays} onShareSlip={onShareSlip} onSharePos={onSharePos}
+      onGoToPlays={onGoToPlays} onShareSlip={onShareSlip} onSharePos={onSharePos} onRemove={(p) => flow.removePosition(p)}
       fresh={flow.positions.length === 0}
     />
   );

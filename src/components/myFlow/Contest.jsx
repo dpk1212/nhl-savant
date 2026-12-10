@@ -164,8 +164,13 @@ function LineRow({ line }) {
 export default function Contest({ standing }) {
   const [view, setView] = useState('week');
   const board = standing?.board || null;
-  const season = useMemo(() => (board?.season || []).map((r) => ({ ...r, me: r.h === standing?.me?.h })), [board, standing]);
-  const lastTop = useMemo(() => (board?.lastWeek?.top || []).map((r) => ({ ...r, me: r.h === standing?.me?.h })), [board, standing]);
+  const isMe = useMemo(() => {
+    const h = standing?.me?.h;
+    const k = standing?.key;
+    return (r) => r.h === h || (!!k && r.k === k);
+  }, [standing]);
+  const season = useMemo(() => (board?.season || []).map((r) => ({ ...r, me: isMe(r) })), [board, isMe]);
+  const lastTop = useMemo(() => (board?.lastWeek?.top || []).map((r) => ({ ...r, me: isMe(r) })), [board, isMe]);
   if (!standing) return null;
   const { week, line, rows, lineAt, rank, of, beating, entrants, me, toQualify } = standing;
   const beatingPct = of ? Math.round((beating / of) * 100) : 0;

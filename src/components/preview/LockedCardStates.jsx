@@ -826,7 +826,8 @@ function sampleBoard(pnl) {
       }
     }
     positions.forEach((p) => { if (p.stance === 'fade') p.settled.side = p.settled.side === 'WIN' ? 'LOSS' : 'WIN'; });
-    return { handle: makeHandle(`sample-${m}`), positions };
+    // Member 0 is the previewer under an old name, as after a rename.
+    return m === 0 ? { handle: 'quiet-badger-5001', key: 'preview-me', positions } : { handle: makeHandle(`sample-${m}`), positions };
   });
   return buildBoard({ members, pnlPicks: pnl, now });
 }
@@ -854,7 +855,7 @@ function MyFlowPreview() {
   const picksByDay = { today: plays, yesterday: [] };
   const view = describeLockedSlate(plays, filter);
   return (
-    <MyFlowProvider enabled store={store} pnlPicks={seed.pnl} board={board}>
+    <MyFlowProvider enabled store={store} pnlPicks={seed.pnl} board={board} memberKey="preview-me">
       {tab === 'myFlow' ? (
         <div className="sf-locktop-page" style={{ padding: '76px 1rem 1rem' }}>
           <Navigation />

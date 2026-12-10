@@ -34,6 +34,7 @@ import LockedPlayList from '../components/sharpFlow/LockedPlayList.jsx';
 import TailFadeControl from '../components/myFlow/TailFadeControl.jsx';
 import MyFlowPage from '../components/myFlow/MyFlowPage.jsx';
 import { MyFlowProvider } from '../components/myFlow/MyFlowContext.jsx';
+import { memberKey as flowMemberKey } from '../lib/myFlowBoard.js';
 import { myFlowOn } from '../lib/myFlowPreview.js';
 import { loadFlow, savePosition, removePosition, savePrefs, saveHandle, deleteFlow } from '../lib/myFlowStore.js';
 import { useMyFlow } from '../components/myFlow/myFlowCtx.js';
@@ -9694,7 +9695,7 @@ export default function SharpFlow() {
   }
 
   return (
-    <MyFlowProvider enabled={flowPreview && !!flowStore && isPremium} store={flowStore} lockedPicks={lockedPicks} pnlPicks={allTimePnL?.picks} unitScale={unitDisplayScale}>
+    <MyFlowProvider enabled={flowPreview && !!flowStore && isPremium} store={flowStore} lockedPicks={lockedPicks} pnlPicks={allTimePnL?.picks} unitScale={unitDisplayScale} memberKey={user?.uid ? flowMemberKey(user.uid) : null}>
     <div className={isMobile ? 'sf-locktop-page' : undefined} style={{ maxWidth: '1200px', margin: '0 auto', padding: lockMobile ? 0 : (isMobile ? '1rem' : '1.5rem 1rem'), paddingBottom: isMobile && !lockMobile ? 96 : undefined, position: 'relative' }}>
       {/* Ambient aurora — fixed light field behind the glass cards. Two
           slow-drifting radial pools (brand gold + emerald) plus a deep
