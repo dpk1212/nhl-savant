@@ -335,6 +335,12 @@ jobs:
               timeout 120 node scripts/seo/buildPublicPages.mjs --out "$SEO_OUT" --prev "${GHP:-}" \
                 || echo "::warning::buildPublicPages failed (cycle $i) — keeping the last public pages"
             fi
+            # My Flow's Beat the Sharps standings, published beside the
+            # public pages as api/my-flow-board.json. Never blocks a cycle.
+            if [ -f scripts/buildMyFlowBoard.mjs ]; then
+              timeout 60 node scripts/buildMyFlowBoard.mjs --out "$SEO_OUT" \
+                || echo "::warning::buildMyFlowBoard failed (cycle $i) — keeping the last board"
+            fi
 
             # Most cycles: copy the same public JSON the site already serves
             # onto gh-pages (no Vite). Cycle 1 and every 4th: full build so
