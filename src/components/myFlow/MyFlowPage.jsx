@@ -22,6 +22,7 @@ import BeatTheSharps from './BeatTheSharps.jsx';
 import FlowHero from './FlowHero.jsx';
 import ContestBanner from './ContestBanner.jsx';
 import Inbox, { InboxBell } from './Inbox.jsx';
+import { track } from '../../lib/track.js';
 import { gradedPositions } from '../../lib/myFlowAnalytics.js';
 import { FADE, useMyFlowStyles } from './myFlowCss.js';
 
@@ -184,14 +185,35 @@ function Header({ handle, prefs, setPrefs, onSettings, onInbox, unread, children
   );
 }
 
-function Today({ s, now, amt, onGoToPlays, onShareSlip, onSharePos, onPrice, onRemove, fresh }) {
+const lineText = (u) => `${u > 0 ? '+' : u < 0 ? '\u2212' : ''}${Math.abs(Math.round((Number(u) || 0) * 100) / 100)}u`;
+
+/** First visits: three steps, ticked off as they happen, until the first result. */
+function Welcome({ step, standing, onGoToPlays }) {
+  const steps = [
+    { t: 'Tail or fade a play', b: 'Tap the fin on any locked play to tail it at our stake. Hold it to change the stake, or tap the arrow to fade.' },
+    { t: 'It settles after the final', b: 'Every position is graded against the game, wins and losses alike, and lands here with a notification.' },
+    { t: 'Beat the line', b: standing?.line ? `Finish the week ahead of Sharp Flow's own plays, ${lineText(standing.line.units)} so far this week, to climb Beat the Sharps.` : 'Finish the week ahead of Sharp Flow\u2019s own plays to climb Beat the Sharps.' },
+  ];
+  return (
+    <div className="sfm-welcome">
+      <div className="sfm-k" style={{ color: FACE.gold }}>Get started</div>
+      <ol>
+        {steps.map((x, i) => (
+          <li key={x.t} className={i < step ? 'done' : i === step ? 'now' : ''}>
+            <span className="n">{i < step ? '\u2713' : i + 1}</span>
+            <span className="tx"><b>{x.t}</b><span>{x.b}</span></span>
+          </li>
+        ))}
+      </ol>
+      {step === 0 && onGoToPlays ? <button type="button" className="sfm-btn sfm-cta" onClick={onGoToPlays}>See today&apos;s plays</button> : null}
+    </div>
+  );
+}
+
+function Today({ s, now, amt, onGoToPlays, onShareSlip, onSharePos, onPrice, onRemove, welcome }) {
   return (
     <>
-      {fresh ? (
-        <div className="sfm-hint" style={{ marginTop: 0 }}>
-          <span><b>How My Flow works.</b> Tail a play when you&apos;re in with us, fade it when you&apos;re against. We grade every one after the final and show how you do against the board.</span>
-        </div>
-      ) : null}
+      {welcome ? <Welcome step={welcome.step} standing={welcome.standing} onGoToPlays={onGoToPlays} /> : null}
       <div className="sfm-row" style={{ margin: '12px 2px 8px' }}>
         <span className="sfm-k">Open {'\u00b7'} {s.open.length} {'\u00b7'} {amt(s.open.reduce((a, p) => a + p.units, 0), true)}</span>
         {s.open.length ? <button type="button" className="sfm-btn sfm-mini" onClick={onShareSlip}><Share2 size={12} /> Share tonight</button> : null}
@@ -342,6 +364,7 @@ export default function MyFlowPage({ member = true, onGoToPlays = null, now: now
   const [inboxSeen, setInboxSeen] = useState(0);
   const now = nowProp ?? Date.now();
   const loadedOnce = flow?.loaded;
+  useEffect(() => { track('my_flow_open'); }, []);
   useEffect(() => {
     if (loadedOnce) flow.markSeen();
     // Mark results seen once per visit to the tab.
@@ -397,7 +420,7 @@ export default function MyFlowPage({ member = true, onGoToPlays = null, now: now
     <Today
       s={s} now={now} amt={amt} onPrice={onPrice}
       onGoToPlays={onGoToPlays} onShareSlip={onShareSlip} onSharePos={onSharePos} onRemove={(p) => flow.removePosition(p)}
-      fresh={flow.positions.length === 0}
+      welcome={data.graded.length ? null : { step: flow.positions.length ? 1 : 0, standing: flow.standing }}
     />
   );
   const edgeView = <Edge s={s} flowData={data} amt={amt} />;
@@ -412,7 +435,7 @@ export default function MyFlowPage({ member = true, onGoToPlays = null, now: now
     <div className={`sfm sfm-page${wide ? ' wide' : ''}`} data-testid="my-flow">
       <Header
         handle={flow.handle} prefs={prefs} setPrefs={setPrefs} onSettings={() => setSettings(true)}
-        unread={flow.inboxUnread} onInbox={() => { setInboxSeen(prefs.inboxSeenAt || 0); setInbox(true); flow.markInboxSeen(); }}
+        unread={flow.inboxUnread} onInbox={() => { setInboxSeen(prefs.inboxSeenAt || 0); setInbox(true); flow.markInboxSeen(); track('my_flow_inbox', { unread: flow.inboxUnread }); }}
       >
         <FlowHero
           s={s} word={PERIODS.find((x) => x.id === period).word} period={period} periods={PERIODS} setPeriod={setPeriod}

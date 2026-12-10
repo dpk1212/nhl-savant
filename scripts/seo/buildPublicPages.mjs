@@ -81,6 +81,17 @@ function withTimeout(promise, ms) {
   ]);
 }
 
+/** The last published Beat the Sharps board, when it has a ranked field. */
+function readContest(prevDir) {
+  if (!prevDir) return null;
+  try {
+    const b = JSON.parse(readFileSync(join(prevDir, 'api', 'my-flow-board.json'), 'utf8'));
+    return b && b.v === 1 && b.week && b.qualified > 0 ? b : null;
+  } catch {
+    return null;
+  }
+}
+
 function readPrevMeta(prevDir, path) {
   if (!prevDir) return null;
   const file = join(prevDir, path, 'index.html');
@@ -205,8 +216,9 @@ export async function buildPublicPages(opts = {}) {
     });
   }
 
-  pages.push({ ...picksHubPage({ today, yesterday, playsBySport, boardBySport, yesterdayBySport, record, sportsWithPages }), priority: '1.0' });
-  pages.push({ ...recordPage({ record, sportsWithPages }), priority: '0.8' });
+  const contest = readContest(opts.prev);
+  pages.push({ ...picksHubPage({ today, yesterday, playsBySport, boardBySport, yesterdayBySport, record, sportsWithPages, contest }), priority: '1.0' });
+  pages.push({ ...recordPage({ record, sportsWithPages, contest }), priority: '0.8' });
   pages.push({ ...aboutPage({ record }), priority: '0.6' });
 
   const files = new Map();

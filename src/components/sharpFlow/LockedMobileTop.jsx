@@ -158,7 +158,8 @@ export function BottomTabs({ value, onChange }) {
   const flow = useMyFlow();
   const dock = useRef(null);
   const [ink, setInk] = useState(null);
-  const tabs = myFlowOn() ? [...VIEWS, MY_FLOW_VIEW] : VIEWS;
+  // My Flow is members only: the context is null for everyone else.
+  const tabs = myFlowOn() && flow ? [...VIEWS, MY_FLOW_VIEW] : VIEWS;
   const me = flow?.standing?.me || null;
   const week = me && me.n ? unitsBadge(me.u) : null;
   const rank = flow?.standing?.rank || null;

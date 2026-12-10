@@ -24,6 +24,7 @@ import { FACE } from '../sharpFlow/cards/faceTokens.js';
 import { useMyFlowStyles } from './myFlowCss.js';
 import { MyFlowCtx as Ctx, fmtOdds, fmtU } from './myFlowCtx.js';
 import ShareSheet from './ShareSheet.jsx';
+import { track } from '../../lib/track.js';
 import Moments from './Moments.jsx';
 
 const posKey = (playKey) => String(playKey || '').replace(/[^A-Za-z0-9_-]/g, '_');
@@ -58,6 +59,7 @@ function finalScore(pos, lockedPicks) {
  * unitScale: the member's unit book ('full' or 'conservative').
  */
 const BOARD_URL = '/api/my-flow-board.json';
+const MOMENTS_PER_VISIT = 2;
 
 /** The hourly standings, re-read every ten minutes. */
 function useRemoteBoard(on) {
@@ -164,10 +166,12 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
     setPrefsState(value);
     try { await store.savePrefs?.(handleRef.current, value); } catch { showToast('Could not save your settings.'); }
   }, [store, showToast]);
+  // Two moments a visit at most; the rest wait in the inbox.
   const shownMoments = useRef(new Set());
   const queueMoments = useCallback((list) => {
-    const fresh = list.filter((m) => !shownMoments.current.has(m.key));
-    fresh.forEach((m) => shownMoments.current.add(m.key));
+    const room = Math.max(0, MOMENTS_PER_VISIT - shownMoments.current.size);
+    const fresh = list.filter((m) => !shownMoments.current.has(m.key)).slice(0, room);
+    fresh.forEach((m) => { shownMoments.current.add(m.key); track('my_flow_moment', { kind: m.kind, id: m.a?.id || m.key }); });
     if (fresh.length) setMoments((q) => [...q, ...fresh]);
   }, []);
 
@@ -328,6 +332,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
     setSheet(null);
     buzz();
     if (await put(next, prev)) {
+      track(next.stance === 'tail' ? 'my_flow_tail' : 'my_flow_fade', { sport: next.sport, market: next.marketType, units: next.units, edit: !!prev });
       const verb = next.stance === 'tail' ? 'Tailed' : 'Faded';
       showToast(`${verb} ${next.selection} \u00b7 ${fmtU(next.units)} at ${fmtOdds(next.odds)}`, async () => {
         setToast(null);
@@ -338,6 +343,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
   confirmRef.current = confirm;
   const remove = async (pos) => {
     setSheet(null);
+    track('my_flow_remove', { sport: pos.sport, market: pos.marketType });
     await drop(pos.id, pos);
     showToast(`Removed ${pos.selection}`, async () => { setToast(null); await put(pos, null); });
   };
@@ -453,9 +459,11 @@ function TailFadeSheet({ face, play, stance: initial, proof = null, existing, on
             </button>
           </>
         ) : <div className="sfm-err">{err}</div>}
+        {existing ? (
+          <button type="button" className="sfm-btn sfm-remove" onClick={() => onRemove(existing)}>Remove from My Flow</button>
+        ) : null}
         <div className="sfm-foot">
           <span>Got a different price at your book? Set it in My Flow.</span>
-          {existing ? <button type="button" className="sfm-btn" onClick={() => onRemove(existing)}>Remove</button> : null}
         </div>
       </div>
     </div>,

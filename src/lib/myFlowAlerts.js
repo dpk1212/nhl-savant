@@ -7,6 +7,8 @@ import { addDaysStr, etDate, fmtAmount, fmtMoney, FREEZE_MS, gradePosition, inde
 
 /** A lock alert is only useful close to the lock. */
 export const LOCK_ALERT_WINDOW_MS = 30 * 60 * 1000;
+/** A result alert is news only for a game that started this recently. */
+export const RESULT_ALERT_MAX_AGE_MS = 18 * 60 * 60 * 1000;
 
 const odds = (o) => (Number(o) > 0 ? `+${o}` : `${o}`.replace('-', '\u2212'));
 function stake(units, show) {
@@ -32,6 +34,7 @@ export function planFlowAlerts({ flowDoc, lockedPicks = null, pnlPicks = [], now
   const out = [];
 
   for (const p of positions) {
+    if (p.seed) continue;
     const verb = p.stance === 'tail' ? 'tail' : 'fade';
     if (prefs.locks && Number.isFinite(p.commenceMs)) {
       const lockAt = p.commenceMs - FREEZE_MS;
@@ -56,7 +59,8 @@ export function planFlowAlerts({ flowDoc, lockedPicks = null, pnlPicks = [], now
     if (prefs.results) {
       const g = gradePosition(p, { lockedPicks, pnlIndex });
       const key = `result_${p.id}`;
-      if (g.graded && !sent[key]) {
+      const recent = Number.isFinite(p.commenceMs) && now - p.commenceMs < RESULT_ALERT_MAX_AGE_MS;
+      if (g.graded && recent && !sent[key]) {
         const head = g.outcome === 'WIN' ? `Won ${fmtAmount(g.profit, show)}` : g.outcome === 'LOSS' ? `Lost ${fmtAmount(g.profit, show)}` : 'Push';
         out.push({
           key,

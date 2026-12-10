@@ -355,6 +355,16 @@ function cta(ref, line) {
   return `<section class="cta"><p>${esc(line)} Members see the live board before lock, get an alert when a play locks, and can open the betting history behind every play. The first week is free.</p><a class="btn" href="${boardUrl(ref)}">Open the live board</a></section>`;
 }
 
+/** This week's Beat the Sharps: the line, the leader, how many are ahead. */
+export function contestBlock(c) {
+  if (!c || !c.week || !c.line) return '';
+  const lead = (c.entries || []).find((r) => r.rank === 1);
+  const parts = [`Members race ${BRAND}'s own plays every week, Monday to Sunday. The line this week (${c.week.label}) is ${BRAND} at ${signedUnits(c.line.units)}${c.line.record ? ` (${c.line.record})` : ''}.`];
+  if (lead) parts.push(`${lead.h} leads at ${signedUnits(lead.u)} (${lead.rec}).`);
+  if (c.qualified) parts.push(`${c.beating} of ${c.qualified} ranked member${c.qualified === 1 ? ' is' : 's are'} ahead of the line.`);
+  return `<h2>Beat the Sharps \u00b7 week ${esc(String(c.week.number))}</h2><p>${esc(parts.join(' '))}</p>`;
+}
+
 function faqBlock(faq) {
   return `<h2>Questions</h2><dl>${faq.map((f) => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join('')}</dl>`;
 }
@@ -502,7 +512,7 @@ ${cta(`seo_${m.slug}_day`, `Every ${m.name} play is posted on the live board bef
 }
 
 /** All sports today (/picks/). */
-export function picksHubPage({ today, yesterday, playsBySport, boardBySport, yesterdayBySport, record, sportsWithPages }) {
+export function picksHubPage({ today, yesterday, playsBySport, boardBySport, yesterdayBySport, record, sportsWithPages, contest = null }) {
   const path = '/picks/';
   const dateLong = longDate(today);
   const codes = SPORT_ORDER.filter((c) => sportsWithPages.includes(c));
@@ -551,6 +561,7 @@ ${yRows ? `<h2>Yesterday's results (${esc(shortDate(yesterday))})</h2><div class
 <h2>Record</h2>
 ${recordTiles(record)}
 <p><a href="/record/">Full record by sport, market and month</a></p>
+${contestBlock(contest)}
 <h2>Picks by sport</h2>
 <ul class="plain">${sportLinks}</ul>
 ${cta('seo_picks', boardTotal > reads.length ? `${boardTotal - reads.length} more side${boardTotal - reads.length === 1 ? ' is' : 's are'} on the live board right now.` : 'Every side is on the live board before it locks.')}
@@ -570,7 +581,7 @@ ${cta('seo_picks', boardTotal > reads.length ? `${boardTotal - reads.length} mor
 }
 
 /** /record/ */
-export function recordPage({ record, sportsWithPages }) {
+export function recordPage({ record, sportsWithPages, contest = null }) {
   const path = '/record/';
   const a = record.all;
   const lead = a.n
@@ -602,6 +613,7 @@ ${marketTable(record.byMarket)}
 <li>Plays cancelled before lock, and sides tracked without a stake, are left out.</li>
 <li>Each sport page links to every day's plays and results, so any day can be checked play by play.</li>
 </ul>
+${contestBlock(contest)}
 ${cta('seo_record', 'The record updates as games are graded.')}
 `;
   return {
