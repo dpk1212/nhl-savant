@@ -6,7 +6,7 @@ export const useMyFlow = () => useContext(MyFlowCtx);
 
 const minus = (s) => String(s ?? '').replace(/-/g, '\u2212');
 export const fmtOdds = (o) => (Number(o) > 0 ? `+${o}` : minus(o));
-export const fmtU = (u) => `${Number(u) % 1 ? Number(u).toFixed(1) : Number(u)}u`;
+export const fmtU = (u) => `${+(Number(u) || 0).toFixed(2)}u`;
 
 /** Whether a locked-page row shows the compact Tail / Fade. */
 export function quickVisible(flow, f) {

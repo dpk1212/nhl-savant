@@ -5,13 +5,15 @@
  * On a wide screen Today and Edge sit side by side.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeftRight, Share2 } from 'lucide-react';
+import { ArrowLeftRight, Settings, Share2 } from 'lucide-react';
 import { FinMark } from '../brand/Brand';
 import { FACE } from '../sharpFlow/cards/faceTokens.js';
 import {
   dayStrip, edgeAndLeak, etDate, fmtAmount, FREEZE_MS, gradePosition, indexPnl,
-  INSIGHT_MIN, periodStart, summarizeFlow, whatIf,
+  INSIGHT_MIN, parseOdds, periodStart, priceOf, summarizeFlow, whatIf,
 } from '../../lib/myFlow.js';
+import { sharpName } from '../../lib/sharpNames.js';
+import MyFlowSettings from './MyFlowSettings.jsx';
 import { DEFAULT_PREFS } from '../../lib/myFlowStore.js';
 import { drawSlip, drawWeek, drawWin, refLink, shareCanvas } from '../../lib/myFlowShareCard.js';
 import { useMyFlow, fmtOdds } from './myFlowCtx.js';
@@ -62,14 +64,30 @@ function Stance({ s }) {
 
 function tagsFor(p) {
   return [
+    p.dropped ? 'Sharp Flow dropped it' : null,
     p.vsBoard === 'with' ? `With v13${p.level ? ` \u00b7 ${p.level}` : ''}` : 'Against v13',
     p.sharpsWith?.length ? `With ${p.sharpsWith.length} sharp${p.sharpsWith.length === 1 ? '' : 's'}` : null,
     p.sharpsAgainst?.length ? `Against ${p.sharpsAgainst.length}` : null,
   ].filter(Boolean);
 }
 
-function Position({ p, now, amt, onShare }) {
+function PriceEdit({ p, onSave, onCancel }) {
+  const [v, setV] = useState(Number.isFinite(p.myOdds) ? String(p.myOdds) : '');
+  const parsed = parseOdds(v);
+  return (
+    <div className="sfm-priceedit">
+      <span className="sfm-meta">Your price at your book</span>
+      <input className="sfm-input" inputMode="text" placeholder={String(p.odds)} value={v} onChange={(e) => setV(e.target.value.slice(0, 6))} aria-label="Your price" autoFocus />
+      <button type="button" className="sfm-btn sfm-mini" disabled={v !== '' && parsed == null} onClick={() => onSave(v === '' ? null : parsed)}>Save</button>
+      <button type="button" className="sfm-btn sfm-mini" onClick={onCancel}>Cancel</button>
+    </div>
+  );
+}
+
+function Position({ p, now, amt, onShare, onPrice }) {
+  const [editing, setEditing] = useState(false);
   const game = [p.away, p.home].filter(Boolean).join(' @ ');
+  const own = Number.isFinite(p.myOdds);
   let st;
   if (p.graded) {
     st = p.outcome === 'PUSH' ? <span>Push</span>
@@ -87,13 +105,17 @@ function Position({ p, now, amt, onShare }) {
         <span className="u">{amt(p.units, true)}</span>
       </div>
       <div className="sfm-row" style={{ fontSize: 12, color: FACE.mut, marginTop: 4 }}>
-        <span>{[p.sport, game, `${fmtOdds(p.odds)} at tap`].filter(Boolean).join(' \u00b7 ')}</span>
+        <span>{[p.sport, game, own ? `${fmtOdds(priceOf(p))} your price` : `${fmtOdds(p.odds)} at tap`].filter(Boolean).join(' \u00b7 ')}</span>
         {st}
       </div>
       <div className="sfm-row" style={{ marginTop: 6 }}>
-        <div className="sfm-tags" style={{ marginTop: 0 }}>{tagsFor(p).map((t) => <span key={t} className="sfm-tag">{t}</span>)}</div>
-        {onShare ? <button type="button" className="sfm-btn sfm-mini" onClick={onShare}><Share2 size={12} /> Share</button> : null}
+        <div className="sfm-tags" style={{ marginTop: 0 }}>{tagsFor(p).map((t) => <span key={t} className={`sfm-tag${t.startsWith('Sharp Flow dropped') ? ' warn' : ''}`}>{t}</span>)}{own ? <span className="sfm-tag">Your price</span> : null}</div>
+        <span style={{ display: 'flex', gap: 6 }}>
+          {onPrice && !editing ? <button type="button" className="sfm-btn sfm-mini" onClick={() => setEditing(true)}>{own ? 'Edit price' : 'Different price?'}</button> : null}
+          {onShare ? <button type="button" className="sfm-btn sfm-mini" onClick={onShare}><Share2 size={12} /> Share</button> : null}
+        </span>
       </div>
+      {editing ? <PriceEdit p={p} onCancel={() => setEditing(false)} onSave={(o) => { setEditing(false); onPrice(p, o); }} /> : null}
     </div>
   );
 }
@@ -121,7 +143,7 @@ function UnitPicker({ prefs, onPick }) {
   );
 }
 
-function Header({ handle, s, period, setPeriod, prefs, setPrefs, amt, onShareWeek }) {
+function Header({ handle, s, period, setPeriod, prefs, setPrefs, amt, onShareWeek, onSettings }) {
   const word = PERIODS.find((x) => x.id === period).word;
   const me = s.me.units;
   const bd = s.board.units;
@@ -156,6 +178,7 @@ function Header({ handle, s, period, setPeriod, prefs, setPrefs, amt, onShareWee
             <button type="button" role="tab" aria-selected={dollars} className={`sfm-btn${dollars ? ' on' : ''}`} onClick={() => setDisplay('dollars')}>$</button>
           </div>
           <span className="pv">PREVIEW</span>
+          <button type="button" className="sfm-btn sfm-gear" aria-label="My Flow settings" onClick={onSettings}><Settings size={16} /></button>
         </div>
       </div>
       {picking ? <UnitPicker prefs={prefs} onPick={pick} /> : null}
@@ -183,27 +206,7 @@ function Header({ handle, s, period, setPeriod, prefs, setPrefs, amt, onShareWee
   );
 }
 
-function Alerts({ prefs, setPrefs }) {
-  const rows = [
-    ['locks', 'When a play you tailed or faded locks'],
-    ['results', 'Results, win or lose'],
-    ['weekly', 'Sunday night: your week against the board'],
-  ];
-  return (
-    <div className="sfm-card">
-      <div className="sfm-k">Alerts for your positions</div>
-      {rows.map(([k, label]) => (
-        <label key={k} className="sfm-row sfm-switchrow">
-          <span>{label}</span>
-          <input type="checkbox" checked={!!prefs.alerts[k]} onChange={(e) => setPrefs({ ...prefs, alerts: { ...prefs.alerts, [k]: e.target.checked } })} />
-        </label>
-      ))}
-      <div className="sfm-meta" style={{ marginTop: 8 }}>Sent to this device once lock alerts are on. Not sent during the preview yet.</div>
-    </div>
-  );
-}
-
-function Today({ s, now, amt, onGoToPlays, onShareSlip, onShareWin, prefs, setPrefs, fresh }) {
+function Today({ s, now, amt, onGoToPlays, onShareSlip, onShareWin, onPrice, fresh }) {
   return (
     <>
       {fresh ? (
@@ -215,7 +218,7 @@ function Today({ s, now, amt, onGoToPlays, onShareSlip, onShareWin, prefs, setPr
         <span className="sfm-k">Open {'\u00b7'} {s.open.length} {'\u00b7'} {amt(s.open.reduce((a, p) => a + p.units, 0), true)}</span>
         {s.open.length ? <button type="button" className="sfm-btn sfm-mini" onClick={onShareSlip}><Share2 size={12} /> Share tonight</button> : null}
       </div>
-      {s.open.length ? s.open.map((p) => <Position key={p.id} p={p} now={now} amt={amt} />) : (
+      {s.open.length ? s.open.map((p) => <Position key={p.id} p={p} now={now} amt={amt} onPrice={onPrice} />) : (
         <div className="sfm-empty">
           Nothing open. Tail or fade a play from the locked page and it shows up here.
           {onGoToPlays ? <div><button type="button" className="sfm-btn" onClick={onGoToPlays}>See today&apos;s plays</button></div> : null}
@@ -224,10 +227,9 @@ function Today({ s, now, amt, onGoToPlays, onShareSlip, onShareWin, prefs, setPr
       {s.recent.length ? (
         <>
           <div className="sfm-k" style={{ margin: '18px 2px 8px' }}>Settled</div>
-          {s.recent.map((p) => <Position key={p.id} p={p} now={now} amt={amt} onShare={p.outcome === 'WIN' ? () => onShareWin(p) : null} />)}
+          {s.recent.map((p) => <Position key={p.id} p={p} now={now} amt={amt} onPrice={onPrice} onShare={p.outcome === 'WIN' ? () => onShareWin(p) : null} />)}
         </>
       ) : null}
-      <Alerts prefs={prefs} setPrefs={setPrefs} />
     </>
   );
 }
@@ -327,7 +329,7 @@ function Edge({ s, flowData, amt }) {
             {s.sharps.map((x) => (
               <div key={x.short}>
                 <div className="sfm-div">
-                  <b>{'\u2026'}{x.short}</b>
+                  <span className="sfm-name"><b>{sharpName(x.short)}</b><span className="sfm-meta">{'\u2026'}{x.short}</span></span>
                   <div className="sfm-half"><i style={{ right: 0, width: `${(Math.abs(x.against.units) / maxSharp) * 100}%`, background: x.against.units >= 0 ? FADE : FACE.coral }} /></div>
                   <div className="sfm-half"><i style={{ left: 0, width: `${(Math.abs(x.with.units) / maxSharp) * 100}%`, background: x.with.units >= 0 ? FACE.green : FACE.coral }} /></div>
                 </div>
@@ -351,7 +353,14 @@ export default function MyFlowPage({ member = true, onGoToPlays = null, now: now
   const wide = useWide();
   const [period, setPeriod] = useState('month');
   const [tab, setTab] = useState('today');
+  const [settings, setSettings] = useState(false);
   const now = nowProp ?? Date.now();
+  const loadedOnce = flow?.loaded;
+  useEffect(() => {
+    if (loadedOnce) flow.markSeen();
+    // Mark results seen once per visit to the tab.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadedOnce]);
   const today = etDate(now);
   const prefs = flow?.prefs || DEFAULT_PREFS;
   const setPrefs = flow?.setPrefs || (() => {});
@@ -397,9 +406,10 @@ export default function MyFlowPage({ member = true, onGoToPlays = null, now: now
   const onShareSlip = () => share(drawSlip, { dateLabel: shortDate(today), positions: s.open }, 'my-flow-tonight.png', 'Tonight on Sharp Flow.');
   const onShareWin = (p) => share(drawWin, { position: p }, 'my-flow-win.png', `Cashed ${p.selection} with Sharp Flow.`);
 
+  const onPrice = (p, odds) => flow.updatePosition(p.id, { myOdds: odds == null ? null : odds });
   const todayView = (
     <Today
-      s={s} now={now} amt={amt} prefs={prefs} setPrefs={setPrefs}
+      s={s} now={now} amt={amt} onPrice={onPrice}
       onGoToPlays={onGoToPlays} onShareSlip={onShareSlip} onShareWin={onShareWin}
       fresh={flow.positions.length === 0}
     />
@@ -410,7 +420,8 @@ export default function MyFlowPage({ member = true, onGoToPlays = null, now: now
 
   return (
     <div className={`sfm sfm-page${wide ? ' wide' : ''}`} data-testid="my-flow">
-      <Header handle={flow.handle} s={s} period={period} setPeriod={setPeriod} prefs={prefs} setPrefs={setPrefs} amt={amt} onShareWeek={onShareWeek} />
+      <Header handle={flow.handle} s={s} period={period} setPeriod={setPeriod} prefs={prefs} setPrefs={setPrefs} amt={amt} onShareWeek={onShareWeek} onSettings={() => setSettings(true)} />
+      {settings ? <MyFlowSettings onClose={() => setSettings(false)} /> : null}
       <div className="sfm-tabs" role="tablist">
         {tabs.map((t) => {
           const on = active === t.id;

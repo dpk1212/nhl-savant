@@ -3,6 +3,7 @@ import { Activity, BarChart3, Lock, TrendingUp, Zap } from 'lucide-react';
 import { clearLockChrome, setLockChrome } from '../../lib/lockTopChrome.js';
 import { useLockIdleChrome } from '../../lib/lockIdleChrome.js';
 import { myFlowOn } from '../../lib/myFlowPreview.js';
+import { useMyFlow } from '../myFlow/myFlowCtx.js';
 
 const NUM = { fontVariantNumeric: 'tabular-nums', fontFeatureSettings: '"tnum" 1' };
 
@@ -145,6 +146,8 @@ export function SectionTabs({ tabs, value, onChange, page = false }) {
 }
 
 export function BottomTabs({ value, onChange }) {
+  const flow = useMyFlow();
+  const fresh = flow?.newCount > 0;
   return (
     <nav className="sf-lock-tabbar" aria-label="Sharp Flow" data-testid="lock-bottom-tabs">
       {(myFlowOn() ? [...VIEWS, MY_FLOW_VIEW] : VIEWS).map((tab) => {
@@ -159,7 +162,10 @@ export function BottomTabs({ value, onChange }) {
             onClick={() => onChange(tab.id)}
           >
             <Icon size={18} strokeWidth={1.75} />
-            <span>{tab.label}</span>
+            <span>
+              {tab.label}
+              {tab.id === 'myFlow' && fresh ? <i className="sfm-newdot" aria-label="New results" /> : null}
+            </span>
           </button>
         );
       })}
