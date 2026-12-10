@@ -576,7 +576,7 @@ const Navigation = () => {
         }
       `}</style>
 
-      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
+      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} source="nav" />
     </nav>
   );
 };

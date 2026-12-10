@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import DiscountLottery from '../DiscountLottery';
 import { redirectToCheckout } from '../../utils/stripe';
@@ -22,6 +23,11 @@ export default function DailySpinModal({
   onSpinComplete,
   user 
 }) {
+  // Once per open — never during render (StrictMode / re-renders).
+  useEffect(() => {
+    if (isOpen) logEvent('daily_spin_modal_shown', { spins_remaining: spinsRemaining });
+  }, [isOpen, spinsRemaining]);
+
   if (!isOpen) return null;
 
   const handleSpinComplete = (code) => {
@@ -40,11 +46,6 @@ export default function DailySpinModal({
       onClose();
     }
   };
-
-  // Log modal shown
-  if (isOpen) {
-    logEvent('daily_spin_modal_shown', { spins_remaining: spinsRemaining });
-  }
 
   return (
     <div style={{

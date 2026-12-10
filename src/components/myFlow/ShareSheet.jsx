@@ -131,7 +131,11 @@ export default function ShareSheet({ model, onClose, onShared, notify }) {
   };
 
   const copy = async () => {
-    try { await navigator.clipboard.writeText(text); notify('Copied.'); } catch { notify('Could not copy.'); }
+    try {
+      await navigator.clipboard.writeText(text);
+      trackShare('copy', style, format, model);
+      notify('Copied.');
+    } catch { notify('Could not copy.'); }
   };
 
   const fmt = FORMATS.find((f) => f.id === format);

@@ -16,7 +16,8 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { resolveOutcomeSide } from '../utils/teamNameMapper';
 import { collection, doc, setDoc, getDoc, getDocs, query, where, orderBy, deleteField } from 'firebase/firestore';
 import { db } from '../firebase/config';
-import { trackEvent } from '../utils/analytics';
+import { trackEvent, trackPageView } from '../utils/analytics';
+import { track } from '../lib/track';
 import { useAuth } from '../hooks/useAuth';
 import { useSubscription } from '../hooks/useSubscription';
 import { useUnitDisplayScale } from '../hooks/useUnitDisplayScale';
@@ -8729,6 +8730,17 @@ export default function SharpFlow() {
   ]);
   const [sportFilter, setSportFilter] = useState('All');
   const [viewMode, setViewMode] = useState('whaleSignals');
+  // In-app tabs are state, not routes — virtual page_view after the first
+  // mount so App's route page_view is not double-counted on landing.
+  const viewModeTracked = useRef(false);
+  useEffect(() => {
+    if (!viewModeTracked.current) {
+      viewModeTracked.current = true;
+      return;
+    }
+    track('view_change', { view: viewMode });
+    trackPageView(`Sharp Flow · ${viewMode}`, { page_path: `/tab/${viewMode}` });
+  }, [viewMode]);
   const [actionSortMode, setActionSortMode] = useState('size');
   const [actionSportFilter, setActionSportFilter] = useState('ALL');
   const [actionMarketFilter, setActionMarketFilter] = useState('ALL');
@@ -14532,6 +14544,7 @@ export function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames, 
 
   const startCheckout = async () => {
     if (checkingOut) return;
+    trackEvent('paywall_cta_click', { plan: selectedPlan });
     if (!user) { setAuthOpen(true); return; }
     setCheckingOut(true);
     try {
@@ -15366,6 +15379,7 @@ export function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames, 
       <AuthModal
         isOpen={authOpen}
         onClose={() => setAuthOpen(false)}
+        source="paywall"
         tier={selectedPlan}
       />
 

@@ -1329,6 +1329,7 @@ const Pricing = () => {
           setAuthModalOpen(false);
           setSelectedTier(null);
         }} 
+        source="pricing"
         tier={selectedTier}
       />
 

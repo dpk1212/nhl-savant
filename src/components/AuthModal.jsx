@@ -1,13 +1,18 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Check, Shield, Zap, TrendingUp, BarChart3 } from 'lucide-react';
 import { Wordmark } from './brand/Brand';
 import { useAuth } from '../hooks/useAuth';
 import { redirectToCheckout } from '../utils/stripe';
+import { track } from '../lib/track';
 
-const AuthModal = ({ isOpen, onClose, tier = null }) => {
+const AuthModal = ({ isOpen, onClose, tier = null, source = 'unknown' }) => {
   const { signInWithGoogle, loading, error } = useAuth();
   const [isSigningIn, setIsSigningIn] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) track('auth_modal_open', { source });
+  }, [isOpen, source]);
 
   if (!isOpen) return null;
 

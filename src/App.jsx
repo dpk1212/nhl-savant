@@ -136,7 +136,8 @@ function App() {
   const [error, setError] = useState(null);
   const [checkoutSuccess, setCheckoutSuccess] = useState(false);
 
-  // 🎉 Handle Stripe checkout success redirect
+  // Stripe checkout return — UI only. Revenue / trial_start come from the
+  // Stripe webhook via GA4 Measurement Protocol (deduped by invoice/session id).
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const checkoutParam = params.get('checkout');
@@ -144,7 +145,14 @@ function App() {
     if (checkoutParam === 'success') {
       console.log('🎉 Checkout success detected!');
       setCheckoutSuccess(true);
-      trackEvent('trial_started');
+      try {
+        if (sessionStorage.getItem('sf_checkout_return') !== '1') {
+          sessionStorage.setItem('sf_checkout_return', '1');
+          trackEvent('checkout_return');
+        }
+      } catch {
+        trackEvent('checkout_return');
+      }
       
       // Clean up URL
       const url = new URL(window.location.href);

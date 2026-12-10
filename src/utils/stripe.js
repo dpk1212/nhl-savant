@@ -1,6 +1,7 @@
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../firebase/config';
 import { trackEvent } from './analytics';
+import { gaClientId } from '../lib/track';
 
 /**
  * Redirect to Stripe Checkout via Cloud Function
@@ -37,10 +38,12 @@ export async function redirectToCheckout(tier, user) {
     // sharpflowhq.com, and its fallback cancel page (/pricing, no hash)
     // is a 404 on GitHub Pages.
     const { origin } = window.location;
+    const cid = gaClientId();
     const result = await createCheckoutSession({
       tier,
       successUrl: `${origin}/?checkout=success`,
       cancelUrl: `${origin}/#/pricing`,
+      ...(cid ? { gaClientId: cid } : {}),
     });
 
     if (result.data?.url) {

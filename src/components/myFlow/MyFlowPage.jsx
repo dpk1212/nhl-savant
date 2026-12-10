@@ -403,15 +403,19 @@ export default function MyFlowPage({ member = true, onGoToPlays = null, now: now
     const t = fmtAmount(u, prefs);
     return plain ? t.replace(/^\+/, '') : t;
   };
-  const share = async (draw, args, filename, msg) => {
+  const share = async (draw, args, filename, msg, contentType) => {
     const canvas = document.createElement('canvas');
     draw(canvas, { handle: flow.handle, amount: amt, ...args });
     const r = await shareCanvas(canvas, { filename, text: `${msg} ${refLink(flow.handle)}` });
+    track('share', {
+      method: r === 'shared' ? 'native' : r === 'downloaded' ? 'download' : (r || 'native'),
+      content_type: contentType,
+    });
     if (r === 'downloaded') flow.showToast('Image saved. Post it anywhere.');
   };
   const { s } = data;
-  const onShareWeek = () => share(drawWeek, { label: period, me: s.me, board: s.board }, 'my-flow.png', `My ${period === 'season' ? 'season' : period} on Sharp Flow.`);
-  const onShareSlip = () => share(drawSlip, { dateLabel: shortDate(today), positions: s.open }, 'my-flow-tonight.png', 'Tonight on Sharp Flow.');
+  const onShareWeek = () => share(drawWeek, { label: period, me: s.me, board: s.board }, 'my-flow.png', `My ${period === 'season' ? 'season' : period} on Sharp Flow.`, 'my_flow_week');
+  const onShareSlip = () => share(drawSlip, { dateLabel: shortDate(today), positions: s.open }, 'my-flow-tonight.png', 'Tonight on Sharp Flow.', 'my_flow_slip');
   const onSharePos = (p) => flow.share(p.id);
 
   const onPrice = (p, odds) => flow.updatePosition(p.id, { myOdds: odds == null ? null : odds });
