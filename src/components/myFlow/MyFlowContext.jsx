@@ -29,10 +29,12 @@ function playFor(face, lockedPicks) {
 export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = null, children }) {
   const [handle, setHandle] = useState(null);
   const [byId, setById] = useState({});
+  const [prefs, setPrefsState] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [sheet, setSheet] = useState(null);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
+  const confirmRef = useRef(null);
 
   useEffect(() => {
     if (!enabled || !store) return undefined;
@@ -40,6 +42,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
     store.load().then((d) => {
       if (!live) return;
       setHandle(d.handle);
+      setPrefsState(d.prefs || null);
       setById(Object.fromEntries((d.positions || []).map((p) => [p.id, p])));
       setLoaded(true);
     }).catch(() => { if (live) setLoaded(true); });
@@ -70,19 +73,36 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
     }
   }, [store, showToast]);
 
+  const buzz = () => { try { navigator.vibrate?.(12); } catch { /* not supported */ } };
+
+  const setPrefs = useCallback(async (next) => {
+    setPrefsState(next);
+    try { await store.savePrefs?.(handle, next); } catch { showToast('Could not save your settings.'); }
+  }, [store, handle, showToast]);
+
   const value = useMemo(() => (enabled ? {
     handle,
     loaded,
+    prefs,
+    setPrefs,
+    showToast,
+    quickTail: (face) => {
+      const pos = buildPosition({ face, play: playFor(face, lockedPicks), stance: 'tail' });
+      if (pos.error) { setSheet({ face, play: playFor(face, lockedPicks), stance: 'tail' }); return; }
+      buzz();
+      confirmRef.current(pos);
+    },
     positions: Object.values(byId),
     positionFor: (playKey) => byId[String(playKey || '').replace(/[^A-Za-z0-9_-]/g, '_')] || null,
     lockedPicks,
     pnlPicks,
     open: (face, stance) => { setToast(null); setSheet({ face, play: playFor(face, lockedPicks), stance }); },
-  } : null), [enabled, handle, loaded, byId, lockedPicks, pnlPicks]);
+  } : null), [enabled, handle, loaded, prefs, setPrefs, showToast, byId, lockedPicks, pnlPicks]);
 
   const confirm = async (pos) => {
     const prev = byId[pos.id] || null;
     setSheet(null);
+    buzz();
     if (await put(pos, prev)) {
       const verb = pos.stance === 'tail' ? 'Tailed' : 'Faded';
       showToast(`${verb} ${pos.selection} \u00b7 ${fmtU(pos.units)} at ${fmtOdds(pos.odds)}`, async () => {
@@ -91,6 +111,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
       });
     }
   };
+  confirmRef.current = confirm;
   const remove = async (pos) => {
     setSheet(null);
     await drop(pos.id, pos);
