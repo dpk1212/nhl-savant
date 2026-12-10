@@ -6,7 +6,7 @@
  */
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Crown, Flame } from 'lucide-react';
-import { countdownParts, monogram, QUALIFY, SEASON_MIN } from '../../lib/myFlowBoard.js';
+import { countdownParts, monogram, QUALIFY, SEASON_MIN, SORTS, sortRows, winPct } from '../../lib/myFlowBoard.js';
 import { useNow } from './useTicker.js';
 
 const sign = (u) => `${u > 0 ? '+' : u < 0 ? '\u2212' : ''}${Math.abs(Math.round((Number(u) || 0) * 100) / 100)}u`;
@@ -104,9 +104,16 @@ function LineChart({ rows, line }) {
   );
 }
 
-function Row({ r }) {
+function metric(r, by) {
+  if (by === 'roi') return Number.isFinite(r.roi) ? `${r.roi > 0 ? '+' : ''}${r.roi}%` : '\u2014';
+  if (by === 'win') { const p = winPct(r.rec); return p == null ? '\u2014' : `${p}%`; }
+  if (by === 'st') return `${r.st || 0}d`;
+  return sign(r.u);
+}
+
+function Row({ r, by = 'u' }) {
   return (
-    <div className={`sfm-st-row${r.me ? ' me' : ''}${r.rank ? '' : ' prov'}`}>
+    <div className={`sfm-st-row${r.me ? ' me' : ''}${r.rank ? '' : ' prov'}${r.rank && r.rank <= 3 ? ` top${r.rank}` : ''}`}>
       <span className="rk">{r.rank || '\u2013'}</span>
       <span className="mv">
         {r.mv > 0 ? <span className="w"><ArrowUp size={11} />{r.mv}</span> : r.mv < 0 ? <span className="l"><ArrowDown size={11} />{-r.mv}</span> : null}
@@ -118,13 +125,16 @@ function Row({ r }) {
         {r.st >= 3 ? <span className="hot"><Flame size={11} />{r.st}</span> : null}
       </span>
       <span className="rec">{r.rec}</span>
-      <b className={`u ${tone(r.u)}`}>{sign(r.u)}</b>
+      <b className={`u ${by === 'u' ? tone(r.u) : ''}`}>{metric(r, by)}</b>
     </div>
   );
 }
 
-function Standings({ rows, lineAt, line, limit }) {
+function Standings({ rows: base, lineAt, line: baseLine, limit }) {
   const [all, setAll] = useState(false);
+  const [by, setBy] = useState('u');
+  const rows = useMemo(() => sortRows(base, by), [base, by]);
+  const line = by === 'u' ? baseLine : null;
   const ranked = rows.filter((r) => r.rank);
   const prov = rows.filter((r) => !r.rank);
   const cap = all ? ranked.length : limit;
@@ -134,19 +144,24 @@ function Standings({ rows, lineAt, line, limit }) {
   const out = [];
   shown.forEach((r, i) => {
     if (line && i === lineAt) out.push(<LineRow key="line" line={line} />);
-    out.push(<Row key={r.h} r={r} />);
+    out.push(<Row key={r.h} r={r} by={by} />);
   });
   if (line && lineAt === shown.length && shown.length === ranked.length) out.push(<LineRow key="line" line={line} />);
   return (
     <div className="sfm-st">
-      <div className="sfm-st-h"><span>#</span><span /><span /><span>Member</span><span>Record</span><span>Units</span></div>
+      <div className="sfm-pills sfm-st-sort" role="tablist" aria-label="Sort standings">
+        {SORTS.map((x) => (
+          <button key={x.id} type="button" role="tab" aria-selected={by === x.id} className={`sfm-btn sfm-pill${by === x.id ? ' on' : ''}`} onClick={() => setBy(x.id)}>{x.label}</button>
+        ))}
+      </div>
+      <div className="sfm-st-h"><span>#</span><span /><span /><span>Member</span><span>Record</span><span>{SORTS.find((x) => x.id === by).label}</span></div>
       {out}
-      {pinned ? <><div className="sfm-st-gap">{'\u22ef'}</div><Row r={pinned} /></> : null}
+      {pinned ? <><div className="sfm-st-gap">{'\u22ef'}</div><Row r={pinned} by={by} /></> : null}
       {ranked.length > limit ? <button type="button" className="sfm-btn sfm-more2" onClick={() => setAll((x) => !x)}>{all ? 'Show top' : `Show all ${ranked.length}`}</button> : null}
       {prov.length ? (
         <>
           <div className="sfm-k" style={{ margin: '14px 2px 4px' }}>Not ranked yet {'\u00b7'} {QUALIFY} graded to rank</div>
-          {prov.slice(0, all ? prov.length : 5).map((r) => <Row key={r.h} r={r} />)}
+          {prov.slice(0, all ? prov.length : 5).map((r) => <Row key={r.h} r={r} by={by} />)}
         </>
       ) : null}
     </div>

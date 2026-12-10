@@ -6,6 +6,7 @@ import {
 } from 'firebase/auth';
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, googleProvider, db, analytics, logEvent as firebaseLogEvent } from '../firebase/config';
+import { storedRef } from '../lib/track.js';
 
 // Wrapper for analytics logging
 const logEvent = (eventName, params) => {
@@ -71,6 +72,7 @@ export function useAuth() {
       const userRef = doc(db, 'users', user.uid);
       const userDoc = await getDoc(userRef);
       const isNewUser = !userDoc.exists();
+      const ref = isNewUser ? storedRef() : null;
 
       // Create or update user document in Firestore
       await setDoc(userRef, {
@@ -83,7 +85,8 @@ export function useAuth() {
           createdAt: serverTimestamp(),
           stripeCustomerId: null,
           subscriptionId: null,
-          trialEndsAt: null
+          trialEndsAt: null,
+          ...(ref ? { referredBy: ref } : {}),
         } : {}),
         lastLoginAt: serverTimestamp()
       }, { merge: true });
@@ -91,7 +94,8 @@ export function useAuth() {
       // Log analytics event
       if (isNewUser) {
         logEvent('sign_up', {
-          method: 'google'
+          method: 'google',
+          ...(ref ? { ref } : {}),
         });
         console.log('🎉 New user signed up:', user.email);
       } else {

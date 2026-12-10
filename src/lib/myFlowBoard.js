@@ -14,6 +14,8 @@ export const QUALIFY = 3;
 /** Graded positions since launch needed for the season table. */
 export const SEASON_MIN = 20;
 const MAX_ENTRIES = 500;
+/** Monday of contest week 1. */
+export const CONTEST_START = '2026-12-07';
 
 /**
  * A stable, one-way key for a member, so their row survives a rename
@@ -43,7 +45,7 @@ export function contestWeek(now) {
   const start = periodStart('week', today);
   const end = addDays(start, 6);
   const endsAt = Date.parse(`${end}T23:59:59.999Z`) - etOffsetMin(end) * 60000;
-  const number = Math.floor((Date.parse(`${start}T12:00:00Z`) - Date.parse(`${periodStart('week', BOARD_START)}T12:00:00Z`)) / (7 * 864e5)) + 1;
+  const number = Math.max(1, Math.floor((Date.parse(`${start}T12:00:00Z`) - Date.parse(`${CONTEST_START}T12:00:00Z`)) / (7 * 864e5)) + 1);
   const label = new Date(`${start}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
   return { start, end, endsAt, number, label: `Week of ${label}` };
 }
@@ -198,6 +200,29 @@ export function standing(board, handle, live, key = null) {
     beating: qualified.filter((r) => r.u > lineU).length,
     toQualify: me && !me.q ? QUALIFY - me.n : me ? 0 : QUALIFY,
   };
+}
+
+export const SORTS = [
+  { id: 'u', label: 'Units' },
+  { id: 'roi', label: 'ROI' },
+  { id: 'win', label: 'Win %' },
+  { id: 'st', label: 'Streak' },
+];
+
+export function winPct(rec) {
+  const m = /^(\d+)-(\d+)/.exec(String(rec || ''));
+  if (!m) return null;
+  const w = Number(m[1]);
+  const l = Number(m[2]);
+  return w + l ? Math.round((w / (w + l)) * 1000) / 10 : null;
+}
+
+/** Ranked rows re-ranked by another measure; ties go to units. */
+export function sortRows(rows, by = 'u') {
+  if (by === 'u') return rows;
+  const val = (r) => (by === 'roi' ? r.roi : by === 'win' ? winPct(r.rec) : r.st) ?? -1e9;
+  const q = rows.filter((r) => r.rank).sort((a, b) => (val(b) - val(a)) || (b.u - a.u) || (a.h < b.h ? -1 : 1)).map((r, i) => ({ ...r, rank: i + 1, mv: null }));
+  return [...q, ...rows.filter((r) => !r.rank)];
 }
 
 /** Two letters and a hue for a handle's avatar. */

@@ -9,6 +9,7 @@ import { Copy, Download, Share2 } from 'lucide-react';
 import { FORMATS, shareText, stylesFor, xIntentUrl } from '../../lib/positionShare.js';
 import { drawShareCard, shareFontsReady } from '../../lib/positionShareCards.js';
 import { useMyFlowStyles } from './myFlowCss.js';
+import { track } from '../../lib/track.js';
 
 const toBlob = (canvas) => new Promise((res) => canvas.toBlob(res, 'image/png'));
 
@@ -20,10 +21,8 @@ function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
-function track(action, style, format, m) {
-  try {
-    window.gtag?.('event', 'share', { method: action, content_type: `my_flow_${style}`, item_id: format, stance: m.stance, outcome: m.outcome || 'open' });
-  } catch { /* analytics is optional */ }
+function trackShare(action, style, format, m) {
+  track('share', { method: action, content_type: `my_flow_${style}`, item_id: format, stance: m.stance, outcome: m.outcome || 'open' });
 }
 
 function XMark() {
@@ -79,7 +78,7 @@ export default function ShareSheet({ model, onClose, onShared, notify }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const done = (action) => { track(action, style, format, model); onShared?.(style); };
+  const done = (action) => { trackShare(action, style, format, model); onShared?.(style); };
 
   const share = async () => {
     if (!canvasRef.current || busy) return;
