@@ -10,9 +10,10 @@
  */
 import { AGS_TIER_META } from './ags.js';
 import { stakeLevel } from './stakeLevel.js';
+import { sharpName } from './sharpNames.js';
 
 export const FREEZE_MS = 15 * 60 * 1000;
-export const UNIT_MIN = 0.5;
+export const UNIT_MIN = 0.25;
 export const UNIT_MAX = 5;
 export const UNIT_STEP = 0.5;
 /** Graded positions needed before Edge shows insights. */
@@ -34,8 +35,15 @@ export function payout(units, odds) {
 const round2 = (n) => Math.round(n * 100) / 100;
 
 export function clampUnits(u) {
-  const n = Math.round((Number(u) || 0) / UNIT_STEP) * UNIT_STEP;
+  const n = Math.round((Number(u) || 0) / 0.25) * 0.25;
   return Math.min(UNIT_MAX, Math.max(UNIT_MIN, n));
+}
+
+/** One stepper press: half units at 1u and up, quarters below. */
+export function stepUnits(u, dir) {
+  const cur = clampUnits(u);
+  const step = (dir > 0 ? cur >= 1 : cur > 1) ? UNIT_STEP : 0.25;
+  return clampUnits(cur + dir * step);
 }
 
 /** Firestore field-safe id for a play key like `2026-12-10_NBA_bos-nyk:home`. */
@@ -79,14 +87,17 @@ export function buildPosition({ face, play, stance, units, now = Date.now() }) {
   if (face.graded || face.outcome) return { error: 'started' };
   if (stance === 'fade' && !canFade(face)) return { error: 'no_fade' };
 
-  const ourUnits = Number(face.fullUnits ?? face.units) || 0;
+  // Stake in the member's own unit book (what the row shows); strength on
+  // the full book, as on the card.
+  const fullUnits = Number(face.fullUnits ?? face.units) || 0;
+  const ourUnits = Number(face.units ?? fullUnits) || 0;
   const tail = stance === 'tail';
   const odds = tail
     ? Number(face.bestOdds ?? face.odds)
     : Number(face.oppBestOdds);
   if (!Number.isFinite(odds) || odds === 0) return { error: 'no_price' };
   const { docId, sideKey } = splitPlayKey(play.key);
-  const level = stakeLevel(ourUnits);
+  const level = stakeLevel(fullUnits);
   const u = clampUnits(units ?? (ourUnits > 0 ? ourUnits : 1));
   return {
     id: positionId(play.key),
@@ -132,12 +143,46 @@ export function isBoardPlay(p) {
   return !!(p && p.date && p.date >= BOARD_START && !p.cancelled && !p.tracked && resolveTier(p));
 }
 
-/** Our play's result for a position: live doc first, then the record file. */
+const flip = (o) => (o === 'WIN' ? 'LOSS' : o === 'LOSS' ? 'WIN' : o);
+
+/**
+ * The result of the play's side in the game, whether or not we kept the
+ * play. The grader settles every side from the final score, including
+ * sides we muted, flipped or dropped (those are marked tracked), so a
+ * member's position grades the same either way.
+ */
 export function playOutcome(pos, { lockedPicks = null, pnlIndex = null } = {}) {
-  const sd = lockedPicks?.[pos.docId]?.sides?.[pos.sideKey];
-  if (sd && sd.status === 'COMPLETED' && sd.result?.outcome && sd.result.tracked !== true) return sd.result.outcome;
+  const doc = lockedPicks?.[pos.docId];
+  const sd = doc?.sides?.[pos.sideKey];
+  if (sd && sd.status === 'COMPLETED' && sd.result?.outcome) return sd.result.outcome;
+  if (doc?.sides && pos.marketType === 'ml' && pos.sport !== 'SOC') {
+    for (const [k, other] of Object.entries(doc.sides)) {
+      if (k !== pos.sideKey && other?.status === 'COMPLETED' && other.result?.outcome) return flip(other.result.outcome);
+    }
+  }
   const hit = pnlIndex?.get(playMatchKey(pos));
   return hit?.outcome || null;
+}
+
+/**
+ * Whether we stopped backing the play the member tapped: muted, flipped to
+ * the other side, shadowed or cut to no stake. Read from the live doc.
+ */
+export function playDropped(pos, lockedPicks) {
+  const sd = lockedPicks?.[pos.docId]?.sides?.[pos.sideKey];
+  if (!sd) return false;
+  const h = sd.health?.status;
+  const units = Number(sd.finalUnits ?? sd.v8_agsUnitsApplied ?? sd.peak?.units ?? sd.lock?.units ?? 0) || 0;
+  return !!(sd.superseded || h === 'MUTED' || h === 'CANCELLED' || sd.lockStage === 'SHADOW' || sd.lockStage !== 'LOCKED' || !(units > 0));
+}
+
+/** The price the member's record uses: their own when they entered one. */
+export const priceOf = (pos) => (Number.isFinite(pos.myOdds) ? pos.myOdds : pos.odds);
+
+/** Valid American odds a member can type for their own price. */
+export function parseOdds(text) {
+  const n = Number(String(text ?? '').replace(/\u2212/g, '-').replace(/\s/g, ''));
+  return Number.isInteger(n) && Math.abs(n) >= 100 && Math.abs(n) <= 5000 ? n : null;
 }
 
 export function indexPnl(pnlPicks) {
@@ -149,14 +194,18 @@ export function indexPnl(pnlPicks) {
   return m;
 }
 
-/** The member's result: a fade wins when our play loses. */
+/**
+ * The member's result: a fade wins when the play's side loses. A result
+ * saved on the position (`settled`) wins over the live lookup, so old
+ * positions grade after their docs are gone.
+ */
 export function gradePosition(pos, ctx) {
-  const ours = playOutcome(pos, ctx);
-  if (!ours) return { ...pos, outcome: null, profit: 0, graded: false };
-  const outcome = ours === 'PUSH' ? 'PUSH'
-    : pos.stance === 'fade' ? (ours === 'WIN' ? 'LOSS' : 'WIN') : ours;
-  const profit = outcome === 'WIN' ? payout(pos.units, pos.odds) : outcome === 'LOSS' ? -pos.units : 0;
-  return { ...pos, outcome, profit: round2(profit), graded: true };
+  const ours = pos.settled?.side || playOutcome(pos, ctx);
+  const dropped = !!pos.dropped || playDropped(pos, ctx?.lockedPicks);
+  if (!ours) return { ...pos, outcome: null, profit: 0, graded: false, dropped };
+  const outcome = ours === 'PUSH' ? 'PUSH' : pos.stance === 'fade' ? flip(ours) : ours;
+  const profit = outcome === 'WIN' ? payout(pos.units, priceOf(pos)) : outcome === 'LOSS' ? -pos.units : 0;
+  return { ...pos, outcome, sideOutcome: ours, profit: round2(profit), graded: true, dropped };
 }
 
 export function tally(list) {
@@ -261,7 +310,7 @@ export function buildInsights({ tails, fades, levelSplits, sharps }) {
     out.push({ tone: 'good', text: `Your fades are beating your tails: ${fades.record}, ${su(fades.units)}.` });
   }
   const stop = sharps.filter((s) => s.against.n >= 4 && s.against.units < 0).sort((a, b) => a.against.units - b.against.units)[0];
-  if (stop) out.push({ tone: 'bad', text: `Stop going against \u2026${stop.short}. You're ${stop.against.record} against this sharp.` });
+  if (stop) out.push({ tone: 'bad', text: `Stop going against ${sharpName(stop.short)}. You're ${stop.against.record} against this sharp.` });
   return out.slice(0, 3);
 }
 
@@ -276,6 +325,12 @@ export function makeHandle(uid) {
   const b = ANIMAL[(h >>> 4) % ANIMAL.length];
   const n = 1000 + ((h >>> 8) % 9000);
   return `${a}-${b}-${n}`;
+}
+
+/** Sharp Flow's plays on the member's unit book (half-size book halves them). */
+export function scalePnlPicks(pnlPicks, factor) {
+  if (!Array.isArray(pnlPicks) || !(factor > 0) || factor === 1) return pnlPicks;
+  return pnlPicks.map((p) => ({ ...p, units: round2((Number(p.units) || 0) * factor), profit: round2((Number(p.profit) || 0) * factor) }));
 }
 
 // ─── Dollars ────────────────────────────────────────────────────────────

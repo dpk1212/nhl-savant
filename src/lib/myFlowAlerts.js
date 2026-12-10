@@ -3,7 +3,7 @@
  * a result, and the Sunday-night week. Pure; scripts/sendMyFlowAlerts.mjs
  * reads the docs, sends, and records `alerted` so nothing goes twice.
  */
-import { addDaysStr, etDate, fmtAmount, fmtMoney, FREEZE_MS, gradePosition, indexPnl, periodStart, summarizeFlow } from './myFlow.js';
+import { addDaysStr, etDate, fmtAmount, fmtMoney, FREEZE_MS, gradePosition, indexPnl, periodStart, playDropped, summarizeFlow } from './myFlow.js';
 
 /** A lock alert is only useful close to the lock. */
 export const LOCK_ALERT_WINDOW_MS = 30 * 60 * 1000;
@@ -44,6 +44,14 @@ export function planFlowAlerts({ flowDoc, lockedPicks = null, pnlPicks = [], now
           body: `Your ${verb} is in at ${odds(p.odds)}, ${stake(p.units, show)}. Starts ${etTime(p.commenceMs)} ET.`,
         });
       }
+    }
+    if (prefs.locks && Number.isFinite(p.commenceMs) && now < p.commenceMs && !sent[`dropped_${p.id}`] && playDropped(p, lockedPicks)) {
+      out.push({
+        key: `dropped_${p.id}`,
+        type: 'dropped',
+        title: `Sharp Flow dropped ${p.playLabel || p.selection}`,
+        body: `We're no longer on this play. Your ${verb} stands and is graded as usual; change or remove it before ${etTime(p.commenceMs)} ET.`,
+      });
     }
     if (prefs.results) {
       const g = gradePosition(p, { lockedPicks, pnlIndex });
