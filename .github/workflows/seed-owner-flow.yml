@@ -1,0 +1,25 @@
+name: Seed owner My Flow (one-off)
+
+on:
+  push:
+    branches: [cursor/seed-owner-flow-f29f]
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+      FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
+      FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Dry run
+        run: node scripts/seedOwnerFlow.mjs
+      - name: Write
+        run: node scripts/seedOwnerFlow.mjs --write
