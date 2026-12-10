@@ -15,7 +15,7 @@ import {
 import { sharpName } from '../../lib/sharpNames.js';
 import MyFlowSettings from './MyFlowSettings.jsx';
 import { DEFAULT_PREFS } from '../../lib/myFlowStore.js';
-import { drawSlip, drawWeek, drawWin, refLink, shareCanvas } from '../../lib/myFlowShareCard.js';
+import { drawSlip, drawWeek, refLink, shareCanvas } from '../../lib/myFlowShareCard.js';
 import { useMyFlow, fmtOdds } from './myFlowCtx.js';
 import MyFlowAnalytics from './MyFlowAnalytics.jsx';
 import BeatTheSharps from './BeatTheSharps.jsx';
@@ -206,7 +206,7 @@ function Header({ handle, s, period, setPeriod, prefs, setPrefs, amt, onShareWee
   );
 }
 
-function Today({ s, now, amt, onGoToPlays, onShareSlip, onShareWin, onPrice, fresh }) {
+function Today({ s, now, amt, onGoToPlays, onShareSlip, onSharePos, onPrice, fresh }) {
   return (
     <>
       {fresh ? (
@@ -218,7 +218,7 @@ function Today({ s, now, amt, onGoToPlays, onShareSlip, onShareWin, onPrice, fre
         <span className="sfm-k">Open {'\u00b7'} {s.open.length} {'\u00b7'} {amt(s.open.reduce((a, p) => a + p.units, 0), true)}</span>
         {s.open.length ? <button type="button" className="sfm-btn sfm-mini" onClick={onShareSlip}><Share2 size={12} /> Share tonight</button> : null}
       </div>
-      {s.open.length ? s.open.map((p) => <Position key={p.id} p={p} now={now} amt={amt} onPrice={onPrice} />) : (
+      {s.open.length ? s.open.map((p) => <Position key={p.id} p={p} now={now} amt={amt} onPrice={onPrice} onShare={() => onSharePos(p)} />) : (
         <div className="sfm-empty">
           Nothing open. Tail or fade a play from the locked page and it shows up here.
           {onGoToPlays ? <div><button type="button" className="sfm-btn" onClick={onGoToPlays}>See today&apos;s plays</button></div> : null}
@@ -227,7 +227,7 @@ function Today({ s, now, amt, onGoToPlays, onShareSlip, onShareWin, onPrice, fre
       {s.recent.length ? (
         <>
           <div className="sfm-k" style={{ margin: '18px 2px 8px' }}>Settled</div>
-          {s.recent.map((p) => <Position key={p.id} p={p} now={now} amt={amt} onPrice={onPrice} onShare={p.outcome === 'WIN' ? () => onShareWin(p) : null} />)}
+          {s.recent.map((p) => <Position key={p.id} p={p} now={now} amt={amt} onPrice={onPrice} onShare={() => onSharePos(p)} />)}
         </>
       ) : null}
     </>
@@ -404,13 +404,13 @@ export default function MyFlowPage({ member = true, onGoToPlays = null, now: now
   const { s } = data;
   const onShareWeek = () => share(drawWeek, { label: period, me: s.me, board: s.board }, 'my-flow.png', `My ${period === 'season' ? 'season' : period} on Sharp Flow.`);
   const onShareSlip = () => share(drawSlip, { dateLabel: shortDate(today), positions: s.open }, 'my-flow-tonight.png', 'Tonight on Sharp Flow.');
-  const onShareWin = (p) => share(drawWin, { position: p }, 'my-flow-win.png', `Cashed ${p.selection} with Sharp Flow.`);
+  const onSharePos = (p) => flow.share(p.id);
 
   const onPrice = (p, odds) => flow.updatePosition(p.id, { myOdds: odds == null ? null : odds });
   const todayView = (
     <Today
       s={s} now={now} amt={amt} onPrice={onPrice}
-      onGoToPlays={onGoToPlays} onShareSlip={onShareSlip} onShareWin={onShareWin}
+      onGoToPlays={onGoToPlays} onShareSlip={onShareSlip} onSharePos={onSharePos}
       fresh={flow.positions.length === 0}
     />
   );

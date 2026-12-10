@@ -3,7 +3,7 @@
  * otherwise it is the bar above the full card. Renders nothing when My Flow
  * is off, the play has no price, or the game started without a position.
  */
-import { ArrowLeftRight } from 'lucide-react';
+import { ArrowLeftRight, Share2 } from 'lucide-react';
 import { FinMark } from '../brand/Brand';
 import { FACE } from '../sharpFlow/cards/faceTokens.js';
 import { canFade } from '../../lib/myFlow.js';
@@ -33,6 +33,9 @@ export default function TailFadeControl({ face, row = false }) {
           {t ? 'TAILED' : 'FADED'} {fmtU(pos.units)}
         </button>
         <span className="lab">{pos.selection} at {fmtOdds(pos.odds)}</span>
+        <button type="button" className="sfm-btn go sh" onClick={(e) => { e.stopPropagation(); flow.share(pos.id); }} aria-label={`Share your ${t ? 'tail' : 'fade'}`}>
+          <Share2 size={14} strokeWidth={2.4} />Share
+        </button>
         {!started ? <button type="button" className="sfm-btn go" onClick={open(pos.stance)}>Edit</button> : null}
       </div>
     );
