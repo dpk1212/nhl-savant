@@ -1,10 +1,11 @@
 /**
  * Share images for My Flow, drawn on a canvas in the browser: tonight's
- * slip, a win, and the week. 1080×1350, brand colours, the outlined
+ * slip, the week and an achievement (one position is in
+ * lib/positionShareCards.js). 1080×1350, brand colours, the outlined
  * wordmark from brandPaths (never retyped), the member's handle and
  * referral link. Nothing leaves the device until the member shares it.
  */
-import { BRAND, FIN_MARK_PATH, WORDMARK } from '../components/brand/brandPaths';
+import { BRAND, FIN_MARK_PATH, WORDMARK } from '../components/brand/brandPaths.js';
 
 const W = 1080;
 const H = 1350;
@@ -93,20 +94,6 @@ export function drawSlip(canvas, { handle, dateLabel, positions, amount }) {
     y += 122;
   }
   if (positions.length > list.length) text(ctx, `and ${positions.length - list.length} more`, 80, y, { size: 30, weight: 600, color: C.mist });
-}
-
-/** One win. */
-export function drawWin(canvas, { handle, position, amount }) {
-  const ctx = canvas.getContext('2d');
-  canvas.width = W; canvas.height = H;
-  frame(ctx, 'CASHED', handle);
-  const p = position;
-  stanceChip(ctx, p.stance, 80, 420);
-  text(ctx, p.selection, 80, 540, { size: 86, weight: 800, max: W - 160 });
-  text(ctx, amount(p.profit), 80, 720, { size: 170, weight: 800, color: C.green });
-  text(ctx, `${amount(p.units, true)} at ${odds(p.odds)}`, 80, 800, { size: 40, weight: 600, color: C.mist });
-  text(ctx, [p.sport, [p.away, p.home].filter(Boolean).join(' @ ')].filter(Boolean).join(' \u00b7 '), 80, 860, { size: 34, weight: 500, color: C.mut, max: W - 160 });
-  text(ctx, p.vsBoard === 'with' ? `Tailed Sharp Flow${p.level ? ` (${p.level})` : ''}` : 'Faded Sharp Flow', 80, 960, { size: 36, weight: 700, color: p.vsBoard === 'with' ? C.gold : C.fade });
 }
 
 /** The week against the board. */
