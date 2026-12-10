@@ -1,8 +1,8 @@
 /**
  * The My Flow tab: the member's record against Sharp Flow's, their open
  * tails and fades, and where their edge is. Units or dollars, share
- * images, and alert settings. Board and Contest come in a later stage.
- * On a wide screen Today and Edge sit side by side.
+ * images, alert settings, notifications, and the Beat the Sharps contest
+ * always in view. On a wide screen Today and Edge sit side by side.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, Settings, Share2 } from 'lucide-react';
@@ -19,6 +19,9 @@ import { drawSlip, drawWeek, refLink, shareCanvas } from '../../lib/myFlowShareC
 import { useMyFlow, fmtOdds } from './myFlowCtx.js';
 import MyFlowAnalytics from './MyFlowAnalytics.jsx';
 import BeatTheSharps from './BeatTheSharps.jsx';
+import FlowHero from './FlowHero.jsx';
+import ContestBanner from './ContestBanner.jsx';
+import Inbox, { InboxBell } from './Inbox.jsx';
 import { gradedPositions } from '../../lib/myFlowAnalytics.js';
 import { FADE, useMyFlowStyles } from './myFlowCss.js';
 
@@ -143,18 +146,8 @@ function UnitPicker({ prefs, onPick }) {
   );
 }
 
-function Header({ handle, s, period, setPeriod, prefs, setPrefs, amt, onShareWeek, onSettings }) {
-  const word = PERIODS.find((x) => x.id === period).word;
-  const me = s.me.units;
-  const bd = s.board.units;
-  const max = Math.max(Math.abs(me), Math.abs(bd), 1);
-  const w = (u) => `${Math.max(2, (Math.abs(u) / max) * 100)}%`;
+function Header({ handle, prefs, setPrefs, onSettings, onInbox, unread, children }) {
   const [picking, setPicking] = useState(false);
-  let line;
-  if (s.me.n === 0) line = 'Your record starts with your first graded tail or fade.';
-  else if (me > bd) line = <>You&apos;re beating the board by <b>{amt(me - bd).replace('+', '')}</b> this {word}.</>;
-  else if (me < bd) line = <>Sharp Flow is ahead of you by <b>{amt(bd - me).replace('+', '')}</b> this {word}.</>;
-  else line = <>You and the board are level this {word}.</>;
   const dollars = prefs.display === 'dollars' && prefs.unitDollars > 0;
   const setDisplay = (d) => {
     if (d === 'dollars' && !prefs.unitDollars) { setPicking(true); return; }
@@ -178,30 +171,12 @@ function Header({ handle, s, period, setPeriod, prefs, setPrefs, amt, onShareWee
             <button type="button" role="tab" aria-selected={dollars} className={`sfm-btn${dollars ? ' on' : ''}`} onClick={() => setDisplay('dollars')}>$</button>
           </div>
           <span className="pv">PREVIEW</span>
+          <InboxBell unread={unread} onOpen={onInbox} />
           <button type="button" className="sfm-btn sfm-gear" aria-label="My Flow settings" onClick={onSettings}><Settings size={16} /></button>
         </div>
       </div>
       {picking ? <UnitPicker prefs={prefs} onPick={pick} /> : null}
-      <div className="sfm-card">
-        <div className="sfm-row">
-          <span className="sfm-k">{word === 'season' ? 'Since June 1' : `This ${word}`}</span>
-          <div className="sfm-pills">
-            {PERIODS.map((x) => (
-              <button key={x.id} type="button" className={`sfm-btn sfm-pill${period === x.id ? ' on' : ''}`} onClick={() => setPeriod(x.id)}>{x.label}</button>
-            ))}
-          </div>
-        </div>
-        <div className={`sfm-big ${tone(me)}`}>{amt(me)}</div>
-        <div className="sfm-sub">
-          {s.me.n ? `${s.me.record}${s.me.roi != null ? ` \u00b7 ROI ${s.me.roi}%` : ''} \u00b7 ${s.me.n} graded` : 'No graded positions yet'}
-        </div>
-        <div className="sfm-vs"><span>You</span><div className="tr"><div className="fl" style={{ width: w(me), background: me >= 0 ? FACE.green : FACE.coral }} /></div><b className={tone(me)}>{amt(me)}</b></div>
-        <div className="sfm-vs"><span className="g">Sharp Flow</span><div className="tr"><div className="fl" style={{ width: w(bd), background: FACE.gold }} /></div><b className="g">{amt(bd)}</b></div>
-        <div className="sfm-row" style={{ marginTop: 10 }}>
-          <div className="sfm-sub" style={{ marginTop: 0 }}>{line}</div>
-          {s.me.n ? <button type="button" className="sfm-btn sfm-mini" onClick={onShareWeek}><Share2 size={12} /> Share</button> : null}
-        </div>
-      </div>
+      {children}
     </>
   );
 }
@@ -354,6 +329,8 @@ export default function MyFlowPage({ member = true, onGoToPlays = null, now: now
   const [period, setPeriod] = useState('month');
   const [tab, setTab] = useState('today');
   const [settings, setSettings] = useState(false);
+  const [inbox, setInbox] = useState(false);
+  const [inboxSeen, setInboxSeen] = useState(0);
   const now = nowProp ?? Date.now();
   const loadedOnce = flow?.loaded;
   useEffect(() => {
@@ -417,11 +394,32 @@ export default function MyFlowPage({ member = true, onGoToPlays = null, now: now
   const edgeView = <Edge s={s} flowData={data} amt={amt} />;
   const tabs = wide ? TABS.filter((t) => t.id !== 'edge') : TABS;
   const active = wide && tab === 'edge' ? 'today' : tab;
+  const openContest = () => {
+    setTab('beat');
+    requestAnimationFrame(() => document.querySelector('[data-testid="my-flow"] .sfm-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
 
   return (
     <div className={`sfm sfm-page${wide ? ' wide' : ''}`} data-testid="my-flow">
-      <Header handle={flow.handle} s={s} period={period} setPeriod={setPeriod} prefs={prefs} setPrefs={setPrefs} amt={amt} onShareWeek={onShareWeek} onSettings={() => setSettings(true)} />
+      <Header
+        handle={flow.handle} prefs={prefs} setPrefs={setPrefs} onSettings={() => setSettings(true)}
+        unread={flow.inboxUnread} onInbox={() => { setInboxSeen(prefs.inboxSeenAt || 0); setInbox(true); flow.markInboxSeen(); }}
+      >
+        <FlowHero
+          s={s} word={PERIODS.find((x) => x.id === period).word} period={period} periods={PERIODS} setPeriod={setPeriod}
+          graded={data.graded} pnlPicks={flow.pnlPicks} since={periodStart(period, today)} today={today} amt={amt}
+          standing={flow.standing} achievements={flow.achievements} onShareWeek={onShareWeek} onOpenContest={openContest}
+        />
+      </Header>
       {settings ? <MyFlowSettings onClose={() => setSettings(false)} /> : null}
+      {inbox ? (
+        <Inbox
+          items={flow.inbox} seenAt={inboxSeen} amt={amt}
+          onClose={() => setInbox(false)}
+          onShare={(id) => { setInbox(false); flow.share(id); }}
+        />
+      ) : null}
+      {active !== 'beat' ? <ContestBanner standing={flow.standing} onOpen={openContest} /> : null}
       <div className="sfm-tabs" role="tablist">
         {tabs.map((t) => {
           const on = active === t.id;
@@ -437,7 +435,7 @@ export default function MyFlowPage({ member = true, onGoToPlays = null, now: now
       ) : active === 'analytics' ? (
         <MyFlowAnalytics graded={data.graded} pnlPicks={flow.pnlPicks} today={today} amt={amt} />
       ) : active === 'beat' ? (
-        <BeatTheSharps graded={data.graded} pnlPicks={flow.pnlPicks} today={today} thisWeek={data.week} amt={amt} />
+        <BeatTheSharps graded={data.graded} pnlPicks={flow.pnlPicks} today={today} thisWeek={data.week} amt={amt} standing={flow.standing} onShareAchievement={flow.shareAchievement} />
       ) : wide ? (
         <div className="sfm-cols"><div>{todayView}</div><div>{edgeView}</div></div>
       ) : active === 'today' ? todayView : edgeView}
