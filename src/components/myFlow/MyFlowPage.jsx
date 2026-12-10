@@ -15,6 +15,9 @@ import {
 import { DEFAULT_PREFS } from '../../lib/myFlowStore.js';
 import { drawSlip, drawWeek, drawWin, refLink, shareCanvas } from '../../lib/myFlowShareCard.js';
 import { useMyFlow, fmtOdds } from './myFlowCtx.js';
+import MyFlowAnalytics from './MyFlowAnalytics.jsx';
+import BeatTheSharps from './BeatTheSharps.jsx';
+import { gradedPositions } from '../../lib/myFlowAnalytics.js';
 import { FADE, useMyFlowStyles } from './myFlowCss.js';
 
 const PERIODS = [
@@ -25,8 +28,8 @@ const PERIODS = [
 const TABS = [
   { id: 'today', label: 'Today' },
   { id: 'edge', label: 'Edge' },
-  { id: 'board', label: 'Board', soon: true },
-  { id: 'contest', label: 'Contest', soon: true },
+  { id: 'analytics', label: 'Analytics' },
+  { id: 'beat', label: 'Beat the Sharps' },
 ];
 const UNIT_CHOICES = [10, 25, 50, 100, 250];
 const WIDE = '(min-width: 980px)';
@@ -366,6 +369,8 @@ export default function MyFlowPage({ member = true, onGoToPlays = null, now: now
     const since = periodStart(period, today);
     return {
       s,
+      graded: gradedPositions(args),
+      week: period === 'week' ? s : summarizeFlow({ ...args, period: 'week', today }),
       strip: dayStrip({ ...args, today }),
       w: whatIf({ ...args, since, today }),
       el: edgeAndLeak({ ...args, since }),
@@ -401,25 +406,30 @@ export default function MyFlowPage({ member = true, onGoToPlays = null, now: now
   );
   const edgeView = <Edge s={s} flowData={data} amt={amt} />;
   const tabs = wide ? TABS.filter((t) => t.id !== 'edge') : TABS;
+  const active = wide && tab === 'edge' ? 'today' : tab;
 
   return (
     <div className={`sfm sfm-page${wide ? ' wide' : ''}`} data-testid="my-flow">
       <Header handle={flow.handle} s={s} period={period} setPeriod={setPeriod} prefs={prefs} setPrefs={setPrefs} amt={amt} onShareWeek={onShareWeek} />
       <div className="sfm-tabs" role="tablist">
         {tabs.map((t) => {
-          const on = t.id === 'today' ? (wide || tab === 'today') : tab === t.id;
+          const on = active === t.id;
           return (
-            <button key={t.id} type="button" role="tab" aria-selected={on} disabled={t.soon} className={`sfm-btn${on ? ' on' : ''}`} onClick={() => setTab(t.id)}>
-              {wide && t.id === 'today' ? 'Today and Edge' : t.label}{t.soon ? <small>SOON</small> : null}
+            <button key={t.id} type="button" role="tab" aria-selected={on} className={`sfm-btn${on ? ' on' : ''}`} onClick={() => setTab(t.id)}>
+              {wide && t.id === 'today' ? 'Today and Edge' : t.label}
             </button>
           );
         })}
       </div>
       {!flow.loaded ? (
         <div className="sfm-skel" aria-label="Loading your positions"><i /><i /><i /></div>
+      ) : active === 'analytics' ? (
+        <MyFlowAnalytics graded={data.graded} pnlPicks={flow.pnlPicks} today={today} amt={amt} />
+      ) : active === 'beat' ? (
+        <BeatTheSharps graded={data.graded} pnlPicks={flow.pnlPicks} today={today} thisWeek={data.week} amt={amt} />
       ) : wide ? (
         <div className="sfm-cols"><div>{todayView}</div><div>{edgeView}</div></div>
-      ) : tab === 'today' ? todayView : edgeView}
+      ) : active === 'today' ? todayView : edgeView}
     </div>
   );
 }

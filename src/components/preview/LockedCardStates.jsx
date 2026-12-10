@@ -739,41 +739,60 @@ function oppOf(f) {
 }
 
 function flowSeed() {
+  // Five weeks of graded positions from a fixed seed, so the preview is the
+  // same every time: varied sports, markets, prices, strengths and timing.
+  let r = 7;
+  const rnd = () => { r = (r * 16807) % 2147483647; return (r - 1) / 2147483646; };
+  const pickOf = (arr) => arr[Math.floor(rnd() * arr.length)];
   const day = (k) => etDate(now - k * 864e5);
-  const teams = {
+  const games = {
     NHL: [['Dallas Stars', 'Colorado Avalanche'], ['Seattle Kraken', 'Calgary Flames'], ['Ottawa Senators', 'Buffalo Sabres'], ['Boston Bruins', 'Toronto Maple Leafs']],
     NBA: [['Boston Celtics', 'New York Knicks'], ['Utah Jazz', 'Portland Trail Blazers'], ['Miami Heat', 'Indiana Pacers'], ['Denver Nuggets', 'Phoenix Suns']],
-    CBB: [['Yale Bulldogs', 'Brown Bears'], ['Drake Bulldogs', 'Bradley Braves']],
+    CBB: [['Yale Bulldogs', 'Brown Bears'], ['Drake Bulldogs', 'Bradley Braves'], ['Purdue Boilermakers', 'Wisconsin Badgers']],
+    NFL: [['Green Bay Packers', 'Chicago Bears'], ['Buffalo Bills', 'Miami Dolphins']],
+    ATP: [['Liam Cooper', 'Nicolas Hollender'], ['Joel Schwaerzler', 'Martin Landaluce']],
   };
-  // [sport, stance, units, odds, ours, level, sharpsWith, sharpsAgainst]
-  const plan = [
-    ['NHL', 'tail', 4, 122, 'WIN', 'Max', ['eeabaf'], []], ['NBA', 'fade', 2, -110, 'WIN', 'Strong', ['77c0de'], ['eeabaf']],
-    ['NHL', 'tail', 3, -118, 'WIN', 'Very strong', ['4be2a9'], []], ['CBB', 'tail', 2, -110, 'LOSS', 'Strong', [], ['77c0de']],
-    ['NBA', 'tail', 3, -138, 'WIN', 'Very strong', ['eeabaf'], []], ['NHL', 'tail', 1, 115, 'LOSS', 'Solid', [], ['77c0de']],
-    ['NBA', 'fade', 2, 105, 'WIN', 'Strong', ['77c0de'], ['4be2a9']], ['NHL', 'tail', 4, -125, 'WIN', 'Max', ['eeabaf'], []],
-    ['NBA', 'fade', 1, -120, 'WIN', 'Solid', ['77c0de'], ['eeabaf']], ['CBB', 'tail', 2, -105, 'WIN', 'Strong', ['4be2a9'], []],
-    ['NHL', 'tail', 2, 130, 'WIN', 'Strong', ['eeabaf'], []], ['NBA', 'tail', 4, -150, 'WIN', 'Max', ['eeabaf'], []],
-    ['NBA', 'fade', 2, -105, 'WIN', 'Strong', ['77c0de'], ['4be2a9']], ['NHL', 'tail', 3, -110, 'LOSS', 'Very strong', [], ['77c0de']],
-    ['NBA', 'fade', 3, 120, 'WIN', 'Very strong', ['77c0de'], ['eeabaf']], ['NHL', 'tail', 4, 105, 'WIN', 'Max', ['eeabaf', '4be2a9'], []],
-  ];
+  const sharps = ['eeabaf', '77c0de', '4be2a9', 'e41b07', 'c0ffee', '9d1a22'];
+  const books = ['FanDuel', 'DraftKings', 'BetMGM', 'Novig', 'Caesars'];
+  const levels = [['Solid', 1], ['Strong', 2], ['Very strong', 3], ['Max', 4]];
+  // Win chance by sport and stance shapes a believable edge and leak.
+  const p = { NHL: 0.64, NBA: 0.55, CBB: 0.52, NFL: 0.48, ATP: 0.58 };
   const positions = [];
   const pnl = [];
-  plan.forEach(([sport, stance, units, odds, ours, level, w, a], i) => {
-    const date = day(Math.floor((plan.length - 1 - i) * 0.55) + 1);
-    const [away, home] = teams[sport][i % teams[sport].length];
+  for (let i = 0; i < 72; i++) {
+    const sport = pickOf(['NHL', 'NHL', 'NBA', 'NBA', 'NBA', 'CBB', 'CBB', 'NFL', 'ATP']);
+    const [away, home] = pickOf(games[sport]);
+    const marketType = sport === 'ATP' ? 'ml' : pickOf(['ml', 'ml', 'ml', 'spread', 'total']);
+    const stance = rnd() < 0.22 ? 'fade' : 'tail';
+    const [level, units] = pickOf(levels);
+    const odds = pickOf([-180, -150, -135, -120, -110, -105, 100, 110, 125, 145, 165, 210]);
+    const k = 1 + Math.floor(i / 2.1);
+    const date = day(k);
+    const commenceMs = Date.parse(`${date}T${pickOf(['17', '19', '23', '24'])}:00:00Z`);
+    const lead = pickOf([5, 30, 90, 200, 400]);
     const nick = (t) => t.split(' ').pop();
+    const team = marketType === 'total' ? `${rnd() < 0.5 ? 'Under' : 'Over'} ${sport === 'NHL' ? 6.5 : 221.5}` : nick(home);
+    const fadeLoses = stance === 'fade' && sport === 'NBA' && marketType === 'ml';
+    const youWin = rnd() < (fadeLoses ? 0.25 : p[sport] + (level === 'Max' ? 0.06 : 0));
+    const ours = stance === 'tail' ? (youWin ? 'WIN' : 'LOSS') : (youWin ? 'LOSS' : 'WIN');
+    const w1 = pickOf(sharps); const w2 = pickOf(sharps); const a1 = pickOf(sharps);
     const docId = `${date}_${sport}_seed${i}`;
+    const fadeOdds = odds < 0 ? Math.round(Math.abs(odds) * 0.92) : -Math.round(odds * 1.08);
+    const selection = marketType === 'total'
+      ? (stance === 'tail' ? team : team.startsWith('Under') ? team.replace('Under', 'Over') : team.replace('Over', 'Under'))
+      : `${nick(stance === 'tail' ? home : away)} ${marketType === 'ml' ? 'ML' : stance === 'tail' ? '\u22123.5' : '+3.5'}`;
     positions.push({
-      id: `${docId}_home`, playKey: `${docId}:home`, docId, sideKey: 'home', stance, date, sport, marketType: 'ml',
-      team: nick(home), away, home, commenceMs: Date.parse(`${date}T23:00:00Z`),
-      selection: `${nick(stance === 'tail' ? home : away)} ML`,
-      odds: stance === 'tail' ? odds : (odds < 0 ? Math.round(Math.abs(odds) * 0.92) : -Math.round(odds * 1.08)),
-      book: 'FanDuel', units, ourUnits: units, level, phase: 'pre_lock', vsBoard: stance === 'tail' ? 'with' : 'against',
-      sharpsWith: w, sharpsAgainst: a, createdAt: now,
+      id: `${docId}_home`, playKey: `${docId}:home`, docId, sideKey: 'home', stance, date, sport, marketType,
+      team, away, home, commenceMs, selection, odds: stance === 'tail' ? odds : fadeOdds,
+      book: pickOf(books), units: stance === 'tail' ? units : Math.min(2, units), ourUnits: units, level,
+      phase: lead < 15 ? 'post_lock' : 'pre_lock', vsBoard: stance === 'tail' ? 'with' : 'against',
+      sharpsWith: stance === 'tail' ? [...new Set([w1, w2])] : [a1],
+      sharpsAgainst: stance === 'tail' ? (rnd() < 0.5 ? [a1].filter((x) => x !== w1 && x !== w2) : []) : [...new Set([w1, w2])].filter((x) => x !== a1),
+      createdAt: commenceMs - lead * 60000,
     });
-    pnl.push({ date, sport, marketType: 'ml', away, home, team: nick(home), units, outcome: ours, profit: ours === 'WIN' ? +(units * (odds > 0 ? odds / 100 : 100 / -odds)).toFixed(2) : -units, v8_agsTier: 'LOCK' });
-  });
-  for (let i = 0; i < 6; i++) {
+    pnl.push({ date, sport, marketType, away, home, team, units, outcome: ours, profit: ours === 'WIN' ? +(units * (odds > 0 ? odds / 100 : 100 / -odds)).toFixed(2) : -units, v8_agsTier: 'LOCK' });
+  }
+  for (let i = 0; i < 20; i++) {
     pnl.push({ date: day(1 + i), sport: 'NBA', marketType: 'total', away: `A${i}`, home: `H${i}`, team: 'Under 220.5', units: i % 2 ? 3 : 2, outcome: i % 3 ? 'WIN' : 'LOSS', profit: i % 3 ? 1.8 : -2, v8_agsTier: 'LOCK' });
   }
   return { positions, pnl };
