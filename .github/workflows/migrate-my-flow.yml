@@ -1,0 +1,27 @@
+name: Migrate My Flow (one-off)
+
+on:
+  push:
+    branches: [cursor/migrate-my-flow-f29f]
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+      FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
+      FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Dry run
+        run: node scripts/migrateMyFlow.mjs
+      - name: Move
+        run: node scripts/migrateMyFlow.mjs --write
+      - name: Build the board from the ledger (check only, not published)
+        run: node scripts/buildMyFlowBoard.mjs --out /tmp/board && cat /tmp/board/api/my-flow-board.json | head -c 1500
