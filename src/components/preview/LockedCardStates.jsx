@@ -14,6 +14,7 @@ import TailFadeControl from '../myFlow/TailFadeControl.jsx';
 import MyFlowPage from '../myFlow/MyFlowPage.jsx';
 import { etDate, makeHandle } from '../../lib/myFlow.js';
 import { buildBoard } from '../../lib/myFlowBoard.js';
+import { proofFromFace } from '../../lib/shareProof.js';
 import { SharpFlowPaywall } from '../../pages/SharpFlow';
 import LockedFilterBar from '../sharpFlow/LockedFilterBar';
 import { defaultLockedFilter, describeLockedSlate } from '../../lib/lockedFilter.js';
@@ -741,6 +742,8 @@ function oppOf(f) {
 }
 
 function flowSeed() {
+  const pressFace = FIXTURES.find((x) => x.f.id === 'face-press')?.f;
+  const sampleProof = pressFace ? proofFromFace(pressFace, null, now) : null;
   // Five weeks of graded positions from a fixed seed, so the preview is the
   // same every time: varied sports, markets, prices, strengths and timing.
   let r = 7;
@@ -793,6 +796,7 @@ function flowSeed() {
       createdAt: commenceMs - lead * 60000,
       ...(i % 9 === 4 ? { dropped: { at: now } } : {}),
       ...(k <= 2 ? { settled: { side: ours, at: now } } : {}),
+      ...(i % 3 === 0 ? { proof: sampleProof } : {}),
     });
     pnl.push({ date, sport, marketType, away, home, team, units, outcome: ours, profit: ours === 'WIN' ? +(units * (odds > 0 ? odds / 100 : 100 / -odds)).toFixed(2) : -units, v8_agsTier: 'LOCK' });
   }
