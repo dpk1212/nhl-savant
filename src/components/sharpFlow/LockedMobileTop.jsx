@@ -145,30 +145,81 @@ export function SectionTabs({ tabs, value, onChange, page = false }) {
   );
 }
 
+const unitsBadge = (u) => {
+  const n = Math.round((Number(u) || 0) * 10) / 10;
+  return `${n > 0 ? '+' : n < 0 ? '\u2212' : ''}${Math.abs(n)}u`;
+};
+
+/**
+ * The phone menu: a floating dock. Intel is the raised gold orb; My Flow
+ * carries the member's week and rank. A highlight slides to the open tab.
+ */
 export function BottomTabs({ value, onChange }) {
   const flow = useMyFlow();
-  const fresh = flow?.newCount > 0;
+  const dock = useRef(null);
+  const [ink, setInk] = useState(null);
+  const tabs = myFlowOn() ? [...VIEWS, MY_FLOW_VIEW] : VIEWS;
+  const me = flow?.standing?.me || null;
+  const week = me && me.n ? unitsBadge(me.u) : null;
+  const rank = flow?.standing?.rank || null;
+  const fresh = (flow?.newCount || 0) > 0 || (flow?.inboxUnread || 0) > 0;
+
+  useLayoutEffect(() => {
+    const root = dock.current;
+    const btn = root?.querySelector('[aria-current="page"]');
+    if (!root || !btn || btn.dataset.hero === 'intel') { setInk(null); return; }
+    const rr = root.getBoundingClientRect();
+    const br = btn.getBoundingClientRect();
+    setInk({ x: br.left - rr.left, w: br.width });
+  }, [value, tabs.length]);
+
+  const go = (id) => {
+    if (id !== value) { try { navigator.vibrate?.(8); } catch { /* not supported */ } }
+    onChange(id);
+  };
+
   return (
     <nav className="sf-lock-tabbar" aria-label="Sharp Flow" data-testid="lock-bottom-tabs">
-      {(myFlowOn() ? [...VIEWS, MY_FLOW_VIEW] : VIEWS).map((tab) => {
-        const on = tab.id === value;
-        const Icon = tab.icon;
-        return (
-          <button
-            key={tab.id}
-            type="button"
-            className={on ? 'sf-lock-btab is-on' : 'sf-lock-btab'}
-            aria-current={on ? 'page' : undefined}
-            onClick={() => onChange(tab.id)}
-          >
-            <Icon size={18} strokeWidth={1.75} />
-            <span>
-              {tab.label}
-              {tab.id === 'myFlow' && fresh ? <i className="sfm-newdot" aria-label="New results" /> : null}
-            </span>
-          </button>
-        );
-      })}
+      <div className="sf-dock" ref={dock}>
+        {ink ? <span className="sf-dock-ink" style={{ width: ink.w, transform: `translateX(${ink.x}px)` }} aria-hidden="true" /> : null}
+        {tabs.map((tab) => {
+          const on = tab.id === value;
+          const Icon = tab.icon;
+          if (tab.id === 'whaleSignals') {
+            return (
+              <button key={tab.id} type="button" data-hero="intel" className={`sf-dock-tab sf-dock-intel${on ? ' is-on' : ''}`} aria-current={on ? 'page' : undefined} onClick={() => go(tab.id)}>
+                <span className="orb" aria-hidden="true">
+                  <span className="ring" />
+                  <Icon size={22} strokeWidth={2.2} />
+                </span>
+                <span className="lab">{tab.label}</span>
+              </button>
+            );
+          }
+          if (tab.id === 'myFlow') {
+            return (
+              <button
+                key={tab.id} type="button" className={`sf-dock-tab sf-dock-flow${on ? ' is-on' : ''}`}
+                aria-current={on ? 'page' : undefined} onClick={() => go(tab.id)}
+                aria-label={`My Flow${week ? `, ${week} this week` : ''}${rank ? `, rank ${rank}` : ''}${fresh ? ', new' : ''}`}
+              >
+                <span className="ico" aria-hidden="true">
+                  <Icon size={19} strokeWidth={2} />
+                  {week ? <span className={`wk ${me.u >= 0 ? 'up' : 'down'}`}>{week}</span> : null}
+                  {fresh ? <i className="sf-dock-dot" /> : null}
+                </span>
+                <span className="lab">{rank ? <><b>#{rank}</b> My Flow</> : 'My Flow'}</span>
+              </button>
+            );
+          }
+          return (
+            <button key={tab.id} type="button" className={`sf-dock-tab${on ? ' is-on' : ''}`} aria-current={on ? 'page' : undefined} onClick={() => go(tab.id)}>
+              <span className="ico" aria-hidden="true"><Icon size={19} strokeWidth={1.9} /></span>
+              <span className="lab">{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </nav>
   );
 }

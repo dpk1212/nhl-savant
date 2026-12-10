@@ -2147,14 +2147,12 @@ html[data-locktop="guest"] .sf-nav-signin {
   right: 0;
   bottom: 0;
   z-index: 50;
-  height: calc(82px + env(safe-area-inset-bottom));
+  height: calc(86px + env(safe-area-inset-bottom));
+  padding: 0 10px calc(8px + env(safe-area-inset-bottom));
   display: flex;
-  align-items: flex-start;
-  padding: 6px 8px 0;
-  background: rgba(11, 14, 28, 0.8);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  border-top: 0.5px solid rgba(255, 255, 255, 0.08);
+  align-items: flex-end;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(6, 8, 20, 0.92) 0%, rgba(6, 8, 20, 0.6) 55%, rgba(6, 8, 20, 0) 100%);
   transition: transform 260ms cubic-bezier(.2, .8, .2, 1);
 }
 /* A few seconds after scrolling stops the phone chrome slides off so the
@@ -2163,23 +2161,112 @@ html[data-locktop="guest"] .sf-nav-signin {
 html[data-lockidle] .sf-nav-lock { transform: translate3d(0, -100%, 0); }
 html[data-lockidle] .sf-lock-tabbar { transform: translate3d(0, 100%, 0); }
 html[data-lockidle="full"] .sf-lock-sticky { transform: translate3d(0, calc(-100% - 48px), 0); }
-.sf-lock-btab {
+.sf-dock {
+  pointer-events: auto;
+  position: relative;
   flex: 1;
-  height: 44px;
+  display: flex;
+  align-items: stretch;
+  height: 62px;
+  padding: 0 4px;
+  border-radius: 22px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(24, 30, 64, 0.88), rgba(12, 16, 38, 0.92)) padding-box,
+    linear-gradient(120deg, rgba(245, 184, 46, 0.55), rgba(255, 255, 255, 0.08) 35%, rgba(255, 255, 255, 0.05) 65%, rgba(245, 184, 46, 0.45)) border-box;
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  backdrop-filter: blur(22px) saturate(1.3);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.8), 0 0 0 0.5px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.sf-dock-ink {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  border-radius: 16px;
+  background: radial-gradient(120% 100% at 50% 0%, rgba(245, 184, 46, 0.22), rgba(245, 184, 46, 0.06));
+  box-shadow: inset 0 0 0 1px rgba(245, 184, 46, 0.35), 0 0 18px -4px rgba(245, 184, 46, 0.45);
+  transition: transform 320ms cubic-bezier(.2, .9, .2, 1), width 320ms cubic-bezier(.2, .9, .2, 1);
+}
+.sf-dock-tab {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
+  padding: 0;
   border: none;
   background: transparent;
   color: #8a91a6;
   font-family: inherit;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 200ms ease, transform 120ms ease;
 }
-.sf-lock-btab.is-on { color: #e9c25a; }
+.sf-dock-tab:active { transform: scale(0.94); }
+.sf-dock-tab .ico { position: relative; display: grid; place-items: center; height: 22px; }
+.sf-dock-tab .lab { white-space: nowrap; }
+.sf-dock-tab.is-on { color: #F5B82E; }
+.sf-dock-tab.is-on .ico svg { filter: drop-shadow(0 0 6px rgba(245, 184, 46, 0.65)); }
+.sf-dock-tab:focus-visible { outline: 2px solid #F5B82E; outline-offset: -4px; border-radius: 14px; }
+
+.sf-dock-intel { flex: 1.15; justify-content: flex-end; padding-bottom: 7px; color: #E9C25A; }
+.sf-dock-intel .orb {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  width: 54px;
+  height: 54px;
+  margin-left: -27px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #F5B82E;
+  background: radial-gradient(circle at 35% 28%, #26306A, #0B1029 70%);
+  box-shadow: 0 0 0 2px rgba(245, 184, 46, 0.75), 0 10px 26px -6px rgba(245, 184, 46, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: background 260ms ease, color 260ms ease, box-shadow 260ms ease, transform 260ms cubic-bezier(.2, 1.4, .4, 1);
+}
+.sf-dock-intel .orb .ring { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid rgba(245, 184, 46, 0.6); animation: sf-dock-ping 2.8s cubic-bezier(.2, .6, .3, 1) infinite; pointer-events: none; }
+.sf-dock-intel.is-on .orb {
+  color: #0A0E27;
+  background: radial-gradient(circle at 35% 28%, #FFE9A8, #F5B82E 45%, #C98F0E);
+  box-shadow: 0 0 0 2px #0A0E27, 0 0 0 4px rgba(245, 184, 46, 0.9), 0 12px 30px -4px rgba(245, 184, 46, 0.8);
+  transform: translateY(-2px) scale(1.04);
+}
+.sf-dock-intel.is-on .lab { color: #F5B82E; font-weight: 800; }
+@keyframes sf-dock-ping { 0% { transform: scale(1); opacity: 0.85; } 70%, 100% { transform: scale(1.45); opacity: 0; } }
+
+.sf-dock-flow .wk {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 7px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #0A0E27;
+  box-shadow: 0 0 0 2px #10153A;
+}
+.sf-dock-flow .wk.up { background: #2FD57E; }
+.sf-dock-flow .wk.down { background: #F07167; }
+.sf-dock-flow .lab b { color: #F5B82E; font-weight: 800; margin-right: 2px; }
+.sf-dock-dot { position: absolute; top: -2px; left: 50%; margin-left: -14px; width: 7px; height: 7px; border-radius: 50%; background: #F5B82E; box-shadow: 0 0 0 2px #10153A, 0 0 8px rgba(245, 184, 46, 0.9); }
+@media (prefers-reduced-motion: reduce) {
+  .sf-dock-ink, .sf-dock-intel .orb, .sf-dock-tab { transition: none; }
+  .sf-dock-intel .orb .ring { animation: none; opacity: 0; }
+}
 .sf-model-sheet {
   position: fixed;
   inset: 0;
@@ -2225,7 +2312,7 @@ html[data-locktop] .sf-locktop-retired { display: none !important; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .sf-nav-lock,
   .sf-lock-sticky,
-  .sf-lock-tabbar,
+  .sf-dock,
   .sf-model-sheet { background: #0b0e1c; }
 }
 @media (prefers-reduced-motion: reduce) {
