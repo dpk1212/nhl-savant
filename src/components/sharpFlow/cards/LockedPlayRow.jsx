@@ -13,6 +13,8 @@ import { stakeLevel } from '../../../lib/stakeLevel.js';
 import { cellKey, recordLabel, unitsLabel, marketLabel } from '../../../lib/cardRecords.js';
 import { useCardRecords } from './useCardRecords.js';
 import { usePlayListStyles } from './playListCss.js';
+import TailFadeQuick from '../../myFlow/TailFadeQuick.jsx';
+import { useMyFlow, quickVisible } from '../../myFlow/myFlowCtx.js';
 
 const minus = (s) => String(s ?? '').replace(/-/g, '\u2212');
 
@@ -83,6 +85,7 @@ function LockStatus({ f, clock, graded }) {
 export default function LockedPlayRow({ f, rowKey, open = false, onTap = null }) {
   usePlayListStyles();
   const records = useCardRecords();
+  const flow = useMyFlow();
   const tracked = !(f.units > 0);
   const graded = !!(f.graded || f.outcome === 'WIN' || f.outcome === 'LOSS' || f.outcome === 'PUSH');
   const clock = useRowClock(f.commenceMs, !tracked && !graded);
@@ -102,14 +105,15 @@ export default function LockedPlayRow({ f, rowKey, open = false, onTap = null })
   };
   const game = matchupLabel(f);
   const live = f.isLive || f.gameTime === 'LIVE';
+  const quick = quickVisible(flow, f);
 
-  return (
+  const row = (
     <div
       role="button"
       tabIndex={0}
       aria-expanded={open}
       aria-label={`${f.pickLabel}, ${tracked ? 'no stake' : `${Number(f.units).toFixed(1)} units`}. Open the full card.`}
-      className={`sfp-row${open ? ' on' : ''}${tracked ? ' quiet' : ''}`}
+      className={`sfp-row${open ? ' on' : ''}${tracked ? ' quiet' : ''}${quick ? ' sfm-hasq' : ''}`}
       data-play-row={tracked ? 'tracked' : 'staked'}
       onClick={tap}
       onKeyDown={onKey}
@@ -155,6 +159,13 @@ export default function LockedPlayRow({ f, rowKey, open = false, onTap = null })
           <LockStatus f={f} clock={clock} graded={graded} />
         </div>
       ) : null}
+    </div>
+  );
+  if (!quick) return row;
+  return (
+    <div className="sfm-qwrap">
+      {row}
+      <TailFadeQuick f={f} />
     </div>
   );
 }

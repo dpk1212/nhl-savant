@@ -31,6 +31,11 @@ import { LivePositionCardView, LockedPositionCardView } from '../components/shar
 import MobileViewportSlot from '../components/sharpFlow/cards/MobileViewportSlot';
 import LockedPlayRow from '../components/sharpFlow/cards/LockedPlayRow.jsx';
 import LockedPlayList from '../components/sharpFlow/LockedPlayList.jsx';
+import TailFadeControl from '../components/myFlow/TailFadeControl.jsx';
+import MyFlowPage from '../components/myFlow/MyFlowPage.jsx';
+import { MyFlowProvider } from '../components/myFlow/MyFlowContext.jsx';
+import { myFlowOn } from '../lib/myFlowPreview.js';
+import { loadFlow, savePosition, removePosition, savePrefs } from '../lib/myFlowStore.js';
 import ConfirmedActionDesk, { focusMySharpsDesk } from '../components/sharpFlow/ConfirmedActionDesk';
 import { focusSharpsRoom } from '../components/sharpFlow/MySharpsDesk';
 import MySharpsSlate from '../components/sharpFlow/MySharpsSlate';
@@ -5443,7 +5448,12 @@ const SharpLockCardV2 = memo(function SharpLockCardV2({
     unitDisplayScale,
   });
   if (asRow) return <LockedPlayRow f={lockedFixture} rowKey={pick.key} open={rowOpen} onTap={onRowTap} />;
-  return <LockedPositionCardView f={lockedFixture} mySharps={mySharps} />;
+  return (
+    <>
+      {lockedFixture.units > 0 ? <TailFadeControl face={lockedFixture} /> : null}
+      <LockedPositionCardView f={lockedFixture} mySharps={mySharps} />
+    </>
+  );
 });
 
 const LockedPickCard = memo(function LockedPickCard({ pick, isMobile }) {
@@ -8685,6 +8695,14 @@ export default function SharpFlow() {
   const { isPremium, loading: subLoading } = useSubscription(user);
   const { scale: unitDisplayScale } = useUnitDisplayScale(user);
   const mySharps = useMySharps({ user, isPremium });
+  // My Flow preview (?flow=1). Positions live in the member's own doc for now.
+  const flowPreview = myFlowOn();
+  const flowStore = useMemo(() => (flowPreview && user?.uid ? {
+    load: () => loadFlow(db, user.uid),
+    save: (handle, pos) => savePosition(db, user.uid, handle, pos),
+    remove: (id) => removePosition(db, user.uid, id),
+    savePrefs: (handle, prefs) => savePrefs(db, user.uid, handle, prefs),
+  } : null), [flowPreview, user?.uid]);
   const mySharpCard = useMemo(() => {
     const names = {};
     for (const m of mySharps.members) {
@@ -8889,14 +8907,14 @@ export default function SharpFlow() {
     // surface that consumes it: Performance, paywall, Locked Picks,
     // or Live Positions (tier L7/L30 strips on tickets). One fetch
     // serves them all; sessionStorage caches for 30 min.
-    const needsPnL = showAgsuPerf || !isPremium || sortBy === 'locked'
+    const needsPnL = showAgsuPerf || !isPremium || sortBy === 'locked' || viewMode === 'myFlow'
       || sortBy === 'stars' || sortBy === 'live' || sortBy === 'myPicks'
       || sortBy === 'time' || sortBy === 'edge' || sortBy === 'size';
     if (needsPnL && !pnlLoadedRef.current) {
       pnlLoadedRef.current = true;
       loadAllTimePnL().then(setAllTimePnL);
     }
-  }, [showAgsuPerf, isPremium, sortBy]);
+  }, [showAgsuPerf, isPremium, sortBy, viewMode]);
 
   // Display-tier L7 / L30 from graded v12 picks — same buckets as the
   // Tier Performance scoreboard. Cards pick the best window per path.
@@ -9632,7 +9650,7 @@ export default function SharpFlow() {
   // Signals/Intel read Poly+Kalshi games. Action and Vault do not —
   // unmounting the page here made the sport rail look broken on Action
   // whenever a selected sport had tickets but no prediction-market board.
-  if (filteredGames.length === 0 && viewMode !== 'flow' && viewMode !== 'sharpVault') {
+  if (filteredGames.length === 0 && viewMode !== 'flow' && viewMode !== 'sharpVault' && viewMode !== 'myFlow') {
     const emptyIntel = isMobile && viewMode === 'whaleSignals' && !lockMobile;
     const emptyHcCount = (vaultData?.actionPositions || []).filter((p) => p.vault_hcTier === 'HC_DOMINANT' || p.vault_hcTier === 'HC_STANDARD').length;
     return (
@@ -9673,6 +9691,7 @@ export default function SharpFlow() {
   }
 
   return (
+    <MyFlowProvider enabled={flowPreview && !!flowStore && isPremium} store={flowStore} lockedPicks={lockedPicks} pnlPicks={allTimePnL?.picks}>
     <div className={isMobile ? 'sf-locktop-page' : undefined} style={{ maxWidth: '1200px', margin: '0 auto', padding: lockMobile ? 0 : (isMobile ? '1rem' : '1.5rem 1rem'), paddingBottom: isMobile && !lockMobile ? 96 : undefined, position: 'relative' }}>
       {/* Ambient aurora — fixed light field behind the glass cards. Two
           slow-drifting radial pools (brand gold + emerald) plus a deep
@@ -9765,6 +9784,13 @@ export default function SharpFlow() {
             ))}
           </div>
         </div>
+      )}
+
+      {/* ─── My Flow (preview, ?flow=1) ─── */}
+      {viewMode === 'myFlow' && flowPreview && (
+        isFreeUser
+          ? <SharpFlowPaywall isMobile={isMobile} pnlData={allTimePnL} />
+          : <MyFlowPage onGoToPlays={() => { setViewMode('whaleSignals'); setSortBy('locked'); }} />
       )}
 
       {/* ─── Sharp Vault View ─── */}
@@ -13700,6 +13726,7 @@ export default function SharpFlow() {
       </>}
       <SharpFlowMobileNav enabled={isMobile && !lockMobile} viewMode={viewMode} onViewMode={setViewMode} />
     </div>
+    </MyFlowProvider>
   );
 }
 
@@ -15415,6 +15442,7 @@ function PageHeader({ sportFilter, setSportFilter, viewMode, setViewMode, isMobi
     { id: 'flow', label: 'Action', icon: Activity, color: B.green },
     { id: 'whaleSignals', label: isMobile ? 'Intel' : 'Sharp Intel', icon: Zap, color: B.gold },
     { id: 'sharpVault', label: isMobile ? 'Vault' : 'Sharp Vault', icon: Lock, color: '#818CF8' },
+    ...(myFlowOn() ? [{ id: 'myFlow', label: 'My Flow', icon: TrendingUp, color: B.gold }] : []),
   ];
   return (
     <div style={{ marginBottom: '1.75rem', paddingBottom: '1.25rem', borderBottom: `1px solid ${B.border}` }}>

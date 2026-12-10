@@ -2,13 +2,16 @@
  * LockedCardStates — production LockedPositionCardView fixtures.
  * Open at #/locked-card-states.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Navigation from '../Navigation';
 import { publishCardRecords } from '../../lib/cardRecords.js';
 import { LockedPositionCardView } from '../sharpFlow/cards/PositionCards';
 import LockedPlayList from '../sharpFlow/LockedPlayList.jsx';
 import LockedPlayRow from '../sharpFlow/cards/LockedPlayRow.jsx';
-import LockedMobileTop from '../sharpFlow/LockedMobileTop';
+import LockedMobileTop, { SharpFlowMobileNav } from '../sharpFlow/LockedMobileTop';
+import { MyFlowProvider } from '../myFlow/MyFlowContext.jsx';
+import MyFlowPage from '../myFlow/MyFlowPage.jsx';
+import { etDate } from '../../lib/myFlow.js';
 import { SharpFlowPaywall } from '../../pages/SharpFlow';
 import LockedFilterBar from '../sharpFlow/LockedFilterBar';
 import { defaultLockedFilter, describeLockedSlate } from '../../lib/lockedFilter.js';
@@ -714,10 +717,156 @@ function PaywallPreview() {
   );
 }
 
+/**
+ * My Flow on the sample slate (#/locked-card-states?view=myflow&flow=1):
+ * Tail / Fade on the plays page and the My Flow tab, with an in-memory
+ * store seeded with two weeks of graded positions. Nothing is saved.
+ */
+function oppOf(f) {
+  const nick = (s) => String(s || '').trim().split(/\s+/).pop();
+  const label = String(f.pickLabel || '');
+  let opp = null;
+  if (/^Over /.test(label)) opp = label.replace(/^Over/, 'Under');
+  else if (/^Under /.test(label)) opp = label.replace(/^Under/, 'Over');
+  else if (/ ML$/.test(label)) opp = `${nick(f.side === 'home' ? f.away : f.home)} ML`;
+  else {
+    const m = /^(.*) ([\u2212+-])(\d+(?:\.\d+)?)$/.exec(label);
+    if (m) opp = `${nick(f.side === 'home' ? f.away : f.home)} ${m[2] === '+' ? '\u2212' : '+'}${m[3]}`;
+  }
+  const px = Number(f.bestOdds);
+  const oppPx = Number.isFinite(px) ? (px < 0 ? Math.round(Math.abs(px) * 0.92) : -Math.round(px * 1.08)) : null;
+  return opp && f.units > 0 && f.sport !== 'SOC' ? { oppMarketLabel: opp, oppBestOdds: oppPx, oppBestBook: f.bestBook } : {};
+}
+
+function flowSeed() {
+  // Five weeks of graded positions from a fixed seed, so the preview is the
+  // same every time: varied sports, markets, prices, strengths and timing.
+  let r = 7;
+  const rnd = () => { r = (r * 16807) % 2147483647; return (r - 1) / 2147483646; };
+  const pickOf = (arr) => arr[Math.floor(rnd() * arr.length)];
+  const day = (k) => etDate(now - k * 864e5);
+  const games = {
+    NHL: [['Dallas Stars', 'Colorado Avalanche'], ['Seattle Kraken', 'Calgary Flames'], ['Ottawa Senators', 'Buffalo Sabres'], ['Boston Bruins', 'Toronto Maple Leafs']],
+    NBA: [['Boston Celtics', 'New York Knicks'], ['Utah Jazz', 'Portland Trail Blazers'], ['Miami Heat', 'Indiana Pacers'], ['Denver Nuggets', 'Phoenix Suns']],
+    CBB: [['Yale Bulldogs', 'Brown Bears'], ['Drake Bulldogs', 'Bradley Braves'], ['Purdue Boilermakers', 'Wisconsin Badgers']],
+    NFL: [['Green Bay Packers', 'Chicago Bears'], ['Buffalo Bills', 'Miami Dolphins']],
+    ATP: [['Liam Cooper', 'Nicolas Hollender'], ['Joel Schwaerzler', 'Martin Landaluce']],
+  };
+  const sharps = ['eeabaf', '77c0de', '4be2a9', 'e41b07', 'c0ffee', '9d1a22'];
+  const books = ['FanDuel', 'DraftKings', 'BetMGM', 'Novig', 'Caesars'];
+  const levels = [['Solid', 1], ['Strong', 2], ['Very strong', 3], ['Max', 4]];
+  // Win chance by sport and stance shapes a believable edge and leak.
+  const p = { NHL: 0.64, NBA: 0.55, CBB: 0.52, NFL: 0.48, ATP: 0.58 };
+  const positions = [];
+  const pnl = [];
+  for (let i = 0; i < 72; i++) {
+    const sport = pickOf(['NHL', 'NHL', 'NBA', 'NBA', 'NBA', 'CBB', 'CBB', 'NFL', 'ATP']);
+    const [away, home] = pickOf(games[sport]);
+    const marketType = sport === 'ATP' ? 'ml' : pickOf(['ml', 'ml', 'ml', 'spread', 'total']);
+    const stance = rnd() < 0.22 ? 'fade' : 'tail';
+    const [level, units] = pickOf(levels);
+    const odds = pickOf([-180, -150, -135, -120, -110, -105, 100, 110, 125, 145, 165, 210]);
+    const k = 1 + Math.floor(i / 2.1);
+    const date = day(k);
+    const commenceMs = Date.parse(`${date}T${pickOf(['17', '19', '23', '24'])}:00:00Z`);
+    const lead = pickOf([5, 30, 90, 200, 400]);
+    const nick = (t) => t.split(' ').pop();
+    const team = marketType === 'total' ? `${rnd() < 0.5 ? 'Under' : 'Over'} ${sport === 'NHL' ? 6.5 : 221.5}` : nick(home);
+    const fadeLoses = stance === 'fade' && sport === 'NBA' && marketType === 'ml';
+    const youWin = rnd() < (fadeLoses ? 0.25 : p[sport] + (level === 'Max' ? 0.06 : 0));
+    const ours = stance === 'tail' ? (youWin ? 'WIN' : 'LOSS') : (youWin ? 'LOSS' : 'WIN');
+    const w1 = pickOf(sharps); const w2 = pickOf(sharps); const a1 = pickOf(sharps);
+    const docId = `${date}_${sport}_seed${i}`;
+    const fadeOdds = odds < 0 ? Math.round(Math.abs(odds) * 0.92) : -Math.round(odds * 1.08);
+    const selection = marketType === 'total'
+      ? (stance === 'tail' ? team : team.startsWith('Under') ? team.replace('Under', 'Over') : team.replace('Over', 'Under'))
+      : `${nick(stance === 'tail' ? home : away)} ${marketType === 'ml' ? 'ML' : stance === 'tail' ? '\u22123.5' : '+3.5'}`;
+    positions.push({
+      id: `${docId}_home`, playKey: `${docId}:home`, docId, sideKey: 'home', stance, date, sport, marketType,
+      team, away, home, commenceMs, selection, odds: stance === 'tail' ? odds : fadeOdds,
+      book: pickOf(books), units: stance === 'tail' ? units : Math.min(2, units), ourUnits: units, level,
+      phase: lead < 15 ? 'post_lock' : 'pre_lock', vsBoard: stance === 'tail' ? 'with' : 'against',
+      sharpsWith: stance === 'tail' ? [...new Set([w1, w2])] : [a1],
+      sharpsAgainst: stance === 'tail' ? (rnd() < 0.5 ? [a1].filter((x) => x !== w1 && x !== w2) : []) : [...new Set([w1, w2])].filter((x) => x !== a1),
+      createdAt: commenceMs - lead * 60000,
+    });
+    pnl.push({ date, sport, marketType, away, home, team, units, outcome: ours, profit: ours === 'WIN' ? +(units * (odds > 0 ? odds / 100 : 100 / -odds)).toFixed(2) : -units, v8_agsTier: 'LOCK' });
+  }
+  for (let i = 0; i < 20; i++) {
+    pnl.push({ date: day(1 + i), sport: 'NBA', marketType: 'total', away: `A${i}`, home: `H${i}`, team: 'Under 220.5', units: i % 2 ? 3 : 2, outcome: i % 3 ? 'WIN' : 'LOSS', profit: i % 3 ? 1.8 : -2, v8_agsTier: 'LOCK' });
+  }
+  return { positions, pnl };
+}
+
+function MyFlowPreview() {
+  const [plays] = useState(() => samplePlays().map((p) => ({ ...p, slateDay: 'today', f: { ...p.f, ...oppOf(p.f) } })));
+  const seed = useMemo(flowSeed, []);
+  const store = useMemo(() => {
+    let positions = seed.positions;
+    let prefs = { display: 'units', unitDollars: null, alerts: { locks: true, results: true, weekly: true } };
+    return {
+      load: async () => ({ handle: 'sharp-otter-4821', positions, prefs }),
+      savePrefs: async (_h, p) => { prefs = p; },
+      save: async (_h, pos) => { positions = [...positions.filter((p) => p.id !== pos.id), pos]; },
+      remove: async (id) => { positions = positions.filter((p) => p.id !== id); },
+    };
+  }, [seed]);
+  const [filter, setFilter] = useState(defaultLockedFilter);
+  const [tab, setTab] = useState(/[?&]tab=myflow/.test(window.location.hash) ? 'myFlow' : 'whaleSignals');
+  const picksByDay = { today: plays, yesterday: [] };
+  const view = describeLockedSlate(plays, filter);
+  return (
+    <MyFlowProvider enabled store={store} pnlPicks={seed.pnl}>
+      {tab === 'myFlow' ? (
+        <div className="sf-locktop-page" style={{ padding: '76px 1rem 1rem' }}>
+          <Navigation />
+          <MyFlowPage onGoToPlays={() => setTab('whaleSignals')} />
+          <SharpFlowMobileNav enabled viewMode={tab} onViewMode={setTab} />
+        </div>
+      ) : (
+        <div className="sf-locktop-page">
+          <Navigation />
+          <LockedMobileTop
+            dateLabel="THURSDAY, DEC 10"
+            statsText={view.dayLine.text}
+            dayMini={view.dayLine.mini}
+            section="locked"
+            sections={[
+              { id: 'watchlist', label: 'My Sharps', count: 3 },
+              { id: 'locked', label: 'Locked' },
+              { id: 'hc', label: 'HC', count: 4 },
+              { id: 'positions', label: 'Live' },
+            ]}
+            onSection={() => {}}
+            viewMode={tab}
+            onViewMode={setTab}
+            onOpenModel={() => {}}
+            model={{ profit: null, record: '', winPct: null, series: [], liveN: 2, dots: [], sharps: '214', filtered: 0, sharpMoney: '$1.2M' }}
+            filters={(
+              <LockedFilterBar flush picksByDay={picksByDay} filter={filter} view={view} onChange={setFilter} hideSort />
+            )}
+          >
+            <LockedPlayList
+              picks={view.feed}
+              day={filter.day}
+              sort={filter.sort}
+              onSort={(sort) => setFilter({ ...filter, sort })}
+              showTitle={false}
+              renderRow={(p, row) => <LockedPlayRow key={p.key} f={p.f} rowKey={p.key} open={row.open} onTap={row.onTap} />}
+              renderCard={(p) => <LockedPositionCardView f={p.f} />}
+            />
+          </LockedMobileTop>
+        </div>
+      )}
+    </MyFlowProvider>
+  );
+}
+
 export default function LockedCardStates() {
   const page = typeof window !== 'undefined' && /[?&]view=page/.test(window.location.hash);
   const paywall = typeof window !== 'undefined' && /[?&]view=paywall/.test(window.location.hash);
   const phone = typeof window !== 'undefined' && /[?&]view=phone/.test(window.location.hash);
+  const myflow = typeof window !== 'undefined' && /[?&]view=myflow/.test(window.location.hash);
   // The new face reads our own record from the same file the live page loads.
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}sharp-flow-pnl.json`)
@@ -725,6 +874,7 @@ export default function LockedCardStates() {
       .then((d) => { if (Array.isArray(d?.picks)) publishCardRecords(d.picks); })
       .catch(() => {});
   }, []);
+  if (myflow) return <MyFlowPreview />;
   if (paywall) return <PaywallPreview />;
   if (phone) return <PhonePreview />;
   if (page) {

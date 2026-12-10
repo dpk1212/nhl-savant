@@ -9,6 +9,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { planPlayList, resolveMode, fmtUnits } from '../../lib/playList.js';
 import { Pips } from './cards/LockedPlayRow.jsx';
 import { usePlayListStyles } from './cards/playListCss.js';
+import MyFlowHint from '../myFlow/MyFlowHint.jsx';
 
 const BY_SPORT_KEY = 'sf_plays_by_sport';
 /** Narrowest list that still leaves the full card its 580. */
@@ -174,6 +175,7 @@ export default function LockedPlayList({
             </button>
           ))}
         </div>
+        {plan.summary.plays > 0 ? <MyFlowHint /> : null}
       </div>
 
       <div className={wide ? 'sfp-cols wide' : 'sfp-cols'}>
