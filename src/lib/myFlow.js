@@ -277,3 +277,117 @@ export function makeHandle(uid) {
   const n = 1000 + ((h >>> 8) % 9000);
   return `${a}-${b}-${n}`;
 }
+
+// ─── Dollars ────────────────────────────────────────────────────────────
+
+/** "+$214", "−$50", "$0" from units at the member's unit size. */
+export function fmtMoney(units, unitDollars) {
+  const d = Math.round((Number(units) || 0) * (Number(unitDollars) || 0));
+  return `${d > 0 ? '+' : d < 0 ? '\u2212' : ''}$${Math.abs(d).toLocaleString('en-US')}`;
+}
+
+/** Signed amount in the member's chosen display: units or dollars. */
+export function fmtAmount(units, prefs) {
+  if (prefs?.display === 'dollars' && Number(prefs.unitDollars) > 0) return fmtMoney(units, prefs.unitDollars);
+  const u = Number(units) || 0;
+  return `${u > 0 ? '+' : u < 0 ? '\u2212' : ''}${Math.abs(u).toFixed(1)}u`;
+}
+
+// ─── What if ────────────────────────────────────────────────────────────
+
+/**
+ * The member's actual result next to simple strategies on the same days:
+ * every board play at our stakes, only Max and Very strong, and their own
+ * positions without the fades. Days start at the member's first position.
+ */
+export function whatIf({ positions, pnlPicks, lockedPicks = null, since, today }) {
+  const pnlIndex = indexPnl(pnlPicks);
+  const graded = (positions || []).map((p) => gradePosition(p, { lockedPicks, pnlIndex })).filter((p) => p.graded && p.date >= since);
+  if (!graded.length) return null;
+  const first = graded.reduce((m, p) => (p.date < m ? p.date : m), '9999');
+  const board = (Array.isArray(pnlPicks) ? pnlPicks : [])
+    .filter((p) => isBoardPlay(p) && p.outcome && p.date >= first && p.date <= today && (Number(p.units) || 0) > 0);
+  const strong = board.filter((p) => (Number(p.units) || 0) >= 3);
+  return {
+    since: first,
+    rows: [
+      { id: 'all', label: 'Tailed every v13 play', ...tally(board) },
+      { id: 'strong', label: 'Tailed only Max and Very strong', ...tally(strong) },
+      { id: 'actual', label: 'What you actually did', actual: true, ...tally(graded) },
+      { id: 'nofade', label: 'Never faded', ...tally(graded.filter((p) => p.stance === 'tail')) },
+    ],
+  };
+}
+
+// ─── Streak calendar ────────────────────────────────────────────────────
+
+export function addDaysStr(day, n) {
+  return new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+}
+
+/** The last `days` days, oldest first: net units per day, and the streaks. */
+export function dayStrip({ positions, pnlPicks, lockedPicks = null, today, days = 14 }) {
+  const pnlIndex = indexPnl(pnlPicks);
+  const net = new Map();
+  for (const p of positions || []) {
+    const g = gradePosition(p, { lockedPicks, pnlIndex });
+    if (!g.graded) continue;
+    net.set(g.date, (net.get(g.date) || 0) + g.profit);
+  }
+  const strip = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = addDaysStr(today, -i);
+    strip.push({ date: d, units: net.has(d) ? round2(net.get(d)) : null });
+  }
+  let longest = 0, run = 0;
+  for (const d of [...net.keys()].sort()) {
+    run = net.get(d) > 0 ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+  let current = 0;
+  for (const d of [...net.keys()].sort().reverse()) {
+    if (net.get(d) > 0) current++;
+    else break;
+  }
+  const t = strip.filter((x) => x.units != null);
+  return {
+    strip,
+    current,
+    longest,
+    units: round2(t.reduce((s, x) => s + x.units, 0)),
+    up: t.filter((x) => x.units > 0).length,
+    down: t.filter((x) => x.units < 0).length,
+  };
+}
+
+// ─── Edge and leak ──────────────────────────────────────────────────────
+
+const SPORT_WORD = { CBB: 'college basketball', CFB: 'college football', SOC: 'soccer', ATP: 'tennis', CS2: 'Counter-Strike', LOL: 'League of Legends' };
+const MARKET_WORD = { ml: 'moneylines', spread: 'spreads', total: 'totals' };
+
+export function groupLabel(sport, marketType, stance) {
+  const what = `${SPORT_WORD[sport] || sport} ${MARKET_WORD[marketType] || marketType}`;
+  return stance === 'fade' ? `fading ${what}` : what;
+}
+
+/**
+ * Best and worst sport-market-stance group with at least `min` graded
+ * positions, once the member has INSIGHT_MIN graded in all.
+ */
+export function edgeAndLeak({ positions, pnlPicks, lockedPicks = null, since, min = 5 }) {
+  const pnlIndex = indexPnl(pnlPicks);
+  const graded = (positions || []).map((p) => gradePosition(p, { lockedPicks, pnlIndex })).filter((p) => p.graded && p.date >= since);
+  if (graded.length < INSIGHT_MIN) return null;
+  const groups = new Map();
+  for (const p of graded) {
+    const k = `${p.sport}|${p.marketType}|${p.stance}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(p);
+  }
+  const rows = [...groups.entries()]
+    .map(([k, list]) => { const [sport, marketType, stance] = k.split('|'); return { label: groupLabel(sport, marketType, stance), ...tally(list) }; })
+    .filter((r) => r.n >= min);
+  const edge = rows.filter((r) => r.units > 0).sort((a, b) => b.units - a.units)[0] || null;
+  const leak = rows.filter((r) => r.units < 0).sort((a, b) => a.units - b.units)[0] || null;
+  return edge || leak ? { edge, leak, n: graded.length } : null;
+}

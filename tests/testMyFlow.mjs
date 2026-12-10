@@ -4,9 +4,11 @@
  */
 import assert from 'node:assert/strict';
 import { flowFromHref, resolveMyFlow } from '../src/lib/myFlowPreview.js';
+import { planFlowAlerts } from '../src/lib/myFlowAlerts.js';
 import {
   buildPosition, canFade, clampUnits, gradePosition, indexPnl, makeHandle, payout,
   periodStart, positionId, summarizeFlow, INSIGHT_MIN,
+  dayStrip, edgeAndLeak, fmtAmount, fmtMoney, groupLabel, whatIf,
 } from '../src/lib/myFlow.js';
 
 let n = 0;
@@ -106,6 +108,65 @@ ok(s.insights.length > 0 && s.insights[0].text.includes('Max'), 'insight after e
 eq(s.toUnlock, 0, 'unlocked');
 const few = summarizeFlow({ positions: positions.slice(0, 3), pnlPicks: pnl, period: 'month', today: '2026-12-10' });
 eq([few.insights.length, few.toUnlock], [0, INSIGHT_MIN - 3], 'no insights before enough graded bets');
+
+// ── dollars ─────────────────────────────────────────────────────────────
+eq([fmtMoney(4.28, 50), fmtMoney(-1, 50), fmtMoney(0, 50), fmtMoney(30, 100)], ['+$214', '\u2212$50', '$0', '+$3,000'], 'money');
+eq([fmtAmount(2.17, { display: 'units' }), fmtAmount(2.17, { display: 'dollars', unitDollars: 25 }), fmtAmount(2.17, { display: 'dollars' })], ['+2.2u', '+$54', '+2.2u'], 'units or dollars, units until a unit size is set');
+
+// ── what if ────────────────────────────────────────────────────────────
+{
+  const w = whatIf({ positions, pnlPicks: pnl, since: '2026-12-01', today: '2026-12-10' });
+  const row = (id) => w.rows.find((r) => r.id === id);
+  eq(w.since, '2026-12-08', 'what-if starts at the first graded position');
+  eq([row('all').record, row('all').units], ['9-4', 5.28], 'every board play since then, at our stakes');
+  eq(row('strong').n, 0, 'no Max or Very strong board plays in the sample');
+  eq([row('actual').record, row('actual').actual], ['10-2', true], 'actual');
+  eq(row('nofade').record, '8-2', 'without the fades');
+  eq(whatIf({ positions: [], pnlPicks: pnl, since: '2026-12-01', today: '2026-12-10' }), null, 'nothing before a graded position');
+}
+
+// ── streak calendar ────────────────────────────────────────────────────
+{
+  const day = (d, profit) => ({ ...mk(d, { date: d, docId: `s${d}` }), units: 1, odds: 100 });
+  const strip = (outs) => {
+    const ps = []; const pp = [];
+    outs.forEach(([d, o]) => { const p = day(d); ps.push(p); pp.push({ date: d, sport: 'NBA', marketType: 'ml', away: p.away, home: p.home, team: p.team, outcome: o }); });
+    return dayStrip({ positions: ps, pnlPicks: pp, today: '2026-12-10', days: 5 });
+  };
+  const s1 = strip([['2026-12-06', 'WIN'], ['2026-12-08', 'LOSS'], ['2026-12-09', 'WIN'], ['2026-12-10', 'WIN']]);
+  eq(s1.strip.map((x) => x.units), [1, null, -1, 1, 1], 'net units per day, oldest first, empty days null');
+  eq([s1.current, s1.longest, s1.up, s1.down, s1.units], [2, 2, 3, 1, 2], 'streaks and totals');
+}
+
+// ── edge and leak ───────────────────────────────────────────────────────
+{
+  const el = edgeAndLeak({ positions, pnlPicks: pnl, since: '2026-12-01', min: 2 });
+  eq([el.edge.label, el.edge.record], ['NBA moneylines', '8-2'], 'edge');
+  eq(el.leak, null, 'no leak when every group is up');
+  ok(edgeAndLeak({ positions: positions.slice(0, 5), pnlPicks: pnl, since: '2026-12-01' }) === null, 'nothing before enough graded positions');
+  eq(groupLabel('CBB', 'total', 'fade'), 'fading college basketball totals', 'label');
+}
+
+// ── alerts ──────────────────────────────────────────────────────────────
+{
+  const lockAt = tail.commenceMs - 15 * 60000;
+  const doc = { positions: { [tail.id]: tail }, prefs: { alerts: { locks: true, results: true, weekly: true } }, alerted: {} };
+  const atLock = planFlowAlerts({ flowDoc: doc, now: lockAt + 60000 });
+  eq(atLock.map((a) => a.type), ['lock'], 'lock alert right after the lock');
+  ok(atLock[0].title === 'Locked: Knicks ML' && atLock[0].body.includes('\u2212138') && atLock[0].body.includes('3u'), 'lock text');
+  eq(planFlowAlerts({ flowDoc: doc, now: lockAt - 60000 }).length, 0, 'nothing before the lock');
+  eq(planFlowAlerts({ flowDoc: doc, now: lockAt + 40 * 60000 }).length, 0, 'no stale lock alert');
+  eq(planFlowAlerts({ flowDoc: { ...doc, alerted: { [`lock_${tail.id}`]: 1 } }, now: lockAt + 60000 }).length, 0, 'never twice');
+  eq(planFlowAlerts({ flowDoc: { ...doc, prefs: { alerts: { locks: false } } }, now: lockAt + 60000 }).length, 0, 'respects the switch');
+  const res = planFlowAlerts({ flowDoc: doc, lockedPicks: locked, now: tail.commenceMs + 4 * 3600000 });
+  eq(res.map((a) => [a.type, a.title]), [['result', 'Lost \u22123.0u: Knicks ML']], 'result alert');
+  const dollars = planFlowAlerts({ flowDoc: { ...doc, prefs: { ...doc.prefs, display: 'dollars', unitDollars: 50 } }, lockedPicks: locked, now: tail.commenceMs + 4 * 3600000 });
+  eq(dollars[0].title, 'Lost \u2212$150: Knicks ML', 'result in dollars');
+  const sundayNight = Date.parse('2026-12-14T03:30:00Z'); // Sun Dec 13, 10:30 PM ET
+  const wk = planFlowAlerts({ flowDoc: { positions: Object.fromEntries(positions.map((p) => [p.id, { ...p, date: '2026-12-09' }])), alerted: Object.fromEntries(positions.map((p) => [`result_${p.id}`, 1])) }, pnlPicks: pnl.map((x) => ({ ...x, date: x.date === '2026-12-08' ? '2026-12-09' : x.date })), now: sundayNight });
+  eq(wk.map((a) => a.type), ['weekly'], 'weekly recap on Sunday night only');
+  ok(wk[0].title.startsWith('Your week: +') && wk[0].body.startsWith('Sharp Flow went'), 'weekly text');
+}
 
 // ── handle ──────────────────────────────────────────────────────────────
 ok(/^[a-z]+-[a-z]+-\d{4}$/.test(makeHandle('uid-1')), 'handle shape');
