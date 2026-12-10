@@ -56,11 +56,11 @@ export async function loadFlow(db, uid) {
   };
 }
 
+/** Leaves the handle alone: only saveHandle writes it, so a tab still showing an old name cannot undo a rename. */
 export async function savePosition(db, uid, handle, pos) {
   await setDoc(docRef(db, uid), {
     userId: uid,
     flowDoc: true,
-    handle,
     positions: { [pos.id]: { ...pos, updatedAt: Date.now() } },
   }, { merge: true });
 }
@@ -81,6 +81,7 @@ export async function deleteFlow(db, uid) {
   await deleteDoc(docRef(db, uid));
 }
 
+/** Leaves the handle alone, as savePosition does. */
 export async function savePrefs(db, uid, handle, prefs) {
-  await setDoc(docRef(db, uid), { userId: uid, flowDoc: true, handle, prefs: readPrefs(prefs) }, { merge: true });
+  await setDoc(docRef(db, uid), { userId: uid, flowDoc: true, prefs: readPrefs(prefs) }, { merge: true });
 }
