@@ -740,37 +740,41 @@ function oppOf(f) {
 
 function flowSeed() {
   const day = (k) => etDate(now - k * 864e5);
-  const rows = [
-    ['NBA', 'Boston Celtics', 'New York Knicks', 'Knicks', 'tail', 3, -138, 'WIN', 'Very strong', ['eeabaf'], []],
-    ['NHL', 'Dallas Stars', 'Colorado Avalanche', 'Stars', 'tail', 4, 122, 'WIN', 'Max', ['eeabaf', '4be2a9'], []],
-    ['CBB', 'Yale Bulldogs', 'Brown Bears', 'Yale Bulldogs', 'tail', 2, -110, 'LOSS', 'Strong', [], ['77c0de']],
-    ['NBA', 'Utah Jazz', 'Portland Trail Blazers', 'Jazz', 'fade', 1, 105, 'LOSS', 'Solid', ['77c0de'], ['4be2a9']],
-    ['NHL', 'Seattle Kraken', 'Calgary Flames', 'Flames', 'tail', 4, -125, 'WIN', 'Max', ['eeabaf'], []],
-    ['NBA', 'Orlando Magic', 'Atlanta Hawks', 'Hawks', 'tail', 1, 140, 'LOSS', 'Solid', [], ['77c0de']],
-    ['CBB', 'Drake Bulldogs', 'Bradley Braves', 'Bradley Braves', 'fade', 2, -105, 'WIN', 'Strong', [], ['eeabaf']],
-    ['NHL', 'Ottawa Senators', 'Buffalo Sabres', 'Sabres', 'tail', 3, -118, 'WIN', 'Very strong', ['4be2a9'], []],
-    ['NBA', 'Miami Heat', 'Indiana Pacers', 'Pacers', 'fade', 2, -110, 'LOSS', 'Strong', ['77c0de'], ['eeabaf']],
-    ['NFL', 'Green Bay Packers', 'Chicago Bears', 'Packers', 'tail', 2, -105, 'WIN', 'Strong', ['4be2a9'], []],
-    ['NBA', 'Denver Nuggets', 'Phoenix Suns', 'Suns', 'tail', 4, -150, 'WIN', 'Max', ['eeabaf'], []],
-    ['NHL', 'Boston Bruins', 'Toronto Maple Leafs', 'Maple Leafs', 'tail', 1, 115, 'LOSS', 'Solid', [], ['77c0de']],
+  const teams = {
+    NHL: [['Dallas Stars', 'Colorado Avalanche'], ['Seattle Kraken', 'Calgary Flames'], ['Ottawa Senators', 'Buffalo Sabres'], ['Boston Bruins', 'Toronto Maple Leafs']],
+    NBA: [['Boston Celtics', 'New York Knicks'], ['Utah Jazz', 'Portland Trail Blazers'], ['Miami Heat', 'Indiana Pacers'], ['Denver Nuggets', 'Phoenix Suns']],
+    CBB: [['Yale Bulldogs', 'Brown Bears'], ['Drake Bulldogs', 'Bradley Braves']],
+  };
+  // [sport, stance, units, odds, ours, level, sharpsWith, sharpsAgainst]
+  const plan = [
+    ['NHL', 'tail', 4, 122, 'WIN', 'Max', ['eeabaf'], []], ['NBA', 'fade', 2, -110, 'WIN', 'Strong', ['77c0de'], ['eeabaf']],
+    ['NHL', 'tail', 3, -118, 'WIN', 'Very strong', ['4be2a9'], []], ['CBB', 'tail', 2, -110, 'LOSS', 'Strong', [], ['77c0de']],
+    ['NBA', 'tail', 3, -138, 'WIN', 'Very strong', ['eeabaf'], []], ['NHL', 'tail', 1, 115, 'LOSS', 'Solid', [], ['77c0de']],
+    ['NBA', 'fade', 2, 105, 'WIN', 'Strong', ['77c0de'], ['4be2a9']], ['NHL', 'tail', 4, -125, 'WIN', 'Max', ['eeabaf'], []],
+    ['NBA', 'fade', 1, -120, 'WIN', 'Solid', ['77c0de'], ['eeabaf']], ['CBB', 'tail', 2, -105, 'WIN', 'Strong', ['4be2a9'], []],
+    ['NHL', 'tail', 2, 130, 'WIN', 'Strong', ['eeabaf'], []], ['NBA', 'tail', 4, -150, 'WIN', 'Max', ['eeabaf'], []],
+    ['NBA', 'fade', 2, -105, 'WIN', 'Strong', ['77c0de'], ['4be2a9']], ['NHL', 'tail', 3, -110, 'LOSS', 'Very strong', [], ['77c0de']],
+    ['NBA', 'fade', 3, 120, 'WIN', 'Very strong', ['77c0de'], ['eeabaf']], ['NHL', 'tail', 4, 105, 'WIN', 'Max', ['eeabaf', '4be2a9'], []],
   ];
   const positions = [];
   const pnl = [];
-  rows.forEach(([sport, away, home, team, stance, units, odds, ours, level, w, a], i) => {
-    const date = day(12 - i);
+  plan.forEach(([sport, stance, units, odds, ours, level, w, a], i) => {
+    const date = day(Math.floor((plan.length - 1 - i) * 0.55) + 1);
+    const [away, home] = teams[sport][i % teams[sport].length];
+    const nick = (t) => t.split(' ').pop();
     const docId = `${date}_${sport}_seed${i}`;
     positions.push({
       id: `${docId}_home`, playKey: `${docId}:home`, docId, sideKey: 'home', stance, date, sport, marketType: 'ml',
-      team, away, home, commenceMs: Date.parse(`${date}T23:00:00Z`),
-      selection: stance === 'tail' ? `${team.split(' ').pop()} ML` : `${(team === home ? away : home).split(' ').pop()} ML`,
+      team: nick(home), away, home, commenceMs: Date.parse(`${date}T23:00:00Z`),
+      selection: `${nick(stance === 'tail' ? home : away)} ML`,
       odds: stance === 'tail' ? odds : (odds < 0 ? Math.round(Math.abs(odds) * 0.92) : -Math.round(odds * 1.08)),
       book: 'FanDuel', units, ourUnits: units, level, phase: 'pre_lock', vsBoard: stance === 'tail' ? 'with' : 'against',
       sharpsWith: w, sharpsAgainst: a, createdAt: now,
     });
-    pnl.push({ date, sport, marketType: 'ml', away, home, team, units, outcome: ours, profit: ours === 'WIN' ? units * 0.9 : -units, v8_agsTier: 'LOCK' });
+    pnl.push({ date, sport, marketType: 'ml', away, home, team: nick(home), units, outcome: ours, profit: ours === 'WIN' ? +(units * (odds > 0 ? odds / 100 : 100 / -odds)).toFixed(2) : -units, v8_agsTier: 'LOCK' });
   });
   for (let i = 0; i < 6; i++) {
-    pnl.push({ date: day(10 - i), sport: 'NBA', marketType: 'total', away: `A${i}`, home: `H${i}`, team: 'Under 220.5', units: 2, outcome: i % 3 ? 'WIN' : 'LOSS', profit: i % 3 ? 1.8 : -2, v8_agsTier: 'LOCK' });
+    pnl.push({ date: day(1 + i), sport: 'NBA', marketType: 'total', away: `A${i}`, home: `H${i}`, team: 'Under 220.5', units: i % 2 ? 3 : 2, outcome: i % 3 ? 'WIN' : 'LOSS', profit: i % 3 ? 1.8 : -2, v8_agsTier: 'LOCK' });
   }
   return { positions, pnl };
 }
@@ -780,8 +784,10 @@ function MyFlowPreview() {
   const seed = useMemo(flowSeed, []);
   const store = useMemo(() => {
     let positions = seed.positions;
+    let prefs = { display: 'units', unitDollars: null, alerts: { locks: true, results: true, weekly: true } };
     return {
-      load: async () => ({ handle: 'sharp-otter-4821', positions }),
+      load: async () => ({ handle: 'sharp-otter-4821', positions, prefs }),
+      savePrefs: async (_h, p) => { prefs = p; },
       save: async (_h, pos) => { positions = [...positions.filter((p) => p.id !== pos.id), pos]; },
       remove: async (id) => { positions = positions.filter((p) => p.id !== id); },
     };

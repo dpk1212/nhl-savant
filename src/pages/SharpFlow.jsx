@@ -35,7 +35,7 @@ import TailFadeControl from '../components/myFlow/TailFadeControl.jsx';
 import MyFlowPage from '../components/myFlow/MyFlowPage.jsx';
 import { MyFlowProvider } from '../components/myFlow/MyFlowContext.jsx';
 import { myFlowOn } from '../lib/myFlowPreview.js';
-import { loadFlow, savePosition, removePosition } from '../lib/myFlowStore.js';
+import { loadFlow, savePosition, removePosition, savePrefs } from '../lib/myFlowStore.js';
 import ConfirmedActionDesk, { focusMySharpsDesk } from '../components/sharpFlow/ConfirmedActionDesk';
 import { focusSharpsRoom } from '../components/sharpFlow/MySharpsDesk';
 import MySharpsSlate from '../components/sharpFlow/MySharpsSlate';
@@ -8701,6 +8701,7 @@ export default function SharpFlow() {
     load: () => loadFlow(db, user.uid),
     save: (handle, pos) => savePosition(db, user.uid, handle, pos),
     remove: (id) => removePosition(db, user.uid, id),
+    savePrefs: (handle, prefs) => savePrefs(db, user.uid, handle, prefs),
   } : null), [flowPreview, user?.uid]);
   const mySharpCard = useMemo(() => {
     const names = {};
