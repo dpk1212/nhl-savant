@@ -41,7 +41,7 @@ export default function TailFadeQuick({ f }) {
     );
   }
 
-  const ours = Number(f.fullUnits ?? f.units) || 1;
+  const ours = Number(f.units ?? f.fullUnits) || 1;
   const down = () => {
     held.current = false;
     clearTimeout(timer.current);

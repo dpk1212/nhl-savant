@@ -8,6 +8,7 @@ import { FinMark } from '../brand/Brand';
 import { FACE } from '../sharpFlow/cards/faceTokens.js';
 import { boardWeeks, headToHead } from '../../lib/myFlowAnalytics.js';
 import { achievements } from '../../lib/myFlowAchievements.js';
+import { sharpName } from '../../lib/sharpNames.js';
 
 const TIER = { bronze: '#C9935A', silver: '#C9CDE0', gold: FACE.gold };
 const tone = (u) => (u > 0.05 ? 'w' : u < -0.05 ? 'l' : '');
@@ -28,7 +29,8 @@ function Rival({ kind, r, line, cls }) {
       <span className="sfm-k">{kind}</span>
       {r ? (
         <>
-          <b>{'\u2026'}{r.short}</b>
+          <b>{sharpName(r.short)}</b>
+          <span className="sfm-meta">{'\u2026'}{r.short}</span>
           <span className={`sfm-sub ${cls || ''}`} style={{ marginTop: 2 }}>{line(r)}</span>
         </>
       ) : <span className="sfm-meta">Not yet</span>}
@@ -78,7 +80,7 @@ export default function BeatTheSharps({ graded, pnlPicks, today, thisWeek, amt }
 
       {h2h.nemesis && h2h.ally && h2h.nemesis.short === h2h.ally.short ? (
         <div className="sfm-ins" style={{ marginTop: 12 }}>
-          {'\u2026'}{h2h.ally.short} is your best ally and your nemesis: {h2h.ally.withWon}-{h2h.ally.withLost} with him, {h2h.ally.beat}-{h2h.ally.lostTo} against. Ride with this sharp, don&apos;t fade him.
+          {sharpName(h2h.ally.short)} is your best ally and your nemesis: {h2h.ally.withWon}-{h2h.ally.withLost} with him, {h2h.ally.beat}-{h2h.ally.lostTo} against. Ride with this sharp, don&apos;t fade him.
         </div>
       ) : null}
       <div className="sfm-rivals">
@@ -94,7 +96,7 @@ export default function BeatTheSharps({ graded, pnlPicks, today, thisWeek, amt }
             const vs = r.beat + r.lostTo;
             return (
               <div key={r.short} className="sfm-h2h">
-                <b>{'\u2026'}{r.short}</b>
+                <span className="sfm-name"><b>{sharpName(r.short)}</b><span className="sfm-meta">{'\u2026'}{r.short}</span></span>
                 {vs ? (
                   <div className="score">
                     <span className="w">Beat {r.beat}</span>
