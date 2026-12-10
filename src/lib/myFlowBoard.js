@@ -15,6 +15,18 @@ export const QUALIFY = 3;
 export const SEASON_MIN = 20;
 const MAX_ENTRIES = 500;
 
+/**
+ * A stable, one-way key for a member, so their row survives a rename
+ * without putting their account id on a public board.
+ */
+export function memberKey(uid) {
+  let h = 0x811c9dc5;
+  for (const ch of `sf-board|${uid || ''}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  let g = 0x9e3779b9;
+  for (const ch of `${uid || ''}|sf`) { g ^= ch.charCodeAt(0); g = Math.imul(g, 0x85ebca6b) >>> 0; }
+  return (h.toString(36) + g.toString(36)).slice(0, 10);
+}
+
 const addDays = (d, n) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
 /** Minutes east of UTC for New York on a day (−300 in winter, −240 in summer). */
@@ -57,9 +69,9 @@ export function lineFor(pnlPicks, from, to) {
 }
 
 /** One member's row for the days, from graded positions. */
-export function rowFor(handle, graded, from, to) {
+export function rowFor(handle, graded, from, to, key = null) {
   const t = tally(graded.filter((p) => inRange(p, from, to)));
-  return { h: handle, u: t.units, rec: t.record, n: t.n, roi: t.roi, q: t.n >= QUALIFY };
+  return { h: handle, ...(key ? { k: key } : {}), u: t.units, rec: t.record, n: t.n, roi: t.roi, q: t.n >= QUALIFY };
 }
 
 const byScore = (a, b) => (b.u - a.u) || ((b.roi ?? -1e9) - (a.roi ?? -1e9)) || (b.n - a.n) || (a.h < b.h ? -1 : 1);
@@ -83,7 +95,7 @@ function longestRunNow(graded, today) {
 }
 
 /**
- * members: [{ handle, hidden, positions }]. Returns the public board.
+ * members: [{ handle, key, hidden, positions }]. Returns the public board.
  */
 export function buildBoard({ members, pnlPicks, now = Date.now() }) {
   const pnlIndex = indexPnl(pnlPicks);
@@ -95,13 +107,14 @@ export function buildBoard({ members, pnlPicks, now = Date.now() }) {
     .filter((m) => m && m.handle && !m.hidden)
     .map((m) => ({
       handle: m.handle,
+      key: m.key || null,
       graded: (m.positions || []).map((p) => gradePosition(p, { lockedPicks: null, pnlIndex })).filter((p) => p.graded),
     }))
     .filter((m) => m.graded.length);
 
-  const weekRows = rankRows(people.map((m) => rowFor(m.handle, m.graded, week.start, today)).filter((r) => r.n));
+  const weekRows = rankRows(people.map((m) => rowFor(m.handle, m.graded, week.start, today, m.key)).filter((r) => r.n));
   const before = new Map(
-    rankRows(people.map((m) => rowFor(m.handle, m.graded, week.start, yesterday)).filter((r) => r.n))
+    rankRows(people.map((m) => rowFor(m.handle, m.graded, week.start, yesterday, m.key)).filter((r) => r.n))
       .filter((r) => r.rank).map((r) => [r.h, r.rank]),
   );
   const line = lineFor(pnlPicks, week.start, today);
@@ -130,9 +143,9 @@ export function buildBoard({ members, pnlPicks, now = Date.now() }) {
     };
   });
 
-  const lastRows = rankRows(people.map((m) => rowFor(m.handle, m.graded, last.start, last.end)).filter((r) => r.n));
+  const lastRows = rankRows(people.map((m) => rowFor(m.handle, m.graded, last.start, last.end, m.key)).filter((r) => r.n));
   const lastLine = lineFor(pnlPicks, last.start, last.end);
-  const season = rankRows(people.map((m) => rowFor(m.handle, m.graded, BOARD_START, today)).map((r) => ({ ...r, q: r.n >= SEASON_MIN })))
+  const season = rankRows(people.map((m) => rowFor(m.handle, m.graded, BOARD_START, today, m.key)).map((r) => ({ ...r, q: r.n >= SEASON_MIN })))
     .filter((r) => r.rank).slice(0, 25);
 
   return {
@@ -161,13 +174,14 @@ export function buildBoard({ members, pnlPicks, now = Date.now() }) {
  * The board as this member sees it: their live row in place of the hourly
  * one, ranks recomputed, and where the line falls.
  */
-export function standing(board, handle, live) {
+export function standing(board, handle, live, key = null) {
   if (!board) return null;
-  let rows = (board.entries || []).filter((r) => r.h !== handle);
-  const old = (board.entries || []).find((r) => r.h === handle) || null;
+  const mine = (r) => r.h === handle || (key && r.k === key);
+  let rows = (board.entries || []).filter((r) => !mine(r));
+  const old = (board.entries || []).find(mine) || null;
   if (live && live.n) rows.push({ ...old, ...live, h: handle, b: live.b ?? old?.b ?? 0, st: live.st ?? old?.st ?? 0, mv: old?.mv ?? null });
-  else if (old) rows.push(old);
-  rows = rankRows(rows).map((r) => ({ ...r, me: r.h === handle }));
+  else if (old) rows.push({ ...old, h: handle });
+  rows = rankRows(rows).map((r) => ({ ...r, me: mine(r) }));
   const me = rows.find((r) => r.me) || null;
   const lineU = board.line?.units ?? 0;
   const qualified = rows.filter((r) => r.rank);

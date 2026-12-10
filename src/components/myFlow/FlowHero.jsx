@@ -41,12 +41,43 @@ function Spark({ points }) {
   );
 }
 
+/**
+ * You and Sharp Flow on one scale: zero marked, the gap between you shaded
+ * and labelled. Reads the same whether either number is up or down.
+ */
+function GapMeter({ me, bd, amt }) {
+  const lo = Math.min(0, me, bd);
+  const hi = Math.max(0, me, bd);
+  const span = hi - lo || 1;
+  const pad = span * 0.06;
+  const x = (v) => ((v - lo + pad) / (span + 2 * pad)) * 100;
+  const xm = x(me);
+  const xb = x(bd);
+  const x0 = x(0);
+  const gap = Math.round((me - bd) * 100) / 100;
+  const ahead = gap > 0.005;
+  const level = Math.abs(gap) <= 0.005;
+  const edge = (v) => (v < 14 ? 'l' : v > 86 ? 'r' : '');
+  return (
+    <div className="sfm-gap" role="img" aria-label={`You ${amt(me)}, Sharp Flow ${amt(bd)}`}>
+      <div className="sfm-gap-track">
+        <i className="zero" style={{ left: `${x0}%` }}><span>0</span></i>
+        {!level ? <i className={`seg ${ahead ? 'ahead' : 'behind'}`} style={{ left: `${Math.min(xm, xb)}%`, width: `${Math.abs(xm - xb)}%` }} /> : null}
+        <span className={`mk me ${me >= 0 ? 'up' : 'down'} ${edge(xm)}`} style={{ left: `${xm}%` }}>
+          <em>You <b>{amt(me)}</b></em><i />
+        </span>
+        <span className={`mk bd ${edge(xb)}`} style={{ left: `${xb}%` }}>
+          <i /><em>Sharp Flow <b>{amt(bd)}</b></em>
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export default function FlowHero({ s, word, period, periods, setPeriod, graded, pnlPicks, since, today, amt, standing, achievements, onShareWeek, onOpenContest }) {
   const me = s.me.units;
   const bd = s.board.units;
   const shown = useCountUp(me);
-  const max = Math.max(Math.abs(me), Math.abs(bd), 1);
-  const w = (u) => `${Math.max(2, (Math.abs(u) / max) * 100)}%`;
   const points = useMemo(() => profitCurve(graded.filter((p) => p.date >= since), pnlPicks, today), [graded, pnlPicks, since, today]);
   const earned = achievements.filter((a) => a.tier > 0).length;
   const st = standing?.me?.st || 0;
@@ -87,8 +118,7 @@ export default function FlowHero({ s, word, period, periods, setPeriod, graded, 
         <span className={`sfm-chipx${st >= 3 ? ' hot' : ''}`}><Flame size={13} /> {st} <span>{st === 1 ? 'day' : 'days'} winning</span></span>
         <button type="button" className="sfm-btn sfm-chipx" onClick={onOpenContest}><Award size={13} /> {earned} <span>of {achievements.length} badges</span></button>
       </div>
-      <div className="sfm-vs"><span>You</span><div className="tr"><div className="fl grow" style={{ width: w(me), background: me >= 0 ? FACE.green : FACE.coral }} /></div><b className={tone(me)}>{amt(me)}</b></div>
-      <div className="sfm-vs"><span className="g">Sharp Flow</span><div className="tr"><div className="fl grow" style={{ width: w(bd), background: FACE.gold }} /></div><b className="g">{amt(bd)}</b></div>
+      <GapMeter me={me} bd={bd} amt={amt} />
       <div className="sfm-row" style={{ marginTop: 10 }}>
         <div className="sfm-sub" style={{ marginTop: 0 }}>{line}</div>
         {s.me.n ? <button type="button" className="sfm-btn sfm-mini" onClick={onShareWeek}><Share2 size={12} /> Share</button> : null}

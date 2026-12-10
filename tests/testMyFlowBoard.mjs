@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import {
-  buildBoard, contestWeek, countdownShort, inboxItems, lineFor, monogram, previousWeek, QUALIFY, rankRows, standing,
+  buildBoard, contestWeek, countdownShort, inboxItems, lineFor, memberKey, monogram, previousWeek, QUALIFY, rankRows, standing,
 } from '../src/lib/myFlowBoard.js';
 
 let n = 0;
@@ -68,6 +68,18 @@ const s2 = standing(b, 'brand-new-9', null);
 eq([s2.rank, s2.toQualify], [null, QUALIFY], 'not on the board yet');
 eq(standing(null, 'x', null), null, 'no board, no standing');
 eq(rankRows([{ h: 'a', u: 1, n: 3, roi: 10, q: true }, { h: 'b', u: 1, n: 3, roi: 20, q: true }]).map((r) => r.h), ['b', 'a'], 'ties go to ROI');
+
+// ── renames ─────────────────────────────────────────────────────────────
+const K = memberKey('uid-abc');
+eq(K, memberKey('uid-abc'), 'key is stable');
+ok(K !== memberKey('uid-abd') && !K.includes('uid'), 'key differs per member and hides the id');
+const kb = buildBoard({ members: [{ ...members[0], key: K }, members[1]], pnlPicks: pnl, now: NOW });
+eq(kb.entries.find((r) => r.h === 'ace-otter-1').k, K, 'board rows carry the key');
+const renamed = standing(kb, 'sharp-flow-dale', { u: 4, rec: '2-1', n: 3, roi: 60, q: true }, K);
+eq(renamed.rows.map((r) => r.h), ['sharp-flow-dale', 'bold-fox-2'], 'a rename replaces the old row instead of adding one');
+eq(renamed.rows.filter((r) => r.me).length, 1, 'one row is me');
+const quiet = standing(kb, 'sharp-flow-dale', null, K);
+eq(quiet.rows.map((r) => r.h), ['sharp-flow-dale', 'bold-fox-2'], 'renamed before the next hourly build, no live row');
 
 // ── bits ────────────────────────────────────────────────────────────────
 eq(monogram('quiet-badger-5001').letters, 'QB', 'monogram');
