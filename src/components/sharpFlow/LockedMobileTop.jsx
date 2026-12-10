@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Activity, BarChart3, Lock, Zap } from 'lucide-react';
+import { Activity, BarChart3, Lock, TrendingUp, Zap } from 'lucide-react';
 import { clearLockChrome, setLockChrome } from '../../lib/lockTopChrome.js';
 import { useLockIdleChrome } from '../../lib/lockIdleChrome.js';
+import { myFlowOn } from '../../lib/myFlowPreview.js';
 
 const NUM = { fontVariantNumeric: 'tabular-nums', fontFeatureSettings: '"tnum" 1' };
 
@@ -11,6 +12,8 @@ const VIEWS = [
   { id: 'whaleSignals', label: 'Intel', icon: Zap },
   { id: 'sharpVault', label: 'Vault', icon: Lock },
 ];
+/** Fifth tab while the My Flow preview is on (lib/myFlowPreview.js). */
+const MY_FLOW_VIEW = { id: 'myFlow', label: 'My Flow', icon: TrendingUp };
 
 function moneyTone(text) {
   const raw = String(text || '');
@@ -144,7 +147,7 @@ export function SectionTabs({ tabs, value, onChange, page = false }) {
 export function BottomTabs({ value, onChange }) {
   return (
     <nav className="sf-lock-tabbar" aria-label="Sharp Flow" data-testid="lock-bottom-tabs">
-      {VIEWS.map((tab) => {
+      {(myFlowOn() ? [...VIEWS, MY_FLOW_VIEW] : VIEWS).map((tab) => {
         const on = tab.id === value;
         const Icon = tab.icon;
         return (

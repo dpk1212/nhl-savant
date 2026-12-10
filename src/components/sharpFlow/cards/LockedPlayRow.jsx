@@ -13,6 +13,7 @@ import { stakeLevel } from '../../../lib/stakeLevel.js';
 import { cellKey, recordLabel, unitsLabel, marketLabel } from '../../../lib/cardRecords.js';
 import { useCardRecords } from './useCardRecords.js';
 import { usePlayListStyles } from './playListCss.js';
+import TailFadeControl from '../../myFlow/TailFadeControl.jsx';
 
 const minus = (s) => String(s ?? '').replace(/-/g, '\u2212');
 
@@ -155,6 +156,7 @@ export default function LockedPlayRow({ f, rowKey, open = false, onTap = null })
           <LockStatus f={f} clock={clock} graded={graded} />
         </div>
       ) : null}
+      {!tracked ? <TailFadeControl face={f} row /> : null}
     </div>
   );
 }
