@@ -103,10 +103,10 @@ const CSS = `
 .sfm-ins.bad { border-color: rgba(240,113,103,0.4); background: rgba(240,113,103,0.06); }
 .sfm-prog { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 8px; }
 .sfm-prog i { display: block; height: 100%; background: ${FACE.gold}; }
-.sfm-div { display: grid; grid-template-columns: 86px 1fr 1fr; gap: 6px; align-items: center; padding: 9px 0 2px; font-size: 12px; }
+.sfm-div { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 6px; align-items: center; padding: 9px 0 2px; font-size: 12px; }
 .sfm-half { height: 10px; border-radius: 3px; background: rgba(255,255,255,0.05); position: relative; }
 .sfm-half i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
-.sfm-divn { display: flex; justify-content: space-between; padding: 2px 0 8px 92px; font-size: 11px; color: ${FACE.mut}; border-bottom: 1px solid rgba(180,186,212,0.12); }
+.sfm-divn { display: flex; justify-content: space-between; padding: 2px 0 8px 116px; font-size: 11px; color: ${FACE.mut}; border-bottom: 1px solid rgba(180,186,212,0.12); }
 .sfm-empty { padding: 22px 6px; text-align: center; font-size: 14px; color: ${FACE.sec}; }
 .sfm-empty button { margin-top: 12px; height: 40px; padding: 0 18px; border-radius: 20px; border: 0; background: ${FACE.gold}; color: ${FACE.navy}; font-weight: 800; }
 .sfm-page.wide { max-width: 1180px; }
@@ -166,7 +166,7 @@ const CSS = `
 .sfm-rivals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .sfm-rival { display: flex; flex-direction: column; gap: 3px; padding: 11px; border-radius: 12px; background: rgba(21,27,48,0.7); border: 1px solid rgba(255,255,255,0.09); min-width: 0; }
 .sfm-rival b { font-size: 16px; }
-.sfm-h2h { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(180,186,212,0.08); font-size: 13px; }
+.sfm-h2h { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(180,186,212,0.08); font-size: 13px; }
 .sfm-h2h .score { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 12px; }
 .sfm-h2h .bar { flex: 1; height: 8px; border-radius: 4px; background: rgba(240,113,103,0.55); overflow: hidden; }
 .sfm-h2h .bar i { display: block; height: 100%; background: ${FACE.green}; }
@@ -177,6 +177,17 @@ const CSS = `
 .sfm-achv .t { flex: 1; min-width: 0; }
 .sfm-achv .tier { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; }
 .sfm-medal { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid; display: grid; place-items: center; background: ${FACE.navy}; }
+.sfm-gear { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: transparent; color: ${FACE.sec}; }
+.sfm .sfm-btn.sfm-gear { min-height: 0; }
+.sfm-tag.warn { color: ${FACE.gold}; border-color: rgba(245,184,46,0.4); }
+.sfm-dropnote { margin-top: 12px; padding: 9px 11px; border-radius: 10px; border: 1px solid rgba(245,184,46,0.4); background: rgba(245,184,46,0.07); font-size: 13px; color: ${FACE.text}; }
+.sfm-priceedit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(180,186,212,0.12); }
+.sfm-name { display: flex; flex-direction: column; min-width: 0; }
+.sfm-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sfm-mini.bad { color: ${FACE.coral}; border-color: rgba(240,113,103,0.45); }
+.sfm-danger { margin-top: 8px; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(240,113,103,0.45); background: rgba(240,113,103,0.06); font-size: 13px; }
+.sfm-sheet { max-height: 92vh; overflow-y: auto; }
+.sfm-newdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: ${FACE.gold}; margin-left: 5px; vertical-align: middle; }
 .w { color: ${FACE.green}; } .l { color: ${FACE.coral}; } .g { color: ${FACE.gold}; }
 `;
 

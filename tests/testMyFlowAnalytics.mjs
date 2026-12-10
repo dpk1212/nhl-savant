@@ -76,7 +76,8 @@ eq([bw.played, bw.beaten], [1, 1], 'a week counts with 5+ positions and is beate
 
 // ── ledger ──────────────────────────────────────────────────────────────
 const csv = ledgerCsv([g(1, { selection: 'Over 6.5, "alt"' })]);
-eq(csv.split('\n')[0], 'date,sport,market,stance,selection,game,odds,book,units,result,profit_units,our_strength,tapped', 'csv header');
+eq(csv.split('\n')[0], 'date,sport,market,stance,selection,game,odds,odds_source,book,units,result,profit_units,our_strength,tapped,we_dropped_it', 'csv header');
+ok(ledgerCsv([g(9, { myOdds: -150, dropped: true })]).split('\n')[1].includes(',-150,yours,FanDuel,') && ledgerCsv([g(9, { dropped: true })]).endsWith(',yes'), 'csv carries own price and dropped');
 ok(csv.includes('"Over 6.5, ""alt"""'), 'csv escapes commas and quotes');
 
 // ── achievements ────────────────────────────────────────────────────────

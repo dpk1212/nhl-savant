@@ -789,6 +789,8 @@ function flowSeed() {
       sharpsWith: stance === 'tail' ? [...new Set([w1, w2])] : [a1],
       sharpsAgainst: stance === 'tail' ? (rnd() < 0.5 ? [a1].filter((x) => x !== w1 && x !== w2) : []) : [...new Set([w1, w2])].filter((x) => x !== a1),
       createdAt: commenceMs - lead * 60000,
+      ...(i % 9 === 4 ? { dropped: { at: now } } : {}),
+      ...(k <= 2 ? { settled: { side: ours, at: now } } : {}),
     });
     pnl.push({ date, sport, marketType, away, home, team, units, outcome: ours, profit: ours === 'WIN' ? +(units * (odds > 0 ? odds / 100 : 100 / -odds)).toFixed(2) : -units, v8_agsTier: 'LOCK' });
   }
@@ -803,10 +805,14 @@ function MyFlowPreview() {
   const seed = useMemo(flowSeed, []);
   const store = useMemo(() => {
     let positions = seed.positions;
-    let prefs = { display: 'units', unitDollars: null, alerts: { locks: true, results: true, weekly: true } };
+    // seenAch empty and seenAt null: the preview opens with an achievement
+    // moment and a new-results dot, as a returning member would see them.
+    let prefs = { display: 'units', unitDollars: null, alerts: { locks: true, results: true, weekly: true }, hidden: false, seenAt: null, seenAch: {} };
     return {
       load: async () => ({ handle: 'sharp-otter-4821', positions, prefs }),
       savePrefs: async (_h, p) => { prefs = p; },
+      saveHandle: async (h) => h,
+      deleteAll: async () => { positions = []; },
       save: async (_h, pos) => { positions = [...positions.filter((p) => p.id !== pos.id), pos]; },
       remove: async (id) => { positions = positions.filter((p) => p.id !== id); },
     };

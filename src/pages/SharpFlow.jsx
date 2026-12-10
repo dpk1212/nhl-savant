@@ -35,7 +35,8 @@ import TailFadeControl from '../components/myFlow/TailFadeControl.jsx';
 import MyFlowPage from '../components/myFlow/MyFlowPage.jsx';
 import { MyFlowProvider } from '../components/myFlow/MyFlowContext.jsx';
 import { myFlowOn } from '../lib/myFlowPreview.js';
-import { loadFlow, savePosition, removePosition, savePrefs } from '../lib/myFlowStore.js';
+import { loadFlow, savePosition, removePosition, savePrefs, saveHandle, deleteFlow } from '../lib/myFlowStore.js';
+import { useMyFlow } from '../components/myFlow/myFlowCtx.js';
 import ConfirmedActionDesk, { focusMySharpsDesk } from '../components/sharpFlow/ConfirmedActionDesk';
 import { focusSharpsRoom } from '../components/sharpFlow/MySharpsDesk';
 import MySharpsSlate from '../components/sharpFlow/MySharpsSlate';
@@ -8702,6 +8703,8 @@ export default function SharpFlow() {
     save: (handle, pos) => savePosition(db, user.uid, handle, pos),
     remove: (id) => removePosition(db, user.uid, id),
     savePrefs: (handle, prefs) => savePrefs(db, user.uid, handle, prefs),
+    saveHandle: (handle) => saveHandle(db, user.uid, handle),
+    deleteAll: () => deleteFlow(db, user.uid),
   } : null), [flowPreview, user?.uid]);
   const mySharpCard = useMemo(() => {
     const names = {};
@@ -9691,7 +9694,7 @@ export default function SharpFlow() {
   }
 
   return (
-    <MyFlowProvider enabled={flowPreview && !!flowStore && isPremium} store={flowStore} lockedPicks={lockedPicks} pnlPicks={allTimePnL?.picks}>
+    <MyFlowProvider enabled={flowPreview && !!flowStore && isPremium} store={flowStore} lockedPicks={lockedPicks} pnlPicks={allTimePnL?.picks} unitScale={unitDisplayScale}>
     <div className={isMobile ? 'sf-locktop-page' : undefined} style={{ maxWidth: '1200px', margin: '0 auto', padding: lockMobile ? 0 : (isMobile ? '1rem' : '1.5rem 1rem'), paddingBottom: isMobile && !lockMobile ? 96 : undefined, position: 'relative' }}>
       {/* Ambient aurora — fixed light field behind the glass cards. Two
           slow-drifting radial pools (brand gold + emerald) plus a deep
@@ -15430,6 +15433,7 @@ export function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames, 
 }
 
 function PageHeader({ sportFilter, setSportFilter, viewMode, setViewMode, isMobile, climateBySport = null, sportTabs = MAIN_SPORT_TAB_ORDER, compact = false }) {
+  const flowFresh = useMyFlow()?.newCount > 0;
   if (compact) {
     return (
       <div style={{ marginBottom: '0.75rem' }}>
@@ -15442,7 +15446,7 @@ function PageHeader({ sportFilter, setSportFilter, viewMode, setViewMode, isMobi
     { id: 'flow', label: 'Action', icon: Activity, color: B.green },
     { id: 'whaleSignals', label: isMobile ? 'Intel' : 'Sharp Intel', icon: Zap, color: B.gold },
     { id: 'sharpVault', label: isMobile ? 'Vault' : 'Sharp Vault', icon: Lock, color: '#818CF8' },
-    ...(myFlowOn() ? [{ id: 'myFlow', label: 'My Flow', icon: TrendingUp, color: B.gold }] : []),
+    ...(myFlowOn() ? [{ id: 'myFlow', label: flowFresh ? 'My Flow \u2022' : 'My Flow', icon: TrendingUp, color: B.gold }] : []),
   ];
   return (
     <div style={{ marginBottom: '1.75rem', paddingBottom: '1.25rem', borderBottom: `1px solid ${B.border}` }}>

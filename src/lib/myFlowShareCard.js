@@ -150,3 +150,29 @@ export async function shareCanvas(canvas, { filename, text: msg }) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   return 'downloaded';
 }
+
+const TIER_COLOR = { bronze: '#C9935A', silver: '#C9CDE0', gold: C.gold };
+
+/** An achievement, earned. */
+export function drawAchievement(canvas, { handle, achievement: a }) {
+  const ctx = canvas.getContext('2d');
+  canvas.width = W; canvas.height = H;
+  frame(ctx, 'ACHIEVEMENT', handle);
+  const ring = TIER_COLOR[a.tierName] || C.gold;
+  ctx.beginPath();
+  ctx.arc(W / 2, 560, 170, 0, Math.PI * 2);
+  ctx.fillStyle = C.panel;
+  ctx.fill();
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = ring;
+  ctx.stroke();
+  ctx.save();
+  ctx.translate(W / 2 - 95, 480);
+  ctx.scale(1.9, 1.6);
+  ctx.fillStyle = C.gold;
+  ctx.fill(new Path2D(FIN_MARK_PATH));
+  ctx.restore();
+  text(ctx, a.name, W / 2, 860, { size: 76, weight: 800, align: 'center', max: W - 160 });
+  text(ctx, (a.single ? 'EARNED' : a.tierName || '').toUpperCase(), W / 2, 930, { size: 34, weight: 800, color: ring, align: 'center' });
+  text(ctx, `${a.value} ${a.unit}`, W / 2, 1000, { size: 34, weight: 500, color: C.mist, align: 'center', max: W - 160 });
+}
