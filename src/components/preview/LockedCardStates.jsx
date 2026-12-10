@@ -10,6 +10,7 @@ import LockedPlayList from '../sharpFlow/LockedPlayList.jsx';
 import LockedPlayRow from '../sharpFlow/cards/LockedPlayRow.jsx';
 import LockedMobileTop, { SharpFlowMobileNav } from '../sharpFlow/LockedMobileTop';
 import { MyFlowProvider } from '../myFlow/MyFlowContext.jsx';
+import TailFadeControl from '../myFlow/TailFadeControl.jsx';
 import MyFlowPage from '../myFlow/MyFlowPage.jsx';
 import { etDate } from '../../lib/myFlow.js';
 import { SharpFlowPaywall } from '../../pages/SharpFlow';
@@ -859,7 +860,12 @@ function MyFlowPreview() {
               onSort={(sort) => setFilter({ ...filter, sort })}
               showTitle={false}
               renderRow={(p, row) => <LockedPlayRow key={p.key} f={p.f} rowKey={p.key} open={row.open} onTap={row.onTap} />}
-              renderCard={(p) => <LockedPositionCardView f={p.f} />}
+              renderCard={(p) => (
+                <>
+                  {p.f.units > 0 ? <TailFadeControl face={p.f} /> : null}
+                  <LockedPositionCardView f={p.f} />
+                </>
+              )}
             />
           </LockedMobileTop>
         </div>

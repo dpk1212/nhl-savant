@@ -15,10 +15,12 @@ import {
 import { gradedPositions } from '../../lib/myFlowAnalytics.js';
 import { achievements } from '../../lib/myFlowAchievements.js';
 import { drawAchievement, refLink, shareCanvas } from '../../lib/myFlowShareCard.js';
+import { shareModel } from '../../lib/positionShare.js';
 import { CONSERVATIVE_UNIT_FACTOR, UNIT_DISPLAY_SCALE } from '../../lib/unitDisplayScale.js';
 import { FACE } from '../sharpFlow/cards/faceTokens.js';
 import { useMyFlowStyles } from './myFlowCss.js';
 import { MyFlowCtx as Ctx, fmtOdds, fmtU } from './myFlowCtx.js';
+import ShareSheet from './ShareSheet.jsx';
 
 const posKey = (playKey) => String(playKey || '').replace(/[^A-Za-z0-9_-]/g, '_');
 
@@ -31,6 +33,14 @@ function playFor(face, lockedPicks) {
 }
 
 const tierLabel = (a) => (a.single ? 'earned' : a.tierName);
+
+/** Final score from the live doc, when it has one. */
+function finalScore(pos, lockedPicks) {
+  const r = lockedPicks?.[pos.docId]?.sides?.[pos.sideKey]?.result;
+  const away = Number(r?.awayScore);
+  const home = Number(r?.homeScore);
+  return r && r.awayScore != null && r.homeScore != null && Number.isFinite(away) && Number.isFinite(home) ? { away, home } : null;
+}
 
 /**
  * store: { load(), save(handle, pos), remove(id), savePrefs(handle, prefs),
@@ -45,6 +55,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
   const [loaded, setLoaded] = useState(false);
   const [sheet, setSheet] = useState(null);
   const [toast, setToast] = useState(null);
+  const [shareId, setShareId] = useState(null);
   const toastTimer = useRef(null);
   const confirmRef = useRef(null);
   const handleRef = useRef(null);
@@ -106,6 +117,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
     if (!enabled || !loaded || !lockedPicks) return;
     const pnlIndex = indexPnl(boardPicks);
     const now = Date.now();
+    let nudge = null;
     for (const p of Object.values(byId)) {
       const patch = {};
       if (!p.settled) {
@@ -114,8 +126,14 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
       }
       if (!p.dropped && playDropped(p, lockedPicks)) patch.dropped = { at: now };
       if (Object.keys(patch).length) put({ ...p, ...patch }, p);
+      if (patch.settled && p.sharedAt) nudge = nudge || { ...p, ...patch };
     }
-  }, [enabled, loaded, lockedPicks, boardPicks, byId, put]);
+    if (nudge) {
+      const g = gradePosition(nudge, { lockedPicks, pnlIndex });
+      const word = g.outcome === 'WIN' ? 'cashed' : g.outcome === 'LOSS' ? 'lost' : 'pushed';
+      setTimeout(() => showToast(`Your ${nudge.selection} ${nudge.stance} ${word}. Share the receipt?`, () => { setToast(null); setShareId(nudge.id); }, 'Share', 14000), 600);
+    }
+  }, [enabled, loaded, lockedPicks, boardPicks, byId, put, showToast]);
 
   const positions = useMemo(() => Object.values(byId), [byId]);
   const graded = useMemo(
@@ -176,6 +194,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
     updatePosition: (id, patch) => { const p = byId[id]; if (p) put({ ...p, ...patch }, p); },
     markSeen: () => { if (prefs) setPrefs({ ...prefs, seenAt: Date.now() }); },
     shareAchievement,
+    share: (id) => { setToast(null); setSheet(null); setShareId(id); },
     saveHandle: async (h) => {
       const saved = await store.saveHandle?.(h);
       if (saved) setHandle(saved);
@@ -187,6 +206,12 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
       setPrefsState(null);
     },
   } : null), [enabled, handle, loaded, prefs, setPrefs, showToast, unitScale, positions, graded, ach, newCount, byId, lockedPicks, boardPicks, put, store, shareAchievement]);
+
+  const shareTarget = shareId ? byId[shareId] || null : null;
+  const shareM = useMemo(() => (shareTarget ? shareModel(
+    gradePosition(shareTarget, { lockedPicks, pnlIndex: indexPnl(boardPicks) }),
+    { handle, graded, score: finalScore(shareTarget, lockedPicks) },
+  ) : null), [shareTarget, lockedPicks, boardPicks, handle, graded]);
 
   const confirm = async (pos) => {
     const prev = byId[pos.id] || null;
@@ -218,6 +243,14 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
           onClose={() => setSheet(null)}
           onConfirm={confirm}
           onRemove={remove}
+        />
+      ) : null}
+      {enabled && shareM ? (
+        <ShareSheet
+          model={shareM}
+          onClose={() => setShareId(null)}
+          onShared={() => { if (shareTarget && !shareTarget.sharedAt) put({ ...shareTarget, sharedAt: Date.now() }, shareTarget); }}
+          notify={(t) => showToast(t, null, 'Undo', 4000)}
         />
       ) : null}
       {enabled && toast ? createPortal(
