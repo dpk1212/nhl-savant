@@ -215,6 +215,79 @@ service cloud.firestore {
                       actionDoc.matches('^' + request.auth.uid + '_.*$');
     }
     
+    // My Flow. Positions are stamped by the server clock and must be made
+    // before the game starts (the pick doc's commenceTime). The public
+    // board is built from a server-only ledger (flow_ledger), so later
+    // edits here never change it. Name lists mirror src/lib/flowHandles.js.
+    function flowPickCol(mt) {
+      return mt == 'spread' ? 'sharpFlowSpreads' : (mt == 'total' ? 'sharpFlowTotals' : 'sharpFlowPicks');
+    }
+    function flowBeforeStart(d) {
+      let pick = get(/databases/$(database)/documents/$(flowPickCol(d.marketType))/$(d.docId));
+      return pick.data.commenceTime is number && request.time.toMillis() < pick.data.commenceTime;
+    }
+    function flowCoreChanged() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(['stance', 'units', 'odds', 'selection', 'playKey', 'docId', 'sideKey', 'commenceMs', 'marketType', 'stampedAt']);
+    }
+    function flowPosShape(d) {
+      return d.stance in ['tail', 'fade']
+        && d.units is number && d.units > 0 && d.units <= 5
+        && d.odds is number && d.docId is string && d.marketType in ['ml', 'spread', 'total'];
+    }
+    function flowSame(field) {
+      return request.resource.data.get(field, null) == (resource == null ? null : resource.data.get(field, null));
+    }
+    function flowValidHandle(h, uid) {
+      let flat = h.replace('[_-]', '');
+      let folded = flat.replace('0', 'o').replace('1', 'i').replace('3', 'e').replace('4', 'a').replace('5', 's').replace('7', 't');
+      return h.matches('^[a-z0-9][a-z0-9_-]{2,19}$')
+        && (uid == 'TJs6JFr8JxXRzCsMmNMC8MIOtYw2' || !flat.matches('.*(sharpflow|nhlsavant|savant|admin|official|support|staff|moderator).*'))
+        && !folded.matches('.*(fuck|shit|cunt|bitch|nigg|nigga|fag|faggot|retard|rape|whore|slut|dick|cock|pussy|penis|vagina|porn|nazi|hitler|kike|spic|chink|tranny|kkk).*');
+    }
+
+    match /flow_handles/{name} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time
+        && flowValidHandle(name, request.auth.uid);
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow update: if false;
+    }
+
+    match /flow_members/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['handle', 'prefs', 'wipeAt', 'alerted'])
+        && flowSame('alerted')
+        && (flowSame('handle')
+          || getAfter(/databases/$(database)/documents/flow_handles/$(request.resource.data.handle)).data.uid == uid)
+        && (flowSame('wipeAt') || request.resource.data.wipeAt == request.time);
+      allow delete: if false;
+
+      match /positions/{pid} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow create: if request.auth != null && request.auth.uid == uid
+          && flowPosShape(request.resource.data)
+          && request.resource.data.stampedAt == request.time
+          && flowBeforeStart(request.resource.data);
+        allow update: if request.auth != null && request.auth.uid == uid
+          && flowPosShape(request.resource.data)
+          && ((!flowCoreChanged())
+            || (request.resource.data.stampedAt == request.time && flowBeforeStart(request.resource.data)));
+        allow delete: if request.auth != null && request.auth.uid == uid
+          && (flowBeforeStart(resource.data)
+            || request.time < get(/databases/$(database)/documents/flow_members/$(uid)).data.wipeAt + duration.value(10, 'm'));
+      }
+    }
+
+    // Server-only: the board's ledger of stamped, graded positions.
+    match /flow_ledger/{uid} {
+      allow read, write: if false;
+    }
+
     // User daily spins - users can manage their own spin data
     match /user_spins/{spinDoc} {
       // Spin docs are formatted as {userId}_{date}

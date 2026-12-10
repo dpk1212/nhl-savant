@@ -140,7 +140,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
 
   const put = useCallback(async (pos, prev) => {
     setById((m) => ({ ...m, [pos.id]: pos }));
-    try { await store.save(handleRef.current, pos); } catch {
+    try { await store.save(handleRef.current, pos, prev); } catch {
       setById((m) => { const n = { ...m }; if (prev) n[pos.id] = prev; else delete n[pos.id]; return n; });
       showToast('Could not save. Try again.');
       return false;

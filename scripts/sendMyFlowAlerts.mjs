@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * My Flow alerts: a member's tail or fade locked, its result, and the
- * Sunday-night week. Audience is each member's Firebase uid as a OneSignal
+ * Sunday-night week, read from flow_members/{uid} and its positions;
+ * `alerted` on the member doc is written here only (the rules keep members
+ * from changing it). Audience is each member's Firebase uid as a OneSignal
  * external_id (both web apps), the same as My Sharp alerts.
  *
  * Dry run unless --send is passed. No workflow runs this yet: turning it
@@ -92,13 +94,14 @@ async function main() {
     snap.forEach((d) => { lockedPicks[d.id] = d.data(); });
   }
 
-  const flowSnap = await db.collection('user_sharp_actions').where('flowDoc', '==', true).get();
+  const flowSnap = await db.collection('flow_members').get();
   let planned = 0;
   let sent = 0;
   for (const docSnap of flowSnap.docs) {
-    const data = docSnap.data();
-    const uid = data.userId || docSnap.id.replace(/_flow$/, '');
+    const uid = docSnap.id;
     if (OWNER_ONLY && uid !== OWNER_UID) continue;
+    const posSnap = await docSnap.ref.collection('positions').get();
+    const data = { ...docSnap.data(), positions: Object.fromEntries(posSnap.docs.map((p) => [p.id, { ...p.data(), id: p.id }])) };
     const alerts = planFlowAlerts({ flowDoc: data, lockedPicks, pnlPicks, now });
     if (!alerts.length) continue;
     planned += alerts.length;
