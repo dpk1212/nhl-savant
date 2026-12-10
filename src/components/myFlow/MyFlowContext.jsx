@@ -16,11 +16,13 @@ import { gradedPositions } from '../../lib/myFlowAnalytics.js';
 import { achievements } from '../../lib/myFlowAchievements.js';
 import { drawAchievement, refLink, shareCanvas } from '../../lib/myFlowShareCard.js';
 import { shareModel } from '../../lib/positionShare.js';
+import { contestWeek, inboxItems, lineFor, previousWeek, rowFor, standing } from '../../lib/myFlowBoard.js';
 import { CONSERVATIVE_UNIT_FACTOR, UNIT_DISPLAY_SCALE } from '../../lib/unitDisplayScale.js';
 import { FACE } from '../sharpFlow/cards/faceTokens.js';
 import { useMyFlowStyles } from './myFlowCss.js';
 import { MyFlowCtx as Ctx, fmtOdds, fmtU } from './myFlowCtx.js';
 import ShareSheet from './ShareSheet.jsx';
+import Moments from './Moments.jsx';
 
 const posKey = (playKey) => String(playKey || '').replace(/[^A-Za-z0-9_-]/g, '_');
 
@@ -48,7 +50,42 @@ function finalScore(pos, lockedPicks) {
  * The page passes a Firestore store; the preview page passes one in memory.
  * unitScale: the member's unit book ('full' or 'conservative').
  */
-export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = null, unitScale = UNIT_DISPLAY_SCALE.FULL, children }) {
+const BOARD_URL = '/api/my-flow-board.json';
+
+/** The hourly standings, re-read every ten minutes. */
+function useRemoteBoard(on) {
+  const [board, setBoard] = useState(null);
+  useEffect(() => {
+    if (!on) return undefined;
+    let live = true;
+    const load = () => fetch(`${BOARD_URL}?t=${Math.floor(Date.now() / 600000)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b) => { if (live && b && b.v === 1) setBoard(b); })
+      .catch(() => {});
+    load();
+    const t = setInterval(load, 600000);
+    return () => { live = false; clearInterval(t); };
+  }, [on]);
+  return board;
+}
+
+/** Earned achievement count and current winning-day run, for the live row. */
+function liveExtras(graded, ach, today) {
+  const net = new Map();
+  for (const p of graded) net.set(p.date, (net.get(p.date) || 0) + p.profit);
+  let st = 0;
+  for (const d of [...net.keys()].filter((x) => x <= today).sort().reverse()) {
+    if (net.get(d) > 0) st++;
+    else break;
+  }
+  return { b: ach.filter((a) => a.tier > 0).length, st };
+}
+
+/**
+ * board: pass an object (or null) to skip loading the hourly standings;
+ * the preview page passes a sample.
+ */
+export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = null, unitScale = UNIT_DISPLAY_SCALE.FULL, board: boardProp, children }) {
   const [handle, setHandle] = useState(null);
   const [byId, setById] = useState({});
   const [prefs, setPrefsState] = useState(null);
@@ -56,6 +93,9 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
   const [sheet, setSheet] = useState(null);
   const [toast, setToast] = useState(null);
   const [shareId, setShareId] = useState(null);
+  const [moments, setMoments] = useState([]);
+  const remoteBoard = useRemoteBoard(enabled && boardProp === undefined);
+  const board = boardProp !== undefined ? boardProp : remoteBoard;
   const toastTimer = useRef(null);
   const confirmRef = useRef(null);
   const handleRef = useRef(null);
@@ -72,6 +112,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
     store.load().then((d) => {
       if (!live) return;
       setHandle(d.handle);
+      prefsRef.current = d.prefs || null;
       setPrefsState(d.prefs || null);
       setById(Object.fromEntries((d.positions || []).map((p) => [p.id, p])));
       setLoaded(true);
@@ -106,10 +147,20 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
 
   const buzz = () => { try { navigator.vibrate?.(12); } catch { /* not supported */ } };
 
+  // Takes a value or an updater; updates made in the same render compose.
+  const prefsRef = useRef(null);
   const setPrefs = useCallback(async (next) => {
-    setPrefsState(next);
-    try { await store.savePrefs?.(handleRef.current, next); } catch { showToast('Could not save your settings.'); }
+    const value = typeof next === 'function' ? next(prefsRef.current) : next;
+    prefsRef.current = value;
+    setPrefsState(value);
+    try { await store.savePrefs?.(handleRef.current, value); } catch { showToast('Could not save your settings.'); }
   }, [store, showToast]);
+  const shownMoments = useRef(new Set());
+  const queueMoments = useCallback((list) => {
+    const fresh = list.filter((m) => !shownMoments.current.has(m.key));
+    fresh.forEach((m) => shownMoments.current.add(m.key));
+    if (fresh.length) setMoments((q) => [...q, ...fresh]);
+  }, []);
 
   // Save each result and each dropped play onto the position as soon as the
   // live docs show it, so the record holds after those docs age out.
@@ -159,16 +210,52 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
   useEffect(() => {
     if (!enabled || !loaded || !prefs || !ach.length) return;
     const now = Object.fromEntries(ach.map((a) => [a.id, a.tier]));
-    if (!prefs.seenAch) { setPrefs({ ...prefs, seenAch: now }); return; }
+    if (!prefs.seenAch) { setPrefs((p) => ({ ...p, seenAch: now })); return; }
     const fresh = ach.filter((a) => a.tier > (prefs.seenAch[a.id] || 0));
     if (!fresh.length) return;
-    const top = fresh[0];
-    const more = fresh.length - 1;
-    setPrefs({ ...prefs, seenAch: { ...prefs.seenAch, ...now } });
-    setTimeout(() => {
-      showToast(`Achievement: ${top.name}, ${tierLabel(top)}${more ? ` (+${more} more)` : ''}`, () => shareAchievement(top), 'Share', 12000);
-    }, 1200);
-  }, [enabled, loaded, prefs, ach, setPrefs, showToast, shareAchievement]);
+    const at = Date.now();
+    const items = fresh.map((a) => ({ id: `ach:${a.id}:${a.tier}`, kind: 'ach', at, title: `${a.name}, ${tierLabel(a)}`, body: `${a.value} ${a.unit}`, achId: a.id }));
+    setPrefs((p) => ({ ...p, seenAch: { ...p.seenAch, ...now }, feed: [...(p.feed || []), ...items].slice(-30) }));
+    setTimeout(() => queueMoments(fresh.slice(0, 3).map((a) => ({ kind: 'ach', key: `ach:${a.id}:${a.tier}`, a }))), 900);
+  }, [enabled, loaded, prefs, ach, setPrefs, queueMoments]);
+
+  const week = useMemo(() => contestWeek(Date.parse(`${today}T17:00:00Z`)), [today]);
+  const live = useMemo(() => {
+    if (!enabled || !handle) return null;
+    return { ...rowFor(handle, graded, week.start, today), ...liveExtras(graded, ach, today) };
+  }, [enabled, handle, graded, ach, week, today]);
+  const stand = useMemo(() => {
+    if (!enabled || !handle) return null;
+    const base = board || { entries: [], line: lineFor(pnlPicks, week.start, today), week };
+    return { ...standing(base, handle, live), week: base.week || week, live: !board, rarity: board?.rarity || null, board };
+  }, [enabled, handle, board, live, pnlPicks, week, today]);
+
+  // The week that just ended, once: how the member did against the line.
+  useEffect(() => {
+    if (!enabled || !loaded || !prefs || !handle) return;
+    const last = previousWeek(Date.now());
+    if (prefs.seenWeek === last.start) return;
+    const mine = rowFor(handle, graded, last.start, last.end);
+    const line = board?.lastWeek?.start === last.start ? board.lastWeek.line : lineFor(pnlPicks, last.start, last.end);
+    const top = board?.lastWeek?.start === last.start ? board.lastWeek.top : [];
+    const place = top.findIndex((r) => r.h === handle);
+    let item = null;
+    if (mine.n) {
+      const beat = mine.u > line.units;
+      item = {
+        id: `week:${last.start}`, kind: 'week', at: Date.now(),
+        title: beat ? `You beat the sharps \u00b7 ${last.label}` : `${last.label} \u00b7 Sharp Flow kept the line`,
+        body: `You ${mine.u > 0 ? '+' : ''}${mine.u}u (${mine.rec}), Sharp Flow ${line.units > 0 ? '+' : ''}${line.units}u`,
+        units: mine.u,
+      };
+      const m = { kind: 'week', key: item.id, week: last, mine, line, beat, place: place >= 0 ? place + 1 : null };
+      setTimeout(() => queueMoments([m]), 1400);
+    }
+    setPrefs((p) => ({ ...p, seenWeek: last.start, ...(item ? { feed: [...(p.feed || []), item].slice(-30) } : {}) }));
+  }, [enabled, loaded, prefs, handle, graded, board, pnlPicks, setPrefs, queueMoments]);
+
+  const inbox = useMemo(() => (enabled ? inboxItems({ graded, feed: prefs?.feed || [], now: Date.now() }) : []), [enabled, graded, prefs]);
+  const inboxUnread = inbox.filter((x) => x.at > (prefs?.inboxSeenAt || 0)).length;
 
   const value = useMemo(() => (enabled ? {
     handle,
@@ -192,8 +279,14 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
       confirmRef.current(pos);
     },
     updatePosition: (id, patch) => { const p = byId[id]; if (p) put({ ...p, ...patch }, p); },
-    markSeen: () => { if (prefs) setPrefs({ ...prefs, seenAt: Date.now() }); },
+    markSeen: () => { if (prefs) setPrefs((p) => ({ ...p, seenAt: Date.now() })); },
     shareAchievement,
+    standing: stand,
+    week,
+    inbox,
+    inboxUnread,
+    markInboxSeen: () => { if (prefs) setPrefs((p) => ({ ...p, inboxSeenAt: Date.now() })); },
+    showMoment: (m) => queueMoments([m]),
     share: (id) => { setToast(null); setSheet(null); setShareId(id); },
     saveHandle: async (h) => {
       const saved = await store.saveHandle?.(h);
@@ -203,9 +296,10 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
     deleteAll: async () => {
       await store.deleteAll?.();
       setById({});
+      prefsRef.current = null;
       setPrefsState(null);
     },
-  } : null), [enabled, handle, loaded, prefs, setPrefs, showToast, unitScale, positions, graded, ach, newCount, byId, lockedPicks, boardPicks, put, store, shareAchievement]);
+  } : null), [enabled, handle, loaded, prefs, setPrefs, showToast, unitScale, positions, graded, ach, newCount, byId, lockedPicks, boardPicks, put, store, shareAchievement, stand, week, inbox, inboxUnread, queueMoments]);
 
   const shareTarget = shareId ? byId[shareId] || null : null;
   const shareM = useMemo(() => (shareTarget ? shareModel(
@@ -251,6 +345,16 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
           onClose={() => setShareId(null)}
           onShared={() => { if (shareTarget && !shareTarget.sharedAt) put({ ...shareTarget, sharedAt: Date.now() }, shareTarget); }}
           notify={(t) => showToast(t, null, 'Undo', 4000)}
+        />
+      ) : null}
+      {enabled && moments.length ? (
+        <Moments
+          moment={moments[0]}
+          handle={handle}
+          rarity={board?.rarity || null}
+          onShareAchievement={shareAchievement}
+          onDone={() => setMoments((q) => q.slice(1))}
+          left={moments.length - 1}
         />
       ) : null}
       {enabled && toast ? createPortal(

@@ -17,6 +17,9 @@ export const DEFAULT_PREFS = {
   hidden: false,
   seenAt: null,
   seenAch: null,
+  seenWeek: null,
+  inboxSeenAt: null,
+  feed: [],
 };
 
 /** 3 to 20 characters: lowercase letters, numbers, dashes, underscores. */
@@ -37,6 +40,9 @@ export function readPrefs(raw) {
     hidden: p.hidden === true,
     seenAt: Number.isFinite(p.seenAt) ? p.seenAt : null,
     seenAch: p.seenAch && typeof p.seenAch === 'object' ? p.seenAch : null,
+    seenWeek: typeof p.seenWeek === 'string' ? p.seenWeek : null,
+    inboxSeenAt: Number.isFinite(p.inboxSeenAt) ? p.inboxSeenAt : null,
+    feed: Array.isArray(p.feed) ? p.feed.filter((f) => f && typeof f.id === 'string' && Number.isFinite(f.at)).slice(-30) : [],
   };
 }
 
