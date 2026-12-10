@@ -79,7 +79,7 @@ function proven(face, side) {
  * What the sheet shows and what is saved, for one stance on one play.
  * Returns { error } when the play cannot take that stance now.
  */
-export function buildPosition({ face, play, stance, units, now = Date.now() }) {
+export function buildPosition({ face, play, stance, units, proof = null, now = Date.now() }) {
   if (!face || !play?.key) return { error: 'missing' };
   if (stance !== 'tail' && stance !== 'fade') return { error: 'stance' };
   const commenceMs = Number(face.commenceMs ?? play.commenceMs);
@@ -125,6 +125,7 @@ export function buildPosition({ face, play, stance, units, now = Date.now() }) {
     sharpsAgainst: tail ? proven(face, 'against') : proven(face, 'ours'),
     toWin: round2(payout(u, odds)),
     createdAt: now,
+    ...(proof ? { proof } : {}),
   };
 }
 
