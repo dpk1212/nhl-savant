@@ -33,7 +33,7 @@ export default function TailFadeControl({ face, row = false }) {
           {t ? 'TAILED' : 'FADED'} {fmtU(pos.units)}
         </button>
         <span className="lab">{pos.selection} at {fmtOdds(pos.odds)}</span>
-        <button type="button" className="sfm-btn go sh" onClick={(e) => { e.stopPropagation(); flow.share(pos.id); }} aria-label={`Share your ${t ? 'tail' : 'fade'}`}>
+        <button type="button" className="sfm-btn go sh" onClick={(e) => { e.stopPropagation(); flow.share(pos.id, face); }} aria-label={`Share your ${t ? 'tail' : 'fade'}`}>
           <Share2 size={14} strokeWidth={2.4} />Share
         </button>
         {!started ? <button type="button" className="sfm-btn go" onClick={open(pos.stance)}>Edit</button> : null}

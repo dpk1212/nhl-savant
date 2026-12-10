@@ -29,7 +29,7 @@ eq(open.toWinText, '+2.15u', 'to win');
 eq(open.meta, 'CS2 \u00b7 MONEYLINE \u00b7 LOCKS 4:45 PM ET', 'locks 15 minutes before the start');
 eq(open.opponent, 'vs ShindeN', 'other team');
 eq(open.headline, "@signal-badger-1234 is tailing Sharp Flow's max play on CS.", 'front-page headline');
-eq(open.proof, '1 proven sharp on the same side', 'proof sentence');
+eq(open.proofText, '1 proven sharp on the same side', 'proof sentence');
 eq(open.link, 'sharpflowhq.com/?ref=signal-badger-1234', 'referral link');
 ok(!/\$/.test(JSON.stringify(open)), 'never dollars');
 eq(shareText('ticket', open), 'Tailing Sharp Flow: CS ML \u2212186, 4u. sharpflowhq.com/?ref=signal-badger-1234', 'post text');
@@ -50,7 +50,7 @@ const fade = shareModel({ ...base, stance: 'fade', selection: 'ShindeN ML', team
 eq(fade.kicker, 'MY FADE', 'fade kicker');
 eq(fade.headline, '@h is fading Sharp Flow on ShindeN.', 'fade headline');
 eq(fade.opponent, 'vs CS', 'fade opponent');
-eq(fade.proof, '1 proven sharp on the other side', 'fade proof');
+eq(fade.proofText, '1 proven sharp on the other side', 'fade proof');
 eq(shareText('ticket', fade), 'Fading Sharp Flow: ShindeN ML +160, 4u. sharpflowhq.com/?ref=h', 'fade text');
 
 // ── graded: every stance × outcome ──────────────────────────────────────

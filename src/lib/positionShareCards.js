@@ -260,7 +260,186 @@ function boardStrip(ctx, m, y) {
 
 // ── the designs ─────────────────────────────────────────────────────────
 
+const prob = (o) => (o < 0 ? -o / (-o + 100) : 100 / (o + 100));
+const amText = (o) => (o > 0 ? `+${o}` : `\u2212${Math.abs(o)}`);
+
+/**
+ * Pinnacle's odds since the open as a line (higher = more likely), the
+ * limit as bars under it, and the member's entry marked.
+ */
+function tapeChart(ctx, x, y, w, h, tape, { color = C.gold, entryMs = null, entryLabel = null, labels = true, ink = C.cream } = {}) {
+  const pts = tape?.pts || [];
+  if (pts.length < 2) return;
+  const ts = pts.map((p) => p.t);
+  const timed = ts.every((t) => Number.isFinite(t)) && ts[ts.length - 1] > ts[0];
+  const xAt = (i) => (timed ? x + ((ts[i] - ts[0]) / (ts[ts.length - 1] - ts[0])) * w : x + (i / (pts.length - 1)) * w);
+  const ps = pts.map((p) => prob(p.o));
+  let lo = Math.min(...ps);
+  let hi = Math.max(...ps);
+  if (hi - lo < 0.02) { lo -= 0.01; hi += 0.01; }
+  const lineTop = y + 8;
+  const lineH = h * 0.66;
+  const yAt = (pv) => lineTop + lineH - ((pv - lo) / (hi - lo)) * lineH;
+  const maxes = pts.map((p) => p.m || 0);
+  const mMax = Math.max(...maxes);
+  if (mMax > 0) {
+    const bandTop = y + h * 0.74;
+    const bandH = h * 0.24;
+    const yM = (v) => bandTop + bandH - (v / mMax) * bandH;
+    ctx.fillStyle = 'rgba(180,186,212,0.07)';
+    ctx.fillRect(x, bandTop, w, bandH);
+    ctx.beginPath();
+    let prevY = null;
+    pts.forEach((p, i) => {
+      if (!p.m) return;
+      const px = xAt(i);
+      if (prevY == null) ctx.moveTo(px, yM(p.m));
+      else { ctx.lineTo(px, prevY); ctx.lineTo(px, yM(p.m)); }
+      prevY = yM(p.m);
+    });
+    if (prevY != null) ctx.lineTo(x + w, prevY);
+    ctx.strokeStyle = 'rgba(180,186,212,0.75)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    if (labels) text(ctx, 'LIMIT', x + 6, bandTop + 22, { size: 18, weight: 800, mono: true, spacing: 2, color: 'rgba(180,186,212,0.7)' });
+  }
+  const g = ctx.createLinearGradient(0, lineTop, 0, lineTop + lineH);
+  g.addColorStop(0, `${color}55`);
+  g.addColorStop(1, `${color}00`);
+  ctx.beginPath();
+  pts.forEach((p, i) => { const px = xAt(i); const py = yAt(ps[i]); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
+  ctx.lineTo(xAt(pts.length - 1), lineTop + lineH);
+  ctx.lineTo(xAt(0), lineTop + lineH);
+  ctx.closePath();
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.beginPath();
+  pts.forEach((p, i) => { const px = xAt(i); const py = yAt(ps[i]); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 5;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  const end = pts.length - 1;
+  ctx.beginPath();
+  ctx.arc(xAt(end), yAt(ps[end]), 9, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  if (labels) {
+    text(ctx, amText(pts[0].o), xAt(0), yAt(ps[0]) - 16, { size: 24, weight: 700, mono: true, color: C.mist });
+    text(ctx, amText(tape.now ?? pts[end].o), xAt(end), yAt(ps[end]) - 20, { size: 28, weight: 800, mono: true, color: ink, align: 'right' });
+  }
+  if (timed && Number.isFinite(entryMs)) {
+    const et = entryMs / 1000;
+    if (et >= ts[0] && et <= ts[ts.length - 1]) {
+      const ex = x + ((et - ts[0]) / (ts[ts.length - 1] - ts[0])) * w;
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(244,241,232,0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ex, lineTop);
+      ctx.lineTo(ex, y + h);
+      ctx.stroke();
+      ctx.restore();
+      if (entryLabel) text(ctx, entryLabel, ex + (ex > x + w * 0.7 ? -10 : 10), lineTop + 22, { size: 20, weight: 800, mono: true, spacing: 2, color: ink, align: ex > x + w * 0.7 ? 'right' : 'left' });
+    }
+  }
+}
+
+function dotsRow(ctx, x, y, seq, { r = 11, gap = 30, max = 20 } = {}) {
+  const list = String(seq || '').slice(-max).split('');
+  list.forEach((d, i) => {
+    const cx = x + r + i * gap;
+    ctx.beginPath();
+    ctx.arc(cx, y, r, 0, Math.PI * 2);
+    if (d === 'W') { ctx.fillStyle = C.green; ctx.fill(); }
+    else if (d === 'P') { ctx.fillStyle = C.mut; ctx.fill(); }
+    else { ctx.strokeStyle = C.coral; ctx.lineWidth = 3.5; ctx.stroke(); }
+  });
+  return x + list.length * gap;
+}
+
+/** Numbers and money in gold, words in cream. */
+function goldNumbers(str, base = C.cream) {
+  return String(str).split(' ').map((t) => ({ t, color: /[\d$\u00d7]/.test(t) ? C.gold : base }));
+}
+
+/** "MY TAIL · 4u at −186 · to win +2.15u" under the proof. */
+function myStrip(ctx, m, y) {
+  const tone = m.graded ? TONE[m.tone] : stanceColor(m);
+  fill(ctx, PAD, y, CW - PAD * 2, 74, 18, `${tone}14`);
+  stroke(ctx, PAD, y, CW - PAD * 2, 74, 18, `${tone}AA`, 2);
+  const lead = m.graded ? (m.outcome === 'WIN' ? 'CASHED' : m.outcome === 'LOSS' ? 'LOST' : 'PUSH') : (m.tail ? 'MY TAIL' : 'MY FADE');
+  const w = text(ctx, lead, PAD + 28, y + 48, { size: 24, weight: 800, mono: true, spacing: 3, color: tone });
+  const rest = m.graded
+    ? `${m.selection} ${m.oddsText} \u00b7 ${m.unitsText} \u00b7 ${m.profitText}`
+    : `${m.selection} ${m.oddsText} \u00b7 ${m.unitsText}${m.toWinText ? ` to win ${m.toWinText}` : ''}`;
+  text(ctx, rest, PAD + 28 + w + 24, y + 48, { size: 28, weight: 700, color: C.cream, max: CW - PAD * 2 - w - 80 });
+}
+
+function proofStats(m) {
+  const p = m.proof || {};
+  const items = [];
+  const who = m.tail ? 'sharps\u2019' : 'faded sharps\u2019';
+  if (p.win) items.push({ v: p.win, l: `${who} win rate${p.record ? ` \u00b7 ${p.record}` : ''}`, c: C.cream });
+  else if (p.record) items.push({ v: p.record, l: 'sharps\u2019 record', c: C.cream });
+  if (p.l30) items.push({ v: p.l30, l: 'sharp ROI, last 30 days', c: p.l30.startsWith('-') ? C.coral : C.green });
+  else if (p.lifetime) items.push({ v: p.lifetime, l: 'sharp profit, lifetime', c: p.lifetime.startsWith('\u2212') ? C.coral : C.green });
+  if (p.money) items.push({ v: p.money, l: p.unopposed ? 'sharp money, unopposed' : `${p.moneyPct || ''} of all sharp money`, c: C.gold });
+  else if (p.level) items.push({ v: p.level.rec, l: `our ${p.level.name.toLowerCase()} plays, ${p.recDays} days`, c: C.cream });
+  return items;
+}
+
+function tapePanel(ctx, m, y, h, { entry = true } = {}) {
+  const p = m.proof;
+  fill(ctx, PAD, y, CW - PAD * 2, h, 22, C.panel);
+  stroke(ctx, PAD, y, CW - PAD * 2, h, 22, C.panelLine);
+  const w0 = text(ctx, m.tail ? 'PINNACLE' : 'PINNACLE \u00b7 FADED SIDE', PAD + 28, y + 44, { size: 22, weight: 800, mono: true, spacing: 3, color: C.mut });
+  text(ctx, `${p.tapeFrom} \u2192 ${p.tapeTo}`, PAD + 52 + w0, y + 44, { size: 26, weight: 800, mono: true, color: C.gold });
+  if (p.limitTo) text(ctx, `LIMIT ${p.limitFrom && p.limitFrom !== p.limitTo ? `${p.limitFrom} \u2192 ` : ''}${p.limitTo}`, CW - PAD - 28, y + 44, { size: 22, weight: 800, mono: true, color: C.mist, align: 'right' });
+  tapeChart(ctx, PAD + 40, y + 64, CW - PAD * 2 - 80, h - 84, m.tape, { color: m.tail ? C.gold : C.fade, entryMs: entry ? m.tappedAt : null, entryLabel: entry ? (m.tail ? 'I TAILED' : 'I FADED') : null, labels: false });
+}
+
 function drawTicket(ctx, m) {
+  const tone = m.graded ? TONE[m.tone] : stanceColor(m);
+  const p = m.proof;
+  const stats = proofStats(m);
+  if (!p || (!stats.length && !m.tape)) { drawPlainTicket(ctx, m); return; }
+  darkFrame(ctx, m, m.graded ? 'RECEIPT' : (m.tail ? 'SHARP ALERT' : 'MY FADE'), tone);
+  let y;
+  if (m.graded) {
+    const cx = CW - PAD - 92;
+    ctx.beginPath();
+    ctx.arc(cx, 318, 86, 0, Math.PI * 2);
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = tone;
+    ctx.stroke();
+    text(ctx, m.outcome === 'WIN' ? 'W' : m.outcome === 'LOSS' ? 'L' : 'P', cx, 350, { size: 96, weight: 800, color: tone, align: 'center' });
+    pickLine(ctx, { ...m, oddsText: '' }, 330, { right: cx - 120, size: 108 });
+    text(ctx, [m.oddsText, m.scoreLine || m.opponent].filter(Boolean).join('   '), PAD, 400, { size: 34, weight: 700, mono: true, color: C.mist, max: cx - 120 - PAD });
+    y = para(ctx, [{ t: m.sentence, color: C.cream }], PAD, 500, { size: 54, min: 42, max: CW - PAD * 2, maxLines: 2 });
+    const third = p.beatClose ? { v: p.beatClose, l: 'where it closed', c: C.green } : stats[0] || { v: m.tail ? 'With' : 'Against', l: 'Sharp Flow', c: stanceColor(m) };
+    threeStats(ctx, y + 120, [
+      { v: m.profitText, l: m.outcome === 'PUSH' ? 'stake back' : 'result', c: tone },
+      stats[0] && third !== stats[0] ? stats[0] : { v: m.unitsText, l: 'my stake', c: C.cream },
+      third,
+    ]);
+  } else {
+    pickLine(ctx, m, 320, { size: 112, oddsSize: 88 });
+    if (m.opponent) text(ctx, m.opponent, PAD, 380, { size: 34, weight: 500, color: C.mist, max: CW - PAD * 2 });
+    y = para(ctx, goldNumbers(m.sentence), PAD, 488, { size: 56, min: 42, max: CW - PAD * 2, maxLines: 2 });
+    const fill3 = [...stats];
+    if (fill3.length < 3) fill3.push({ v: m.unitsText, l: 'my stake', c: C.gold });
+    if (fill3.length < 3) fill3.push({ v: m.toWinText || '\u2014', l: 'to win', c: C.green });
+    threeStats(ctx, y + 120, fill3.slice(0, 3));
+  }
+  const panelY = y + 250;
+  if (m.tape && p.tapeFrom) tapePanel(ctx, m, panelY, Math.min(230, 1030 - panelY));
+  else boardStrip(ctx, m, panelY);
+  myStrip(ctx, m, 1050);
+}
+
+function drawPlainTicket(ctx, m) {
   const tone = m.graded ? TONE[m.tone] : stanceColor(m);
   darkFrame(ctx, m, m.graded ? 'RECEIPT' : m.kicker, tone);
   if (m.graded) {
@@ -348,8 +527,8 @@ function drawSlip(ctx, m) {
   text(ctx, `SLIP #${m.id}`, CW / 2, top + 132, { size: 24, weight: 700, mono: true, spacing: 4, color: C.inkSoft, align: 'center' });
   dashed(ctx, L, top + 166, inner, 'rgba(21,26,51,0.35)');
   const row = (y, a, b, color = C.ink, bold = false) => {
-    text(ctx, a, L, y, { size: 26, weight: 600, mono: true, color: C.inkSoft });
-    text(ctx, b, R, y, { size: 26, weight: bold ? 800 : 700, mono: true, color, align: 'right', max: inner - 260 });
+    text(ctx, a, L, y, { size: 24, weight: 600, mono: true, color: C.inkSoft });
+    text(ctx, b, R, y, { size: 24, weight: bold ? 800 : 700, mono: true, color, align: 'right', max: inner - 230 });
   };
   row(top + 216, m.tail ? 'TAILED' : 'FADED', (m.tappedClock || '').toUpperCase());
   row(top + 258, 'DATE', m.dayLabel.toUpperCase());
@@ -362,29 +541,39 @@ function drawSlip(ctx, m) {
   if (m.oddsText) text(ctx, m.oddsText, R, top + 420, { size: Math.min(54, s), weight: 800, mono: true, color: C.ink, align: 'right' });
   if (m.opponent) text(ctx, m.opponent.toUpperCase(), L, top + 464, { size: 24, weight: 600, mono: true, color: C.inkSoft, max: inner });
   dashed(ctx, L, top + 500, inner, 'rgba(21,26,51,0.35)');
-  row(top + 552, 'STAKE', m.unitsText);
-  row(top + 596, m.graded ? 'PRICE' : 'TO WIN', m.graded ? m.oddsText : (m.toWinText || '\u2014'));
-  row(top + 640, 'SHARP FLOW', m.tail ? `WITH${m.level ? ` \u00b7 ${m.level.toUpperCase()}` : ''}` : 'AGAINST', m.tail ? C.goldInk : C.fadeInk, true);
-  row(top + 684, 'PROVEN SHARPS', `${m.sharpsWith} WITH \u00b7 ${m.sharpsAgainst} AGAINST`);
-  if (m.graded) row(top + 728, m.scoreLine ? 'FINAL' : 'STARTED', (m.scoreLine || m.startClock || '\u2014').toUpperCase());
-  else row(top + 728, 'LOCKS', (m.lockClock || '\u2014').toUpperCase());
-  dashed(ctx, L, top + 764, inner, 'rgba(21,26,51,0.35)');
+  const p = m.proof || {};
+  const rows = [
+    ['STAKE', m.unitsText],
+    [m.graded ? 'PRICE' : 'TO WIN', m.graded ? m.oddsText : (m.toWinText || '\u2014')],
+    ['SHARP FLOW', m.tail ? `WITH${m.level ? ` \u00b7 ${m.level.toUpperCase()}` : ''}` : 'AGAINST', m.tail ? C.goldInk : C.fadeInk, true],
+    p.money ? ['SHARP MONEY', `${p.money}${p.unopposed ? ' \u00b7 UNOPPOSED' : p.moneyPct ? ` \u00b7 ${p.moneyPct}` : ''}`] : null,
+    p.record ? ['SHARPS', `${p.record.replace('\u2013', '-')}${p.win ? ` \u00b7 ${p.win}` : ''}`] : ['PROVEN SHARPS', `${m.sharpsWith} WITH \u00b7 ${m.sharpsAgainst} AGAINST`],
+    p.tapeFrom ? ['PINNACLE', `${p.tapeFrom} \u2192 ${p.tapeTo}`] : null,
+    p.limitTo ? ['LIMIT', `${p.limitFrom && p.limitFrom !== p.limitTo ? `${p.limitFrom} \u2192 ` : ''}${p.limitTo}`] : null,
+    m.graded ? [m.scoreLine ? 'FINAL' : 'STARTED', (m.scoreLine || m.startClock || '\u2014').toUpperCase()] : ['LOCKS', (m.lockClock || '\u2014').toUpperCase()],
+  ].filter(Boolean);
+  const step = rows.length > 6 ? 34 : 44;
+  let y = top + 548;
+  for (const [a, b, color, bold] of rows) { row(y, a, b, color, bold); y += step; }
+  y = y - step + 36;
+  dashed(ctx, L, y, inner, 'rgba(21,26,51,0.35)');
   const resColor = m.graded ? TONE_INK[m.tone] : C.coralInk;
-  text(ctx, 'RESULT', L, top + 822, { size: 32, weight: 800, mono: true, color: C.ink });
-  text(ctx, m.graded ? m.outcome : 'PENDING', R, top + 822, { size: 32, weight: 800, mono: true, color: resColor, align: 'right' });
+  text(ctx, 'RESULT', L, y + 54, { size: 32, weight: 800, mono: true, color: C.ink });
+  text(ctx, m.graded ? m.outcome : 'PENDING', R, y + 54, { size: 32, weight: 800, mono: true, color: resColor, align: 'right' });
   if (m.graded) {
-    text(ctx, m.outcome === 'LOSS' ? 'LOST' : m.outcome === 'PUSH' ? 'RETURNED' : 'PAID', L, top + 868, { size: 28, weight: 700, mono: true, color: C.inkSoft });
-    text(ctx, m.outcome === 'PUSH' ? m.unitsText : m.profitText, R, top + 868, { size: 28, weight: 800, mono: true, color: resColor, align: 'right' });
+    text(ctx, m.outcome === 'LOSS' ? 'LOST' : m.outcome === 'PUSH' ? 'RETURNED' : 'PAID', L, y + 98, { size: 28, weight: 700, mono: true, color: C.inkSoft });
+    text(ctx, m.outcome === 'PUSH' ? m.unitsText : m.profitText, R, y + 98, { size: 28, weight: 800, mono: true, color: resColor, align: 'right' });
   } else {
-    text(ctx, 'Graded at the final', L, top + 868, { size: 24, weight: 600, mono: true, color: C.inkSoft });
+    text(ctx, 'Graded at the final', L, y + 98, { size: 24, weight: 600, mono: true, color: C.inkSoft });
   }
-  barcode(ctx, L + 80, top + 902, inner - 160, 56, m.id);
+  const barY = Math.min(y + 128, bottom - 90);
+  barcode(ctx, L + 80, barY, inner - 160, 50, m.id);
 
   if (m.graded) {
     const word = m.outcome === 'WIN' ? 'CASHED' : m.outcome === 'LOSS' ? 'LOSS' : 'PUSH';
     const col = TONE_INK[m.tone];
     ctx.save();
-    ctx.translate(CW / 2, top + 968);
+    ctx.translate(CW / 2, barY + 40);
     ctx.rotate(-0.09);
     ctx.globalAlpha = 0.9;
     setFont(ctx, 96, 800, false, 6);
@@ -414,7 +603,10 @@ function drawFront(ctx, m) {
   } else {
     const mk = m.market === 'MONEYLINE' ? 'The moneyline' : m.market === 'SPREAD' ? 'The spread' : 'The total';
     const lockWord = Number.isFinite(m.lockMs) && m.now >= m.lockMs ? 'locked at' : 'locks at';
-    body = `${mk} at ${m.oddsText} ${m.lockClock ? `${lockWord} ${m.lockClock}` : 'is open'}. ${m.proof}.`;
+    const pr = m.proof;
+    const why = pr?.record ? `The sharps on it are ${pr.record}${pr.money ? `, with ${pr.money} in` : ''}.`
+      : pr?.tapeMoved ? `Pinnacle has moved it from ${pr.tapeFrom} to ${pr.tapeTo}.` : `${m.proofText}.`;
+    body = `${mk} at ${m.oddsText} ${m.lockClock ? `${lockWord} ${m.lockClock}` : 'is open'}. ${why}`;
   }
   para(ctx, [{ t: body, color: C.inkSoft }], PAD, end + 90, { size: 38, min: 30, weight: 500, lh: 1.3, max: CW - PAD * 2, maxLines: 3 });
   const y = 960;
@@ -459,6 +651,8 @@ function drawPoll(ctx, m) {
   const lines = [
     m.tail ? `Sharp Flow's ${lev}${m.ourUnits ? `, ${m.ourUnits}u` : ''}.` : `The other side of Sharp Flow's ${lev}.`,
     m.tail && m.sharpsWith ? `${m.sharpsWith} proven sharp${m.sharpsWith === 1 ? '' : 's'} on it.` : null,
+    m.proof?.record ? `Sharps ${m.proof.record}${m.proof.money ? `, ${m.proof.money} in` : ''}.` : null,
+    m.proof?.tapeMoved ? `Pinnacle ${m.proof.tapeFrom} \u2192 ${m.proof.tapeTo}.` : null,
     m.lockClock ? `Locks ${m.lockClock}.` : null,
   ].filter(Boolean).join(' ');
   para(ctx, [{ t: lines, color: C.mist }], PAD + 36, y + 172, { size: 36, min: 28, weight: 500, lh: 1.32, max: CW - PAD * 2 - 72, maxLines: 3 });
@@ -539,7 +733,93 @@ function drawScoreboard(ctx, m) {
   text(ctx, m.sentence, PAD + 36, y + 256, { size: 30, weight: 700, color: C.cream, max: CW - PAD * 2 - 72 });
 }
 
-const DRAW = { ticket: drawTicket, slip: drawSlip, front: drawFront, poll: drawPoll, countdown: drawCountdown, scoreboard: drawScoreboard };
+function drawTape(ctx, m) {
+  const p = m.proof;
+  const tone = m.graded ? TONE[m.tone] : stanceColor(m);
+  darkFrame(ctx, m, 'LINE MOVE', tone);
+  let head;
+  if (m.graded && p.beatClose) head = `Got ${m.oddsText}. It closed ${p.beatClose}.`;
+  else if (m.graded) head = `${m.tail ? 'Tailed' : 'Faded'} at ${m.oddsText}. Pinnacle closed ${p.tapeTo}.`;
+  else if (!p.tapeMoved) head = m.tail ? 'Pinnacle is holding the number.' : 'Fading a number Pinnacle won\u2019t move.';
+  else head = m.tail ? 'The sharp book moved our way.' : 'Fading the move.';
+  para(ctx, [{ t: head, color: C.cream }], PAD, 300, { size: 58, min: 44, max: CW - PAD * 2, maxLines: 2 });
+  const big = `${p.tapeFrom} \u2192 ${p.tapeTo}`;
+  text(ctx, `${m.selection} \u00b7 Pinnacle`, PAD, 440, { size: 30, weight: 700, color: C.mist, max: CW - PAD * 2 });
+  text(ctx, big, PAD, 548, { size: fitSize(ctx, big, CW - PAD * 2, 116, 70, 800, true), weight: 800, mono: true, color: tone });
+  tapeChart(ctx, PAD, 590, CW - PAD * 2, 300, m.tape, { color: m.tail ? C.gold : C.fade, entryMs: m.tappedAt, entryLabel: m.tail ? 'I TAILED' : 'I FADED' });
+  threeStats(ctx, 960, [
+    { v: p.tapeFrom, l: 'Pinnacle open', c: C.mist },
+    { v: p.tapeTo, l: m.graded ? 'Pinnacle close' : 'Pinnacle now', c: tone },
+    p.limitTo ? { v: p.limitTo, l: p.limitUp ? `limit, up from ${p.limitFrom}` : 'Pinnacle limit', c: C.cream } : { v: m.oddsText, l: 'my price', c: C.cream },
+  ]);
+  myStrip(ctx, m, 1080);
+}
+
+function drawSharps(ctx, m) {
+  const p = m.proof;
+  const tone = m.graded ? TONE[m.tone] : stanceColor(m);
+  darkFrame(ctx, m, m.tail ? 'THE SHARPS' : 'WHO I FADED', tone);
+  pickLine(ctx, m, 300, { size: 64, oddsSize: 56 });
+  if (p.money) {
+    text(ctx, p.money, PAD, 460, { size: 150, weight: 800, mono: true, color: C.gold });
+    text(ctx, `sharp money on ${m.tail ? 'my side' : 'the side I faded'}${p.sharpsN ? ` \u00b7 ${p.sharpsN} ${p.sharpsN === 1 ? 'sharp' : 'sharps'}` : ''}`, PAD, 512, { size: 30, weight: 600, color: C.mist });
+    const pct = parseInt(p.moneyPct, 10);
+    const bw = CW - PAD * 2;
+    fill(ctx, PAD, 548, bw, 22, 11, p.oppMoney ? 'rgba(240,113,103,0.75)' : 'rgba(180,186,212,0.12)');
+    fill(ctx, PAD, 548, Math.max(22, bw * ((Number.isFinite(pct) ? pct : 100) / 100)), 22, 11, C.gold);
+    text(ctx, p.unopposed ? 'UNOPPOSED \u00b7 NO SHARP ON THE OTHER SIDE' : `${p.moneyPct || ''} OF SHARP MONEY${p.oppMoney ? ` \u00b7 ${p.oppMoney} AGAINST` : ''}`, PAD, 610, { size: 22, weight: 800, mono: true, spacing: 2, color: p.unopposed ? C.green : C.mist });
+  } else {
+    text(ctx, 'Proven sharps on it', PAD, 460, { size: 64, weight: 800 });
+  }
+  const cells = [
+    p.win ? { v: p.win, l: 'win rate', c: C.cream } : null,
+    p.record ? { v: p.record, l: 'record', c: C.cream } : null,
+    p.l30 ? { v: p.l30, l: 'ROI, last 30 days', c: p.l30.startsWith('-') ? C.coral : C.green } : null,
+    p.lifetime ? { v: p.lifetime, l: 'profit, lifetime', c: p.lifetime.startsWith('\u2212') ? C.coral : C.green } : null,
+  ].filter(Boolean);
+  const colW = (CW - PAD * 2) / 2;
+  cells.slice(0, 4).forEach((c, i) => stat(ctx, PAD + (i % 2) * colW, 720 + Math.floor(i / 2) * 130, c.v, c.l, c.c, colW));
+  let y = 720 + Math.ceil(Math.min(4, cells.length) / 2) * 130 + 10;
+  if (p.dots && p.dots.length >= 2) {
+    text(ctx, `LAST ${p.dots.length} BETS`, PAD, y, { size: 22, weight: 800, mono: true, spacing: 3, color: C.mut });
+    dotsRow(ctx, PAD + 220, y - 8, p.dots, { r: 11, gap: 31 });
+    y += 60;
+  }
+  if (p.size && y < 1030) {
+    text(ctx, 'BIGGEST BET', PAD, y, { size: 22, weight: 800, mono: true, spacing: 3, color: C.mut });
+    text(ctx, `${p.size} their usual size`, PAD + 220, y, { size: 30, weight: 800, color: C.gold });
+  }
+  myStrip(ctx, m, 1080);
+}
+
+function drawRecord(ctx, m) {
+  const p = m.proof;
+  darkFrame(ctx, { ...m, meta: `SHARP FLOW \u00b7 LAST ${p.recDays || 14} DAYS` }, 'OUR RECORD', C.gold);
+  const lv = p.level;
+  if (lv) {
+    text(ctx, `${lv.name} plays \u00b7 ${lv.range}`, PAD, 300, { size: 40, weight: 800, color: C.gold });
+    text(ctx, lv.rec, PAD, 470, { size: fitSize(ctx, lv.rec, CW - PAD * 2, 190, 110, 800, false), weight: 800 });
+    text(ctx, lv.units, PAD, 560, { size: 72, weight: 800, mono: true, color: lv.u >= 0 ? C.green : C.coral });
+    if (lv.seq) dotsRow(ctx, PAD, 630, lv.seq, { r: 13, gap: 40 });
+  }
+  let y = lv ? 700 : 300;
+  const c = p.cell;
+  if (c) {
+    fill(ctx, PAD, y, CW - PAD * 2, 150, 22, C.panel);
+    stroke(ctx, PAD, y, CW - PAD * 2, 150, 22, C.panelLine);
+    text(ctx, (p.cellLabel || '').toUpperCase(), PAD + 30, y + 50, { size: 22, weight: 800, mono: true, spacing: 3, color: C.mut });
+    text(ctx, `${c.rec}`, PAD + 30, y + 112, { size: 54, weight: 800 });
+    text(ctx, c.units, CW - PAD - 30, y + 112, { size: 54, weight: 800, mono: true, color: c.u >= 0 ? C.green : C.coral, align: 'right' });
+    y += 180;
+  }
+  if (p.all) {
+    text(ctx, `Every play, every sport: ${p.all.rec}, ${p.all.units}.`, PAD, y + 30, { size: 32, weight: 700, color: C.mist, max: CW - PAD * 2 });
+  }
+  text(ctx, 'Every play graded after the final. Losses stay on the record.', PAD, 1020, { size: 24, weight: 600, mono: true, color: C.mut, max: CW - PAD * 2 });
+  myStrip(ctx, m, 1050);
+}
+
+const DRAW = { ticket: drawTicket, tape: drawTape, sharps: drawSharps, record: drawRecord, slip: drawSlip, front: drawFront, poll: drawPoll, countdown: drawCountdown, scoreboard: drawScoreboard };
 
 function cardCanvas(style, m) {
   const c = document.createElement('canvas');

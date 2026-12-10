@@ -16,6 +16,8 @@ import { gradedPositions } from '../../lib/myFlowAnalytics.js';
 import { achievements } from '../../lib/myFlowAchievements.js';
 import { drawAchievement, refLink, shareCanvas } from '../../lib/myFlowShareCard.js';
 import { shareModel } from '../../lib/positionShare.js';
+import { proofFromFace } from '../../lib/shareProof.js';
+import { getCardRecords } from '../../lib/cardRecords.js';
 import { contestWeek, inboxItems, lineFor, previousWeek, rowFor, standing } from '../../lib/myFlowBoard.js';
 import { CONSERVATIVE_UNIT_FACTOR, UNIT_DISPLAY_SCALE } from '../../lib/unitDisplayScale.js';
 import { FACE } from '../sharpFlow/cards/faceTokens.js';
@@ -32,6 +34,11 @@ function playFor(face, lockedPicks) {
   const sd = lockedPicks?.[docId]?.sides?.[sideKey] || null;
   const team = sd ? (sd.peak?.team || sd.lock?.team || sd.team || null) : (face.team || null);
   return { key: face.id, team, sport: face.sport, away: face.away, home: face.home, commenceMs: face.commenceMs };
+}
+
+/** The card's proof right now; never throws. */
+function proofNow(face) {
+  try { return proofFromFace(face, getCardRecords()); } catch { return null; }
 }
 
 const tierLabel = (a) => (a.single ? 'earned' : a.tierName);
@@ -93,6 +100,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
   const [sheet, setSheet] = useState(null);
   const [toast, setToast] = useState(null);
   const [shareId, setShareId] = useState(null);
+  const [shareFace, setShareFace] = useState(null);
   const [moments, setMoments] = useState([]);
   const remoteBoard = useRemoteBoard(enabled && boardProp === undefined);
   const board = boardProp !== undefined ? boardProp : remoteBoard;
@@ -271,10 +279,10 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
     lockedPicks,
     pnlPicks: boardPicks,
     positionFor: (playKey) => byId[posKey(playKey)] || null,
-    open: (face, stance) => { setToast(null); setSheet({ face, play: playFor(face, lockedPicks), stance }); },
+    open: (face, stance) => { setToast(null); setSheet({ face, play: playFor(face, lockedPicks), stance, proof: proofNow(face) }); },
     quickTail: (face) => {
-      const pos = buildPosition({ face, play: playFor(face, lockedPicks), stance: 'tail' });
-      if (pos.error) { setSheet({ face, play: playFor(face, lockedPicks), stance: 'tail' }); return; }
+      const pos = buildPosition({ face, play: playFor(face, lockedPicks), stance: 'tail', proof: proofNow(face) });
+      if (pos.error) { setSheet({ face, play: playFor(face, lockedPicks), stance: 'tail', proof: proofNow(face) }); return; }
       buzz();
       confirmRef.current(pos);
     },
@@ -287,7 +295,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
     inboxUnread,
     markInboxSeen: () => { if (prefs) setPrefs((p) => ({ ...p, inboxSeenAt: Date.now() })); },
     showMoment: (m) => queueMoments([m]),
-    share: (id) => { setToast(null); setSheet(null); setShareId(id); },
+    share: (id, face = null) => { setToast(null); setSheet(null); setShareFace(face); setShareId(id); },
     saveHandle: async (h) => {
       const saved = await store.saveHandle?.(h);
       if (saved) setHandle(saved);
@@ -302,10 +310,15 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
   } : null), [enabled, handle, loaded, prefs, setPrefs, showToast, unitScale, positions, graded, ach, newCount, byId, lockedPicks, boardPicks, put, store, shareAchievement, stand, week, inbox, inboxUnread, queueMoments]);
 
   const shareTarget = shareId ? byId[shareId] || null : null;
-  const shareM = useMemo(() => (shareTarget ? shareModel(
-    gradePosition(shareTarget, { lockedPicks, pnlIndex: indexPnl(boardPicks) }),
-    { handle, graded, score: finalScore(shareTarget, lockedPicks) },
-  ) : null), [shareTarget, lockedPicks, boardPicks, handle, graded]);
+  const shareM = useMemo(() => {
+    if (!shareTarget) return null;
+    const fresh = shareFace ? proofNow(shareFace) : null;
+    const pos = fresh ? { ...shareTarget, proof: { ...fresh, ours: fresh.ours || shareTarget.proof?.ours || null } } : shareTarget;
+    return shareModel(
+      gradePosition(pos, { lockedPicks, pnlIndex: indexPnl(boardPicks) }),
+      { handle, graded, score: finalScore(shareTarget, lockedPicks) },
+    );
+  }, [shareTarget, shareFace, lockedPicks, boardPicks, handle, graded]);
 
   const confirm = async (pos) => {
     const prev = byId[pos.id] || null;
@@ -342,7 +355,7 @@ export function MyFlowProvider({ enabled, store, lockedPicks = null, pnlPicks = 
       {enabled && shareM ? (
         <ShareSheet
           model={shareM}
-          onClose={() => setShareId(null)}
+          onClose={() => { setShareId(null); setShareFace(null); }}
           onShared={() => { if (shareTarget && !shareTarget.sharedAt) put({ ...shareTarget, sharedAt: Date.now() }, shareTarget); }}
           notify={(t) => showToast(t, null, 'Undo', 4000)}
         />
@@ -373,12 +386,12 @@ function startLabel(ms) {
   return `${new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' })} ET`;
 }
 
-function TailFadeSheet({ face, play, stance: initial, existing, onClose, onConfirm, onRemove }) {
+function TailFadeSheet({ face, play, stance: initial, proof = null, existing, onClose, onConfirm, onRemove }) {
   useMyFlowStyles();
   const [stance, setStance] = useState(existing?.stance || initial || 'tail');
   const ours = Number(face.units ?? face.fullUnits) || 0;
   const [units, setUnits] = useState(() => clampUnits(existing?.units ?? (ours > 0 ? ours : 1)));
-  const pos = buildPosition({ face, play, stance, units });
+  const pos = buildPosition({ face, play, stance, units, proof });
   const fadeOk = canFade(face);
   const dropped = existing?.dropped;
 

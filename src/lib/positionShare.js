@@ -8,6 +8,7 @@
  */
 import { FREEZE_MS, priceOf } from './myFlow.js';
 import { refLink } from './myFlowShareCard.js';
+import { proofLines } from './shareProof.js';
 
 export const FORMATS = [
   { id: 'post', label: 'Post 16:9', w: 1200, h: 675 },
@@ -16,7 +17,10 @@ export const FORMATS = [
 ];
 
 const STYLES = {
-  ticket: { id: 'ticket', label: 'Ticket', gradedLabel: 'Receipt', blurb: 'The pick, the price, three numbers.', gradedBlurb: 'The same card, graded at the final.' },
+  ticket: { id: 'ticket', label: 'Sharp alert', gradedLabel: 'Receipt', blurb: 'The pick with the sharps\u2019 record, the money and the Pinnacle tape.', gradedBlurb: 'The pick and its proof, graded at the final.' },
+  tape: { id: 'tape', label: 'Line move', blurb: 'Pinnacle\u2019s odds and limits since the open.', gradedBlurb: 'Where you got it against where it closed.' },
+  sharps: { id: 'sharps', label: 'The sharps', blurb: 'Who is on it: the money, the split, the record.', gradedBlurb: 'The sharps you rode with, and how it ended.' },
+  record: { id: 'record', label: 'Our record', blurb: 'Sharp Flow\u2019s record on plays like this one.' },
   slip: { id: 'slip', label: 'Slip', blurb: 'A betting slip, time-stamped to the second.', gradedBlurb: 'The slip, stamped with the result.' },
   front: { id: 'front', label: 'Front page', blurb: 'One headline in plain English.', gradedBlurb: 'The result as a headline.' },
   poll: { id: 'poll', label: 'Tail or fade?', blurb: 'Asks your followers to pick a side.' },
@@ -26,7 +30,12 @@ const STYLES = {
 
 /** Designs for a position: five before the final, four after. */
 export function stylesFor(model) {
-  const ids = model.graded ? ['ticket', 'slip', 'front', 'scoreboard'] : ['ticket', 'slip', 'front', 'poll', 'countdown'];
+  const p = model.proof || {};
+  const has = { tape: !!p.tapeFrom, sharps: !!(p.money || p.record), record: !!(p.level || p.cell) };
+  const ids = (model.graded
+    ? ['ticket', 'tape', 'sharps', 'slip', 'front', 'scoreboard']
+    : ['ticket', 'tape', 'sharps', 'record', 'slip', 'front', 'poll', 'countdown'])
+    .filter((id) => has[id] !== false);
   return ids.map((id) => {
     const s = STYLES[id];
     const label = model.graded && s.gradedLabel ? s.gradedLabel : s.label;
@@ -156,7 +165,7 @@ export function shareModel(pos, { handle = null, graded = [], score = null, now 
     }
   }
 
-  const proof = !tail
+  const proofText = !tail
     ? (sharpsAgainst ? `${sharpsAgainst} proven sharp${sharpsAgainst === 1 ? '' : 's'} on the other side` : 'Against the Sharp Flow play')
     : sharpsWith ? `${sharpsWith} proven sharp${sharpsWith === 1 ? '' : 's'} on the same side`
       : sharpsAgainst ? 'No proven sharp with it' : 'Unopposed by proven sharps';
@@ -164,9 +173,15 @@ export function shareModel(pos, { handle = null, graded = [], score = null, now 
   const scoreLine = score && Number.isFinite(score.away) && Number.isFinite(score.home) && pos.away && pos.home
     ? `${pos.away} ${score.away} \u00b7 ${pos.home} ${score.home}` : null;
 
+  const proof = proofLines(pos.proof, { stance: pos.stance, myOdds: odds });
+  const lead = proofLead(proof, tail);
+  if (!isGraded && lead) sentence = lead;
+
   return {
     id,
     tail,
+    proof,
+    tape: pos.proof?.tape || null,
     stance: pos.stance,
     tone,
     graded: isGraded,
@@ -193,7 +208,7 @@ export function shareModel(pos, { handle = null, graded = [], score = null, now 
     ourUnits: pos.ourUnits || 0,
     sharpsWith,
     sharpsAgainst,
-    proof,
+    proofText,
     stanceWord: tail ? 'With Sharp Flow' : 'Against Sharp Flow',
     tappedAt: pos.createdAt || null,
     tappedClock: etClock(pos.createdAt, true),
@@ -211,6 +226,25 @@ export function shareModel(pos, { handle = null, graded = [], score = null, now 
     posId: pos.id || null,
     now,
   };
+}
+
+/**
+ * The single strongest fact about the play, as a sentence. Null when the
+ * play has no proof saved.
+ */
+export function proofLead(p, tail = true) {
+  if (!p) return null;
+  if (tail) {
+    if (p.size && p.sharpWord) return `${p.sharpWord === 'A sharp' ? 'A sharp' : 'The top sharp'} bet ${p.size} their usual size.`;
+    if (p.money && p.unopposed) return `${p.money} of sharp money, nothing sharp against it.`;
+    if (p.money && p.moneyPct) return `${p.money} of sharp money, ${p.moneyPct} of it on this side.`;
+    if (p.tapeMoved && p.limitUp) return `Pinnacle moved ${p.tapeFrom} to ${p.tapeTo} and raised the limit.`;
+    if (p.level) return `Sharp Flow's ${p.level.name.toLowerCase()} plays: ${p.level.rec}, ${p.level.units} in ${p.recDays} days.`;
+    return null;
+  }
+  if (p.money) return `Fading ${p.money} of sharp money.`;
+  if (p.tapeMoved) return `Fading the move from ${p.tapeFrom} to ${p.tapeTo}.`;
+  return null;
 }
 
 /** Time left to get in: until lock, then until the start. */
@@ -237,9 +271,14 @@ export function shareText(style, m) {
     t = `${m.tail ? 'Tailing' : 'Fading'} Sharp Flow, I'm ${m.record.record}, ${fmtUnitsText(m.record.units, true)}.`;
   } else if (!m.graded) {
     t = m.tail ? `Tailing Sharp Flow: ${pick}, ${m.unitsText}.` : `Fading Sharp Flow: ${pick}, ${m.unitsText}.`;
+    const p = m.proof;
+    if (p && style === 'tape' && p.tapeFrom) t += ` Pinnacle ${p.tapeFrom} to ${p.tapeTo}${p.limitTo ? `, limit ${p.limitTo}` : ''}.`;
+    else if (p && (style === 'sharps' || style === 'ticket') && p.record) t += ` Sharps on it: ${p.record}${p.money ? `, ${p.money} in` : ''}.`;
+    else if (p && style === 'record' && p.level) t += ` Our ${p.level.name.toLowerCase()} plays: ${p.level.rec}, ${p.level.units} in ${p.recDays} days.`;
     if (m.lockClock && style === 'countdown') t += ` Locks ${m.lockClock}.`;
   } else if (m.outcome === 'WIN') {
     t = m.tail ? `Tailed Sharp Flow on ${pick}. Cashed ${m.profitText}.` : `Faded Sharp Flow on ${pick} and won ${m.profitText}.`;
+    if (style === 'tape' && m.proof?.beatClose) t += ` Closed ${m.proof.beatClose}.`;
   } else if (m.outcome === 'LOSS') {
     t = m.tail ? `Tailed Sharp Flow on ${pick}. Lost ${m.unitsText}. On to the next.` : `Faded Sharp Flow on ${pick}. Sharp Flow won this one.`;
   } else {
