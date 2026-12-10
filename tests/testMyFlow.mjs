@@ -21,8 +21,9 @@ const ok = (c, m) => { assert.ok(c, m); n++; };
 eq(flowFromHref('https://sharpflowhq.com/?flow=1#/'), '1', 'on from query');
 eq(flowFromHref('https://sharpflowhq.com/#/?flow=0'), '0', 'off from hash query');
 eq(flowFromHref('https://sharpflowhq.com/?flow=10'), null, 'no partial match');
-eq(resolveMyFlow('https://x/', null), false, 'off by default');
-eq(resolveMyFlow('https://x/', '1'), true, 'remembered');
+eq(resolveMyFlow('https://x/', null), true, 'on by default');
+eq(resolveMyFlow('https://x/', '0'), false, 'off once this browser asked');
+eq(resolveMyFlow('https://x/?flow=1', '0'), true, 'back on from the address');
 eq(resolveMyFlow('https://x/?flow=0', '1'), false, 'address wins');
 
 // ── building a position ─────────────────────────────────────────────────

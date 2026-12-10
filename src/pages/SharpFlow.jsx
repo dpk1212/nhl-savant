@@ -15434,7 +15434,8 @@ export function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames, 
 }
 
 function PageHeader({ sportFilter, setSportFilter, viewMode, setViewMode, isMobile, climateBySport = null, sportTabs = MAIN_SPORT_TAB_ORDER, compact = false }) {
-  const flowFresh = useMyFlow()?.newCount > 0;
+  const flow = useMyFlow();
+  const flowFresh = flow?.newCount > 0;
   if (compact) {
     return (
       <div style={{ marginBottom: '0.75rem' }}>
@@ -15447,7 +15448,7 @@ function PageHeader({ sportFilter, setSportFilter, viewMode, setViewMode, isMobi
     { id: 'flow', label: 'Action', icon: Activity, color: B.green },
     { id: 'whaleSignals', label: isMobile ? 'Intel' : 'Sharp Intel', icon: Zap, color: B.gold },
     { id: 'sharpVault', label: isMobile ? 'Vault' : 'Sharp Vault', icon: Lock, color: '#818CF8' },
-    ...(myFlowOn() ? [{ id: 'myFlow', label: flowFresh ? 'My Flow \u2022' : 'My Flow', icon: TrendingUp, color: B.gold }] : []),
+    ...(myFlowOn() && flow ? [{ id: 'myFlow', label: flowFresh ? 'My Flow \u2022' : 'My Flow', icon: TrendingUp, color: B.gold }] : []),
   ];
   return (
     <div style={{ marginBottom: '1.75rem', paddingBottom: '1.25rem', borderBottom: `1px solid ${B.border}` }}>
