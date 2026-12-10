@@ -1,87 +1,113 @@
 /**
- * Where a member's My Flow positions are kept during the preview: one doc,
- * user_sharp_actions/{uid}_flow, under the owner-only rule the Watchlist
- * already uses, so the preview needs no rules or functions deploy.
- * `flowDoc: true` lets the alert job find these docs with one query.
+ * Where a member's My Flow lives:
+ *   flow_members/{uid}                 handle, prefs (alerted is the server's)
+ *   flow_members/{uid}/positions/{id}  one doc per tail or fade
+ *   flow_handles/{name}                { uid }: who holds a public name
  *
- * Before launch this moves to a positions collection written by a Cloud
- * Function that stamps the price itself (see the My Flow spec).
+ * Every create, and every change to the stance, stake or price, carries
+ * stampedAt = serverTimestamp(), which firestore.rules holds to the
+ * request time. The hourly board build (scripts/buildMyFlowBoard.mjs)
+ * keeps its own ledger from those stamps and grades from the pick docs,
+ * so nothing a member edits afterwards changes the public board.
+ *
+ * Until scripts/migrateMyFlow.mjs has run for a member, the old single doc
+ * (user_sharp_actions/{uid}_flow) is read as well, read-only.
  */
-import { doc, getDoc, setDoc, deleteField, deleteDoc } from 'firebase/firestore';
+import {
+  collection, deleteDoc, doc, getDoc, getDocs, runTransaction, serverTimestamp, setDoc, writeBatch,
+} from 'firebase/firestore';
 import { makeHandle } from './myFlow.js';
+import { handleProblem, normalizeHandle } from './flowHandles.js';
+import { CORE_FIELDS, DEFAULT_PREFS, needsStamp, readPrefs } from './myFlowPrefs.js';
 
-export const DEFAULT_PREFS = {
-  display: 'units',
-  unitDollars: null,
-  alerts: { locks: true, results: true, weekly: true },
-  hidden: false,
-  seenAt: null,
-  seenAch: null,
-  seenWeek: null,
-  inboxSeenAt: null,
-  feed: [],
-};
+export { CORE_FIELDS, DEFAULT_PREFS, needsStamp, readPrefs };
 
-/** 3 to 20 characters: lowercase letters, numbers, dashes, underscores. */
+
+
+/** A cleaned name, or null when it cannot be used. */
 export function cleanHandle(text) {
-  const h = String(text || '').trim().toLowerCase().replace(/\s+/g, '-');
-  return /^[a-z0-9][a-z0-9_-]{2,19}$/.test(h) ? h : null;
+  const h = normalizeHandle(text);
+  return handleProblem(h) ? null : h;
 }
 
-const docRef = (db, uid) => doc(db, 'user_sharp_actions', `${uid}_flow`);
+const memberRef = (db, uid) => doc(db, 'flow_members', uid);
+const posRef = (db, uid, id) => doc(db, 'flow_members', uid, 'positions', id);
+const legacyRef = (db, uid) => doc(db, 'user_sharp_actions', `${uid}_flow`);
 
-export function readPrefs(raw) {
-  const p = raw && typeof raw === 'object' ? raw : {};
-  const dollars = Number(p.unitDollars);
-  return {
-    display: p.display === 'dollars' ? 'dollars' : 'units',
-    unitDollars: Number.isFinite(dollars) && dollars > 0 ? Math.round(dollars) : null,
-    alerts: { ...DEFAULT_PREFS.alerts, ...(p.alerts || {}) },
-    hidden: p.hidden === true,
-    seenAt: Number.isFinite(p.seenAt) ? p.seenAt : null,
-    seenAch: p.seenAch && typeof p.seenAch === 'object' ? p.seenAch : null,
-    seenWeek: typeof p.seenWeek === 'string' ? p.seenWeek : null,
-    inboxSeenAt: Number.isFinite(p.inboxSeenAt) ? p.inboxSeenAt : null,
-    feed: Array.isArray(p.feed) ? p.feed.filter((f) => f && typeof f.id === 'string' && Number.isFinite(f.at)).slice(-30) : [],
-  };
-}
+
 
 export async function loadFlow(db, uid) {
-  const snap = await getDoc(docRef(db, uid));
-  const data = snap.exists() ? snap.data() : {};
+  const [mSnap, pSnap, lSnap] = await Promise.all([
+    getDoc(memberRef(db, uid)),
+    getDocs(collection(db, 'flow_members', uid, 'positions')),
+    getDoc(legacyRef(db, uid)).catch(() => null),
+  ]);
+  const m = mSnap.exists() ? mSnap.data() : {};
+  const legacy = lSnap && lSnap.exists() ? lSnap.data() : {};
+  const byId = new Map(Object.values(legacy.positions || {}).map((p) => [p.id, { ...p, legacy: true }]));
+  pSnap.forEach((d) => byId.set(d.id, { ...d.data(), id: d.id }));
   return {
-    handle: data.handle || makeHandle(uid),
-    positions: Object.values(data.positions || {}),
-    prefs: readPrefs(data.prefs),
+    handle: m.handle || legacy.handle || makeHandle(uid),
+    positions: [...byId.values()],
+    prefs: readPrefs(m.prefs || legacy.prefs),
   };
 }
 
-/** Leaves the handle alone: only saveHandle writes it, so a tab still showing an old name cannot undo a rename. */
-export async function savePosition(db, uid, handle, pos) {
-  await setDoc(docRef(db, uid), {
-    userId: uid,
-    flowDoc: true,
-    positions: { [pos.id]: { ...pos, updatedAt: Date.now() } },
-  }, { merge: true });
+/**
+ * prev: the position before this save (null for a new one). A new
+ * position or a change to its core is stamped by the server.
+ */
+export async function savePosition(db, uid, handle, pos, prev = null) {
+  const { legacy: _legacy, stampedAt: _stamped, ...data } = pos;
+  if (needsStamp(pos, prev) || pos.legacy) {
+    await setDoc(posRef(db, uid, pos.id), { ...data, stampedAt: serverTimestamp(), updatedAt: Date.now() });
+  } else {
+    await setDoc(posRef(db, uid, pos.id), { ...data, updatedAt: Date.now() }, { merge: true });
+  }
 }
 
 export async function removePosition(db, uid, id) {
-  await setDoc(docRef(db, uid), { positions: { [id]: deleteField() } }, { merge: true });
+  await deleteDoc(posRef(db, uid, id));
 }
 
+/**
+ * Claims `handle` for this member and releases the old one, all or
+ * nothing. Throws an Error whose message is 'format', 'reserved',
+ * 'blocked' or 'taken'.
+ */
 export async function saveHandle(db, uid, handle) {
-  const h = cleanHandle(handle);
-  if (!h) throw new Error('bad handle');
-  await setDoc(docRef(db, uid), { userId: uid, flowDoc: true, handle: h }, { merge: true });
+  const h = normalizeHandle(handle);
+  const problem = handleProblem(h);
+  if (problem) throw new Error(problem);
+  await runTransaction(db, async (tx) => {
+    const claim = doc(db, 'flow_handles', h);
+    const [c, m] = await Promise.all([tx.get(claim), tx.get(memberRef(db, uid))]);
+    if (c.exists() && c.data().uid !== uid) throw new Error('taken');
+    const old = m.exists() ? m.data().handle : null;
+    if (!c.exists()) tx.set(claim, { uid, at: serverTimestamp() });
+    if (old && old !== h) tx.delete(doc(db, 'flow_handles', old));
+    tx.set(memberRef(db, uid), { handle: h }, { merge: true });
+  });
   return h;
 }
 
-/** Removes every My Flow position and setting for this member. */
+/**
+ * Removes every position and setting. wipeAt goes first: the rules allow
+ * deleting started positions only within ten minutes of it, and the board
+ * build clears its ledger when it sees it.
+ */
 export async function deleteFlow(db, uid) {
-  await deleteDoc(docRef(db, uid));
+  await setDoc(memberRef(db, uid), { prefs: readPrefs(null), wipeAt: serverTimestamp() }, { merge: true });
+  const snap = await getDocs(collection(db, 'flow_members', uid, 'positions'));
+  const docs = snap.docs;
+  for (let i = 0; i < docs.length; i += 400) {
+    const batch = writeBatch(db);
+    docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+  }
+  await deleteDoc(legacyRef(db, uid)).catch(() => {});
 }
 
-/** Leaves the handle alone, as savePosition does. */
 export async function savePrefs(db, uid, handle, prefs) {
-  await setDoc(docRef(db, uid), { userId: uid, flowDoc: true, prefs: readPrefs(prefs) }, { merge: true });
+  await setDoc(memberRef(db, uid), { prefs: readPrefs(prefs) }, { merge: true });
 }

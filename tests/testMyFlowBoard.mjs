@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import {
-  buildBoard, contestWeek, countdownShort, inboxItems, lineFor, memberKey, monogram, previousWeek, QUALIFY, rankRows, standing,
+  buildBoard, contestWeek, sortRows, winPct, countdownShort, inboxItems, lineFor, memberKey, monogram, previousWeek, QUALIFY, rankRows, standing,
 } from '../src/lib/myFlowBoard.js';
 
 let n = 0;
@@ -20,7 +20,7 @@ eq([w.start, w.end, w.label], ['2026-12-07', '2026-12-13', 'Week of Dec 7'], 'Mo
 eq(new Date(w.endsAt).toISOString(), '2026-12-14T04:59:59.999Z', 'ends Sunday 11:59:59 PM EST');
 eq(contestWeek(Date.parse('2026-07-15T16:00:00Z')).endsAt, Date.parse('2026-07-20T03:59:59.999Z'), 'EDT in summer');
 eq(previousWeek(NOW).start, '2026-11-30', 'last week');
-ok(w.number > 25, 'numbered from June 1');
+eq(w.number, 1, 'week 1 is the launch week');
 
 // ── positions ───────────────────────────────────────────────────────────
 let k = 0;
@@ -80,6 +80,18 @@ eq(renamed.rows.map((r) => r.h), ['sharp-flow-dale', 'bold-fox-2'], 'a rename re
 eq(renamed.rows.filter((r) => r.me).length, 1, 'one row is me');
 const quiet = standing(kb, 'sharp-flow-dale', null, K);
 eq(quiet.rows.map((r) => r.h), ['sharp-flow-dale', 'bold-fox-2'], 'renamed before the next hourly build, no live row');
+
+// ── sorting ─────────────────────────────────────────────────────────────
+const sr = [
+  { h: 'a', rank: 1, u: 5, roi: 10, rec: '3-2', st: 1, n: 5, q: true },
+  { h: 'b', rank: 2, u: 3, roi: 40, rec: '3-0', st: 4, n: 3, q: true },
+  { h: 'c', rank: null, u: 9, roi: 90, rec: '1-0', st: 1, n: 1, q: false },
+];
+eq(sortRows(sr, 'roi').map((r) => [r.h, r.rank]), [['b', 1], ['a', 2], ['c', null]], 'by ROI, unranked stay unranked');
+eq(sortRows(sr, 'win').map((r) => r.h), ['b', 'a', 'c'], 'by win %');
+eq(sortRows(sr, 'st')[0].h, 'b', 'by streak');
+eq(sortRows(sr, 'u'), sr, 'units is the board order');
+eq(winPct('3-1-1'), 75, 'win % ignores pushes');
 
 // ── bits ────────────────────────────────────────────────────────────────
 eq(monogram('quiet-badger-5001').letters, 'QB', 'monogram');

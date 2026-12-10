@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { cleanHandle } from '../../lib/myFlowStore.js';
+import { HANDLE_MESSAGES, handleProblem, normalizeHandle } from '../../lib/flowHandles.js';
 import { useMyFlow } from './myFlowCtx.js';
 import { useMyFlowStyles } from './myFlowCss.js';
 
@@ -31,14 +31,15 @@ export default function MyFlowSettings({ onClose }) {
   const prefs = flow.prefs || {};
   const alerts = prefs.alerts || {};
   const saveName = async () => {
-    const h = cleanHandle(name);
-    if (!h) { setNameMsg('3 to 20 letters, numbers, dashes or underscores.'); return; }
+    const problem = handleProblem(name);
+    if (problem) { setNameMsg(HANDLE_MESSAGES[problem]); return; }
+    const h = normalizeHandle(name);
     try {
       await flow.saveHandle(h);
       setName(h);
       setNameMsg('Saved.');
-    } catch {
-      setNameMsg('Could not save. Try again.');
+    } catch (e) {
+      setNameMsg(HANDLE_MESSAGES[e?.message] || 'Could not save. Try again.');
     }
   };
   const wipe = async () => {

@@ -8701,7 +8701,7 @@ export default function SharpFlow() {
   const flowPreview = myFlowOn();
   const flowStore = useMemo(() => (flowPreview && user?.uid ? {
     load: () => loadFlow(db, user.uid),
-    save: (handle, pos) => savePosition(db, user.uid, handle, pos),
+    save: (handle, pos, prev) => savePosition(db, user.uid, handle, pos, prev),
     remove: (id) => removePosition(db, user.uid, id),
     savePrefs: (handle, prefs) => savePrefs(db, user.uid, handle, prefs),
     saveHandle: (handle) => saveHandle(db, user.uid, handle),

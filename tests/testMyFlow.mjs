@@ -165,6 +165,8 @@ eq([fmtAmount(2.17, { display: 'units' }), fmtAmount(2.17, { display: 'dollars',
   eq(res.map((a) => [a.type, a.title]), [['result', 'Lost \u22123.0u: Knicks ML']], 'result alert');
   const dollars = planFlowAlerts({ flowDoc: { ...doc, prefs: { ...doc.prefs, display: 'dollars', unitDollars: 50 } }, lockedPicks: locked, now: tail.commenceMs + 4 * 3600000 });
   eq(dollars[0].title, 'Lost \u2212$150: Knicks ML', 'result in dollars');
+  eq(planFlowAlerts({ flowDoc: doc, lockedPicks: locked, now: tail.commenceMs + 30 * 3600000 }).length, 0, 'no result alert for an old game');
+  eq(planFlowAlerts({ flowDoc: { ...doc, positions: { [tail.id]: { ...tail, seed: true } } }, lockedPicks: locked, now: tail.commenceMs + 4 * 3600000 }).length, 0, 'seeded plays never alert');
   const mutedLive = { '2026-12-10_NBA_bos-nyk': { sides: { home: { lockStage: 'LOCKED', health: { status: 'MUTED' }, finalUnits: 0 } } } };
   const dr = planFlowAlerts({ flowDoc: doc, lockedPicks: mutedLive, now: lockAt - 3600000 });
   eq(dr.map((a) => a.type), ['dropped'], 'dropped alert before the start');

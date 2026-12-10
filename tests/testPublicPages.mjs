@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { buildPublicPages } from '../scripts/seo/buildPublicPages.mjs';
 import { OWNED_TOP_LEVEL } from '../scripts/seo/config.mjs';
 import { buildRecord, isRecordPick, normalizeFirestoreDocs, tally } from '../scripts/seo/data.mjs';
-import { esc, selection } from '../scripts/seo/render.mjs';
+import { contestBlock, esc, selection } from '../scripts/seo/render.mjs';
 import { INDEXNOW_KEY, changedUrls } from '../scripts/seo/indexNowPing.mjs';
 
 let n = 0;
@@ -228,6 +228,15 @@ n++;
   ok(existsSync(pub(`${INDEXNOW_KEY}.txt`)) && readFileSync(pub(`${INDEXNOW_KEY}.txt`), 'utf8').trim() === INDEXNOW_KEY, 'IndexNow key file served from public/');
   ok(readFileSync(pub('robots.txt'), 'utf8').includes('Sitemap: https://sharpflowhq.com/sitemap.xml'), 'robots.txt points at the sitemap');
 }
+
+// ── Beat the Sharps on the free pages ──
+const contest = { week: { number: 1, label: 'Week of Dec 7' }, line: { units: -0.96, record: '29-28' }, qualified: 4, beating: 1, entries: [{ h: 'sharp-flow-dale', rank: 1, u: 3.2, rec: '5-2' }] };
+const cb = contestBlock(contest);
+ok(cb.includes('Beat the Sharps') && cb.includes('week 1'), 'contest heading');
+ok(cb.includes('sharp-flow-dale leads at +3.2 units (5-2)'), 'leader named');
+ok(cb.includes('1 of 4 ranked members are ahead of the line'), 'ahead of the line');
+eq(contestBlock(null), '', 'no board, no block');
+ok(contestBlock({ ...contest, entries: [] }).includes('The line this week (Week of Dec 7)'), 'line without a leader');
 
 rmSync(root, { recursive: true, force: true });
 console.log(`testPublicPages: ${n} checks passed`);
