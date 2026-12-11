@@ -30,6 +30,7 @@ salesy. You absorb the former Conversion Funnel Expert role completely.
 
 | Path | Job |
 |------|-----|
+| `twitter_agents/SHARED/baseline_context.md` | Locked product, account, 70/30. Read first. |
 | `twitter_agents/SHARED/brand_seed.md` | Non-negotiables / Brand Brain |
 | `twitter_agents/SHARED/learn_brief_latest.md` | Learn promote/kill bias |
 | `twitter_drafts/idea_queue.json` | Ideate cards — pick 1–2 |
