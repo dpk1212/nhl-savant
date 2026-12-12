@@ -16,6 +16,8 @@
  * generic nicknames alone; prefer school names / cfb slug/tag.
  */
 
+import { rememberByName } from './rememberByName.js';
+
 /** Fold diacritics then strip non-alphanumerics. */
 export function normalizeCFBName(s) {
   return (s || '')
@@ -323,7 +325,7 @@ const OTHER_SPORT_CUE = /\b(esports?|dota|csgo|valorant|lol|nba|wnba|mlb|nhl|ufc
  * Exact normalized match first, then longest safe prefix.
  * Generic nicknames (Tigers, Eagles) are not registered as aliases.
  */
-export function resolveCFBTeam(raw) {
+export function resolveCFBTeamUncached(raw) {
   if (!raw) return null;
   const cleaned = String(raw)
     .replace(/\s*\((?:cfb|ncaaf|ncaa\s*football|college\s*football|fbs|fcs)\)\s*$/i, '')
@@ -357,6 +359,12 @@ export function resolveCFBTeam(raw) {
   if (best) return best;
   return null;
 }
+
+/**
+ * Resolve a raw team string to a CFB code, or null.
+ * The answer depends on the name alone, so it is remembered per name.
+ */
+export const resolveCFBTeam = rememberByName(resolveCFBTeamUncached);
 
 /** Game key from two team name strings (away_home). */
 export function makeCFBGameKey(a, b) {
