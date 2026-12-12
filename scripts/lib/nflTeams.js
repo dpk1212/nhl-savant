@@ -16,6 +16,8 @@
  * Prefer nfl slug/tag or full "City Nickname" names.
  */
 
+import { rememberByName } from './rememberByName.js';
+
 /** Fold diacritics then strip non-alphanumerics. */
 export function normalizeNFLName(s) {
   return (s || '')
@@ -78,7 +80,7 @@ for (const { code, names } of NFL_TEAMS) NFL_CODE_TO_NAME[code] = names[0];
  * fallback. Short nicknames alone are risky vs CBB — prefer full names
  * when no nfl cue is present (callers should gate on slug/tag).
  */
-export function resolveNFLTeam(raw) {
+export function resolveNFLTeamUncached(raw) {
   if (!raw) return null;
   const cleaned = String(raw)
     .replace(/\s*\((?:nfl|football|preseason)\)\s*$/i, '')
@@ -118,6 +120,12 @@ export function resolveNFLTeam(raw) {
   }
   return null;
 }
+
+/**
+ * Resolve a raw team string to an NFL code, or null.
+ * The answer depends on the name alone, so it is remembered per name.
+ */
+export const resolveNFLTeam = rememberByName(resolveNFLTeamUncached);
 
 /** Game key from two team name strings (away_home). */
 export function makeNFLGameKey(a, b) {

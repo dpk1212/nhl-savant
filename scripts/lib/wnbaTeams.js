@@ -14,6 +14,8 @@
  * would collide. Classify WNBA before NBA in wallet tagging.
  */
 
+import { rememberByName } from './rememberByName.js';
+
 /** Fold diacritics then strip non-alphanumerics. */
 export function normalizeWNBAName(s) {
   return (s || '')
@@ -64,7 +66,7 @@ for (const { code, names } of WNBA_TEAMS) WNBA_CODE_TO_NAME[code] = names[0];
  * game keys with Dota/Esports World Cup positions (2026-07).
  * Never returns an NBA code.
  */
-export function resolveWNBATeam(raw) {
+export function resolveWNBATeamUncached(raw) {
   if (!raw) return null;
   const cleaned = String(raw)
     .replace(/\s*\((?:w|women|wnba)\)\s*$/i, '')
@@ -108,6 +110,12 @@ export function resolveWNBATeam(raw) {
   }
   return null;
 }
+
+/**
+ * Resolve a raw team string to a WNBA code, or null.
+ * The answer depends on the name alone, so it is remembered per name.
+ */
+export const resolveWNBATeam = rememberByName(resolveWNBATeamUncached);
 
 /** Game key from two team name strings (away_home). */
 export function makeWNBAGameKey(a, b) {
