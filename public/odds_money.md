@@ -62,7 +62,7 @@ TodayYesterday
 
 ![logo-NHL](https://otcdn.virginia.us-east-1.oddstrader.com/leagues/NHL.svg)
 
-NHLSun 12/13
+NHLMon 12/14
 
 Opener
 
@@ -79,17 +79,20 @@ Opener
 |     |     |     |     |     |     |     |
 | --- | --- | --- | --- | --- | --- | --- |
 
-| SUN 12/131:00 PM<br>![](https://logos.oddstrader.com/logos-original/b43cb96f-6406-45ff-9f63-bbc3399c442a-original.png?d=100x100)<br>Boston<br>18-13<br>+333Bet105 | +264 | +314 | +320 | +315 | +308 | +292 |
-| ![](https://logos.oddstrader.com/logos-original/2f371caa-925a-4a48-a5ed-7cc4c841cb4a-original.png?d=100x100)<br>Carolina<br>24-7<br>-352Heritage | -310 | -375 | -420 | -420 | -352 | -365 |
+| MON 12/142:00 PM<br>![](https://logos.oddstrader.com/logos-original/123032e4-9790-4cf7-a998-d0823baa9c08-original.PNG?d=100x100)<br>Buffalo<br>14-18<br>+158Bovada | +149 | +155 | +155 | +158 | +150 | +155 |
+| ![](https://logos.oddstrader.com/logos-original/2c3e122c-e355-4a23-a013-3003db82fbdd-original.png?d=100x100)<br>Ottawa<br>22-13<br>-168Heritage | -170 | -177 | -183 | -183 | -168 | -180 |
 
-| SUN 12/136:00 PM<br>![](https://logos.oddstrader.com/logos-original/1690b138-a2a2-4ea9-9d8b-284c29f6370f-original.PNG?d=100x100)<br>Columbus<br>14-16<br>+125Heritage | +119 | +121 | +122 | +122 | +125 | +120 |
-| ![](https://logos.oddstrader.com/logos-original/2b914c97-fab4-4d52-820e-a63fc28f1fe6-original.png?d=100x100)<br>N.Y. Rangers<br>16-16<br>-137BetOnline | -135 | -137 | -142 | -142 | -137 | -140 |
+| MON 12/147:00 PM<br>![](https://logos.oddstrader.com/logos-original/9efd6fc1-bc83-444a-95e0-3482b7f33dab-original.PNG?d=100x100)<br>Florida<br>20-13<br>-130Heritage | -135 | -133 | -135 | -135 | -130 | -135 |
+| ![](https://logos.oddstrader.com/logos-original/bc9d04d7-beb9-424c-afb4-18c0ca618b1b-original.png?d=100x100)<br>Philadelphia<br>11-23<br>+118Heritage | +119 | +117 | +115 | +115 | +118 | +115 |
 
-| SUN 12/137:00 PM<br>![](https://logos.oddstrader.com/logos-original/f36fb8a1-4957-4a00-8c46-1020504965c6-original.png?d=100x100)<br>Anaheim<br>15-19<br>+115Heritage | +110 | +110 | +108 | +107 | +115 | +105 |
-| ![](https://logos.oddstrader.com/logos-original/2cbcbc4e-a9fb-4c96-98a9-dff8d147a66c-original.PNG?d=100x100)<br>Toronto<br>12-21<br>-124Bet105 | -125 | -125 | -128 | -128 | -127 | -125 |
+| MON 12/147:30 PM<br>![](https://logos.oddstrader.com/logos-original/048d93e0-fc31-4098-9870-b2bc9ab4ed16-original.png?d=100x100)<br>Edmonton<br>24-11<br>+102Heritage | -110 | -102 | -112 | -112 | +102 | +100 |
+| ![](https://logos.oddstrader.com/logos-original/6432ba21-81ac-41aa-b925-7c3894f313ff-original.png?d=100x100)<br>Montreal<br>16-18<br>-106Bet105 | -104 | -112 | -108 | -108 | -112 | -120 |
 
-| SUN 12/138:00 PM<br>![](https://logos.oddstrader.com/logos-original/c8d52a39-5aa1-4997-8c81-7618dfbd5e22-original.PNG?d=100x100)<br>Tampa Bay<br>17-14<br>-122Heritage | -114 | -127 | -130 | -130 | -122 | -125 |
-| ![](https://logos.oddstrader.com/logos-original/c1442ea3-f57e-4147-87c3-d0b03c05f2dc-original.PNG?d=100x100)<br>St. Louis<br>17-16<br>+113Bet105 | +100 | +112 | +110 | +110 | +110 | +105 |
+| MON 12/149:00 PM<br>![](https://logos.oddstrader.com/logos-original/19ec02c9-dff7-443a-8718-e331870b55ef-original.png?d=100x100)<br>Utah<br>18-16<br>+134Heritage | +148 | +128 | +127 | +127 | +134 | +125 |
+| ![](https://logos.oddstrader.com/logos-original/8181bcbe-a16c-485a-9be0-bd09a24cff6b-original.PNG?d=100x100)<br>Colorado<br>20-12<br>-145BetOnline | -169 | -145 | -147 | -147 | -148 | -145 |
+
+| MON 12/1410:00 PM<br>![](https://logos.oddstrader.com/logos-original/1772417e-ab44-4577-9fba-8607bceb834b-original.PNG?d=100x100)<br>Vancouver<br>7-28<br>+197Bet105 | +183 | +183 | +195 | +195 | +182 | +184 |
+| ![](https://logos.oddstrader.com/logos-original/55aefa80-000e-4366-838e-823121bb29d3-original.PNG?d=100x100)<br>San Jose<br>15-21<br>-204Heritage | -210 | -210 | -235 | -235 | -204 | -220 |
 
 ## Best NHL Betting Odds and Spreads for Tonight’s Games
 
@@ -213,14 +216,14 @@ Sports Betting & Fantasy Analyst
 
 Sports Betting Writer
 
-[![OddsTrader Saturday’s Critical Betting Update featuring Donald Trump alongside Army and Navy football players in a floodlit stadium, December 12, 2026.](https://www.oddstrader.com/wp-content/uploads/2026/12/ot-saturday-critical-betting-update-2026-12-12-768x432.webp)](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-12-2026/)
+[![OddsTrader Sunday’s Critical Betting Update featuring an injured football player on crutches in a floodlit stadium, December 13, 2026.](https://www.oddstrader.com/wp-content/uploads/2026/12/ot-sunday-critical-betting-update-2026-12-13-768x432.webp)](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-13-2026/)
 
 $
 
-### [Saturday’s Critical Betting Update: Army–Navy, Hoops, NHL and UFC 335 (Updated)](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-12-2026/)
+### [Sunday’s Critical Betting Update: NFL Injuries, Hoops and NHL](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-13-2026/)
 
 [Frank Ammirante](https://www.oddstrader.com/betting/author/frankammirante/)
-December 12, 2026
+December 13, 2026
 
 [![Mitch Marner #93 and Jack Eichel #9 of the Vegas Golden Knights chase after the puck against the Los Angeles Kings.](https://www.oddstrader.com/wp-content/uploads/2025/10/mitch-marner-and-jack-eichel-vegas-golden-knights-768x512.jpg)](https://www.oddstrader.com/betting/golden-knights-vs-maple-leafs-odds-december-12-2026/)
 
@@ -231,16 +234,16 @@ NHL
 [Spread Astaire](https://www.oddstrader.com/betting/author/spreadastaire/)
 December 12, 2026
 
-[![OddsTrader critical briefing Fri 12-11 featured image](https://www.oddstrader.com/wp-content/uploads/2026/12/oddstrader-friday-critical-betting-update-2026-12-11-768x432.png)](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-11-2026/)
+[![OddsTrader Saturday’s Critical Betting Update featuring Donald Trump alongside Army and Navy football players in a floodlit stadium, December 12, 2026.](https://www.oddstrader.com/wp-content/uploads/2026/12/ot-saturday-critical-betting-update-2026-12-12-768x432.webp)](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-12-2026/)
 
 $
 
-### [Friday’s Critical Betting Update: NBA Cup Final, College Football and Fury–Joshua](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-11-2026/)
+### [Saturday’s Critical Betting Update: Army–Navy, Hoops, NHL and UFC 335 (Updated)](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-12-2026/)
 
 [Frank Ammirante](https://www.oddstrader.com/betting/author/frankammirante/)
-December 11, 2026
+December 12, 2026
 
-[Load More](https://www.oddstrader.com/nhl/?eid&g=game&m=money&_=1797142090123#)
+[Load More](https://www.oddstrader.com/nhl/?eid&g=game&m=money&_=1797227923707#)
 
 ![oddstraderLogo](https://otcdn.virginia.us-east-1.oddstrader.com/OT-LogoWhiteGreen.svg)
 
