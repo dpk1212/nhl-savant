@@ -1,0 +1,19 @@
+---
+description: Require frontend-design + UI UX Pro Max for UI/visual work; SharpFlow brand and screenshots
+globs: "**/*.css,**/*.scss,**/*.html,**/*.jsx,**/*.tsx,src/**/*.js,src/**/*.ts,src/components/**,index.html,tailwind.config.*"
+alwaysApply: false
+---
+
+# Frontend UI skills — SharpFlow
+
+When this rule is in play (UI, page, component, or visual design work), you must:
+
+1. **Read** `.cursor/skills/frontend-design/SKILL.md` first and let it set aesthetic direction.
+2. **Read** `.cursor/skills/ui-ux-pro-max/SKILL.md` and use its search tool for stack notes, font/palette lookups, chart choice, and accessibility — from repo root:
+   ```bash
+   python3 .cursor/skills/ui-ux-pro-max/scripts/search.py "<query>" --domain <domain>
+   ```
+3. **Precedence:** frontend-design wins on look; ui-ux-pro-max wins on accessibility; **SharpFlow brand wins over both** for palette and fonts (navy `#0B0F1F` / `#0A0E27`, gold `#D4AF37` / `#F5B82E`, cream/light text `#F8FAFC`, Inter). Do not apply Pro Max category-default palettes (including purple SaaS defaults) over brand.
+4. **Before opening a PR:** screenshot at **390px** and **1440px** widths, fix issues, attach screenshots to the PR.
+
+Full wording: `AGENTS.md`.
