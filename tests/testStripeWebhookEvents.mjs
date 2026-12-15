@@ -94,7 +94,7 @@ const standIns = {
     // document it must come back 'off' having read and written nothing else.
     syncMemberSafely: async (args) => {
       const { uid, subscriptionId, invoiceId = null } = args;
-      state.ladder.push({ uid, subscriptionId, invoiceId, wired: !!args.db && !!args.stripe });
+      state.ladder.push({ uid, subscriptionId, invoiceId, full: args.full === true, wired: !!args.db && !!args.stripe });
       const result = await realLadder.syncMemberSafely(args);
       state.ladderResults.push(result);
       return result;
@@ -290,12 +290,12 @@ try {
   // 15. The Sharp Ladder is told about paid bills and subscription changes, and nothing else.
   reset(member(), { sub_1: sub('active') });
   await send('invoice.paid', newBill());
-  eq(state.ladder, [{ uid: 'u1', subscriptionId: 'sub_1', invoiceId: 'in_1', wired: true }], 'ladder: told about a paid bill');
+  eq(state.ladder, [{ uid: 'u1', subscriptionId: 'sub_1', invoiceId: 'in_1', full: true, wired: true }], 'ladder: told about a paid bill, and to rebuild from all of them');
   eq(state.ladderResults, [{ mode: 'off', done: false }], 'ladder: with no switch document it is off and does nothing');
   eq(state.updates.length, 1, 'ladder off: the only write is the member status');
   reset(member(), {});
   await send('customer.subscription.updated', sub('active'));
-  eq(state.ladder, [{ uid: 'u1', subscriptionId: 'sub_1', invoiceId: null, wired: true }], 'ladder: told when an active subscription changes');
+  eq(state.ladder, [{ uid: 'u1', subscriptionId: 'sub_1', invoiceId: null, full: true, wired: true }], 'ladder: told when an active subscription changes');
   for (const [type, object, users] of [
     ['customer.subscription.updated', sub('past_due'), member()],
     ['customer.subscription.updated', sub('trialing'), member()],

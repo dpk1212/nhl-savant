@@ -303,4 +303,37 @@ for (const [plan, bills] of [['month', 28], ['week', 108]]) {
   eq([p.r.wants, p.r.applied, w.calls.update.length], [null, false, 0], 'past due: left alone');
 }
 
+// ── The webhook's own path: every paid bill is a rebuild from all of them ──
+for (const [plan, bills] of [['month', 28], ['week', 108]]) {
+  const w = fakeStripe(plan);
+  const db = fakeDb({ mode: 'on', everyone: true });
+  for (let i = 1; i <= bills; i++) {
+    const inv = w.bill();
+    const r = await run(db, w, { invoiceId: inv.id, full: true });
+    if (inv.amount_paid !== L.priceAt(plan, i) || r.error) eq([i, inv.amount_paid, r.error], [i, L.priceAt(plan, i), undefined], `${plan} bill ${i}`);
+  }
+  eq(w.invoices.map((i) => i.amount_paid), Array.from({ length: bills }, (_, i) => L.priceAt(plan, i + 1)), `${plan}: ${bills} bills rebuilt each time, every one at the table price`);
+  eq([w.calls.retrieveInv.length, w.calls.list.length], [0, bills], 'the paid bill is already in the list, so it is not fetched again');
+  eq(Object.keys(db.member('u1').record.bills).length, bills, 'the record holds every bill once');
+}
+{
+  // Stripe's list has not caught up with the bill that was just paid.
+  const w = fakeStripe('month');
+  const db = fakeDb({ mode: 'on', everyone: true });
+  for (let i = 0; i < 3; i++) { const inv = w.bill(); await run(db, w, { invoiceId: inv.id, full: true }); }
+  const inv = w.bill();
+  const realList = w.api.invoices.list;
+  w.api.invoices.list = (params) => {
+    const rows = [];
+    return { async* [Symbol.asyncIterator]() { for await (const row of realList(params)) if (row.id !== inv.id) rows.push(row); yield* rows; } };
+  };
+  const fetched = w.calls.retrieveInv.length;
+  const r = await run(db, w, { invoiceId: inv.id, full: true });
+  eq([r.state.tenure, w.calls.retrieveInv.length - fetched, r.wants, w.sub.discounts.map((d) => d.coupon.id)], [4, 1, 'ladder_month_off645', ['ladder_month_off645']], 'a just-paid bill missing from the list is read by id and still counted');
+  w.api.invoices.list = realList;
+  // A subscription change (no bill) is also a rebuild, and lands on the same place.
+  const again = await run(db, w, { full: true });
+  eq([again.state.tenure, again.wants, again.applied], [4, null, false], 'a subscription change rebuilds and finds nothing to do');
+}
+
 console.log(`testSharpLadderSync: ${n} checks passed`);
