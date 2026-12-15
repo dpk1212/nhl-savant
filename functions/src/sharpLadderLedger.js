@@ -121,7 +121,22 @@ function memberState(record, { plan, discounts = [], now }) {
     discounts: discounts.map((d) => ({ couponId: d.couponId })),
     now,
   });
-  return { ...state, savedCents: L.savedCents(plan, bills), payments: bills.filter(L.countsAsPayment).length };
+  return {
+    ...state,
+    savedCents: L.savedCents(plan, bills),
+    payments: bills.filter(L.countsAsPayment).length,
+    unreadable: unreadableBills(record),
+  };
+}
+
+/**
+ * Paid subscription bills whose plan we could not read. They are left out of
+ * the count, so a history holding one may be short, and the price is not
+ * touched until it is looked at.
+ */
+function unreadableBills(record) {
+  return Object.values(record?.bills || {}).filter((b) => b.paid && !b.plan
+    && (b.billingReason === 'subscription_create' || b.billingReason === 'subscription_cycle')).length;
 }
 
 /**
@@ -133,12 +148,14 @@ function memberState(record, { plan, discounts = [], now }) {
  * Outside discounts on the subscription are always kept. The ladder coupon is
  * taken off while one is attached (the member is off the ladder for as long
  * as it lasts), and put back at the right step when it ends.
- * Nothing changes unless the subscription is active, and nothing changes
- * while the program is frozen.
+ * Nothing changes unless the subscription is active, nothing changes while
+ * the program is frozen, and nothing changes while the history holds a bill
+ * we could not read.
  */
 function subscriptionChange(subscription, state, { customer = null, frozen = false } = {}) {
   if (frozen) return { change: false, reason: 'frozen' };
   if (!subscription || subscription.status !== 'active') return { change: false, reason: 'not_active' };
+  if (state.unreadable > 0) return { change: false, reason: 'unreadable_bill' };
   const all = discountsOn(subscription, customer);
   if (all.some((d) => d.couponId === 'unknown')) return { change: false, reason: 'unreadable_discount' };
   const onSub = all.filter((d) => d.on === 'subscription');
@@ -173,5 +190,5 @@ function applyPaidBill(record, invoice, subscription, { customer = null, now, fr
 
 module.exports = {
   couponIdsOf, billFromInvoice, emptyRecord, recordBill, billsOf, discountsOn, planOfSubscription,
-  memberState, subscriptionChange, applyPaidBill,
+  memberState, unreadableBills, subscriptionChange, applyPaidBill,
 };

@@ -70,6 +70,7 @@ function summaryOf(state, extra) {
     nextBillCents: state.nextBillCents,
     thenCents: state.thenCents,
     savedCents: state.savedCents,
+    unreadable: state.unreadable || 0,
     nextTier: state.nextTier,
     ...extra,
   };

@@ -269,4 +269,25 @@ for (const [plan, bills] of [['month', 30], ['week', 112]]) {
   eq(m.invoices[m.invoices.length - 1].amount_paid, 1299, 'club bill is $12.99');
 }
 
+// ── A bill whose plan cannot be read never moves the price ──────────────
+// Found in the Stripe test sandbox, Dec 15: Stripe's newest bill format names
+// the price by id only, with no interval on the line.
+{
+  const m = membership('month');
+  m.pay(); m.pay();
+  eq([m.state().unreadable, m.state().payments], [0, 2], 'readable history: nothing flagged');
+  const odd = m.bill();
+  odd.lines = { data: [{ pricing: { price_details: { price: 'price_x' } }, period: odd.lines.data[0].period }] };
+  const before = m.sub.discounts.map((d) => d.coupon.id);
+  const r = m.receive(odd);
+  eq([G.billFromInvoice(odd).plan, r.state.unreadable, r.state.payments], [null, 1, 2], 'the bill is held, flagged, and not counted');
+  eq([r.change.change, r.change.reason, m.sub.discounts.map((d) => d.coupon.id)], [false, 'unreadable_bill', before], 'and the subscription is left exactly as it was');
+  const r2 = m.pay();
+  eq([r2.change.change, r2.change.reason, r2.state.payments], [false, 'unreadable_bill', 3], 'later readable bills are counted but the price still waits');
+  const manual = { ...m.bill({ reason: 'manual' }), lines: { data: [] } };
+  m.at -= SPAN.month; m.invoices.pop();
+  const rec = G.recordBill(G.emptyRecord(), G.billFromInvoice(manual)).record;
+  eq(G.unreadableBills(rec), 0, 'a one-off bill with no plan is not flagged');
+}
+
 console.log(`testSharpLadderLedger: ${n} checks passed`);
