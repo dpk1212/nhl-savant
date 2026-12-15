@@ -29,7 +29,7 @@ eq(shape.subscriptionPeriodEnd({ items: { data: [] } }), null, 'no period end');
 eq(['active', 'trialing', 'past_due', 'canceled', 'unpaid', 'incomplete', 'paused', undefined].map((status) => shape.subscriptionGivesAccess({ status })), [true, true, false, false, false, false, false, false], 'only active and trialing give access');
 
 // ── Stand-ins ───────────────────────────────────────────────────────────
-const state = { users: {}, subs: {}, updates: [], purchases: [], tags: [], failUpdates: false };
+const state = { users: {}, subs: {}, updates: [], purchases: [], tags: [], ladder: [], ladderResults: [], failUpdates: false };
 const logged = [];
 
 function userDoc(id) {
@@ -77,6 +77,7 @@ class StripeStandIn {
   }
 }
 
+const realLadder = require('../functions/src/sharpLadderSync.js');
 const realGa4 = { shouldSendPurchase: (inv) => Number(inv?.amount_paid || 0) > 0 && !!inv?.id };
 const standIns = {
   'firebase-functions/params': { defineSecret: () => ({ value: () => 'stand-in-ga-secret' }) },
@@ -88,6 +89,17 @@ const standIns = {
   stripe: StripeStandIn,
   './onesignalTags': { syncOnesignalPaidTags: async (uid, tags) => { state.tags.push({ uid, ...tags }); } },
   './onesignalApps': { SHARPFLOW_REST_API_KEY: {} },
+  './sharpLadderSync': {
+    // Records the call, then runs the real thing. With no ladder_config
+    // document it must come back 'off' having read and written nothing else.
+    syncMemberSafely: async (args) => {
+      const { uid, subscriptionId, invoiceId = null } = args;
+      state.ladder.push({ uid, subscriptionId, invoiceId, wired: !!args.db && !!args.stripe });
+      const result = await realLadder.syncMemberSafely(args);
+      state.ladderResults.push(result);
+      return result;
+    },
+  },
   './ga4MeasurementProtocol': {
     GA4_MP_API_SECRET: {},
     shouldSendPurchase: realGa4.shouldSendPurchase,
@@ -122,7 +134,7 @@ async function send(type, object) {
   return res;
 }
 function reset(users, subs) {
-  state.users = users; state.subs = subs; state.updates = []; state.purchases = []; state.tags = []; state.failUpdates = false;
+  state.users = users; state.subs = subs; state.updates = []; state.purchases = []; state.tags = []; state.ladder = []; state.ladderResults = []; state.failUpdates = false;
 }
 
 // A stand-in for the ga4Sent collection, with Firestore's create-if-absent behaviour.
@@ -273,6 +285,29 @@ try {
     const retried = await ga4.sendGa4Once(store, 'purchase_in_11', payloadFor('in_11'), { fetchImpl: failing });
     eq([retried.ok, calls.length, store.docs.size], [true, 2, 1], 'so the retry sends it');
     eq((await ga4.sendGa4Once(store, '', payloadFor('in_12'), { fetchImpl: failing })).skipped, true, 'no event id: nothing sent');
+  }
+
+  // 15. The Sharp Ladder is told about paid bills and subscription changes, and nothing else.
+  reset(member(), { sub_1: sub('active') });
+  await send('invoice.paid', newBill());
+  eq(state.ladder, [{ uid: 'u1', subscriptionId: 'sub_1', invoiceId: 'in_1', wired: true }], 'ladder: told about a paid bill');
+  eq(state.ladderResults, [{ mode: 'off', done: false }], 'ladder: with no switch document it is off and does nothing');
+  eq(state.updates.length, 1, 'ladder off: the only write is the member status');
+  reset(member(), {});
+  await send('customer.subscription.updated', sub('active'));
+  eq(state.ladder, [{ uid: 'u1', subscriptionId: 'sub_1', invoiceId: null, wired: true }], 'ladder: told when an active subscription changes');
+  for (const [type, object, users] of [
+    ['customer.subscription.updated', sub('past_due'), member()],
+    ['customer.subscription.updated', sub('trialing'), member()],
+    ['customer.subscription.deleted', sub('canceled'), member()],
+    ['customer.subscription.created', sub('active'), member()],
+    ['invoice.payment_failed', newBill(), member()],
+    ['invoice.paid', newBill({ customer: 'cus_unknown' }), member()],
+    ['invoice.paid', { id: 'in_2', customer: 'cus_1', amount_paid: 500, currency: 'usd', parent: null }, member()],
+  ]) {
+    reset(users, { sub_1: sub('active') });
+    await send(type, object);
+    eq(state.ladder, [], `ladder: not called for ${type} (${object.status || object.customer || 'one-off'})`);
   }
 
   // 14. Nothing from the Stripe key or the webhook secret is ever logged.

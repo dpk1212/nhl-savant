@@ -288,6 +288,18 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Sharp Ladder: one record per member, written only by the server.
+    // A member can read their own (the account page shows it).
+    match /ladder_members/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Server-only: the Sharp Ladder's off / shadow / on switch.
+    match /ladder_config/{doc} {
+      allow read, write: if false;
+    }
+
     // User daily spins - users can manage their own spin data
     match /user_spins/{spinDoc} {
       // Spin docs are formatted as {userId}_{date}
