@@ -90,15 +90,26 @@ export function isBooklessMlSport(sport) {
 }
 
 /**
- * Locked esports / tennis stake. A finite stamp is the price the ticket
- * was staked at. The live Polymarket board is the chart, and it must not
- * replace that number. A missing stamp can still show the board so the
- * card is not blank.
+ * Sealed esports / tennis stake. A finite stamp is the price the ticket
+ * locked at. The live Polymarket board must not replace it. BakS ML
+ * 2026-11-13 was sealed at −101 and the in-play board printed −700.
+ * A missing stamp can still show the board so the card is not blank.
  */
 export function booklessLockedStakeOdds(stampedOdds, boardOdds) {
   if (Number.isFinite(stampedOdds) && stampedOdds !== 0) return stampedOdds;
   if (Number.isFinite(boardOdds) && boardOdds !== 0) return boardOdds;
   return null;
+}
+
+/**
+ * Stake price for a bookless moneyline. Before the T-15 seal the live
+ * Polymarket board is the price, the same role a sportsbook quote has
+ * on every other sport. After the seal the stamp stays.
+ */
+export function booklessStakeOdds(stampedOdds, boardOdds, { sealed = false } = {}) {
+  if (sealed) return booklessLockedStakeOdds(stampedOdds, boardOdds);
+  if (Number.isFinite(boardOdds) && boardOdds !== 0) return boardOdds;
+  return booklessLockedStakeOdds(stampedOdds, boardOdds);
 }
 
 /** Even-money stamp (−100 / +100) that is not the live board. */

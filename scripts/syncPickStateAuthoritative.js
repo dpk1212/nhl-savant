@@ -10647,6 +10647,31 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     }
   }
 
+  // ATP / CS2 / LoL: before T-15 the stored stake is the live Polymarket
+  // board, the same role the sportsbook quote has on every other sport.
+  // The wallet fill does not own this number. Reconcile already returns
+  // at the freeze, so this does not run after the seal or after first pitch.
+  // Peak stays the receipt so the unit ladder does not resize off the walk.
+  if (pick.status !== 'COMPLETED' && mkt === 'ML' && isBooklessMlSport(sport)
+      && !sd.v8_ticketSealedAt && !sd.v8_lockBestAtT15 && !lockIsT15Shop(sd.lock)) {
+    const metaNow = gameMeta?.get?.(`${sport}|${pick.gameKey}`) || null;
+    const boardProb = side === 'away' ? metaNow?.polyAwayProb
+      : side === 'draw' ? metaNow?.polyDrawProb
+      : metaNow?.polyHomeProb;
+    const live = booklessT15Shop({ sport, marketType: mkt, boardProb });
+    const stamped = Number.isFinite(patch.lock?.odds) ? patch.lock.odds
+      : (Number.isFinite(sd.lock?.odds) ? sd.lock.odds : null);
+    if (live && stamped !== live.odds) {
+      patch.lock = {
+        ...(patch.lock || sd.lock || {}),
+        odds: live.odds,
+        book: 'Polymarket',
+        oddsSource: 'poly_board',
+      };
+      changes.push(`bookless board: ${stamped ?? '∅'} → ${live.odds}`);
+    }
+  }
+
   // ── SPREAD instrument repair (wallet entryLine vs sportsbook main) ─────
   // Pre-T-15: one wallet on an alt rewrites lock/peak onto that number.
   // Two or more wallets stay on the book main so an alt cannot freeze.
