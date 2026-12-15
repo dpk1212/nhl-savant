@@ -171,29 +171,48 @@ function countsAsPayment(inv) {
 }
 
 /**
- * Tenure from a member's bill history on one plan.
- * Bills that do not count are skipped: they neither add a step nor break the run.
- * A gap between paid periods costs nothing if short, one step if longer, and
- * everything after 180 days. A pause of up to 60 days is a short gap.
- * invoices: [{ ...countsAsPayment fields, paidAt, periodEnd, afterPause }]
+ * Does this bill cover time as a member? Any paid first or renewal bill that
+ * was not refunded or disputed, whatever its price. A bill on a coupon covers
+ * time without counting as a payment.
+ */
+function coversTime(inv) {
+  if (!inv || inv.paid !== true) return false;
+  if (inv.refunded || inv.disputed) return false;
+  return inv.billingReason === 'subscription_create' || inv.billingReason === 'subscription_cycle';
+}
+
+/**
+ * Tenure on `plan` from a member's whole bill history.
+ * Each bill may carry its own `plan`; a change of plan carries the position
+ * over by time paid (yearly carries nothing either way).
+ * Bills that do not count add no step, but a paid one still covers its
+ * period, so months spent on a coupon are never mistaken for time away.
+ * Time away costs nothing if short, one step if longer, and everything after
+ * 180 days. A pause of up to 60 days is a short gap.
+ * invoices: [{ ...countsAsPayment fields, plan, paidAt, periodEnd, afterPause }]
  */
 function tenureFrom(plan, invoices = []) {
-  if (!onLadder(plan)) return 0;
-  const keepDays = planOf(plan).keepDays;
-  const paid = invoices.filter(countsAsPayment).sort((a, b) => a.paidAt - b.paidAt);
+  planOf(plan);
+  const bills = invoices.filter(coversTime).sort((x, y) => x.paidAt - y.paidAt);
   let tenure = 0;
+  let on = null;
   let coveredTo = null;
-  for (const inv of paid) {
-    if (coveredTo != null) {
+  for (const inv of bills) {
+    const p = inv.plan || plan;
+    if (on && on !== p) tenure = convertPosition(on, p, tenure);
+    on = p;
+    if (coveredTo != null && onLadder(p)) {
       const gapDays = (inv.paidAt - coveredTo) / DAY;
-      const keep = inv.afterPause ? RULES.pauseKeepDays : keepDays;
+      const keep = inv.afterPause ? RULES.pauseKeepDays : planOf(p).keepDays;
       if (gapDays > RULES.restartDays) tenure = 0;
       else if (gapDays > keep) tenure = Math.max(0, tenure - 1);
     }
-    tenure += 1;
-    coveredTo = inv.periodEnd != null ? inv.periodEnd : inv.paidAt;
+    if (onLadder(p) && countsAsPayment(inv)) tenure += 1;
+    const end = inv.periodEnd != null ? inv.periodEnd : inv.paidAt;
+    coveredTo = coveredTo == null ? end : Math.max(coveredTo, end);
   }
-  return tenure;
+  if (on && on !== plan) tenure = convertPosition(on, plan, tenure);
+  return onLadder(plan) ? tenure : 0;
 }
 
 /** Did the board's week or month qualify as cold? */
@@ -308,16 +327,21 @@ function allCoupons(plan) {
   return [...seen.values()];
 }
 
-/** What the member has saved against list on bills that counted. */
+/**
+ * What the member has saved against list on bills that counted.
+ * Each bill is measured against the list price of the plan it was on.
+ */
 function savedCents(plan, invoices = []) {
-  if (!onLadder(plan)) return 0;
-  const list = planOf(plan).list;
-  return invoices.filter(countsAsPayment).reduce((s, inv) => s + Math.max(0, list - inv.amountPaid), 0);
+  planOf(plan);
+  return invoices.filter(countsAsPayment).reduce((s, inv) => {
+    const p = inv.plan || plan;
+    return onLadder(p) ? s + Math.max(0, planOf(p).list - inv.amountPaid) : s;
+  }, 0);
 }
 
 module.exports = {
   PLANS, TIERS, RULES, COUPON_PREFIX,
   onLadder, floorAt, priceAt, monthlyStep, tierAt, leadInPayments, convertPosition,
-  isLadderCoupon, eligibility, countsAsPayment, tenureFrom,
+  isLadderCoupon, eligibility, countsAsPayment, coversTime, tenureFrom,
   isCold, coldGrant, leadFrom, inClub, ladderState, couponFor, allCoupons, savedCents,
 };

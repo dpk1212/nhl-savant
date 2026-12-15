@@ -91,7 +91,26 @@ eq(L.tenureFrom('month', after(30)), 4, 'back within 45 days: keeps every step')
 eq(L.tenureFrom('month', after(60)), 3, 'back after 60 days: loses one step');
 eq(L.tenureFrom('month', after(50, { afterPause: true })), 4, 'a 50-day pause: keeps every step');
 eq(L.tenureFrom('month', after(200)), 1, 'back after 200 days: starts over');
+eq(L.tenureFrom('month', [full(0), full(1), full(2, promo), full(3, promo), full(4, promo), full(5)]), 3, 'three months on a coupon in the middle: not time away, no step lost');
+eq(L.tenureFrom('month', [full(0), full(1), ...[2, 3, 4, 5, 6, 7, 8, 9].map((i) => full(i, promo)), full(10)]), 3, 'eight months on a coupon in the middle: not a restart');
+eq(L.tenureFrom('month', [full(0), full(1), full(2, { amountPaid: 0, discounts: [{ couponId: 'FREE' }] }), full(3)]), 3, 'a free month in the middle covers its time');
+eq(L.tenureFrom('month', [full(0), full(1), full(2, { refunded: true }), full(3)]), 3, 'a refunded bill adds nothing and a 30-day hole is forgiven');
+eq(L.tenureFrom('month', [full(0), full(1), full(2, { refunded: true }), full(3, { refunded: true }), full(4)]), 2, 'two refunded months are 60 days away: one step lost');
+eq(L.tenureFrom('month', [full(0), full(1, promo), { ...full(2, promo), paidAt: T0 + 300 * DAY, periodEnd: T0 + 330 * DAY }, { ...full(3), paidAt: T0 + 330 * DAY, periodEnd: T0 + 360 * DAY }]), 1, 'away 240 days, back on a coupon: starts over when full price begins');
+ok(L.coversTime(full(1, promo)) && L.coversTime(full(0, { amountPaid: 0 })) && !L.coversTime(full(1, { refunded: true })) && !L.coversTime(full(1, { paid: false })) && !L.coversTime(full(1, { billingReason: 'manual' })), 'what covers time');
 const wk = (i, at) => ({ ...full(i), amountPaid: 799, paidAt: at, periodEnd: at + 7 * DAY });
+const wkOn = (i, at) => ({ ...wk(i, at), plan: 'week' });
+const moOn = (i, at) => ({ ...full(i), plan: 'month', paidAt: at, periodEnd: at + 30 * DAY });
+const yrOn = (i, at) => ({ ...full(i), plan: 'year', amountPaid: 15000, paidAt: at, periodEnd: at + 365 * DAY });
+eq(L.tenureFrom('week', [moOn(0, T0), moOn(1, T0 + 30 * DAY), moOn(2, T0 + 60 * DAY), wkOn(3, T0 + 90 * DAY), wkOn(4, T0 + 97 * DAY)]), 12, 'three monthly bills then two weekly: weekly bill 10 plus 2');
+eq(L.tenureFrom('month', [wkOn(0, T0), wkOn(1, T0 + 7 * DAY), moOn(2, T0 + 14 * DAY), moOn(3, T0 + 44 * DAY)]), 3, 'two weekly bills then two monthly: step 1 plus 2');
+eq(L.tenureFrom('week', [moOn(0, T0), moOn(1, T0 + 30 * DAY), wkOn(2, T0 + 260 * DAY)]), 1, 'away 200 days across a plan change: starts over');
+eq(L.tenureFrom('month', [moOn(0, T0), moOn(1, T0 + 30 * DAY), moOn(2, T0 + 60 * DAY), yrOn(3, T0 + 90 * DAY), moOn(4, T0 + 455 * DAY)]), 1, 'monthly, a year on yearly, then monthly: starts at payment 1');
+eq(L.tenureFrom('year', [moOn(0, T0), moOn(1, T0 + 30 * DAY), yrOn(2, T0 + 60 * DAY)]), 0, 'moved to yearly: off the ladder');
+for (let k = 1; k <= 30; k++) {
+  const run = Array.from({ length: k }, (_, i) => full(i));
+  eq(L.tenureFrom('month', run), k, `${k} straight monthly bills: tenure ${k}`);
+}
 eq(L.tenureFrom('week', [wk(0, T0), wk(1, T0 + 7 * DAY), wk(2, T0 + 24 * DAY)]), 3, 'weekly back within 14 days: keeps');
 eq(L.tenureFrom('week', [wk(0, T0), wk(1, T0 + 7 * DAY), wk(2, T0 + 40 * DAY)]), 2, 'weekly back after 26 days: loses one step');
 eq(L.savedCents('month', [full(0), full(1, { amountPaid: 2308, discounts: [{ couponId: 'ladder_month_off291' }] }), full(2, { amountPaid: 2131, discounts: [{ couponId: 'ladder_month_off468' }] })]), 759, 'saved so far after three bills');
