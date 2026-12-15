@@ -29,14 +29,18 @@ eq(shape.subscriptionPeriodEnd({ items: { data: [] } }), null, 'no period end');
 eq(['active', 'trialing', 'past_due', 'canceled', 'unpaid', 'incomplete', 'paused', undefined].map((status) => shape.subscriptionGivesAccess({ status })), [true, true, false, false, false, false, false, false], 'only active and trialing give access');
 
 // ── Stand-ins ───────────────────────────────────────────────────────────
-const state = { users: {}, subs: {}, updates: [], purchases: [], tags: [] };
+const state = { users: {}, subs: {}, updates: [], purchases: [], tags: [], failUpdates: false };
+const logged = [];
 
 function userDoc(id) {
   return {
     id,
     data: () => state.users[id],
     ref: {
-      update: async (fields) => { state.updates.push({ id, fields }); Object.assign(state.users[id], fields); },
+      update: async (fields) => {
+        if (state.failUpdates) throw new Error('database unavailable');
+        state.updates.push({ id, fields }); Object.assign(state.users[id], fields);
+      },
     },
   };
 }
@@ -75,6 +79,7 @@ class StripeStandIn {
 
 const realGa4 = { shouldSendPurchase: (inv) => Number(inv?.amount_paid || 0) > 0 && !!inv?.id };
 const standIns = {
+  'firebase-functions/params': { defineSecret: () => ({ value: () => 'stand-in-ga-secret' }) },
   'firebase-functions': {
     config: () => ({}),
     runWith: () => ({ https: { onRequest: (fn) => fn } }),
@@ -104,7 +109,11 @@ process.env.STRIPE_SECRET_KEY = 'stand-in-key';
 process.env.STRIPE_WEBHOOK_SECRET = 'stand-in-secret';
 
 const realLog = { log: console.log, warn: console.warn, error: console.error };
-console.log = () => {}; console.warn = () => {}; console.error = () => {};
+const capture = (...args) => { logged.push(args.map((a) => (typeof a === 'string' ? a : JSON.stringify(a))).join(' ')); };
+console.log = capture; console.warn = capture; console.error = capture;
+
+// The real purchase-event sender, loaded before its stand-in is asked for by the webhook.
+const ga4 = require('../functions/src/ga4MeasurementProtocol.js');
 const { handleStripeWebhook } = require('../functions/src/stripeWebhook.js');
 
 async function send(type, object) {
@@ -113,8 +122,33 @@ async function send(type, object) {
   return res;
 }
 function reset(users, subs) {
-  state.users = users; state.subs = subs; state.updates = []; state.purchases = []; state.tags = [];
+  state.users = users; state.subs = subs; state.updates = []; state.purchases = []; state.tags = []; state.failUpdates = false;
 }
+
+// A stand-in for the ga4Sent collection, with Firestore's create-if-absent behaviour.
+function sentStore() {
+  const docs = new Map();
+  return {
+    docs,
+    collection: () => ({
+      doc: (id) => ({
+        create: async (data) => {
+          if (docs.has(id)) throw Object.assign(new Error('6 ALREADY_EXISTS: Document already exists'), { code: 6 });
+          docs.set(id, data);
+        },
+        get: async () => ({ exists: docs.has(id) }),
+        set: async (data) => { docs.set(id, data); },
+        delete: async () => { docs.delete(id); },
+      }),
+    }),
+  };
+}
+const slowFetch = (calls, okAfter = 0) => async () => {
+  calls.push(1);
+  await new Promise((r) => setTimeout(r, 5));
+  return calls.length > okAfter ? { ok: true, status: 204 } : { ok: false, status: 500, text: async () => 'down' };
+};
+const payloadFor = (id) => ga4.buildPurchasePayload({ clientId: '1.2', invoice: { id, amount_paid: 2599, currency: 'usd' }, tier: 'elite' });
 
 const FUTURE = Math.floor(Date.now() / 1000) + 20 * 86400;
 const sub = (status, extra = {}) => ({ id: 'sub_1', customer: 'cus_1', status, metadata: { tier: 'elite', ga_client_id: '11.22' }, items: { data: [{ price: { id: 'price_m', product: 'prod_m', recurring: { interval: 'month' } }, current_period_end: FUTURE }] }, ...extra });
@@ -206,6 +240,44 @@ try {
   reset(member(), {});
   res = await send('invoice.upcoming', newBill());
   eq([res.code, state.updates.length], [200, 0], 'an event we do not handle: answered, nothing written');
+
+  // 12. A paid bill we could not process is answered 500 so Stripe sends it again.
+  reset(member({ status: 'past_due' }), { sub_1: sub('active') });
+  state.failUpdates = true;
+  res = await send('invoice.paid', newBill());
+  eq([res.code, state.updates.length, state.purchases.length], [500, 0, 0], 'database down on a paid bill: answered 500, nothing half-done');
+  state.failUpdates = false;
+  res = await send('invoice.paid', newBill());
+  eq([res.code, state.users.u1.status, state.purchases.length], [200, 'active', 1], 'the retry goes through and records one purchase');
+
+  // 13. The real purchase-event sender: once per bill, even when two deliveries land together.
+  {
+    let store = sentStore();
+    let calls = [];
+    const both = await Promise.all([
+      ga4.sendGa4Once(store, 'purchase_in_9', payloadFor('in_9'), { fetchImpl: slowFetch(calls) }),
+      ga4.sendGa4Once(store, 'purchase_in_9', payloadFor('in_9'), { fetchImpl: slowFetch(calls) }),
+    ]);
+    eq(calls.length, 1, 'two deliveries of one bill at the same moment: one purchase sent');
+    eq(both.filter((r) => r.duplicate).length, 1, 'the other is told it is a duplicate');
+    const later = await ga4.sendGa4Once(store, 'purchase_in_9', payloadFor('in_9'), { fetchImpl: slowFetch(calls) });
+    eq([later.duplicate, calls.length], [true, 1], 'a later repeat sends nothing');
+    await ga4.sendGa4Once(store, 'purchase_in_10', payloadFor('in_10'), { fetchImpl: slowFetch(calls) });
+    eq(calls.length, 2, 'a different bill is sent');
+
+    store = sentStore();
+    calls = [];
+    const failing = slowFetch(calls, 1);
+    const failed = await ga4.sendGa4Once(store, 'purchase_in_11', payloadFor('in_11'), { fetchImpl: failing });
+    eq([failed.ok, store.docs.size], [false, 0], 'a failed send leaves no claim behind');
+    const retried = await ga4.sendGa4Once(store, 'purchase_in_11', payloadFor('in_11'), { fetchImpl: failing });
+    eq([retried.ok, calls.length, store.docs.size], [true, 2, 1], 'so the retry sends it');
+    eq((await ga4.sendGa4Once(store, '', payloadFor('in_12'), { fetchImpl: failing })).skipped, true, 'no event id: nothing sent');
+  }
+
+  // 14. Nothing from the Stripe key or the webhook secret is ever logged.
+  ok(logged.length > 20, 'the handler does log');
+  ok(!logged.some((line) => line.includes('stand-in-k') || line.includes('stand-in-s') || line.includes('stand-in-ga')), 'no part of a key or secret appears in any log line');
 } finally {
   Module._load = realLoad;
   Object.assign(console, realLog);

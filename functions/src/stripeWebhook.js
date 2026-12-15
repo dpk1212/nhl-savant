@@ -43,8 +43,6 @@ const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || functions.con
 console.log('Stripe config loaded:', {
   hasSecretKey: !!STRIPE_SECRET_KEY,
   hasWebhookSecret: !!STRIPE_WEBHOOK_SECRET,
-  secretKeyPrefix: STRIPE_SECRET_KEY ? STRIPE_SECRET_KEY.substring(0, 10) + '...' : 'MISSING',
-  webhookSecretPrefix: STRIPE_WEBHOOK_SECRET ? STRIPE_WEBHOOK_SECRET.substring(0, 10) + '...' : 'MISSING',
   source: process.env.STRIPE_SECRET_KEY ? 'process.env' : 'functions.config()'
 });
 
@@ -72,8 +70,7 @@ exports.handleStripeWebhook = functions.runWith({ secrets: [SHARPFLOW_REST_API_K
   // Debug logging
   console.log('Webhook received:', {
     hasSignature: !!sig,
-    hasWebhookSecret: !!STRIPE_WEBHOOK_SECRET,
-    webhookSecretPrefix: STRIPE_WEBHOOK_SECRET ? STRIPE_WEBHOOK_SECRET.substring(0, 10) + '...' : 'MISSING'
+    hasWebhookSecret: !!STRIPE_WEBHOOK_SECRET
   });
 
   if (!STRIPE_WEBHOOK_SECRET) {
@@ -469,7 +466,11 @@ async function handlePaymentSucceeded(invoice) {
       );
     }
   } catch (error) {
+    // Rethrow so the webhook answers 500 and Stripe sends the bill again.
+    // Everything above is safe to repeat: the status write is the same each
+    // time and the purchase event is sent once per bill.
     console.error('Error handling payment succeeded:', error);
+    throw error;
   }
 }
 
