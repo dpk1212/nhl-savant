@@ -2,13 +2,9 @@
 
 MLB predictions for Monday, November 16, 2026, powered by advanced data science. Compare win probabilities with the best available odds for the moneyline, run line, and total.
 
-[Take your betting further. Explore Dimers Pro plans.](https://www.dimers.com/subscription)Search for teams
-
-Date: Oct 28 2026
+[Take your betting further. Explore Dimers Pro plans.](https://www.dimers.com/subscription)
 
 [Oct 28, 8:00 PM ET\
-\
-RHE\
 \
 ![](https://www.dimers.com/cdn/images/MLB/official/MIL.svg)Brewers\
 \
@@ -60,19 +56,7 @@ our data-driven insights to help them place the best bets.
 
 "This site is a game-changer you didn't know you needed"
 
-"I love this site, they not only give you a fish, but they teach you how to fish"
-
-"Dimers feels like having a secret weapon"
-
-"Dimers turned me from a newbie to a pro literally overnight"
-
-"I don't go a day without checking Dimers"
-
-"This site is a game-changer you didn't know you needed"
-
 ## Featured offers
-
-AllSportsbooksPrediction MarketsDFS
 
 ![](https://imgix.cosmicjs.com/d6a67810-474a-11ee-89ab-17371fc03105-swipe-logo.svg?auto=format,compress&w=20) Swipe across to view more offers
 
@@ -86,7 +70,7 @@ T&Cs apply.
 
 [Claim Now](https://affiliates.routy.app/route/319978?affId=10466&ts=5015351&src=main-column&promo=true)
 
-[Read review](https://www.dimers.com/betting/bet365-sportsbook) How to claim
+[Read review](https://www.dimers.com/betting/bet365-sportsbook)
 
 ![Kalshi](https://cdn.cosmicjs.com/d4897680-a873-11f1-b019-0b1f647f397d-Kalshi-Logo_White.svg?auto=format,compress&h=200)
 
@@ -98,7 +82,7 @@ T&Cs apply.
 
 [Claim Now](https://affiliates.routy.app/route/154967?affId=10159&ts=5008256&src=main-column&promo=true)
 
-[Read review](https://www.dimers.com/prediction-betting/kalshi) How to claim
+[Read review](https://www.dimers.com/prediction-betting/kalshi)
 
 ![Polymarket](https://cdn.cosmicjs.com/bcdfb080-441e-11f1-9f85-e7af420a77a5-logo-blue.svg?auto=format,compress&h=200)
 
@@ -110,8 +94,6 @@ T&Cs apply.
 
 [Claim Now](https://polymarket-app.onelink.me/S8ac/DIMERS?src=main-column&promo=true)
 
-How to claim
-
 ![DraftKings](https://cdn.cosmicjs.com/c5917820-16b6-11f1-a07f-ffa45b2cae93-Draftkings-TCIY-White.svg?auto=format,compress&h=200)
 
 FEATURED
@@ -122,7 +104,7 @@ T&Cs apply.
 
 [Claim now](https://affiliates.routy.app/route/320036?affId=10466&ts=5015351&src=main-column&promo=true)
 
-[Read review](https://www.dimers.com/betting/draftkings-sportsbook) How to claim
+[Read review](https://www.dimers.com/betting/draftkings-sportsbook)
 
 ![DraftKings Predictions](https://cdn.cosmicjs.com/d19c1020-a6ea-11f1-b021-a733f9d0a0a8-PDCT_Linear_Logo_FullColor_OnDark.svg?auto=format,compress&h=200)
 
@@ -134,8 +116,6 @@ T&Cs apply.
 
 [Claim Now](https://platform.routy.app/route/5000585?affid=10466&ts=5015351&src=main-column&promo=true)
 
-How to claim
-
 ![Hard Rock Bet](https://cdn.cosmicjs.com/92be3e40-5ea9-11ef-ba22-5b7a9f51630c-HardRockBet-bigg.svg?auto=format,compress&h=200)
 
 NEW PLAYERS
@@ -146,19 +126,7 @@ T&Cs apply.
 
 [Claim now](https://affiliates.routy.app/route/319984?affId=10466&ts=5015351&src=main-column&promo=true)
 
-[Read review](https://www.dimers.com/betting/hardrock-sportsbook) How to claim
-
-![Underdog](https://imgix.cosmicjs.com/c263f0f0-a7a8-11f1-b05a-3f2735d232a4-UD26_PrimaryMark_OverDark.png?auto=format,compress&h=200)
-
-TRENDING
-
-Play $5 Get $50 in Bonus Entries
-
-T&Cs apply.
-
-[Claim Now](https://platform.routy.app/route/503334?affid=10466&ts=5015351&src=main-column)
-
-[Read review](https://www.dimers.com/dfs/underdog-fantasy) How to claim
+[Read review](https://www.dimers.com/betting/hardrock-sportsbook)
 
 ![FanDuel Predicts](https://imgix.cosmicjs.com/682438f0-bde9-11f1-af12-19c569209b1c-fd-predicts.png?auto=format,compress&h=200)
 
@@ -170,8 +138,6 @@ T&Cs apply.
 
 [Claim Now](https://platform.routy.app/route/5000001?affid=10466&ts=5015351&src=main-column&promo=true)
 
-How to claim
-
 ![TheScore Bet](https://cdn.cosmicjs.com/e9272ff0-877c-11f1-ac64-27ec44a0100e-tsb-color-DSIqtzlf.svg?auto=format,compress&h=200)
 
 HOTTEST
@@ -182,7 +148,7 @@ T&Cs apply.
 
 [Claim Now!](https://affiliates.routy.app/route/390629?affId=10159&ts=5008256&src=main-column&promo=true)
 
-[Read review](https://www.dimers.com/betting/espn-bet-sportsbook) How to claim
+[Read review](https://www.dimers.com/betting/espn-bet-sportsbook)
 
 ![FanDuel](https://imgix.cosmicjs.com/bcef7040-118f-11f1-bd1a-5344fff0f60b-fanduel.png?auto=format,compress&h=200)
 
@@ -194,31 +160,19 @@ T&Cs apply.
 
 [Claim Now](https://platform.routy.app/route/506509?affid=10466&ts=5015351&src=main-column&promo=true)
 
-[Read review](https://www.dimers.com/betting/fanduel-sportsbook) How to claim
+[Read review](https://www.dimers.com/betting/fanduel-sportsbook)
 
 ![BetMGM](https://imgix.cosmicjs.com/0d0de820-132c-11f1-9e28-d5fea3b8af7e-Betmgm-Light.png?auto=format,compress&h=200)
 
-RECOMMENDED
+LIMITED-TIME
 
-Get Up to $1,000 Back in Bonus Bets Over Your First 10 Days.
+Bet $10 Get $150 in Bonus Bets if you Win your First Bet
 
 T&Cs apply.
 
 [Claim now](https://platform.routy.app/route/5010857?affid=10466&ts=5015351&src=main-column&promo=true)
 
-[Read review](https://www.dimers.com/betting/betmgm-sportsbook) How to claim
-
-![BetR](https://imgix.cosmicjs.com/9d7e0a60-ceaa-11ef-ac4c-9fb95c248ff6-HorizontalPrimaryDark-1.png?auto=format,compress&h=200)
-
-DFS & PICKS
-
-Sign up and get $10 + 50% Deposit Match up to $200 in Bonus Cash
-
-T&Cs apply.
-
-[Claim Now](https://engagebetr.onelink.me/auSX/Dimers?src=main-column&promo=true)
-
-[Read review](https://www.dimers.com/dfs/betr) How to claim
+[Read review](https://www.dimers.com/betting/betmgm-sportsbook)
 
 ## MLB predictions today: Data-driven outcomes for every game
 
@@ -293,5 +247,3 @@ Our MLB predictions incorporate a wide range of inputs, including starting pitch
 Are Dimers’ MLB predictions updated in real time?
 
 Our MLB predictions update throughout the day as new information becomes available, such as lineup changes, pitching updates, and market odds movement. This ensures our probabilities and insights stay current—so you’re always working with the latest data before the first pitch.
-
-MLB Predictions & Picks Today for Every Game of 2026

@@ -1,64 +1,24 @@
-Close
-
-- [Ratings](https://www.dratings.com/sports/)
-  - [NFL Ratings](https://www.dratings.com/sports/nfl-football-ratings/)
-  - [FBS Ratings](https://www.dratings.com/sports/ncaa-fbs-football-ratings/)
-  - [NHL Ratings](https://www.dratings.com/sports/nhl-hockey-ratings/)
-  - [NBA Ratings](https://www.dratings.com/sports/nba-basketball-ratings/)
-  - [CBB Ratings](https://www.dratings.com/sports/ncaa-college-basketball-ratings/)
-- [Predictions](https://www.dratings.com/predictor/)
-  - [NFL Predictions](https://www.dratings.com/predictor/nfl-football-predictions/)
-  - [CFB Predictions](https://www.dratings.com/predictor/ncaa-football-predictions/)
-  - [NHL Predictions](https://www.dratings.com/predictor/nhl-hockey-predictions/)
-  - [NBA Predictions](https://www.dratings.com/predictor/nba-basketball-predictions/)
-  - [CBB Predictions](https://www.dratings.com/predictor/ncaa-basketball-predictions/)
-  - [UFC Predictions](https://www.dratings.com/predictor/ufc-mma-predictions/)
-- [Tools](https://www.dratings.com/tools/)
-  - [Odds Conversion Calculator](https://www.dratings.com/odds-conversion-calculator/)
-  - [Parlay Calculator](https://www.dratings.com/parlay-calculator/)
-  - [Hold Calculator](https://www.dratings.com/sports-betting-hold-calculator/)
-  - [No-Vig Line](https://www.dratings.com/no-vig-fair-odds-calculator/)
-  - [CLV Calculator](https://www.dratings.com/clv-calculator/)
-  - [Kelly Criterion Calculator](https://www.dratings.com/kelly-criterion-calculator/)
-- [Sportsbooks](https://www.dratings.com/top-5-online-sportsbooks-for-us-gamblers/)
-  - [Bovada Sportsbook Review](https://www.dratings.com/bovada-sportsbook-review/)
-  - [BetOnline Sportsbook Review](https://www.dratings.com/betonline-sportsbook-review/)
-  - [Everygame Sportsbook Review](https://www.dratings.com/intertops-sportsbook-review/)
-  - [bet105 Sportsbook Review](https://www.dratings.com/bet105-sportsbook-review/)
-  - [Nitrobetting Sportsbook Review](https://www.dratings.com/nitrogen-sports-sportsbook-review/)
-  - [SportsBetting Sportsbook Review](https://www.dratings.com/sportsbetting-sportsbook-review/)
-  - [Youwager Sportsbook Review](https://www.dratings.com/youwager-sportsbook-review/)
-  - [BetAnything Sportsbook Review](https://www.dratings.com/betanysports-sportsbook-review/)
-- [About](https://www.dratings.com/about/)
-  - [Acknowledgments](https://www.dratings.com/acknowledgments/)
-  - [Methodology](https://www.dratings.com/methodology/)
-  - [Predictions Disclaimer](https://www.dratings.com/about/predictions-disclaimer/)
-- [Blog](https://www.dratings.com/blog/)
-- [★ PREMIUM](https://www.dratings.com/dratings-premium-with-gamedaymath/)
-
 # MLB Baseball Predictions
 
-Updated 46 days ago
+Updated 47 days ago
 
-All ConferencesALNL
+- [Completed](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797335700397#scroll-completed)
+- [Season](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797335700397#scroll-season)
+- [Simulation](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797335700397#scroll-simulation)
+- [Methodology](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797335700397#scroll-methodology)
+- [Related](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797335700397#scroll-related)
 
-- [Completed](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797226232912#scroll-completed)
-- [Season](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797226232912#scroll-season)
-- [Simulation](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797226232912#scroll-simulation)
-- [Methodology](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797226232912#scroll-methodology)
-- [Related](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797226232912#scroll-related)
-
-## Upcoming Games for December 14, 2026
+## Upcoming Games for December 15, 2026
 
 There are no games on the schedule today.
 
-Games for Dec 13, 2026
+Games for Dec 14, 2026
 
-Games for Dec 15, 2026
+Games for Dec 16, 2026
 
 ## Completed Games
 
-[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797226232912#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797226232912#)
+[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797335700397#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797335700397#)
 
 | Time | Teams | Win | Best<br>ML | Best<br>Spread | Final<br>Runs | Sportsbook<br>Log Loss | DRatings<br>Log Loss |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -83,11 +43,11 @@ Games for Dec 15, 2026
 
 ## Season Prediction Results
 
-Time PeriodLast 24 HoursLast WeekLast MonthThis SeasonAll Time
+Time Period
 
-[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797226232912#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797226232912#)
+[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797335700397#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1797335700397#)
 
-|  | Games | Record (Pct) | No Pick | Log Loss<br>#### Log Loss<br>Log loss is used to determine the accuracy of a model.<br>[More on Log Loss](https://www.dratings.com/explaining-log-loss/) Close | +/- |
+|  | Games | Record (Pct) | No Pick |  | +/- |
 | --- | --- | --- | --- | --- | --- |
 | **Sportsbooks** | 0 | 0-0 (0.000) | 0 |  |  |
 | **Sportsbooks** | 0 | 0-0 (0.000) | 0 |  |  |
@@ -101,7 +61,9 @@ Beginning in the 2014 season, we have begun including probable starting pitcher 
 
 ## Related Blog Posts
 
-[**How to Maximize Your Casino Rewards Program** Nov 4, 2026\
+[**Best Offshore Rewards Programs: Bovada vs. BetOnline vs. bet105** Dec 14, 2026\
+\
+We priced the rewards programs to find which one pays you back the most.](https://www.dratings.com/best-offshore-rewards-programs-bovada-vs-betonline-vs-bet105/) [**How to Maximize Your Casino Rewards Program** Nov 4, 2026\
 \
 A statistician explains how casinos score players](https://www.dratings.com/how-to-maximize-your-casino-rewards-program/) [**BetOnline vs. SportsBetting.ag: Which Should You Pick?** Oct 29, 2026\
 \
@@ -109,6 +71,4 @@ We compare BetOnline and SportsBetting.ag head to head and tell you which one ac
 \
 We weigh the pros and cons of all four ways to bet on sports in 2026.](https://www.dratings.com/offshore-vs-state-licensed-vs-prediction-markets/) [**Bovada vs. BetOnline: Which Sportsbook Wins in 2026?** Oct 14, 2026\
 \
-We put them head to head on odds, limits, payouts, bonuses, mobile and more.](https://www.dratings.com/bovada-vs-betonline-which-sportsbook-wins-in-2026/) [**EROI vs. EV: Why You Should Focus On Both** Oct 5, 2026\
-\
-A discussion about Expected Return on Investment versus Expected Value.](https://www.dratings.com/eroi-vs-ev-why-you-should-focus-on-both/) [All Blog Posts](https://www.dratings.com/blog)
+We put them head to head on odds, limits, payouts, bonuses, mobile and more.](https://www.dratings.com/bovada-vs-betonline-which-sportsbook-wins-in-2026/) [All Blog Posts](https://www.dratings.com/blog)
