@@ -288,6 +288,14 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Finance collector (crypto and stock markets). Server-only for now: written by the
+    // finance functions through the Admin SDK, which bypasses rules. Nothing here is public yet.
+    match /fin_markets/{doc} { allow read, write: if false; }
+    match /fin_trades/{doc} { allow read, write: if false; }
+    match /fin_prices/{doc} { allow read, write: if false; }
+    match /fin_health/{doc} { allow read, write: if false; }
+    match /fin_state/{doc} { allow read, write: if false; }
+
     // User daily spins - users can manage their own spin data
     match /user_spins/{spinDoc} {
       // Spin docs are formatted as {userId}_{date}
