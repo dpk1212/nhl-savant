@@ -357,7 +357,7 @@ async function handleSubscriptionUpdated(subscription) {
     // should be. Does nothing unless ladder_config/program switches it on,
     // and can never fail this handler.
     if (subscription.status === 'active') {
-      await syncLadder({ db, stripe: getStripe(), uid: userId, subscriptionId: subscription.id });
+      await syncLadder({ db, stripe: getStripe(), uid: userId, subscriptionId: subscription.id, full: true });
     }
   } catch (error) {
     console.error('Error handling subscription updated:', error);
@@ -477,7 +477,7 @@ async function handlePaymentSucceeded(invoice) {
     // Sharp Ladder: count this bill and set the next one. Does nothing unless
     // ladder_config/program switches it on, and can never fail this handler.
     if (subscriptionId) {
-      await syncLadder({ db, stripe: getStripe(), uid: userDoc.id, subscriptionId, invoiceId: invoice.id });
+      await syncLadder({ db, stripe: getStripe(), uid: userDoc.id, subscriptionId, invoiceId: invoice.id, full: true });
     }
   } catch (error) {
     // Rethrow so the webhook answers 500 and Stripe sends the bill again.

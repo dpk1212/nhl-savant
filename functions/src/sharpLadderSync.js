@@ -85,9 +85,10 @@ function sameExceptTime(a, b) {
 /**
  * Bring one member up to date.
  *
- *   invoiceId   a bill that was just paid (webhook)
- *   full        read every paid bill from Stripe and rebuild the record
- *               (nightly check, and the one-time credit for current members)
+ *   invoiceId   a bill that was just paid
+ *   full        read every paid bill from Stripe and rebuild the record.
+ *               The webhook and the nightly check both do this, so a record
+ *               is always Stripe's own history and never a running tally.
  *
  * Returns { mode, done, state, wants, applied, error }.
  * Never throws for a Stripe update that fails: the error is kept on the
@@ -109,7 +110,10 @@ async function syncMember({ db, stripe, uid, subscriptionId, invoiceId = null, f
     for await (const inv of stripe.invoices.list({ customer: customerId, status: 'paid', limit: 100, expand: ['data.discounts', 'data.charge'] })) {
       invoices.push(inv);
     }
-  } else if (invoiceId) {
+  }
+  // The bill that was just paid is always read by id as well, in case
+  // Stripe's list has not caught up with it yet.
+  if (invoiceId && !invoices.some((inv) => inv.id === invoiceId)) {
     invoices.push(await stripe.invoices.retrieve(invoiceId, { expand: ['discounts', 'charge'] }));
   }
   const bills = invoices
