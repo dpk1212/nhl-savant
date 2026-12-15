@@ -19,6 +19,12 @@
 
 const DAY = 24 * 60 * 60 * 1000;
 
+function planOf(plan) {
+  const p = PLANS[plan];
+  if (!p) throw new Error(`Unknown plan: ${plan}`);
+  return p;
+}
+
 const PLANS = {
   month: {
     list: 2599,
@@ -40,13 +46,18 @@ const PLANS = {
     ],
     keepDays: 14,
   },
+  // Yearly is not on the ladder: it is already the cheapest way to pay
+  // ($12.50 a month, below the monthly club price). It never gets a ladder
+  // price, a tier or a coupon, and its bills earn no steps.
   year: {
     list: 15000,
-    club: 10500,
-    prices: [15000, 12600, 12000],
-    keepDays: 45,
+    ladder: false,
   },
 };
+
+function onLadder(plan) {
+  return planOf(plan).ladder !== false;
+}
 
 /** Tier by monthly step. */
 const TIERS = [
@@ -74,21 +85,18 @@ const RULES = {
 
 const COUPON_PREFIX = 'ladder_';
 
-function planOf(plan) {
-  const p = PLANS[plan];
-  if (!p) throw new Error(`Unknown plan: ${plan}`);
-  return p;
-}
 
 /** The last bill number with its own price. From here on the price is the floor. */
 function floorAt(plan) {
   const p = planOf(plan);
+  if (!onLadder(plan)) return 1;
   return p.prices ? p.prices.length : p.levels[p.levels.length - 1][0];
 }
 
 /** Price of bill number n on a plan, in cents. */
 function priceAt(plan, n) {
   const p = planOf(plan);
+  if (!onLadder(plan)) return p.list;
   const bill = Math.max(1, Math.min(floorAt(plan), Math.floor(n)));
   if (p.prices) return p.prices[bill - 1];
   let price = p.list;
@@ -100,9 +108,8 @@ function priceAt(plan, n) {
 
 /** A position on any plan as a monthly step, by time paid. */
 function monthlyStep(plan, position) {
-  if (position < 1) return 0;
+  if (!onLadder(plan) || position < 1) return 0;
   if (plan === 'week') return Math.min(24, Math.floor(((position - 1) * 12) / 52) + 1);
-  if (plan === 'year') return Math.min(24, (position - 1) * 12 + 1);
   return Math.min(24, position);
 }
 
@@ -116,19 +123,22 @@ function tierAt(plan, position) {
   return tier.name;
 }
 
-/** Bonus steps as payments on a plan. Yearly earns no steps from boosts. */
+/** Bonus steps as payments on a plan. */
 function leadInPayments(plan, steps) {
+  if (!onLadder(plan)) return 0;
   if (plan === 'week') return Math.round((steps * 52) / 12);
-  if (plan === 'year') return 0;
   return steps;
 }
 
-/** Where a member stands after moving to another plan, by time paid. */
+/**
+ * Where a member stands after moving to another plan, by time paid.
+ * Moving to yearly leaves the ladder, and time paid on yearly carries nothing back.
+ */
 function convertPosition(from, to, position) {
+  if (!onLadder(from) || !onLadder(to)) return 0;
   if (from === to || position < 1) return Math.max(0, position);
   const step = monthlyStep(from, position);
   if (to === 'week') return Math.ceil(((step - 1) * 52) / 12) + 1;
-  if (to === 'year') return Math.floor((step - 1) / 12) + 1;
   return step;
 }
 
@@ -168,6 +178,7 @@ function countsAsPayment(inv) {
  * invoices: [{ ...countsAsPayment fields, paidAt, periodEnd, afterPause }]
  */
 function tenureFrom(plan, invoices = []) {
+  if (!onLadder(plan)) return 0;
   const keepDays = planOf(plan).keepDays;
   const paid = invoices.filter(countsAsPayment).sort((a, b) => a.paidAt - b.paidAt);
   let tenure = 0;
@@ -233,6 +244,8 @@ function inClub({ atFloor, friendsPaying = 0, clubLostAt = null, now }) {
  */
 function ladderState({ plan, tenure = 0, boosts = [], friendsPaying = 0, clubLostAt = null, discounts = [], now = Date.now() }) {
   const p = planOf(plan);
+  const off = { lead: 0, position: 0, tier: null, atFloor: false, club: false, listCents: p.list, nextBillCents: null, thenCents: null, coupon: null, nextTier: null };
+  if (!onLadder(plan)) return { plan, eligible: false, reason: 'yearly', tenure: 0, ...off };
   const floor = floorAt(plan);
   const { eligible, reason } = eligibility(discounts);
   if (!eligible) {
@@ -269,6 +282,7 @@ function ladderState({ plan, tenure = 0, boosts = [], friendsPaying = 0, clubLos
  */
 function couponFor(plan, cents, club = false) {
   const p = planOf(plan);
+  if (!onLadder(plan)) return null;
   const off = p.list - cents;
   if (!(off > 0)) return null;
   return {
@@ -283,6 +297,7 @@ function couponFor(plan, cents, club = false) {
 /** Every coupon the ladder can ever ask for on a plan, for one-time setup. */
 function allCoupons(plan) {
   const p = planOf(plan);
+  if (!onLadder(plan)) return [];
   const seen = new Map();
   for (let n = 1; n <= floorAt(plan); n += 1) {
     const c = couponFor(plan, priceAt(plan, n));
@@ -295,13 +310,14 @@ function allCoupons(plan) {
 
 /** What the member has saved against list on bills that counted. */
 function savedCents(plan, invoices = []) {
+  if (!onLadder(plan)) return 0;
   const list = planOf(plan).list;
   return invoices.filter(countsAsPayment).reduce((s, inv) => s + Math.max(0, list - inv.amountPaid), 0);
 }
 
 module.exports = {
   PLANS, TIERS, RULES, COUPON_PREFIX,
-  floorAt, priceAt, monthlyStep, tierAt, leadInPayments, convertPosition,
+  onLadder, floorAt, priceAt, monthlyStep, tierAt, leadInPayments, convertPosition,
   isLadderCoupon, eligibility, countsAsPayment, tenureFrom,
   isCold, coldGrant, leadFrom, inClub, ladderState, couponFor, allCoupons, savedCents,
 };

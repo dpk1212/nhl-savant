@@ -35,9 +35,13 @@ const weekly = { 1: 799, 2: 767, 3: 735, 4: 710, 5: 690, 6: 674, 7: 674, 8: 655,
 for (const [bill, cents] of Object.entries(weekly)) eq(L.priceAt('week', Number(bill)), cents, `weekly bill ${bill}`);
 eq(L.floorAt('week'), 104, 'weekly floor is bill 104');
 
-eq([1, 2, 3, 9].map((b) => L.priceAt('year', b)), [15000, 12600, 12000, 12000], 'yearly bills');
-ok(L.priceAt('year', 3) / 12 < L.priceAt('month', 24), 'yearly stays cheaper per month than the monthly floor');
-ok(L.PLANS.year.club / 12 < L.PLANS.month.club, 'yearly club stays cheaper per month than the monthly club');
+// Yearly is off the ladder: always list, and still the cheapest way to pay.
+ok(!L.onLadder('year') && L.onLadder('month') && L.onLadder('week'), 'monthly and weekly are on the ladder, yearly is not');
+eq([1, 2, 3, 9].map((b) => L.priceAt('year', b)), [15000, 15000, 15000, 15000], 'yearly is always list');
+ok(L.PLANS.year.list / 12 < L.priceAt('month', 24), 'yearly is cheaper per month than the monthly floor');
+ok(L.PLANS.year.list / 12 < L.PLANS.month.club, 'yearly is cheaper per month than the monthly club');
+ok(L.PLANS.year.list / 12 < (L.PLANS.week.club * 52) / 12, 'yearly is cheaper per month than the weekly club');
+eq([L.tierAt('year', 3), L.monthlyStep('year', 3), L.tenureFrom('year', [{ paid: true, amountPaid: 15000, billingReason: 'subscription_create', paidAt: 1, periodEnd: 2 }]), L.savedCents('year', [])], [null, 0, 0, 0], 'yearly has no tier, step, tenure or savings');
 eq([L.PLANS.month.club, L.PLANS.week.club], [1299, 400], 'club prices');
 
 for (let s = 1; s <= 24; s++) {
@@ -46,7 +50,8 @@ for (let s = 1; s <= 24; s++) {
   eq(L.monthlyStep('week', w), s, `step ${s} survives a move to weekly and back`);
 }
 eq(L.convertPosition('week', 'month', 52), 12, 'a year of weekly bills is monthly step 12');
-eq(L.convertPosition('month', 'year', 13), 2, 'monthly step 13 is the second yearly bill');
+eq([L.convertPosition('month', 'year', 13), L.convertPosition('week', 'year', 60)], [0, 0], 'moving to yearly leaves the ladder');
+eq([L.convertPosition('year', 'month', 2), L.convertPosition('year', 'week', 2)], [0, 0], 'time paid on yearly carries nothing back');
 eq(L.convertPosition('month', 'month', 7), 7, 'same plan keeps the position');
 
 // ── Tiers ───────────────────────────────────────────────────────────────
@@ -133,8 +138,8 @@ s = L.ladderState({ plan: 'week', tenure: 4, boosts: [{ kind: 'referral' }], now
 eq([s.position, s.nextBillCents], [17, 623], 'weekly: one friend is 13 weekly bills');
 s = L.ladderState({ plan: 'week', tenure: 52, boosts: fiveFriends, friendsPaying: 5, now });
 eq([s.position, s.club, s.nextBillCents], [104, true, 400], 'weekly: a year of bills with five friends is the club');
-s = L.ladderState({ plan: 'year', tenure: 1, boosts: fiveFriends, now });
-eq([s.position, s.nextBillCents, s.tier], [1, 12600, 'Rookie'], 'yearly: first renewal $126, boosts add no steps');
+s = L.ladderState({ plan: 'year', tenure: 3, boosts: fiveFriends, friendsPaying: 5, now });
+eq([s.eligible, s.reason, s.position, s.nextBillCents, s.tier, s.coupon, s.club, s.listCents], [false, 'yearly', 0, null, null, null, false, 15000], 'yearly: not on the ladder, no price change, no club');
 
 // ── Cold weeks and months ───────────────────────────────────────────────
 ok(L.isCold('cold_week', { units: -10, graded: 20 }), 'week at -10u over 20 plays is cold');
@@ -159,18 +164,23 @@ eq(L.coldGrant('cold_month', at, { tenure: 9, prior: [{ kind: 'cold_month', at: 
 eq(L.coldGrant('cold_week', at, { tenure: 9, prior: [{ kind: 'cold_month', at: at - 300 * DAY, steps: 4 }, { kind: 'cold_month', at: at - 100 * DAY, steps: 4 }] }).reason, 'year_cap', 'nothing past 8 steps in 12 months');
 
 // ── Coupons ─────────────────────────────────────────────────────────────
-for (const [plan, count] of [['month', 24], ['week', 13], ['year', 3]]) {
+for (const [plan, count] of [['month', 24], ['week', 13], ['year', 0]]) {
   const all = L.allCoupons(plan);
   eq(all.length, count, `${plan}: ${count} coupons`);
   eq(new Set(all.map((c) => c.id)).size, count, `${plan}: coupon ids are unique`);
   ok(all.every((c) => L.isLadderCoupon(c.id) && c.amountOff > 0 && c.amountOff < L.PLANS[plan].list && c.duration === 'forever'), `${plan}: every coupon is a ladder coupon below list`);
   for (let t = 0; t <= L.floorAt(plan) + 2; t++) {
     const st = L.ladderState({ plan, tenure: t, now });
+    if (!L.onLadder(plan)) {
+      eq([st.coupon, st.nextBillCents], [null, null], `${plan} tenure ${t}: no coupon and no ladder price`);
+      continue;
+    }
     ok(!st.coupon || all.some((c) => c.id === st.coupon.id && c.amountOff === st.coupon.amountOff), `${plan} tenure ${t}: its coupon exists`);
     eq(st.listCents - (st.coupon ? st.coupon.amountOff : 0), st.nextBillCents, `${plan} tenure ${t}: list minus the coupon is the next bill`);
   }
 }
 eq(L.couponFor('month', 2599), null, 'list price needs no coupon');
+eq(L.couponFor('year', 12600), null, 'yearly never gets a coupon');
 ok(!L.isLadderCoupon('HEREFIRST') && !L.isLadderCoupon(null), 'outside ids are not ladder coupons');
 assert.throws(() => L.priceAt('lifetime', 1), /Unknown plan/);
 n++;
