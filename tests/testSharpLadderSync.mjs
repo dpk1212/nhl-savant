@@ -165,6 +165,19 @@ for (const config of [undefined, { mode: 'off' }, { mode: 'off', everyone: true,
   eq([doc.mode, doc.tenure, doc.payments, doc.tier, doc.nextBillCents, doc.wants, Object.keys(doc.record.bills).length, doc.applied], ['shadow', 6, 6, 'Pro', 1850, 'ladder_month_off749', 6, null], 'shadow: the record shows step 6 and the coupon it would set');
 }
 
+// ── Remove (the way back out): here it is shadow, even for listed members ─
+{
+  eq((await S.readConfig(fakeDb({ mode: 'remove', everyone: true }))).mode, 'remove', 'remove is a mode of its own');
+  eq(S.modeFor({ mode: 'remove', only: ['u1'], everyone: true }, 'u1'), 'remove', 'remove overrides the list');
+  const db = fakeDb({ mode: 'remove', everyone: true, only: ['u1'] });
+  const w = fakeStripe('month');
+  for (let i = 1; i <= 3; i++) {
+    const { inv, r } = await payAndSync(db, w);
+    eq([inv.amount_paid, r.mode, r.applied], [2599, 'remove', false], `remove bill ${i}: charged list, Stripe not changed`);
+  }
+  eq([w.calls.update.length, db.member('u1').mode, db.member('u1').tenure], [0, 'remove', 3], 'remove: the record is still kept, and no discount is ever set');
+}
+
 // ── On for a listed member: a full run matches the price table ──────────
 for (const [plan, bills] of [['month', 28], ['week', 108]]) {
   const db = fakeDb({ mode: 'on', only: ['u1'] });

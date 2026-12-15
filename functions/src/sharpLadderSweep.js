@@ -12,12 +12,17 @@
  *
  * It obeys the same switch as everything else. Off: it does nothing at all.
  * Shadow: records only. On: it changes Stripe only for members the switch
- * covers. One member failing never stops the rest.
+ * covers. One member failing never stops the rest. Remove: it takes the
+ * ladder discount off everyone instead (see removeAll).
  */
 
+const L = require('./sharpLadder');
+const G = require('./sharpLadderLedger');
 const { readConfig, syncMember, CONFIG } = require('./sharpLadderSync');
 
 const LAST_SWEEP = 'last_sweep';
+// A subscription in one of these states can no longer be billed or changed.
+const OVER = ['canceled', 'incomplete_expired'];
 const PER_MONTH = { week: 52 / 12, month: 1, year: 1 / 12 };
 
 /** Members with access and a Stripe subscription. */
@@ -75,6 +80,11 @@ function tally(totals, r) {
 async function sweep({ db, stripe, now = Date.now(), log = console, concurrency = 3 }) {
   const config = await readConfig(db);
   if (config.mode === 'off') return { mode: 'off', members: 0 };
+  if (config.mode === 'remove') {
+    const removed = { ...(await removeAll({ stripe, log })), at: new Date(now).toISOString() };
+    await saveTotals(db, removed, log);
+    return removed;
+  }
 
   const members = await listMembers(db);
   const totals = emptyTotals(config.mode);
@@ -97,12 +107,54 @@ async function sweep({ db, stripe, now = Date.now(), log = console, concurrency 
   await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, 8)) }, worker));
 
   const saved = { ...totals, at: new Date(now).toISOString() };
+  await saveTotals(db, saved, log);
+  return saved;
+}
+
+async function saveTotals(db, saved, log) {
   try {
     await db.collection(CONFIG.collection).doc(LAST_SWEEP).set(saved);
   } catch (err) {
     log.error(`[ladder] sweep totals not saved: ${String(err?.message || err).slice(0, 200)}`);
   }
-  return saved;
 }
 
-module.exports = { LAST_SWEEP, listMembers, sweep };
+/**
+ * The way back out: take the ladder discount off every subscription in
+ * Stripe, so everyone's next bill is what it would be with no ladder.
+ *
+ * Runs when the switch is { mode: 'remove' }. In that mode the webhook keeps
+ * records but never changes Stripe, so nothing puts a discount back.
+ *
+ * It reads Stripe's own list of subscriptions, not ours, so a subscription
+ * we have lost track of is still found. Outside discounts are kept exactly
+ * as they are. A subscription with a discount we cannot read is skipped and
+ * counted. Running it twice is safe: the second run finds nothing.
+ */
+async function removeAll({ stripe, log = console }) {
+  const totals = { mode: 'remove', subscriptions: 0, withLadder: 0, removed: 0, skipped: 0, errors: 0 };
+  for await (const sub of stripe.subscriptions.list({ status: 'all', limit: 100, expand: ['data.discounts'] })) {
+    if (OVER.includes(sub.status)) continue;
+    totals.subscriptions += 1;
+    const onSub = G.discountsOn(sub).filter((d) => d.on === 'subscription');
+    const ladder = onSub.filter((d) => L.isLadderCoupon(d.couponId));
+    if (!ladder.length) continue;
+    totals.withLadder += 1;
+    const outside = onSub.filter((d) => !L.isLadderCoupon(d.couponId));
+    if (onSub.some((d) => !d.id || d.couponId === 'unknown')) { totals.skipped += 1; continue; }
+    try {
+      await stripe.subscriptions.update(
+        sub.id,
+        { discounts: outside.length ? outside.map((d) => ({ discount: d.id })) : '', proration_behavior: 'none' },
+        { idempotencyKey: `ladder-remove:${sub.id}:${ladder.map((d) => d.id).sort().join('+')}` },
+      );
+      totals.removed += 1;
+    } catch (err) {
+      totals.errors += 1;
+      log.error(`[ladder] could not take the ladder discount off a subscription: ${String(err?.message || err).slice(0, 200)}`);
+    }
+  }
+  return totals;
+}
+
+module.exports = { LAST_SWEEP, listMembers, sweep, removeAll };

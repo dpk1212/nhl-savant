@@ -32,7 +32,7 @@ function world(config) {
   let seq = 0;
   const w = {
     docs, users, subs, at: T0,
-    stats: { writes: 0, updates: [], retrieves: 0, lists: 0, failSweepDoc: false },
+    stats: { writes: 0, updates: [], retrieves: 0, lists: 0, subLists: 0, failSweepDoc: false },
     // Add a member. bills: how many paid bills they have. coupon: an outside coupon on every bill and on the subscription.
     add(uid, plan, bills, { coupon = null, isActive = true, withSub = true, status = 'active' } = {}) {
       const sub = { id: `sub_${uid}`, status, customer: { id: `cus_${uid}`, discount: null }, discounts: [], invoices: [], items: { data: [{ price: { recurring: { interval: plan } } }] } };
@@ -95,9 +95,16 @@ function world(config) {
       update: async (id, params, opts) => {
         w.stats.updates.push({ id, params, opts });
         const sub = subs.get(id);
+        if (sub.locked) throw new Error('This subscription cannot be updated');
         const list = params.discounts === '' ? [] : params.discounts;
         sub.discounts = list.map((item) => (item.discount ? sub.discounts.find((d) => d.id === item.discount) : { id: `di_${seq += 1}`, coupon: COUPONS[item.coupon] }));
         return sub;
+      },
+      list: (params) => {
+        w.stats.subLists += 1;
+        assert.deepEqual([params.status, params.expand], ['all', ['data.discounts']]);
+        const rows = [...subs.values()].map(({ invoices, ...rest }) => rest); // eslint-disable-line no-unused-vars
+        return { async* [Symbol.asyncIterator]() { yield* rows; } };
       },
     },
     invoices: {
@@ -191,6 +198,49 @@ for (const config of [undefined, { mode: 'off' }, { mode: 'nonsense' }]) {
   m2.discounts.push({ id: 'di_promo', coupon: COUPONS.SAVE33 });
   r = await sweep(w);
   eq([w.couponsOn('m2'), w.member('m2').eligible], [['SAVE33'], false], 'a promo added by hand: the ladder discount comes off, the promo stays');
+}
+
+// ── Remove: the way back out ────────────────────────────────────────────
+{
+  // Everyone is credited, and one member also holds a promo next to the ladder discount.
+  const w = seeded({ mode: 'on', everyone: true });
+  await sweep(w);
+  w.add('m9', 'month', 3);
+  // One whose discount cannot be read, one Stripe refuses to change, one that has ended, one we have lost track of.
+  w.add('m10', 'week', 2);
+  w.add('m11', 'month', 2);
+  w.add('m12', 'month', 5);
+  w.add('m13', 'month', 4);
+  await sweep(w);
+  w.subs.get('sub_m9').discounts.push({ id: 'di_promo9', coupon: COUPONS.SAVE33 });
+  w.subs.get('sub_m10').discounts.push('di_not_expanded');
+  w.subs.get('sub_m11').locked = true;
+  w.subs.get('sub_m12').status = 'canceled';
+  w.users.delete('m13');
+  eq([w.couponsOn('m1'), w.couponsOn('m2'), w.couponsOn('m9'), w.couponsOn('m13')], [['ladder_month_off572'], ['ladder_week_off64'], ['ladder_month_off572', 'SAVE33'], ['ladder_month_off645']], 'before: ladder discounts are on');
+
+  w.docs.set('ladder_config/program', { mode: 'remove', everyone: true });
+  const before = { updates: w.stats.updates.length, retrieves: w.stats.retrieves, lists: w.stats.lists };
+  let r = await sweep(w);
+  eq([r.mode, r.subscriptions, r.withLadder, r.removed, r.skipped, r.errors], ['remove', 12, 6, 4, 1, 1], 'every live subscription in Stripe is looked at; four cleared, one skipped, one failed');
+  eq([w.couponsOn('m1'), w.couponsOn('m2'), w.couponsOn('m9'), w.couponsOn('m13')], [[], [], ['SAVE33'], []], 'ladder discounts are gone, the promo is kept, and the one we lost track of is found');
+  eq(w.subs.get('sub_m9').discounts[0].id, 'di_promo9', 'the promo is the same one, not a new copy');
+  eq([w.couponsOn('m4'), w.couponsOn('m3')], [['SAVE33'], []], 'members who were never on the ladder are untouched');
+  eq(w.subs.get('sub_m10').discounts.length, 2, 'a subscription with a discount we cannot read is left exactly as it was');
+  eq(w.subs.get('sub_m12').discounts.length, 1, 'an ended subscription is not touched');
+  const made = w.stats.updates.slice(before.updates);
+  ok(made.every((u) => u.params.proration_behavior === 'none' && typeof u.opts.idempotencyKey === 'string'), 'no proration, each with a key');
+  eq(new Set(made.map((u) => u.opts.idempotencyKey)).size, made.length, 'each change has its own key');
+  eq([w.stats.retrieves - before.retrieves, w.stats.lists - before.lists, w.stats.subLists], [0, 0, 1], 'it reads only Stripe’s subscription list');
+  const saved = w.docs.get('ladder_config/last_sweep');
+  eq([saved.mode, saved.removed, typeof saved.at], ['remove', 4, 'string'], 'the count is saved');
+  ok(!JSON.stringify(saved).match(/m[0-9]|sub_|cus_/), 'and holds no member ids');
+
+  w.subs.get('sub_m11').locked = false;
+  r = await sweep(w);
+  eq([r.withLadder, r.removed, r.skipped, r.errors], [2, 1, 1, 0], 'run again: only the one that failed is left to clear');
+  r = await sweep(w);
+  eq([r.withLadder, r.removed, r.skipped], [1, 0, 1], 'and again: nothing more to do');
 }
 
 // ── Failures ────────────────────────────────────────────────────────────
