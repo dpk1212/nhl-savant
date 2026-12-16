@@ -18,7 +18,7 @@
 
 const L = require('./sharpLadder');
 const G = require('./sharpLadderLedger');
-const { readConfig, syncMember, CONFIG } = require('./sharpLadderSync');
+const { readConfig, syncMember, CONFIG, MEMBERS } = require('./sharpLadderSync');
 
 const LAST_SWEEP = 'last_sweep';
 // A subscription in one of these states can no longer be billed or changed.
@@ -106,9 +106,36 @@ async function sweep({ db, stripe, now = Date.now(), log = console, concurrency 
   }
   await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, 8)) }, worker));
 
+  totals.away = await markMissingAway({ db, members, now, log });
+
   const saved = { ...totals, at: new Date(now).toISOString() };
   await saveTotals(db, saved, log);
   return saved;
+}
+
+/**
+ * Records of people who are no longer active members (their subscription
+ * ended and the webhook's own mark was missed, or they are past due): mark
+ * them away, so the account page shows no ladder price. The webhook marks a
+ * member the moment their subscription ends; this is the nightly catch-all.
+ * Returns how many were marked. Never throws.
+ */
+async function markMissingAway({ db, members, now = Date.now(), log = console }) {
+  // No active members at all is far more likely a failed read than the truth.
+  if (!members.length) return 0;
+  let marked = 0;
+  try {
+    const active = new Set(members.map((m) => m.uid));
+    const snap = await db.collection(MEMBERS).get();
+    for (const doc of snap.docs) {
+      if (active.has(doc.id) || (doc.data() || {}).away === true) continue;
+      await db.collection(MEMBERS).doc(doc.id).set({ away: true, priceSet: false, awayAt: new Date(now).toISOString() }, { merge: true });
+      marked += 1;
+    }
+  } catch (err) {
+    log.error(`[ladder] sweep could not mark former members: ${String(err?.message || err).slice(0, 200)}`);
+  }
+  return marked;
 }
 
 async function saveTotals(db, saved, log) {
@@ -157,4 +184,4 @@ async function removeAll({ stripe, log = console }) {
   return totals;
 }
 
-module.exports = { LAST_SWEEP, listMembers, sweep, removeAll };
+module.exports = { LAST_SWEEP, listMembers, sweep, removeAll, markMissingAway };

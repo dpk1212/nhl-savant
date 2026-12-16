@@ -182,9 +182,13 @@ function coversTime(inv) {
 }
 
 /**
- * Tenure on `plan` from a member's whole bill history.
- * Each bill may carry its own `plan`; a change of plan carries the position
- * over by time paid (yearly carries nothing either way).
+ * Tenure on `plan` from the bills of ONE subscription.
+ * Leaving and coming back starts over: a member who cancels and signs up
+ * again has a new subscription, and the caller hands in that subscription's
+ * bills only (see sharpLadderLedger.billsOfSubscription).
+ * Each bill may carry its own `plan`; a change of plan on the same
+ * subscription carries the position over by time paid (yearly carries
+ * nothing either way).
  * Bills that do not count add no step, but a paid one still covers its
  * period, so months spent on a coupon are never mistaken for time away.
  * Time away costs nothing if short, one step if longer, and everything after

@@ -33,6 +33,36 @@ function couponIdsOf(invoice) {
   return out;
 }
 
+/**
+ * The subscription a bill belongs to, or null when the bill does not say.
+ * Steps belong to one subscription: a member who leaves and signs up again
+ * starts over, so only the current subscription's bills are ever counted.
+ */
+function subscriptionOfInvoice(invoice) {
+  const v = invoice?.subscription || invoice?.parent?.subscription_details?.subscription || null;
+  if (!v) return null;
+  return typeof v === 'string' ? v : v.id || null;
+}
+
+/**
+ * The bills that count for a subscription, out of everything a customer paid.
+ *   - a bill of this subscription is kept
+ *   - a bill of another subscription (an earlier time as a member) is dropped
+ *   - a subscription bill that does not say which subscription it belongs to
+ *     is kept with no plan, which holds it as unreadable: the price is then
+ *     left alone until it is looked at, rather than guessed
+ */
+function billsOfSubscription(invoices, subscriptionId) {
+  const out = [];
+  for (const inv of invoices || []) {
+    const of = subscriptionOfInvoice(inv);
+    const bill = billFromInvoice(inv);
+    if (of === subscriptionId) out.push(bill);
+    else if (!of && (bill.billingReason === 'subscription_create' || bill.billingReason === 'subscription_cycle')) out.push({ ...bill, plan: null });
+  }
+  return out;
+}
+
 /** A Stripe bill in the shape the rules read. */
 function billFromInvoice(invoice) {
   const lines = invoice.lines?.data || [];
@@ -204,6 +234,6 @@ function applyPaidBill(record, invoice, subscription, { customer = null, now, fr
 }
 
 module.exports = {
-  couponIdsOf, billFromInvoice, emptyRecord, recordBill, billsOf, discountsOn, planOfSubscription,
+  couponIdsOf, subscriptionOfInvoice, billsOfSubscription, billFromInvoice, emptyRecord, recordBill, billsOf, discountsOn, planOfSubscription,
   memberState, unreadableBills, subscriptionChange, priceIsSet, applyPaidBill,
 };

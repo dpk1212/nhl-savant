@@ -120,16 +120,17 @@ async function syncMember({ db, stripe, uid, subscriptionId, invoiceId = null, f
   if (invoiceId && !invoices.some((inv) => inv.id === invoiceId)) {
     invoices.push(await stripe.invoices.retrieve(invoiceId, { expand: ['discounts', 'charge'] }));
   }
-  const bills = invoices
-    .filter((inv) => idOf(inv.customer) === customerId)
-    .map((inv) => G.billFromInvoice(inv));
+  // Only this subscription's bills count. A member who left and signed up
+  // again has a new subscription, and starts over.
+  const bills = G.billsOfSubscription(invoices.filter((inv) => idOf(inv.customer) === customerId), subscriptionId);
 
   const ref = db.collection(MEMBERS).doc(uid);
   const result = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     const held = snap.exists ? snap.data() : null;
     const before = held?.record || G.emptyRecord();
-    let record = full ? { ...before, bills: {} } : before;
+    // Bills held from an earlier subscription are never carried into this one.
+    let record = full || held?.subscriptionId !== subscriptionId ? { ...before, bills: {} } : before;
     for (const bill of bills) record = G.recordBill(record, bill).record;
 
     const discounts = G.discountsOn(subscription, customer);
@@ -188,4 +189,38 @@ async function syncMemberSafely(args) {
   }
 }
 
-module.exports = { MODES, CONFIG, MEMBERS, readConfig, modeFor, summaryOf, syncMember, syncMemberSafely };
+/**
+ * A member's subscription has ended (or they are no longer an active member).
+ * Their record is marked `away`, so the account page stops showing a ladder
+ * price: if they sign up again they start over. Nothing in Stripe is touched.
+ *
+ *   subscriptionId   when given, only a record for that subscription is
+ *                    marked, so a late event about an older subscription can
+ *                    never mark the current one.
+ *
+ * The next sync of an active subscription writes the record whole again,
+ * which clears the mark. Returns { marked }.
+ */
+async function markAway({ db, uid, subscriptionId = null, now = Date.now() }) {
+  const config = await readConfig(db);
+  if (config.mode === 'off' || !uid) return { marked: false };
+  const ref = db.collection(MEMBERS).doc(uid);
+  const snap = await ref.get();
+  const held = snap.exists ? snap.data() : null;
+  if (!held || held.away === true) return { marked: false };
+  if (subscriptionId && held.subscriptionId !== subscriptionId) return { marked: false };
+  await ref.set({ away: true, priceSet: false, awayAt: new Date(now).toISOString() }, { merge: true });
+  return { marked: true };
+}
+
+/** For the webhook: never throws. */
+async function markAwaySafely(args) {
+  try {
+    return await markAway(args);
+  } catch (err) {
+    (args.log || console).error(`[ladder] could not mark ${args.uid} away: ${err?.message || err}`);
+    return { marked: false, error: String(err?.message || err) };
+  }
+}
+
+module.exports = { MODES, CONFIG, MEMBERS, readConfig, modeFor, summaryOf, syncMember, syncMemberSafely, markAway, markAwaySafely };

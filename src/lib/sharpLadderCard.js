@@ -108,6 +108,9 @@ function barsFor(plan, nextBill) {
 export function ladderCardView(rec) {
   if (!rec || typeof rec !== 'object') return null;
   if (rec.v !== 1 || rec.mode !== 'on') return null;
+  // Their subscription has ended (or they are not an active member right now).
+  // Steps do not survive leaving, so there is no ladder price to show.
+  if (rec.away === true) return null;
   if (rec.plan === 'year') return rec.eligible === false ? { kind: 'yearly' } : null;
   const p = LADDER_PLANS[rec.plan];
   if (!p) return null;

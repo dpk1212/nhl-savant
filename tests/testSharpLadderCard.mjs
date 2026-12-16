@@ -108,6 +108,7 @@ for (const [label, change] of [
   ['mode off', { mode: 'off' }], ['mode shadow', { mode: 'shadow' }], ['mode remove', { mode: 'remove' }], ['mode missing', { mode: undefined }], ['mode unknown', { mode: 'ON' }],
   ['Stripe does not hold the price', { priceSet: false }], ['no word on whether Stripe holds the price', { priceSet: undefined }], ['priceSet not a true boolean', { priceSet: 'true' }],
   ['a bill could not be read', { unreadable: 1 }],
+  ['their subscription has ended (marked away)', { away: true }], ['marked away while the old price is still recorded', { away: true, priceSet: true }],
   ['the record disagrees on the next bill', { nextBillCents: 1890 }], ['the record disagrees on list', { listCents: 2499 }],
   ['next bill missing', { nextBillCents: null }],
   ['Half-Off Club, which this card does not draw yet', { club: true, nextBillCents: 1299 }],
@@ -132,5 +133,8 @@ eq([coupon.eligible, coupon.reason, coupon.nextBillCents], [false, 'coupon', nul
 eq(ladderCardView(coupon), { kind: 'coupon', plan: 'month', per: 'mo', listCents: 2599, firstDropCents: 2308 }, 'coupon: told the ladder starts with the first regular-price payment');
 eq(ladderCardView({ ...coupon, mode: 'shadow' }), null, 'coupon, program not on: nothing');
 ok(!JSON.stringify(ladderCardView(coupon)).includes('SAVE33'), 'coupon: the code itself is never passed to the page');
+// A former member sees none of it: leaving ends the ladder.
+eq([ladderCardView({ ...yearly, away: true }), ladderCardView({ ...coupon, away: true })], [null, null], 'yearly or coupon member whose subscription ended: nothing');
+ok(ladderCardView({ ...good(), away: false }) && ladderCardView({ ...good(), away: undefined }), 'only a true away mark hides the card');
 
 console.log(`testSharpLadderCard: ${n} checks passed`);

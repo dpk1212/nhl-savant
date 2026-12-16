@@ -290,4 +290,37 @@ for (const [plan, bills] of [['month', 30], ['week', 112]]) {
   eq(G.unreadableBills(rec), 0, 'a one-off bill with no plan is not flagged');
 }
 
+// ── Steps belong to one subscription: leave and come back, start over ───
+{
+  const inv = (id, extra = {}) => ({
+    id, status: 'paid', amount_paid: 2599, billing_reason: 'subscription_cycle', discounts: [],
+    status_transitions: { paid_at: 1 }, lines: { data: [{ price: { recurring: { interval: 'month' } }, period: { start: 1, end: 2 } }] }, ...extra,
+  });
+  eq([
+    G.subscriptionOfInvoice(inv('a', { subscription: 'sub_1' })),
+    G.subscriptionOfInvoice(inv('b', { subscription: { id: 'sub_2' } })),
+    G.subscriptionOfInvoice(inv('c', { parent: { subscription_details: { subscription: 'sub_3' } } })),
+    G.subscriptionOfInvoice(inv('d')), G.subscriptionOfInvoice(null),
+  ], ['sub_1', 'sub_2', 'sub_3', null, null], 'the subscription a bill belongs to, in the old format, expanded, and in the newest format');
+
+  const all = [
+    inv('old_1', { subscription: 'sub_old', billing_reason: 'subscription_create' }), inv('old_2', { subscription: 'sub_old' }),
+    inv('now_1', { subscription: 'sub_now', billing_reason: 'subscription_create' }), inv('now_2', { subscription: { id: 'sub_now' } }),
+    inv('one_off', { billing_reason: 'manual' }), inv('switch', { subscription: 'sub_now', billing_reason: 'subscription_update' }),
+  ];
+  const kept = G.billsOfSubscription(all, 'sub_now');
+  eq(kept.map((b) => b.id), ['now_1', 'now_2', 'switch'], 'only the current subscription\'s bills are kept; an earlier subscription\'s and a one-off bill are dropped');
+  ok(kept.every((b) => b.plan === 'month'), 'kept bills are unchanged');
+  let record = G.emptyRecord();
+  for (const b of kept) record = G.recordBill(record, b).record;
+  eq([G.memberState(record, { plan: 'month', now: 5 }).payments, G.memberState(record, { plan: 'month', now: 5 }).position], [2, 2], 'so a returning member stands on the payments made since coming back');
+
+  const unnamed = G.billsOfSubscription([inv('x', { billing_reason: 'subscription_create' }), inv('now_1', { subscription: 'sub_now' })], 'sub_now');
+  eq(unnamed.map((b) => [b.id, b.plan]), [['x', null], ['now_1', 'month']], 'a subscription bill that does not say which subscription it is for is kept with no plan');
+  let held = G.emptyRecord();
+  for (const b of unnamed) held = G.recordBill(held, b).record;
+  eq(G.unreadableBills(held), 1, 'which holds it as unreadable, so the price waits instead of being guessed');
+  eq([G.billsOfSubscription([], 'sub_now'), G.billsOfSubscription(null, 'sub_now')], [[], []], 'no bills: nothing');
+}
+
 console.log(`testSharpLadderLedger: ${n} checks passed`);
