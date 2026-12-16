@@ -128,18 +128,6 @@ T&Cs apply.
 
 [Read review](https://www.dimers.com/betting/hardrock-sportsbook)
 
-![Underdog](https://imgix.cosmicjs.com/c263f0f0-a7a8-11f1-b05a-3f2735d232a4-UD26_PrimaryMark_OverDark.png?auto=format,compress&h=200)
-
-TRENDING
-
-Play $5 Get $50 in Bonus Entries
-
-T&Cs apply.
-
-[Claim Now](https://platform.routy.app/route/503334?affid=10466&ts=5015351&src=main-column)
-
-[Read review](https://www.dimers.com/dfs/underdog-fantasy)
-
 ![FanDuel Predicts](https://imgix.cosmicjs.com/682438f0-bde9-11f1-af12-19c569209b1c-fd-predicts.png?auto=format,compress&h=200)
 
 TRENDING
