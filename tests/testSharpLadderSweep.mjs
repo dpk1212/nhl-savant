@@ -42,7 +42,7 @@ function world(config) {
         const list = L.PLANS[plan].list;
         const amount = coupon ? list - Math.round((list * COUPONS[coupon].percent_off) / 100) : list;
         sub.invoices.push({
-          id: `in_${uid}_${i + 1}`, customer: sub.customer.id, status: 'paid', amount_paid: amount,
+          id: `in_${uid}_${i + 1}`, customer: sub.customer.id, subscription: sub.id, status: 'paid', amount_paid: amount,
           billing_reason: i ? 'subscription_cycle' : 'subscription_create',
           discounts: sub.discounts.map((d) => ({ ...d })),
           charge: { id: `ch_${uid}_${i + 1}`, refunded: false, amount_refunded: 0, disputed: false },
@@ -54,6 +54,21 @@ function world(config) {
       subs.set(sub.id, sub);
       users.set(uid, { isActive, ...(withSub ? { subscriptionId: sub.id } : {}) });
       return sub;
+    },
+    // Full-price bills this member paid on an EARLIER subscription, which ended `daysAway` days before the current one began.
+    earlier(uid, plan, bills, { daysAway = 5, subscription = `sub_${uid}_old` } = {}) {
+      const sub = subs.get(`sub_${uid}`);
+      const start = T0 - daysAway * DAY - bills * SPAN[plan];
+      for (let i = 0; i < bills; i += 1) {
+        const at = start + i * SPAN[plan];
+        sub.invoices.push({
+          id: `in_${uid}_old_${i + 1}`, customer: sub.customer.id, ...(subscription ? { subscription } : {}), status: 'paid', amount_paid: L.PLANS[plan].list,
+          billing_reason: i ? 'subscription_cycle' : 'subscription_create', discounts: [],
+          charge: { id: `ch_${uid}_old_${i + 1}`, refunded: false, amount_refunded: 0, disputed: false },
+          status_transitions: { paid_at: at },
+          lines: { data: [{ price: { recurring: { interval: plan } }, period: { start: at, end: at + SPAN[plan] } }] },
+        });
+      }
     },
     member: (uid) => docs.get(`ladder_members/${uid}`),
     couponsOn: (uid) => subs.get(`sub_${uid}`).discounts.map((d) => d.coupon.id),
@@ -70,6 +85,11 @@ function world(config) {
   w.db = {
     collection: (c) => ({
       doc: (d) => refOf(`${c}/${d}`),
+      get: async () => {
+        assert.equal(c, 'ladder_members');
+        if (w.stats.failMembersRead) throw new Error('unavailable');
+        return { docs: [...docs].filter(([k]) => k.startsWith('ladder_members/')).map(([k, v]) => ({ id: k.slice('ladder_members/'.length), data: () => v })) };
+      },
       where: (field, op, value) => ({
         get: async () => {
           assert.deepEqual([c, field, op, value], ['users', 'isActive', '==', true]);
@@ -241,6 +261,50 @@ for (const config of [undefined, { mode: 'off' }, { mode: 'nonsense' }]) {
   eq([r.withLadder, r.removed, r.skipped, r.errors], [2, 1, 1, 0], 'run again: only the one that failed is left to clear');
   r = await sweep(w);
   eq([r.withLadder, r.removed, r.skipped], [1, 0, 1], 'and again: nothing more to do');
+}
+
+// ── Leave and come back: start over ─────────────────────────────────────
+{
+  const w = world({ mode: 'on', everyone: true });
+  w.add('r1', 'month', 2); w.earlier('r1', 'month', 6);              // six payments, left, back five days later, two payments since
+  w.add('r2', 'week', 1); w.earlier('r2', 'month', 4);               // was monthly, came back on weekly
+  w.add('r3', 'month', 0, { status: 'trialing' }); w.earlier('r3', 'month', 9); // back on a trial, nothing paid yet
+  w.add('r4', 'month', 3); w.earlier('r4', 'month', 2, { subscription: null }); // two old bills that do not say which subscription they were for
+  w.add('r5', 'month', 1); w.earlier('r5', 'month', 12, { daysAway: 0 }); // back the very same day: still a new subscription
+  w.add('s1', 'month', 8);                                            // never left
+  const r = await sweep(w);
+  eq([w.member('r1').position, w.member('r1').payments, w.member('r1').nextBillCents, w.couponsOn('r1')], [2, 2, 2131, ['ladder_month_off468']], 'came back: only the two payments since count, not the six before');
+  eq(Object.keys(w.member('r1').record.bills).sort(), ['in_r1_1', 'in_r1_2'], 'and the record holds this subscription\'s bills only');
+  eq([w.member('r2').plan, w.member('r2').position, w.member('r2').nextBillCents, w.couponsOn('r2')], ['week', 1, 767, ['ladder_week_off32']], 'came back on another plan: starts over there too, nothing carried from monthly');
+  eq([w.member('r3').position, w.member('r3').nextBillCents, w.couponsOn('r3')], [0, 2599, []], 'came back and has not paid yet: at the start, list price');
+  eq([w.member('r5').position, w.couponsOn('r5')], [1, ['ladder_month_off291']], 'no time away at all still starts over: a new subscription is a new ladder');
+  eq([w.member('r4').unreadable, w.member('r4').wants, w.couponsOn('r4')], [2, null, []], 'old bills that do not name their subscription are held, and the price is left alone rather than guessed');
+  eq([w.member('s1').position, w.couponsOn('s1')], [8, ['ladder_month_off800']], 'a member who never left keeps every payment');
+  eq([r.unreadable, r.changed, r.errors], [1, 4, 0], 'totals: one held, four set');
+}
+
+// ── A member who is no longer active is marked away ─────────────────────
+{
+  const w = seeded({ mode: 'on', everyone: true });
+  let r = await sweep(w);
+  eq([r.away, w.member('m1').away, w.member('m1').priceSet], [0, undefined, true], 'active members are not marked');
+  w.users.get('m1').isActive = false; // the subscription ended and the webhook's own mark was missed
+  r = await sweep(w);
+  eq([r.away, w.member('m1').away, w.member('m1').priceSet, typeof w.member('m1').awayAt, w.member('m2').away], [1, true, false, 'string', undefined], 'no longer active: marked away, price no longer shown; others untouched');
+  eq(w.couponsOn('m1'), ['ladder_month_off572'], 'marking away changes nothing in Stripe');
+  r = await sweep(w);
+  eq(r.away, 0, 'marked once, not every night');
+  w.users.get('m1').isActive = true; // same subscription, active again (a late payment went through)
+  r = await sweep(w);
+  eq([w.member('m1').away, w.member('m1').awayAt, w.member('m1').priceSet, w.member('m1').position], [undefined, undefined, true, 3], 'active again on the same subscription: the mark is cleared and nothing was lost');
+  w.stats.failMembersRead = true;
+  w.users.get('m2').isActive = false;
+  r = await sweep(w);
+  eq([r.away, r.errors, w.member('m2').away], [0, 1, undefined], 'records cannot be listed: the sweep still finishes and nobody is marked');
+  w.stats.failMembersRead = false;
+  for (const u of w.users.values()) u.isActive = false;
+  r = await sweep(w);
+  eq([r.members, r.away, w.member('m2').away], [0, 0, undefined], 'no active members at all (a failed read, most likely): nobody is marked');
 }
 
 // ── Failures ────────────────────────────────────────────────────────────

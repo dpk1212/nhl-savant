@@ -16,7 +16,7 @@ const {
   subscriptionPeriodEnd,
   subscriptionGivesAccess,
 } = require('./stripeEventShape');
-const { syncMemberSafely: syncLadder } = require('./sharpLadderSync');
+const { syncMemberSafely: syncLadder, markAwaySafely: markLadderAway } = require('./sharpLadderSync');
 const { legacyStripeConfig } = require('./legacyStripeConfig');
 
 const db = admin.firestore();
@@ -406,6 +406,11 @@ async function handleSubscriptionDeleted(subscription) {
 
     console.log(`✅ User ${userId} downgraded to free tier (isActive: false)`);
     await syncPushEntitlement(userId, { tier: 'free', status: 'canceled', isActive: false });
+
+    // Sharp Ladder: this subscription is over, so its steps are too. The
+    // account page stops showing a ladder price. Does nothing unless the
+    // ladder is switched on, and can never fail this handler.
+    await markLadderAway({ db, uid: userId, subscriptionId: subscription.id });
   } catch (error) {
     console.error('Error handling subscription deleted:', error);
   }

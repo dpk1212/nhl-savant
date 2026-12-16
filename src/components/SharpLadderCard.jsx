@@ -237,7 +237,7 @@ export function SharpLadderCardView({ view }) {
 
       <p className="fine">
         Every payment at the regular or ladder price counts. The lower price shows on your bill as “Sharp Ladder”
-        and does not combine with other discounts.
+        and does not combine with other discounts. If you cancel and sign up again, your ladder starts over.
       </p>
     </section>
   );

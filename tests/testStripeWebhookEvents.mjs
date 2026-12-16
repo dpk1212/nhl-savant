@@ -29,7 +29,7 @@ eq(shape.subscriptionPeriodEnd({ items: { data: [] } }), null, 'no period end');
 eq(['active', 'trialing', 'past_due', 'canceled', 'unpaid', 'incomplete', 'paused', undefined].map((status) => shape.subscriptionGivesAccess({ status })), [true, true, false, false, false, false, false, false], 'only active and trialing give access');
 
 // ── Stand-ins ───────────────────────────────────────────────────────────
-const state = { users: {}, subs: {}, updates: [], purchases: [], tags: [], ladder: [], ladderResults: [], failUpdates: false, earlierBills: [], billLists: [], failBillList: false };
+const state = { users: {}, subs: {}, updates: [], purchases: [], tags: [], ladder: [], ladderResults: [], away: [], awayResults: [], failUpdates: false, earlierBills: [], billLists: [], failBillList: false };
 const logged = [];
 
 function userDoc(id) {
@@ -108,6 +108,13 @@ const standIns = {
       state.ladderResults.push(result);
       return result;
     },
+    // The same for a subscription that has ended.
+    markAwaySafely: async (args) => {
+      state.away.push({ uid: args.uid, subscriptionId: args.subscriptionId, wired: !!args.db });
+      const result = await realLadder.markAwaySafely(args);
+      state.awayResults.push(result);
+      return result;
+    },
   },
   './ga4MeasurementProtocol': {
     GA4_MP_API_SECRET: {},
@@ -145,7 +152,7 @@ async function send(type, object) {
   return res;
 }
 function reset(users, subs) {
-  state.users = users; state.subs = subs; state.updates = []; state.purchases = []; state.tags = []; state.ladder = []; state.ladderResults = []; state.failUpdates = false;
+  state.users = users; state.subs = subs; state.updates = []; state.purchases = []; state.tags = []; state.ladder = []; state.ladderResults = []; state.away = []; state.awayResults = []; state.failUpdates = false;
   state.earlierBills = []; state.billLists = []; state.failBillList = false;
 }
 
@@ -320,7 +327,14 @@ try {
     reset(users, { sub_1: sub('active') });
     await send(type, object);
     eq(state.ladder, [], `ladder: not called for ${type} (${object.status || object.customer || 'one-off'})`);
+    // A subscription that ends is the one event that marks the member's ladder record away.
+    eq(state.away.length, type === 'customer.subscription.deleted' ? 1 : 0, `ladder: ${type === 'customer.subscription.deleted' ? 'told the subscription ended' : 'not told anything ended'} for ${type}`);
   }
+  reset(member(), { sub_1: sub('active') });
+  await send('customer.subscription.deleted', sub('canceled'));
+  eq(state.away, [{ uid: 'u1', subscriptionId: 'sub_1', wired: true }], 'ladder: told which member and which subscription ended');
+  eq(state.awayResults, [{ marked: false }], 'ladder: with no switch document it is off and marks nothing');
+  eq([state.users.u1.tier, state.users.u1.isActive], ['free', false], 'and the member is still moved to the free tier as before');
 
   // 16. GA counts two things: a member's first real payment is a `purchase`, every later one a `renewal`.
   {

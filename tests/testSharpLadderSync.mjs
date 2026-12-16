@@ -371,4 +371,103 @@ for (const [plan, bills] of [['month', 28], ['week', 108]]) {
   eq([again.state.tenure, again.wants, again.applied], [4, null, false], 'a subscription change rebuilds and finds nothing to do');
 }
 
+// ── Leave and come back: start over ─────────────────────────────────────
+// Bills this customer paid on an earlier subscription, before the current one.
+const earlier = (w, count, { subscription = 'sub_0' } = {}) => {
+  for (let i = 0; i < count; i++) {
+    const at = T0 - (count - i + 1) * SPAN.month;
+    w.invoices.push({
+      id: `in_old_${i + 1}`, customer: 'cus_1', ...(subscription ? { subscription } : {}), status: 'paid', amount_paid: 2599,
+      billing_reason: i ? 'subscription_cycle' : 'subscription_create', discounts: [],
+      charge: { id: `ch_old_${i + 1}`, refunded: false, amount_refunded: 0, disputed: false },
+      status_transitions: { paid_at: at },
+      lines: { data: [{ price: { recurring: { interval: 'month' } }, period: { start: at, end: at + SPAN.month } }] },
+    });
+  }
+};
+{
+  // Seven full-price payments, then they cancelled. Now they are back on a new subscription.
+  const db = fakeDb({ mode: 'on', everyone: true });
+  const w = fakeStripe('month');
+  earlier(w, 7);
+  let r = await run(db, w, { full: true });
+  eq([r.state.tenure, r.wants, r.applied, db.member('u1').nextBillCents, w.sub.discounts.length], [0, null, false, 2599, 0], 'back, nothing paid yet: at the start, first bill is list, nothing set in Stripe');
+  let card = ladderCardView(JSON.parse(JSON.stringify(db.member('u1'))));
+  eq([card?.kind, card?.start, card?.nextBillCents], ['ladder', true, 2599], 'the account page shows the start of the ladder at $25.99, not the old price');
+  const prices = [];
+  for (let i = 1; i <= 4; i++) {
+    const inv = w.bill();
+    if (i === 1) inv.billing_reason = 'subscription_create';
+    r = await run(db, w, { invoiceId: inv.id, full: true });
+    prices.push(inv.amount_paid);
+    eq([r.state.tenure, db.member('u1').payments, Object.keys(db.member('u1').record.bills).length], [i, i, i], `back, bill ${i}: only bills since coming back are counted and kept`);
+  }
+  eq(prices, [2599, 2308, 2131, 2027], 'their bills run down the ladder from the top again');
+  card = ladderCardView(JSON.parse(JSON.stringify(db.member('u1'))));
+  eq([card?.nextBillCents, card?.payments], [1954, 4], 'and the account page shows the price that will be charged');
+}
+{
+  // The webhook's lighter path (one bill, no rebuild) never carries an earlier subscription's bills either.
+  const db = fakeDb({ mode: 'on', everyone: true });
+  const w = fakeStripe('month');
+  db.docs.set('ladder_members/u1', { v: 1, subscriptionId: 'sub_0', record: { v: 1, bills: { in_a: { id: 'in_a', plan: 'month', paid: true, amountPaid: 2599, billingReason: 'subscription_create', coupons: [], refunded: false, disputed: false, paidAt: 1, periodEnd: 2 } }, boosts: [], friendsPaying: 0, clubLostAt: null } });
+  const inv = w.bill();
+  const r = await run(db, w, { invoiceId: inv.id });
+  eq([r.state.tenure, Object.keys(db.member('u1').record.bills), db.member('u1').subscriptionId], [1, ['in_1'], 'sub_1'], 'a record held for an earlier subscription is not carried into the new one');
+  const next = w.bill();
+  const r2 = await run(db, w, { invoiceId: next.id });
+  eq([r2.state.tenure, Object.keys(db.member('u1').record.bills)], [2, ['in_1', 'in_2']], 'and on the same subscription the lighter path still adds up bill by bill');
+}
+{
+  // An earlier bill that does not say which subscription it was for: the price waits.
+  const db = fakeDb({ mode: 'on', everyone: true });
+  const w = fakeStripe('month');
+  earlier(w, 2, { subscription: null });
+  const inv = w.bill();
+  const r = await run(db, w, { invoiceId: inv.id, full: true });
+  eq([db.member('u1').unreadable, r.wants, r.applied, w.calls.update.length], [2, null, false, 0], 'bills that do not name their subscription are held and nothing is set in Stripe');
+  eq(ladderCardView(JSON.parse(JSON.stringify(db.member('u1')))), null, 'and the account page shows nothing');
+}
+{
+  // Stripe's newest format names the subscription in a different place.
+  const db = fakeDb({ mode: 'on', everyone: true });
+  const w = fakeStripe('month');
+  for (let i = 0; i < 3; i++) { const inv = w.bill(); inv.parent = { subscription_details: { subscription: inv.subscription } }; delete inv.subscription; }
+  const r = await run(db, w, { full: true });
+  eq([r.state.tenure, db.member('u1').unreadable, r.wants], [3, 0, 'ladder_month_off572'], 'a bill that names its subscription the new way is counted');
+}
+
+// ── The subscription ends: the record is marked away ────────────────────
+{
+  const db = fakeDb({ mode: 'on', everyone: true });
+  const w = fakeStripe('month');
+  for (let i = 0; i < 3; i++) await payAndSync(db, w);
+  const showing = () => ladderCardView(JSON.parse(JSON.stringify(db.member('u1'))));
+  eq(showing()?.nextBillCents, 2027, 'active member: the account page shows $20.27');
+  eq(await S.markAway({ db, uid: 'u1', subscriptionId: 'sub_older' }), { marked: false }, 'news about some older subscription ending does not mark the current one');
+  eq(showing()?.nextBillCents, 2027, 'still showing');
+  const updates = w.calls.update.length;
+  eq(await S.markAway({ db, uid: 'u1', subscriptionId: 'sub_1', now: w.at * 1000 }), { marked: true }, 'this subscription ended: marked');
+  eq([db.member('u1').away, db.member('u1').priceSet, typeof db.member('u1').awayAt, db.member('u1').position], [true, false, 'string', 3], 'the record says away and no longer claims a price');
+  eq([showing(), w.calls.update.length - updates], [null, 0], 'the account page shows nothing, and Stripe was not touched');
+  const writes = db.stats.writes;
+  eq([await S.markAway({ db, uid: 'u1', subscriptionId: 'sub_1' }), db.stats.writes - writes], [{ marked: false }, 0], 'marking twice writes nothing');
+  eq(await S.markAway({ db, uid: 'nobody', subscriptionId: 'sub_1' }), { marked: false }, 'no record: nothing to mark');
+  eq(await S.markAway({ db, uid: null }), { marked: false }, 'no member id: nothing to mark');
+  // The same subscription is active after all (a late payment went through): the next sync clears the mark.
+  const r = await run(db, w, { full: true });
+  eq([db.member('u1').away, db.member('u1').awayAt, db.member('u1').priceSet, r.state.tenure, showing()?.nextBillCents], [undefined, undefined, true, 3, 2027], 'active again on the same subscription: mark cleared, steps kept, price shown');
+}
+{
+  const off = fakeDb({ mode: 'off' });
+  off.docs.set('ladder_members/u1', { v: 1, subscriptionId: 'sub_1' });
+  eq([await S.markAway({ db: off, uid: 'u1', subscriptionId: 'sub_1' }), off.stats.writes], [{ marked: false }, 0], 'switched off: nothing is marked');
+  const shadow = fakeDb({ mode: 'shadow' });
+  shadow.docs.set('ladder_members/u1', { v: 1, subscriptionId: 'sub_1' });
+  eq((await S.markAway({ db: shadow, uid: 'u1', subscriptionId: 'sub_1' })).marked, true, 'record-only mode still keeps the record honest');
+  const broken = { collection: () => { throw new Error('boom'); } };
+  const r = await S.markAwaySafely({ db: broken, uid: 'u1', subscriptionId: 'sub_1', log: quiet });
+  eq(r.marked, false, 'the safe wrapper never throws');
+}
+
 console.log(`testSharpLadderSync: ${n} checks passed`);
