@@ -29,7 +29,7 @@ eq(shape.subscriptionPeriodEnd({ items: { data: [] } }), null, 'no period end');
 eq(['active', 'trialing', 'past_due', 'canceled', 'unpaid', 'incomplete', 'paused', undefined].map((status) => shape.subscriptionGivesAccess({ status })), [true, true, false, false, false, false, false, false], 'only active and trialing give access');
 
 // ── Stand-ins ───────────────────────────────────────────────────────────
-const state = { users: {}, subs: {}, updates: [], purchases: [], tags: [], ladder: [], ladderResults: [], failUpdates: false };
+const state = { users: {}, subs: {}, updates: [], purchases: [], tags: [], ladder: [], ladderResults: [], failUpdates: false, earlierBills: [], billLists: [], failBillList: false };
 const logged = [];
 
 function userDoc(id) {
@@ -74,6 +74,15 @@ class StripeStandIn {
       },
     };
     this.products = { retrieve: async () => ({ name: 'Elite', metadata: { tier: 'elite' } }) };
+    // The subscription's paid bills, as the first-payment check asks for them.
+    this.invoices = {
+      list: (params) => {
+        state.billLists.push(params);
+        if (state.failBillList) throw new Error('Stripe unavailable');
+        const rows = state.earlierBills;
+        return { async* [Symbol.asyncIterator]() { yield* rows; } };
+      },
+    };
   }
 }
 
@@ -103,7 +112,9 @@ const standIns = {
   './ga4MeasurementProtocol': {
     GA4_MP_API_SECRET: {},
     shouldSendPurchase: realGa4.shouldSendPurchase,
-    buildPurchasePayload: ({ clientId, invoice, tier }) => ({ clientId, invoiceId: invoice.id, cents: invoice.amount_paid, tier }),
+    // The real first-payment check (loaded further down, used only when a bill arrives).
+    isFirstPayment: (...args) => ga4.isFirstPayment(...args),
+    buildPurchasePayload: ({ clientId, invoice, tier, renewal }) => ({ event: renewal ? 'renewal' : 'purchase', clientId, invoiceId: invoice.id, cents: invoice.amount_paid, tier }),
     buildTrialStartPayload: (x) => x,
     sendGa4Once: async (_db, key, payload) => {
       if (state.purchases.some((p) => p.key === key)) return { ok: true, skipped: true, duplicate: true };
@@ -135,6 +146,7 @@ async function send(type, object) {
 }
 function reset(users, subs) {
   state.users = users; state.subs = subs; state.updates = []; state.purchases = []; state.tags = []; state.ladder = []; state.ladderResults = []; state.failUpdates = false;
+  state.earlierBills = []; state.billLists = []; state.failBillList = false;
 }
 
 // A stand-in for the ga4Sent collection, with Firestore's create-if-absent behaviour.
@@ -174,7 +186,7 @@ try {
   let res = await send('invoice.paid', newBill());
   eq(res.code, 200, 'invoice.paid is answered');
   eq(state.updates.map((u) => [u.id, u.fields.status, u.fields.isActive]), [['u1', 'active', true]], 'invoice.paid: a late payer is set back to active');
-  eq(state.purchases, [{ key: 'purchase_in_1', payload: { clientId: '11.22', invoiceId: 'in_1', cents: 2599, tier: 'elite' } }], 'invoice.paid: one purchase is recorded, with the tier and client id from the subscription');
+  eq(state.purchases, [{ key: 'purchase_in_1', payload: { event: 'purchase', clientId: '11.22', invoiceId: 'in_1', cents: 2599, tier: 'elite' } }], 'invoice.paid: one purchase is recorded, with the tier and client id from the subscription');
   eq(state.tags, [{ uid: 'u1', paid: true, tier: 'elite', status: 'active' }], 'invoice.paid: push tags follow');
 
   // 2. The same bill arriving under the other event name does not record a second purchase.
@@ -308,6 +320,67 @@ try {
     reset(users, { sub_1: sub('active') });
     await send(type, object);
     eq(state.ladder, [], `ladder: not called for ${type} (${object.status || object.customer || 'one-off'})`);
+  }
+
+  // 16. GA counts two things: a member's first real payment is a `purchase`, every later one a `renewal`.
+  {
+    const T = 1800000000;
+    const MONTH = 30 * 86400;
+    const events = () => state.purchases.map((p) => [p.key, p.payload.event]);
+    const paidBill = (id, created, cents = 2599) => ({ id, amount_paid: cents, created, status: 'paid' });
+
+    reset(member(), { sub_1: sub('active') });
+    await send('invoice.paid', newBill({ created: T, billing_reason: 'subscription_create' }));
+    eq(events(), [['purchase_in_1', 'purchase']], 'first bill on a subscription: purchase');
+    eq(state.billLists, [{ subscription: 'sub_1', status: 'paid', limit: 100 }], 'Stripe is asked for the paid bills on that subscription');
+
+    reset(member(), { sub_1: sub('active') });
+    state.earlierBills = [paidBill('in_2', T + MONTH), paidBill('in_1', T)];
+    await send('invoice.paid', newBill({ id: 'in_2', created: T + MONTH, billing_reason: 'subscription_cycle' }));
+    eq(events(), [['purchase_in_2', 'renewal']], 'second bill: renewal');
+    res = await send('invoice.payment_succeeded', oldBill({ id: 'in_2', created: T + MONTH, billing_reason: 'subscription_cycle' }));
+    eq([res.code, events()], [200, [['purchase_in_2', 'renewal']]], 'the same bill under the other event name is not counted again under either name');
+
+    reset(member(), { sub_1: sub('active') });
+    state.earlierBills = [paidBill('in_2', T + 7 * 86400), paidBill('in_trial', T, 0)];
+    await send('invoice.paid', newBill({ id: 'in_2', created: T + 7 * 86400, billing_reason: 'subscription_cycle' }));
+    eq(events(), [['purchase_in_2', 'purchase']], 'first real bill after a free trial: purchase, the $0 trial bill does not count');
+
+    reset(member(), { sub_1: sub('active') });
+    state.earlierBills = [paidBill('in_2', T + MONTH), paidBill('in_1', T)];
+    await send('invoice.paid', newBill({ id: 'in_1', created: T, billing_reason: 'subscription_create' }));
+    eq(events(), [['purchase_in_1', 'purchase']], 'bills arriving out of order: the first one is still the purchase');
+    await send('invoice.paid', newBill({ id: 'in_2', created: T + MONTH, billing_reason: 'subscription_cycle' }));
+    eq(events(), [['purchase_in_1', 'purchase'], ['purchase_in_2', 'renewal']], 'and the later one is the renewal');
+
+    reset(member(), { sub_1: sub('active') });
+    state.earlierBills = [paidBill('in_1', T)];
+    await send('invoice.paid', newBill({ id: 'in_3', billing_reason: 'subscription_cycle' }));
+    eq(events(), [['purchase_in_3', 'renewal']], 'a bill with no date on it: any other paid bill makes it a renewal');
+
+    // Stripe cannot be asked: go by the bill's own type, and the payment is still handled.
+    for (const [reason, want] of [['subscription_cycle', 'renewal'], ['subscription_update', 'renewal'], ['subscription_create', 'purchase'], [undefined, 'purchase']]) {
+      reset(member({ status: 'past_due' }), { sub_1: sub('active') });
+      state.failBillList = true;
+      res = await send('invoice.paid', newBill({ created: T, billing_reason: reason }));
+      eq([res.code, state.users.u1.status, events()], [200, 'active', [['purchase_in_1', want]]], `bill list unavailable, bill type ${reason}: ${want}, and the payment is handled`);
+    }
+
+    reset(member(), { sub_1: sub('active') });
+    await send('invoice.paid', { id: 'in_2', customer: 'cus_1', amount_paid: 500, currency: 'usd', parent: null });
+    eq([events(), state.billLists.length], [[['purchase_in_2', 'purchase']], 0], 'one-off bill: purchase, and Stripe is not asked');
+
+    reset(member({ status: 'trialing', isTrial: true }), { sub_1: sub('trialing') });
+    await send('invoice.paid', newBill({ amount_paid: 0 }));
+    eq([events(), state.billLists.length], [[], 0], '$0 trial bill: nothing sent, and Stripe is not asked');
+
+    // The real payload: same details, two names.
+    const bill = { id: 'in_7', amount_paid: 2308, currency: 'usd' };
+    const first = ga4.buildPurchasePayload({ clientId: '1.2', invoice: bill, tier: 'elite' });
+    const again = ga4.buildPurchasePayload({ clientId: '1.2', invoice: bill, tier: 'elite', renewal: true });
+    eq([first.events[0].name, again.events[0].name], ['purchase', 'renewal'], 'the event names GA receives');
+    eq(again.events[0].params, first.events[0].params, 'a renewal carries the same amount, currency, bill id and plan');
+    eq([again.events[0].params.value, again.events[0].params.transaction_id, again.client_id], [23.08, 'in_7', '1.2'], 'and they are the bill’s own');
   }
 
   // 14. Nothing from the Stripe key or the webhook secret is ever logged.
