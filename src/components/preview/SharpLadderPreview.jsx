@@ -1,0 +1,85 @@
+/**
+ * The Sharp Ladder card in every state, with made-up members
+ * (#/locked-card-states?view=ladder, add &only=3 or &only=7,8 to pick states).
+ * Local preview only: nothing here is read from or written to the database,
+ * and the page is left out of the published site.
+ *
+ * Every sample is a record shaped like the server's, passed through the same
+ * ladderCardView the account page uses, so what shows here is what the real
+ * logic decides, including the samples that must show nothing.
+ */
+import { SharpLadderCardView } from '../SharpLadderCard.jsx';
+import { LADDER_PLANS, LADDER_TIERS, floorAt, ladderCardView, monthlyStep, priceAt } from '../../lib/sharpLadderCard.js';
+
+/** A record like the server writes for a member `position` payments in. */
+function sample(plan, position, extra = {}) {
+  const p = LADDER_PLANS[plan];
+  const floor = floorAt(plan);
+  const pos = Math.min(floor, position);
+  const step = monthlyStep(plan, pos);
+  const next = LADDER_TIERS.find((t) => t.from > step) || null;
+  let nextTier = null;
+  if (next) {
+    let at = pos;
+    while (at < floor && monthlyStep(plan, at) < next.from) at += 1;
+    nextTier = { name: next.name, payments: at - pos };
+  }
+  let tier = null;
+  for (const t of LADDER_TIERS) if (step >= t.from) tier = t.name;
+  let saved = 0;
+  for (let bill = 1; bill <= position; bill += 1) saved += p.list - priceAt(plan, bill);
+  return {
+    v: 1, mode: 'on', plan, eligible: true, reason: null,
+    payments: position, tenure: position, lead: 0, position: pos, tier,
+    atFloor: pos >= floor, club: false,
+    listCents: p.list, nextBillCents: priceAt(plan, pos + 1), thenCents: priceAt(plan, pos + 2),
+    savedCents: saved, unreadable: 0, nextTier, priceSet: true,
+    ...extra,
+  };
+}
+
+const off = (plan, reason) => ({
+  v: 1, mode: 'on', plan, eligible: false, reason, payments: 0, tenure: 0, lead: 0, position: 0, tier: null,
+  atFloor: false, club: false, listCents: plan === 'year' ? 15000 : LADDER_PLANS[plan].list, nextBillCents: null, thenCents: null,
+  savedCents: 0, unreadable: 0, nextTier: null, priceSet: true,
+});
+
+const SAMPLES = [
+  ['In the free trial, or before the first regular-price payment', sample('month', 0)],
+  ['Monthly, 1 payment made', sample('month', 1)],
+  ['Monthly, 5 payments made', sample('month', 5)],
+  ['Monthly, 12 payments made', sample('month', 12)],
+  ['Monthly, 30 payments made (bottom of the ladder)', sample('month', 30)],
+  ['Weekly, 9 payments made', sample('week', 9)],
+  ['Yearly member', off('year', 'yearly')],
+  ['Member on another discount', off('month', 'coupon')],
+  ['MUST SHOW NOTHING: the program is not switched on for this member', sample('month', 5, { mode: 'shadow' })],
+  ['MUST SHOW NOTHING: Stripe does not hold the lower price yet', sample('month', 5, { priceSet: false })],
+  ['MUST SHOW NOTHING: a bill in the history could not be read', sample('month', 5, { unreadable: 1 })],
+];
+
+export default function SharpLadderPreview() {
+  const only = typeof window !== 'undefined' ? (window.location.hash.match(/[?&]only=([\d,]+)/) || [])[1] : null;
+  const list = only ? SAMPLES.filter((_, i) => only.split(',').includes(String(i + 1))) : SAMPLES;
+  return (
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0A0E27 0%, #1A1F3A 50%, #0A0E27 100%)', padding: '2rem 1.5rem 4rem' }}>
+      <div style={{ maxWidth: 900, margin: '0 auto' }}>
+        {list.map(([title, rec]) => {
+          const view = ladderCardView(rec);
+          return (
+            <div key={title} data-sample={title}>
+              <div style={{ color: '#9aa6bd', fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 10px' }}>
+                {SAMPLES.findIndex(([t]) => t === title) + 1}. {title}
+              </div>
+              {view ? <SharpLadderCardView view={view} /> : (
+                <div data-nothing style={{ margin: '0 0 2rem', padding: '14px 16px', border: '1px dashed rgba(180,186,212,0.3)', borderRadius: 12, color: '#8A91B4', fontSize: 13 }}>
+                  (nothing is drawn)
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

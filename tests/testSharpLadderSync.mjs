@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const L = require('../functions/src/sharpLadder.js');
 const S = require('../functions/src/sharpLadderSync.js');
+const { ladderCardView } = await import('../src/lib/sharpLadderCard.js');
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -163,6 +164,16 @@ for (const config of [undefined, { mode: 'off' }, { mode: 'off', everyone: true,
   eq(w.calls.update.length, 0, 'shadow: Stripe was never changed');
   const doc = db.member('u1');
   eq([doc.mode, doc.tenure, doc.payments, doc.tier, doc.nextBillCents, doc.wants, Object.keys(doc.record.bills).length, doc.applied], ['shadow', 6, 6, 'Pro', 1850, 'ladder_month_off749', 6, null], 'shadow: the record shows step 6 and the coupon it would set');
+  eq(doc.priceSet, false, 'shadow: Stripe does not hold that price, and the record says so');
+  eq(ladderCardView(JSON.parse(JSON.stringify(doc))), null, 'shadow: the account page shows nothing');
+}
+
+// ── priceSet: true only while Stripe holds the price the record shows ───
+{
+  const db = fakeDb({ mode: 'shadow' });
+  const w = fakeStripe('month');
+  await run(db, w);
+  eq([db.member('u1').tenure, db.member('u1').nextBillCents, db.member('u1').priceSet], [0, 2599, true], 'no payment yet: list price, which Stripe holds');
 }
 
 // ── Remove (the way back out): here it is shadow, even for listed members ─
@@ -189,6 +200,13 @@ for (const [plan, bills] of [['month', 28], ['week', 108]]) {
     // Stripe then tells us the subscription changed; that must settle with no further change.
     const again = await run(db, w);
     eq([again.wants, again.applied], [null, false], `${plan} bill ${i}: the follow-up event changes nothing`);
+    eq(db.member('u1').priceSet, true, `${plan} bill ${i}: the record says Stripe holds the price it shows`);
+    w.bill(); // what Stripe would charge next, without recording it
+    const charged = w.invoices.pop().amount_paid;
+    eq(charged, db.member('u1').nextBillCents, `${plan} bill ${i}: and the next bill really is that price`);
+    // The account page, fed this very record, shows that same price.
+    const card = ladderCardView(JSON.parse(JSON.stringify(db.member('u1'))));
+    eq([card?.kind, card?.nextBillCents], ['ladder', charged], `${plan} bill ${i}: the account page shows the price that is charged`);
   }
   const prices = new Set(Array.from({ length: bills }, (_, i) => L.priceAt(plan, i + 1))).size;
   eq(w.calls.update.length, prices - 1, `${plan}: Stripe changed once per price drop`);
@@ -215,10 +233,13 @@ for (const [plan, bills] of [['month', 28], ['week', 108]]) {
   const { r } = await payAndSync(db, w);
   ok(!r.applied && /trouble/.test(r.error), 'update failed: reported, not thrown');
   eq([db.member('u1').tenure, db.member('u1').wants, /trouble/.test(db.member('u1').lastError.message), w.sub.discounts.length], [1, 'ladder_month_off291', true, 0], 'the bill is still recorded and the error kept');
+  eq([db.member('u1').nextBillCents, db.member('u1').priceSet], [2308, false], 'while the update is failing the record shows $23.08 but says Stripe does not hold it');
+  eq(ladderCardView(JSON.parse(JSON.stringify(db.member('u1')))), null, 'so the account page shows nothing rather than a price Stripe would not charge');
   const second = await run(db, w);
   ok(!second.applied && second.error, 'second try also fails');
   const third = await run(db, w);
   eq([third.applied, w.sub.discounts.map((d) => d.coupon.id), db.member('u1').lastError, db.member('u1').applied.wants], [true, ['ladder_month_off291'], null, 'ladder_month_off291'], 'third try sets the coupon and clears the error');
+  eq(db.member('u1').priceSet, true, 'and now the record says Stripe holds the price');
   eq(new Set(w.calls.update.map((c) => c.opts.idempotencyKey)).size, 1, 'the retries reuse one key, so Stripe cannot apply it twice');
   w.bill();
   eq(w.invoices[1].amount_paid, 2308, 'the next bill is $23.08');
@@ -245,6 +266,7 @@ for (const [plan, bills] of [['month', 28], ['week', 108]]) {
   w.attach('SAVE33');
   let r = await run(db, w);
   eq([r.applied, r.wants, w.sub.discounts.map((d) => d.coupon.id), db.member('u1').eligible, db.member('u1').reason], [true, 'none', ['SAVE33'], false, 'coupon'], 'promo added: ladder coupon off, promo kept');
+  eq([db.member('u1').nextBillCents, db.member('u1').priceSet], [null, true], 'on a promo: no ladder price is shown, and no ladder discount is left on');
   await payAndSync(db, w); await payAndSync(db, w);
   eq(w.invoices.slice(3).map((i) => i.amount_paid), [1741, 1741], 'two promo bills at the promo price');
   w.detach('SAVE33');

@@ -2,7 +2,7 @@
  * LockedCardStates — production LockedPositionCardView fixtures.
  * Open at #/locked-card-states.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import Navigation from '../Navigation';
 import { publishCardRecords } from '../../lib/cardRecords.js';
 import { LockedPositionCardView } from '../sharpFlow/cards/PositionCards';
@@ -906,7 +906,12 @@ function MyFlowPreview() {
   );
 }
 
+// The Sharp Ladder card in every state (#/locked-card-states?view=ladder).
+// Local preview only: it is left out of the published site.
+const SharpLadderPreview = import.meta.env.DEV ? lazy(() => import('./SharpLadderPreview.jsx')) : null;
+
 export default function LockedCardStates() {
+  const ladder = typeof window !== 'undefined' && /[?&]view=ladder/.test(window.location.hash);
   const page = typeof window !== 'undefined' && /[?&]view=page/.test(window.location.hash);
   const paywall = typeof window !== 'undefined' && /[?&]view=paywall/.test(window.location.hash);
   const phone = typeof window !== 'undefined' && /[?&]view=phone/.test(window.location.hash);
@@ -918,6 +923,7 @@ export default function LockedCardStates() {
       .then((d) => { if (Array.isArray(d?.picks)) publishCardRecords(d.picks); })
       .catch(() => {});
   }, []);
+  if (ladder && SharpLadderPreview) return <Suspense fallback={null}><SharpLadderPreview /></Suspense>;
   if (myflow) return <MyFlowPreview />;
   if (paywall) return <PaywallPreview />;
   if (phone) return <PhonePreview />;
