@@ -174,6 +174,21 @@ function subscriptionChange(subscription, state, { customer = null, frozen = fal
 }
 
 /**
+ * Is the price we would show the member the price Stripe will charge?
+ * True only when the subscription carries exactly the ladder discount the
+ * member's step calls for (or none, at list price) and every discount on it
+ * could be read. The account page shows a ladder price only when this is true.
+ */
+function priceIsSet(subscription, state, { customer = null } = {}) {
+  if (!subscription || !state || state.unreadable > 0) return false;
+  const all = discountsOn(subscription, customer);
+  if (all.some((d) => d.couponId === 'unknown')) return false;
+  const ladder = all.filter((d) => d.on === 'subscription' && L.isLadderCoupon(d.couponId));
+  const want = state.eligible && state.coupon ? state.coupon.id : null;
+  return want ? ladder.length === 1 && ladder[0].couponId === want : ladder.length === 0;
+}
+
+/**
  * Everything for one paid bill, in one call.
  * Returns { record, changed, counted, state, change }.
  */
@@ -190,5 +205,5 @@ function applyPaidBill(record, invoice, subscription, { customer = null, now, fr
 
 module.exports = {
   couponIdsOf, billFromInvoice, emptyRecord, recordBill, billsOf, discountsOn, planOfSubscription,
-  memberState, unreadableBills, subscriptionChange, applyPaidBill,
+  memberState, unreadableBills, subscriptionChange, priceIsSet, applyPaidBill,
 };

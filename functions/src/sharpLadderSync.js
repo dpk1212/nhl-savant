@@ -140,6 +140,9 @@ async function syncMember({ db, stripe, uid, subscriptionId, invoiceId = null, f
         mode,
         subscriptionId,
         wants: would.change ? would.want || 'none' : null,
+        // Does Stripe already hold the price this record shows? The account
+        // page shows a ladder price only when it does.
+        priceSet: G.priceIsSet(subscription, state, { customer }),
         updatedAt: new Date(now).toISOString(),
       }),
       record,
@@ -161,7 +164,7 @@ async function syncMember({ db, stripe, uid, subscriptionId, invoiceId = null, f
       { discounts: result.would.discounts.length ? result.would.discounts : '', proration_behavior: 'none' },
       { idempotencyKey: `ladder:${subscriptionId}:${current}>${out.wants}` },
     );
-    await ref.set({ applied: { wants: out.wants, at: new Date(now).toISOString() }, lastError: null }, { merge: true });
+    await ref.set({ applied: { wants: out.wants, at: new Date(now).toISOString() }, lastError: null, priceSet: true }, { merge: true });
     out.applied = true;
   } catch (err) {
     const message = String(err?.message || err).slice(0, 300);

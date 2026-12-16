@@ -11,6 +11,7 @@ import LockAlertsCard from '../components/LockAlertsCard';
 import SharpFlowConnectCard from '../components/SharpFlowConnectCard';
 import MySharpAlertsCard from '../components/MySharpAlertsCard';
 import UnitTiersCard from '../components/UnitTiersCard';
+import SharpLadderCard from '../components/SharpLadderCard';
 
 // CSS keyframes for spin animation
 const spinKeyframes = `
@@ -666,6 +667,9 @@ const Account = () => {
             </>
           )}
         </div>
+
+        {/* Sharp Ladder: draws nothing until the program is on for this member */}
+        <SharpLadderCard user={user} />
 
         <UnitTiersCard user={user} />
 
