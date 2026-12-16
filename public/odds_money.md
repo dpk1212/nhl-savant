@@ -6,18 +6,18 @@
 [![Logo](https://otcdn.virginia.us-east-1.oddstrader.com/OT-LogoWhiteGreen.svg)](https://www.oddstrader.com/)
 
 - [ODDS](https://www.oddstrader.com/)
-- [OFFSHORE SPORTSBOOKS](https://www.oddstrader.com/sportsbooks/offshore-versus-regulated/)
+- [SPORTSBOOK REVIEWS](https://www.oddstrader.com/sportsbooks/offshore-versus-regulated/)
 - [NEWS](https://www.oddstrader.com/news/)
 - [PICKS](https://www.oddstrader.com/today/picks/)
 - [BETTING](https://www.oddstrader.com/betting/)
 - STATES
-  - [Alabama](https://www.oddstrader.com/usa/alabama/)
-  - [California](https://www.oddstrader.com/usa/california/)
-  - [Florida](https://www.oddstrader.com/usa/florida/)
-  - [Georgia](https://www.oddstrader.com/usa/georgia/)
-  - [Oklahoma](https://www.oddstrader.com/usa/oklahoma/)
-  - [South Carolina](https://www.oddstrader.com/usa/south-carolina/)
-  - [Texas](https://www.oddstrader.com/usa/texas/)
+  - [ALABAMA BETTING APPS](https://www.oddstrader.com/usa/alabama/)
+  - [CALIFORNIA BETTING APPS](https://www.oddstrader.com/usa/california/)
+  - [FLORIDA BETTING APPS](https://www.oddstrader.com/usa/florida/)
+  - [GEORGIA BETTING APPS](https://www.oddstrader.com/usa/georgia/)
+  - [OKLAHOMA BETTING APPS](https://www.oddstrader.com/usa/oklahoma/)
+  - [SOUTH CAROLINA BETTING APPS](https://www.oddstrader.com/usa/south-carolina/)
+  - [TEXAS BETTING APPS](https://www.oddstrader.com/usa/texas/)
 
 - [![sport](https://otcdn.virginia.us-east-1.oddstrader.com/oldtoday.svg)Today](https://www.oddstrader.com/)
 - [![sport](https://otcdn.virginia.us-east-1.oddstrader.com/oldFootball.svg)NFL](https://www.oddstrader.com/nfl/)
@@ -79,17 +79,41 @@ Opener
 |     |     |     |     |     |     |     |
 | --- | --- | --- | --- | --- | --- | --- |
 
-| WED 12/167:30 PM<br>![](https://logos.oddstrader.com/logos-original/2b914c97-fab4-4d52-820e-a63fc28f1fe6-original.png?d=100x100)<br>N.Y. Rangers<br>18-16<br>+135BetAnything | +131 | +131 | +135 | +133 | +130 | +131 |
-| ![](https://logos.oddstrader.com/logos-original/bc9d04d7-beb9-424c-afb4-18c0ca618b1b-original.png?d=100x100)<br>Philadelphia<br>12-23<br>-144Heritage | -149 | -149 | -155 | -155 | -144 | -151 |
+| STARTS IN 01:39:57 ![tv](https://otcdn.virginia.us-east-1.oddstrader.com/ModernTv.svg)TNT...<br>![](https://logos.oddstrader.com/logos-original/2b914c97-fab4-4d52-820e-a63fc28f1fe6-original.png?d=100x100)<br>N.Y. Rangers<br>18-16<br>+138Bookmaker | +131 | +136 | +134 | +135 | +135 | +138 |
+| ![](https://logos.oddstrader.com/logos-original/bc9d04d7-beb9-424c-afb4-18c0ca618b1b-original.png?d=100x100)<br>Philadelphia<br>12-23<br>-149Heritage | -149 | -154 | -154 | -160 | -149 | -158 |
 
-| WED 12/169:00 PM<br>![](https://logos.oddstrader.com/logos-original/c30f689c-1201-478a-8d34-f52feba31072-original.PNG?d=100x100)<br>N.Y. Islanders<br>15-18<br>+224Bet105 | +216 | +216 | +210 | +220 | +211 | +212 |
-| ![](https://logos.oddstrader.com/logos-original/8181bcbe-a16c-485a-9be0-bd09a24cff6b-original.PNG?d=100x100)<br>Colorado<br>20-13<br>-237Heritage | -250 | -250 | -260 | -270 | -237 | -256 |
+| WED 12/169:00 PM<br>![](https://logos.oddstrader.com/logos-original/c30f689c-1201-478a-8d34-f52feba31072-original.PNG?d=100x100)<br>N.Y. Islanders<br>15-18<br>+230MyBookie | +216 | +228 | +215 | +215 | +224 | +218 |
+| ![](https://logos.oddstrader.com/logos-original/8181bcbe-a16c-485a-9be0-bd09a24cff6b-original.PNG?d=100x100)<br>Colorado<br>20-13<br>-252Heritage | -250 | -265 | -265 | -260 | -252 | -265 |
 
-| WED 12/169:00 PM<br>![](https://logos.oddstrader.com/logos-original/1772417e-ab44-4577-9fba-8607bceb834b-original.PNG?d=100x100)<br>Vancouver<br>7-29<br>+225Everygame | +224 | +224 | +215 | +220 | +222 | +218 |
-| ![](https://logos.oddstrader.com/logos-original/f36fb8a1-4957-4a00-8c46-1020504965c6-original.png?d=100x100)<br>Anaheim<br>16-19<br>-250Heritage | -260 | -260 | -265 | -270 | -250 | -265 |
+| WED 12/169:00 PM<br>![](https://logos.oddstrader.com/logos-original/1772417e-ab44-4577-9fba-8607bceb834b-original.PNG?d=100x100)<br>Vancouver<br>7-29<br>+222Bookmaker | +224 | +216 | +210 | +210 | +219 | +222 |
+| ![](https://logos.oddstrader.com/logos-original/f36fb8a1-4957-4a00-8c46-1020504965c6-original.png?d=100x100)<br>Anaheim<br>16-19<br>-246Bet105 | -260 | -250 | -260 | -250 | -247 | -270 |
 
-| WED 12/1610:00 PM<br>![](https://logos.oddstrader.com/logos-original/55aefa80-000e-4366-838e-823121bb29d3-original.PNG?d=100x100)<br>San Jose<br>16-21<br>+199Heritage | +191 | +191 | +190 | +195 | +199 | +184 |
-| ![](https://logos.oddstrader.com/logos-original/e3199119-49e3-4bf8-9f6f-bcf997eb1105-original.PNG?d=100x100)<br>Vegas<br>19-15<br>-220BetOnline | -220 | -220 | -230 | -235 | -223 | -220 |
+| WED 12/1610:00 PM<br>![](https://logos.oddstrader.com/logos-original/55aefa80-000e-4366-838e-823121bb29d3-original.PNG?d=100x100)<br>San Jose<br>16-21<br>+205BetOnline | +191 | +205 | +200 | +200 | +202 | +199 |
+| ![](https://logos.oddstrader.com/logos-original/e3199119-49e3-4bf8-9f6f-bcf997eb1105-original.PNG?d=100x100)<br>Vegas<br>19-15<br>-226Heritage | -220 | -236 | -240 | -240 | -226 | -240 |
+
+| THU 12/177:00 PM<br>![](https://logos.oddstrader.com/logos-original/52534474-761e-4a71-bdd4-999393f47c56-original.PNG?d=100x100)<br>Detroit<br>11-22<br>+172Bookmaker | +175 | +171 | - | - | +169 | +172 |
+| ![](https://logos.oddstrader.com/logos-original/e83b8824-4198-4a1c-8edb-ff6a63acaeb1-original.PNG?d=100x100)<br>Washington<br>18-13<br>-187Heritage | -200 | -195 | - | - | -187 | -205 |
+
+| THU 12/177:00 PM<br>![](https://logos.oddstrader.com/logos-original/93549a45-665b-4fd3-b583-19cdf9d7816b-original.PNG?d=100x100)<br>Seattle<br>15-17<br>+154Bet105 | +136 | +149 | - | - | +147 | +148 |
+| ![](https://logos.oddstrader.com/logos-original/1690b138-a2a2-4ea9-9d8b-284c29f6370f-original.PNG?d=100x100)<br>Columbus<br>14-18<br>-163Heritage | -155 | -170 | - | - | -163 | -170 |
+
+| THU 12/177:00 PM<br>![](https://logos.oddstrader.com/logos-original/3e689bd8-9b9d-4d02-ac49-cd5942e18007-original.png?d=100x100)<br>Calgary<br>14-21<br>+193Heritage | - | - | - | - | +193 | - |
+| ![](https://logos.oddstrader.com/logos-original/c8d52a39-5aa1-4997-8c81-7618dfbd5e22-original.PNG?d=100x100)<br>Tampa Bay<br>18-15<br>-217Heritage | - | - | - | - | -217 | - |
+
+| THU 12/177:00 PM<br>![](https://logos.oddstrader.com/logos-original/c1442ea3-f57e-4147-87c3-d0b03c05f2dc-original.PNG?d=100x100)<br>St. Louis<br>17-18<br>+115Heritage | +113 | +114 | - | - | +115 | +110 |
+| ![](https://logos.oddstrader.com/logos-original/b43cb96f-6406-45ff-9f63-bbc3399c442a-original.png?d=100x100)<br>Boston<br>19-14<br>-119Bet105 | -128 | -129 | - | - | -127 | -130 |
+
+| THU 12/177:00 PM<br>![](https://logos.oddstrader.com/logos-original/fffe6c81-1c3c-4c56-8f29-11b3bf0ca336-original.png?d=100x100)<br>Los Angeles<br>13-18<br>+110Bet105 | +101 | +106 | - | - | +103 | +105 |
+| ![](https://logos.oddstrader.com/logos-original/06d6dbf2-55cf-4e61-b546-d45f94f9b911-original.PNG?d=100x100)<br>Pittsburgh<br>14-20<br>-115Heritage | -115 | -120 | - | - | -115 | -125 |
+
+| THU 12/177:30 PM<br>![](https://logos.oddstrader.com/logos-original/2cbcbc4e-a9fb-4c96-98a9-dff8d147a66c-original.PNG?d=100x100)<br>Toronto<br>12-23<br>+193Bet105 | +200 | +183 | - | - | +191 | +184 |
+| ![](https://logos.oddstrader.com/logos-original/4a8be655-2cf4-4eb4-b4ab-9e303e29b09e-original.png?d=100x100)<br>New Jersey<br>25-9<br>-210BetOnline | -230 | -210 | - | - | -213 | -220 |
+
+| THU 12/178:00 PM<br>![](https://logos.oddstrader.com/logos-original/7002789a-9611-4dc1-8830-0dccd209c9ee-original.png?d=100x100)<br>Dallas<br>20-12<br>+100Heritage | -101 | -103 | - | - | +100 | -105 |
+| ![](https://logos.oddstrader.com/logos-original/048d93e0-fc31-4098-9870-b2bc9ab4ed16-original.png?d=100x100)<br>Edmonton<br>24-12<br>-105Bet105 | -113 | -111 | - | - | -112 | -115 |
+
+| THU 12/179:00 PM<br>![](https://logos.oddstrader.com/logos-original/2f371caa-925a-4a48-a5ed-7cc4c841cb4a-original.png?d=100x100)<br>Carolina<br>26-7<br>-184Heritage | -205 | -195 | - | - | -184 | -185 |
+| ![](https://logos.oddstrader.com/logos-original/19ec02c9-dff7-443a-8718-e331870b55ef-original.png?d=100x100)<br>Utah<br>19-17<br>+171BetOnline | +179 | +171 | - | - | +166 | +160 |
 
 ## Best NHL Betting Odds and Spreads for Tonight’s Games
 
@@ -213,6 +237,15 @@ Sports Betting & Fantasy Analyst
 
 Sports Betting Writer
 
+[![Wednesday’s Critical Betting Update from OddsTrader, December 16, 2026. A football player with a braced leg rides a medical cart beneath blue stadium lights and lightning.](https://www.oddstrader.com/wp-content/uploads/2026/12/ot-wednesday-critical-betting-update-dec-16-2026-768x432.webp)](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-16-2026/)
+
+$
+
+### [Wednesday’s Critical Betting Update: 3 AI Picks, Bowl Moves & NBA Injuries](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-16-2026/)
+
+[Frank Ammirante](https://www.oddstrader.com/betting/author/frankammirante/)
+December 16, 2026
+
 [![OddsTrader Tuesday’s Critical Betting Update featuring a hockey player in a teal jersey skating across the ice.](https://www.oddstrader.com/wp-content/uploads/2026/12/ot-tuesday-critical-betting-update-2026-12-15-768x432.webp)](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-15-2026/)
 
 $
@@ -231,16 +264,7 @@ $
 [Frank Ammirante](https://www.oddstrader.com/betting/author/frankammirante/)
 December 14, 2026
 
-[![OddsTrader Sunday’s Critical Betting Update featuring an injured football player on crutches in a floodlit stadium, December 13, 2026.](https://www.oddstrader.com/wp-content/uploads/2026/12/ot-sunday-critical-betting-update-2026-12-13-768x432.webp)](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-13-2026/)
-
-$
-
-### [Sunday’s Critical Betting Update: NFL Injuries, Hoops and NHL](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-13-2026/)
-
-[Frank Ammirante](https://www.oddstrader.com/betting/author/frankammirante/)
-December 13, 2026
-
-[Load More](https://www.oddstrader.com/nhl/?eid&g=game&m=money&_=1797406426736#)
+[Load More](https://www.oddstrader.com/nhl/?eid&g=game&m=money&_=1797461399270#)
 
 ![oddstraderLogo](https://otcdn.virginia.us-east-1.oddstrader.com/OT-LogoWhiteGreen.svg)
 
