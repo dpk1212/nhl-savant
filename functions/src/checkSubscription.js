@@ -3,7 +3,8 @@ const admin = require('firebase-admin');
 const Stripe = require('stripe');
 
 // Get Stripe config - PREFER process.env (new method), fallback to functions.config() (deprecated)
-const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || functions.config().stripe?.secret_key;
+const { legacyStripeConfig } = require('./legacyStripeConfig');
+const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || legacyStripeConfig().secret_key;
 
 // Initialize Stripe lazily
 let stripe = null;

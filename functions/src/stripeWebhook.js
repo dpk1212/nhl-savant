@@ -17,6 +17,7 @@ const {
   subscriptionGivesAccess,
 } = require('./stripeEventShape');
 const { syncMemberSafely: syncLadder } = require('./sharpLadderSync');
+const { legacyStripeConfig } = require('./legacyStripeConfig');
 
 const db = admin.firestore();
 
@@ -39,8 +40,8 @@ async function syncPushEntitlement(userId, { tier, status, isActive }) {
 }
 
 // Get Stripe config - PREFER process.env (new method), fallback to functions.config() (deprecated)
-const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || functions.config().stripe?.secret_key;
-const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || functions.config().stripe?.webhook_secret;
+const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || legacyStripeConfig().secret_key;
+const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || legacyStripeConfig().webhook_secret;
 
 console.log('Stripe config loaded:', {
   hasSecretKey: !!STRIPE_SECRET_KEY,

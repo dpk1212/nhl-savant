@@ -5,7 +5,8 @@ const { SITE_ORIGIN, safeReturnUrl } = require('./siteUrls');
 
 const db = admin.firestore();
 
-const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || functions.config().stripe?.secret_key;
+const { legacyStripeConfig } = require('./legacyStripeConfig');
+const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || legacyStripeConfig().secret_key;
 
 let stripe = null;
 const getStripe = () => {
