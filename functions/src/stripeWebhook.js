@@ -10,6 +10,12 @@ const {
   buildTrialStartPayload,
   sendGa4Once,
 } = require('./ga4MeasurementProtocol');
+const {
+  invoiceSubscriptionId,
+  subscriptionPeriodEnd,
+  subscriptionGivesAccess,
+} = require('./stripeEventShape');
+const { syncMemberSafely: syncLadder } = require('./sharpLadderSync');
 
 const db = admin.firestore();
 
@@ -38,8 +44,6 @@ const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || functions.con
 console.log('Stripe config loaded:', {
   hasSecretKey: !!STRIPE_SECRET_KEY,
   hasWebhookSecret: !!STRIPE_WEBHOOK_SECRET,
-  secretKeyPrefix: STRIPE_SECRET_KEY ? STRIPE_SECRET_KEY.substring(0, 10) + '...' : 'MISSING',
-  webhookSecretPrefix: STRIPE_WEBHOOK_SECRET ? STRIPE_WEBHOOK_SECRET.substring(0, 10) + '...' : 'MISSING',
   source: process.env.STRIPE_SECRET_KEY ? 'process.env' : 'functions.config()'
 });
 
@@ -67,8 +71,7 @@ exports.handleStripeWebhook = functions.runWith({ secrets: [SHARPFLOW_REST_API_K
   // Debug logging
   console.log('Webhook received:', {
     hasSignature: !!sig,
-    hasWebhookSecret: !!STRIPE_WEBHOOK_SECRET,
-    webhookSecretPrefix: STRIPE_WEBHOOK_SECRET ? STRIPE_WEBHOOK_SECRET.substring(0, 10) + '...' : 'MISSING'
+    hasWebhookSecret: !!STRIPE_WEBHOOK_SECRET
   });
 
   if (!STRIPE_WEBHOOK_SECRET) {
@@ -110,6 +113,10 @@ exports.handleStripeWebhook = functions.runWith({ secrets: [SHARPFLOW_REST_API_K
         await handleSubscriptionDeleted(event.data.object);
         break;
       
+      // The live endpoint is subscribed to invoice.paid. Both names are
+      // handled so either setting works; the purchase event is sent once per
+      // bill either way (see sendGa4Once).
+      case 'invoice.paid':
       case 'invoice.payment_succeeded':
         await handlePaymentSucceeded(event.data.object);
         break;
@@ -188,6 +195,7 @@ async function handleCheckoutCompleted(session) {
     }
 
     // Update user document with ALL subscription fields
+    const periodEnd = subscriptionPeriodEnd(subscription);
     const userRef = db.collection('users').doc(userId);
     const isActive = ['active', 'trialing'].includes(subscription.status);
     const isTrial = subscription.status === 'trialing';
@@ -200,8 +208,8 @@ async function handleCheckoutCompleted(session) {
       stripeCustomerId: customerId,
       subscriptionId: subscriptionId,
       trialEndsAt: trialEndsAt,
-      currentPeriodEnd: subscription.current_period_end 
-        ? new Date(subscription.current_period_end * 1000).toISOString() 
+      currentPeriodEnd: periodEnd
+        ? new Date(periodEnd * 1000).toISOString()
         : null,
       cancelAtPeriodEnd: subscription.cancel_at_period_end || false,
       updatedAt: admin.firestore.FieldValue.serverTimestamp()
@@ -258,6 +266,7 @@ async function handleSubscriptionCreated(subscription) {
 
     const isActive = ['active', 'trialing'].includes(subscription.status);
     const isTrial = subscription.status === 'trialing';
+    const periodEnd = subscriptionPeriodEnd(subscription);
     
     await userDoc.ref.update({
       tier,
@@ -266,8 +275,8 @@ async function handleSubscriptionCreated(subscription) {
       isTrial,   // ✅ FIX: Include isTrial field
       subscriptionId: subscription.id,
       trialEndsAt: trialEndsAt,
-      currentPeriodEnd: subscription.current_period_end 
-        ? new Date(subscription.current_period_end * 1000).toISOString() 
+      currentPeriodEnd: periodEnd
+        ? new Date(periodEnd * 1000).toISOString()
         : null,
       cancelAtPeriodEnd: subscription.cancel_at_period_end || false,
       updatedAt: admin.firestore.FieldValue.serverTimestamp()
@@ -317,10 +326,9 @@ async function handleSubscriptionUpdated(subscription) {
     
     // Calculate days remaining
     let daysRemaining = 0;
-    if (subscription.current_period_end) {
-      const periodEnd = new Date(subscription.current_period_end * 1000);
-      const now = new Date();
-      const diffTime = periodEnd - now;
+    const periodEnd = subscriptionPeriodEnd(subscription);
+    if (periodEnd) {
+      const diffTime = periodEnd * 1000 - Date.now();
       daysRemaining = Math.max(0, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
     }
 
@@ -331,8 +339,8 @@ async function handleSubscriptionUpdated(subscription) {
       isTrial,
       daysRemaining,
       trialEndsAt: trialEndsAt,
-      currentPeriodEnd: subscription.current_period_end 
-        ? new Date(subscription.current_period_end * 1000).toISOString() 
+      currentPeriodEnd: periodEnd
+        ? new Date(periodEnd * 1000).toISOString()
         : null,
       cancelAtPeriodEnd: subscription.cancel_at_period_end || false,
       updatedAt: admin.firestore.FieldValue.serverTimestamp()
@@ -344,6 +352,13 @@ async function handleSubscriptionUpdated(subscription) {
       status: subscription.status,
       isActive,
     });
+
+    // Sharp Ladder: a promo code added or ended changes what the next bill
+    // should be. Does nothing unless ladder_config/program switches it on,
+    // and can never fail this handler.
+    if (subscription.status === 'active') {
+      await syncLadder({ db, stripe: getStripe(), uid: userId, subscriptionId: subscription.id, full: true });
+    }
   } catch (error) {
     console.error('Error handling subscription updated:', error);
   }
@@ -401,7 +416,7 @@ async function handlePaymentSucceeded(invoice) {
   console.log('💳 Payment succeeded:', invoice.id);
 
   const customerId = invoice.customer;
-  const subscriptionId = invoice.subscription;
+  const subscriptionId = invoiceSubscriptionId(invoice);
 
   try {
     // Find user by customer ID
@@ -419,28 +434,36 @@ async function handlePaymentSucceeded(invoice) {
     const priorTier = userDoc.data()?.tier;
     let tier = PAID_TIERS.has(priorTier) ? priorTier : 'scout';
     let gaClientId = null;
+    let sub = null;
 
     // Prefer subscription metadata (tier + ga_client_id from checkout).
     if (subscriptionId) {
       try {
-        const sub = await getStripe().subscriptions.retrieve(subscriptionId);
+        sub = await getStripe().subscriptions.retrieve(subscriptionId);
         const fromSub = await getTierFromSubscription(sub);
         if (PAID_TIERS.has(fromSub)) tier = fromSub;
         gaClientId = gaClientIdFrom(sub.metadata);
       } catch (err) {
+        sub = null;
         console.warn('Could not load subscription for GA purchase:', err.message || err);
       }
     }
 
-    // Update status to active if it was past_due
-    await userDoc.ref.update({
-      status: 'active',
-      isActive: true,  // ✅ FIX: Ensure isActive is set
-      updatedAt: admin.firestore.FieldValue.serverTimestamp()
-    });
-
-    console.log(`✅ Payment succeeded for user ${userDoc.id} (isActive: true)`);
-    await syncPushEntitlement(userDoc.id, { tier, status: 'active', isActive: true });
+    // Access follows the subscription as Stripe reports it now, the same rule
+    // as the subscription handlers. A paid bill on its own never grants
+    // access: a bill can be paid on a subscription that has since ended, and
+    // a $0 trial bill is "paid" while the member is still in trial.
+    if (sub && subscriptionGivesAccess(sub)) {
+      await userDoc.ref.update({
+        status: sub.status,
+        isActive: true,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+      console.log(`✅ Payment succeeded for user ${userDoc.id} (status: ${sub.status}, isActive: true)`);
+      await syncPushEntitlement(userDoc.id, { tier, status: sub.status, isActive: true });
+    } else {
+      console.log(`Payment succeeded for user ${userDoc.id}; subscription ${sub ? sub.status : 'not loaded'}, access left unchanged`);
+    }
 
     // Real money only — $0 trial invoices are not purchases.
     if (shouldSendPurchase(invoice)) {
@@ -450,8 +473,18 @@ async function handlePaymentSucceeded(invoice) {
         buildPurchasePayload({ clientId: gaClientId, invoice, tier }),
       );
     }
+
+    // Sharp Ladder: count this bill and set the next one. Does nothing unless
+    // ladder_config/program switches it on, and can never fail this handler.
+    if (subscriptionId) {
+      await syncLadder({ db, stripe: getStripe(), uid: userDoc.id, subscriptionId, invoiceId: invoice.id, full: true });
+    }
   } catch (error) {
+    // Rethrow so the webhook answers 500 and Stripe sends the bill again.
+    // Everything above is safe to repeat: the status write is the same each
+    // time and the purchase event is sent once per bill.
     console.error('Error handling payment succeeded:', error);
+    throw error;
   }
 }
 

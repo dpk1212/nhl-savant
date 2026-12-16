@@ -118,34 +118,47 @@ async function sendGa4Mp(payload, { fetchImpl = fetch } = {}) {
   }
 }
 
+/** Firestore's "document already exists" from create(). */
+function alreadyExists(err) {
+  return err?.code === 6 || err?.code === 'already-exists' || /already exists/i.test(String(err?.message || ''));
+}
+
 /**
- * Idempotent send: writes ga4Sent/{eventId} first so Stripe retries do not
- * double-count. Admin SDK bypasses Firestore rules.
+ * Send once per eventId. The ga4Sent/{eventId} document is created before
+ * the send, and create() fails if it is already there, so two deliveries of
+ * the same bill arriving at the same moment cannot both send. If the send
+ * fails the claim is removed so a later retry can try again.
+ * Admin SDK bypasses Firestore rules.
  */
 async function sendGa4Once(db, eventId, payload, opts) {
   if (!eventId) return { ok: true, skipped: true };
+  // Nothing to send without the secret: do not leave a claim behind.
+  if (!readApiSecret()) return sendGa4Mp(payload, opts);
+
   const ref = db.collection('ga4Sent').doc(String(eventId));
+  let claimed = false;
   try {
-    const existing = await ref.get();
-    if (existing.exists) {
+    await ref.create({
+      at: new Date().toISOString(),
+      event: payload?.events?.[0]?.name || null,
+      measurementId: GA4_MEASUREMENT_ID,
+    });
+    claimed = true;
+  } catch (err) {
+    if (alreadyExists(err)) {
       console.log(`[GA4 MP] already sent ${eventId}`);
       return { ok: true, skipped: true, duplicate: true };
     }
-  } catch (err) {
-    console.warn('[GA4 MP] idempotency read failed:', err.message || err);
+    console.warn('[GA4 MP] idempotency write failed:', err.message || err);
   }
 
   const result = await sendGa4Mp(payload, opts);
-  if (result.skipped || !result.ok) return result;
-
-  try {
-    await ref.set({
-      at: new Date().toISOString(),
-      event: payload.events[0]?.name || null,
-      measurementId: GA4_MEASUREMENT_ID,
-    });
-  } catch (err) {
-    console.warn('[GA4 MP] idempotency write failed:', err.message || err);
+  if (claimed && (result.skipped || !result.ok)) {
+    try {
+      await ref.delete();
+    } catch (err) {
+      console.warn('[GA4 MP] could not release claim:', err.message || err);
+    }
   }
   return result;
 }
