@@ -16,6 +16,10 @@
  *   { mode: 'on', only: ['uid', ...] }     live for the listed members only;
  *                                          everyone else stays in shadow
  *   { mode: 'on', everyone: true }         live for everyone
+ *   { mode: 'remove' }                     the way back out: here it behaves
+ *                                          like shadow (Stripe is never
+ *                                          changed), and the sweep takes the
+ *                                          ladder discount off everyone
  *
  * Stripe and Firestore are passed in, so this file has no credentials of its
  * own and runs the same under test.
@@ -23,7 +27,7 @@
 
 const G = require('./sharpLadderLedger');
 
-const MODES = ['off', 'shadow', 'on'];
+const MODES = ['off', 'shadow', 'on', 'remove'];
 const CONFIG = { collection: 'ladder_config', doc: 'program' };
 const MEMBERS = 'ladder_members';
 

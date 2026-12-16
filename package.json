@@ -29,7 +29,7 @@
     "test:ensemble": "node scripts/testTotalsEnsemble.js",
     "test:bayesian": "node scripts/testBayesianTotals.js",
     "test:payments": "node tests/testStripeWebhookEvents.mjs",
-    "test:ladder": "node tests/testSharpLadder.mjs && node tests/testSharpLadderLedger.mjs && node tests/testSharpLadderSync.mjs && node tests/testSharpLadderSetup.mjs",
+    "test:ladder": "node tests/testSharpLadder.mjs && node tests/testSharpLadderLedger.mjs && node tests/testSharpLadderSync.mjs && node tests/testSharpLadderSetup.mjs && node tests/testSharpLadderSweep.mjs",
     "compare:ensemble": "node scripts/compareEnsembleResults.js",
     "backtest:ensemble": "node scripts/backtestEnsembleVsActual.js",
     "fetch-basketball": "node scripts/fetchBasketballData.js",

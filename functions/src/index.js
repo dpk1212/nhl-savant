@@ -14,6 +14,7 @@ const { updateBetResults, triggerBetUpdate } = require('./betTracking');
 const { ncaaProxy } = require('./ncaaProxy');
 const { updateBasketballBetResults, triggerBasketballBetGrading } = require('./basketballBetGrading');
 const { sendLockAlerts, triggerLockAlerts } = require('./sendLockAlerts');
+const { ladderNightly } = require('./ladderNightly');
 
 exports.stripeWebhook = handleStripeWebhook;
 exports.createUserDocument = onUserCreated;
@@ -29,4 +30,5 @@ exports.updateBasketballBetResults = updateBasketballBetResults;
 exports.triggerBasketballBetGrading = triggerBasketballBetGrading;
 exports.sendLockAlerts = sendLockAlerts;
 exports.triggerLockAlerts = triggerLockAlerts;
+exports.ladderNightly = ladderNightly;
 
