@@ -15,6 +15,7 @@ const {
   subscriptionPeriodEnd,
   subscriptionGivesAccess,
 } = require('./stripeEventShape');
+const { syncMemberSafely: syncLadder } = require('./sharpLadderSync');
 
 const db = admin.firestore();
 
@@ -351,6 +352,13 @@ async function handleSubscriptionUpdated(subscription) {
       status: subscription.status,
       isActive,
     });
+
+    // Sharp Ladder: a promo code added or ended changes what the next bill
+    // should be. Does nothing unless ladder_config/program switches it on,
+    // and can never fail this handler.
+    if (subscription.status === 'active') {
+      await syncLadder({ db, stripe: getStripe(), uid: userId, subscriptionId: subscription.id, full: true });
+    }
   } catch (error) {
     console.error('Error handling subscription updated:', error);
   }
@@ -464,6 +472,12 @@ async function handlePaymentSucceeded(invoice) {
         `purchase_${invoice.id}`,
         buildPurchasePayload({ clientId: gaClientId, invoice, tier }),
       );
+    }
+
+    // Sharp Ladder: count this bill and set the next one. Does nothing unless
+    // ladder_config/program switches it on, and can never fail this handler.
+    if (subscriptionId) {
+      await syncLadder({ db, stripe: getStripe(), uid: userDoc.id, subscriptionId, invoiceId: invoice.id, full: true });
     }
   } catch (error) {
     // Rethrow so the webhook answers 500 and Stripe sends the bill again.
