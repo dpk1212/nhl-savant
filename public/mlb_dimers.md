@@ -128,6 +128,18 @@ T&Cs apply.
 
 [Read review](https://www.dimers.com/betting/hardrock-sportsbook)
 
+![Underdog](https://imgix.cosmicjs.com/c263f0f0-a7a8-11f1-b05a-3f2735d232a4-UD26_PrimaryMark_OverDark.png?auto=format,compress&h=200)
+
+TRENDING
+
+Play $5 Get $50 in Bonus Entries
+
+T&Cs apply.
+
+[Claim Now](https://platform.routy.app/route/503334?affid=10466&ts=5015351&src=main-column)
+
+[Read review](https://www.dimers.com/dfs/underdog-fantasy)
+
 ![FanDuel Predicts](https://imgix.cosmicjs.com/682438f0-bde9-11f1-af12-19c569209b1c-fd-predicts.png?auto=format,compress&h=200)
 
 TRENDING
@@ -164,15 +176,27 @@ T&Cs apply.
 
 ![BetMGM](https://imgix.cosmicjs.com/0d0de820-132c-11f1-9e28-d5fea3b8af7e-Betmgm-Light.png?auto=format,compress&h=200)
 
-LIMITED-TIME
+RECOMMENDED
 
-Bet $10 Get $150 in Bonus Bets if you Win your First Bet
+Get Up to $1,000 Back in Bonus Bets Over Your First 10 Days.
 
 T&Cs apply.
 
 [Claim now](https://platform.routy.app/route/5010857?affid=10466&ts=5015351&src=main-column&promo=true)
 
 [Read review](https://www.dimers.com/betting/betmgm-sportsbook)
+
+![BetR](https://imgix.cosmicjs.com/9d7e0a60-ceaa-11ef-ac4c-9fb95c248ff6-HorizontalPrimaryDark-1.png?auto=format,compress&h=200)
+
+DFS & PICKS
+
+Sign up and get $10 + 50% Deposit Match up to $200 in Bonus Cash
+
+T&Cs apply.
+
+[Claim Now](https://engagebetr.onelink.me/auSX/Dimers?src=main-column&promo=true)
+
+[Read review](https://www.dimers.com/dfs/betr)
 
 ## MLB predictions today: Data-driven outcomes for every game
 
