@@ -4,7 +4,8 @@ const Stripe = require('stripe');
 const { SITE_ORIGIN, safeReturnUrl } = require('./siteUrls');
 
 // Get Stripe config - PREFER process.env (new method), fallback to functions.config() (deprecated)
-const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || functions.config().stripe?.secret_key;
+const { legacyStripeConfig } = require('./legacyStripeConfig');
+const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || legacyStripeConfig().secret_key;
 
 // Lazy load Stripe
 let stripe = null;
