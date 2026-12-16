@@ -6,6 +6,7 @@ const { SHARPFLOW_REST_API_KEY } = require('./onesignalApps');
 const {
   GA4_MP_API_SECRET,
   shouldSendPurchase,
+  isFirstPayment,
   buildPurchasePayload,
   buildTrialStartPayload,
   sendGa4Once,
@@ -466,11 +467,15 @@ async function handlePaymentSucceeded(invoice) {
     }
 
     // Real money only — $0 trial invoices are not purchases.
+    // A member's first real payment goes to GA as `purchase`; every later one
+    // as `renewal`. One key per bill either way, so a bill is never counted
+    // under both names.
     if (shouldSendPurchase(invoice)) {
+      const first = await isFirstPayment(getStripe(), invoice, subscriptionId);
       await sendGa4Once(
         db,
         `purchase_${invoice.id}`,
-        buildPurchasePayload({ clientId: gaClientId, invoice, tier }),
+        buildPurchasePayload({ clientId: gaClientId, invoice, tier, renewal: !first }),
       );
     }
 

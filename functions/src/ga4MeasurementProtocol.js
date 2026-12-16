@@ -30,7 +30,36 @@ function shouldSendPurchase(invoice) {
   return Number.isFinite(paid) && paid > 0 && !!invoice?.id;
 }
 
-function buildPurchasePayload({ clientId, invoice, tier }) {
+/**
+ * Is this the first real payment on its subscription?
+ *
+ * GA counts two separate things: `purchase` for a member's first real
+ * payment, and `renewal` for every payment after it. The first real payment
+ * after a free trial is a first payment ($0 trial bills do not count).
+ * A member who cancels and later joins again starts a new subscription, so
+ * their first payment on it is a `purchase` again.
+ *
+ * Asks Stripe for the subscription's paid bills. If that fails it goes by the
+ * bill's own type instead, and never throws: an analytics lookup must not
+ * fail a payment.
+ */
+async function isFirstPayment(stripe, invoice, subscriptionId) {
+  if (!subscriptionId) return true; // a one-off bill
+  try {
+    const at = Number(invoice?.created);
+    for await (const other of stripe.invoices.list({ subscription: subscriptionId, status: 'paid', limit: 100 })) {
+      if (other.id === invoice.id || !(Number(other.amount_paid) > 0)) continue;
+      if (!Number.isFinite(at) || Number(other.created) <= at) return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn('[GA4 MP] could not read earlier bills; going by the bill type:', err.message || err);
+    return !invoice?.billing_reason || invoice.billing_reason === 'subscription_create';
+  }
+}
+
+/** `renewal: true` sends the same details under the event name `renewal`. */
+function buildPurchasePayload({ clientId, invoice, tier, renewal = false }) {
   const value = Number(invoice.amount_paid) / 100;
   const currency = String(invoice.currency || 'usd').toUpperCase();
   const plan = String(tier || 'unknown');
@@ -38,7 +67,7 @@ function buildPurchasePayload({ clientId, invoice, tier }) {
     client_id: String(clientId || '555.555'),
     events: [
       {
-        name: 'purchase',
+        name: renewal ? 'renewal' : 'purchase',
         params: {
           transaction_id: String(invoice.id),
           value,
@@ -167,6 +196,7 @@ module.exports = {
   GA4_MP_API_SECRET,
   GA4_MEASUREMENT_ID,
   shouldSendPurchase,
+  isFirstPayment,
   buildPurchasePayload,
   buildTrialStartPayload,
   sendGa4Mp,
