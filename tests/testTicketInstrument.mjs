@@ -399,6 +399,29 @@ const oneAlt = resolveInstrument({
 });
 assert.equal(oneAlt.line, -3.5, 'one wallet keeps their alt');
 
+// Hurricanes @ Utah 2026-12-17: the lock is the puck line −1.5. The only
+// qualified wallet is on +2.5. That plus number is the other side of the
+// bet, so it does not replace the stamp.
+const canesPinn = {
+  spreadCurrent: { awayLine: -1.5, homeLine: 1.5, awayOdds: 131, homeOdds: -148, isMain: true },
+  spreadLines: [
+    { awayLine: -1.5, homeLine: 1.5, awayOdds: 131, homeOdds: -148, isMain: true },
+    { awayLine: 2.5, homeLine: -2.5, awayOdds: -957, homeOdds: 621 },
+  ],
+};
+const canes = resolveInstrument({
+  family: 'SPREAD',
+  side: 'away',
+  positions: [
+    { side: 'away', wallet: '0x70be3f', entryLine: 2.5, avgPrice: 0.89, invested: 45 },
+  ],
+  pinnGame: canesPinn,
+  stampedLine: -1.5,
+});
+assert.equal(canes.line, -1.5, 'stamped puck line stays when one wallet is on the plus alt');
+assert.equal(canes.variant, 'MAIN');
+assert.equal(canes.tape.now, 131, 'price stays on the puck line');
+
 assert.equal(isBooklessMintFill(0.5, 0.635, 'ATP', 'ML'), true);
 assert.equal(isBooklessMintFill(0.5, 0.51, 'ATP', 'ML'), false);
 assert.equal(isBooklessMintFill(0.5, 0.635, 'NFL', 'ML'), false);

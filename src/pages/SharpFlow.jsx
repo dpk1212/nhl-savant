@@ -2690,7 +2690,28 @@ async function syncSpreadPickToFirebase({ date, sport, gameKey, away, home, comm
       if (peakShouldWrite) {
         // v12 cleanup: units / unitTier / stars are cron-authoritative.
         // See ML branch above for full rationale.
-        const peakData = { odds, book, pinnacleOdds, line, evEdge: evEdge || 0, criteriaMet, criteria, sharpCount, totalInvested, consensusStrength, updatedAt: Date.now() };
+        // A plus number must not overwrite a locked minus number, or the
+        // reverse. The grader reads peak.line first.
+        const lockedLn = Number(sides[side].lock?.line);
+        const incomingLn = Number(line);
+        const keepLockedLine = Number.isFinite(lockedLn)
+          && Number.isFinite(incomingLn)
+          && Math.sign(lockedLn) !== 0
+          && Math.sign(incomingLn) !== 0
+          && Math.sign(lockedLn) !== Math.sign(incomingLn);
+        const peakData = {
+          odds: keepLockedLine ? (sides[side].lock?.odds ?? odds) : odds,
+          book: keepLockedLine ? (sides[side].lock?.book ?? book) : book,
+          pinnacleOdds: keepLockedLine ? (sides[side].lock?.pinnacleOdds ?? pinnacleOdds) : pinnacleOdds,
+          line: keepLockedLine ? lockedLn : line,
+          evEdge: evEdge || 0,
+          criteriaMet,
+          criteria,
+          sharpCount,
+          totalInvested,
+          consensusStrength,
+          updatedAt: Date.now(),
+        };
         if (walletProfile) peakData.walletProfile = walletProfile;
         if (regime) peakData.regime = regime;
         if (qualityProxy != null) peakData.qualityProxy = qualityProxy;
@@ -2823,7 +2844,28 @@ async function syncTotalPickToFirebase({ date, sport, gameKey, away, home, comme
       if (peakShouldWrite) {
         // v12 cleanup: units / unitTier / stars are cron-authoritative.
         // See ML branch above for full rationale.
-        const peakData = { odds, book, pinnacleOdds, line, evEdge: evEdge || 0, criteriaMet, criteria, sharpCount, totalInvested, consensusStrength, updatedAt: Date.now() };
+        // A plus number must not overwrite a locked minus number, or the
+        // reverse. The grader reads peak.line first.
+        const lockedLn = Number(sides[side].lock?.line);
+        const incomingLn = Number(line);
+        const keepLockedLine = Number.isFinite(lockedLn)
+          && Number.isFinite(incomingLn)
+          && Math.sign(lockedLn) !== 0
+          && Math.sign(incomingLn) !== 0
+          && Math.sign(lockedLn) !== Math.sign(incomingLn);
+        const peakData = {
+          odds: keepLockedLine ? (sides[side].lock?.odds ?? odds) : odds,
+          book: keepLockedLine ? (sides[side].lock?.book ?? book) : book,
+          pinnacleOdds: keepLockedLine ? (sides[side].lock?.pinnacleOdds ?? pinnacleOdds) : pinnacleOdds,
+          line: keepLockedLine ? lockedLn : line,
+          evEdge: evEdge || 0,
+          criteriaMet,
+          criteria,
+          sharpCount,
+          totalInvested,
+          consensusStrength,
+          updatedAt: Date.now(),
+        };
         if (walletProfile) peakData.walletProfile = walletProfile;
         if (regime) peakData.regime = regime;
         if (qualityProxy != null) peakData.qualityProxy = qualityProxy;
