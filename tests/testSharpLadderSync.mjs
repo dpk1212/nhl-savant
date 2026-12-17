@@ -132,7 +132,9 @@ const run = (db, w, extra = {}) => S.syncMember({ db, stripe: w.api, uid: 'u1', 
 const payAndSync = async (db, w) => { const inv = w.bill(); return { inv, r: await run(db, w, { invoiceId: inv.id }) }; };
 
 // ── The switch ──────────────────────────────────────────────────────────
-eq(await S.readConfig(fakeDb()), { mode: 'off', only: [], everyone: false }, 'no config document: off');
+eq(await S.readConfig(fakeDb()), { mode: 'off', only: [], everyone: false, referrals: false }, 'no config document: off');
+eq((await S.readConfig(fakeDb({ mode: 'on', referrals: true }))).referrals, true, 'friends are on only when the switch says so');
+eq((await S.readConfig(fakeDb({ mode: 'on', referrals: 'yes' }))).referrals, false, 'anything but true leaves friends off');
 eq((await S.readConfig(fakeDb({ mode: 'ON' }))).mode, 'off', 'a mode we do not know: off');
 eq((await S.readConfig(fakeDb({ mode: 'on', only: 'u1' }))).only, [], 'a malformed list is an empty list');
 {

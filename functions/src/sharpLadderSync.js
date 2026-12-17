@@ -16,6 +16,11 @@
  *   { mode: 'on', only: ['uid', ...] }     live for the listed members only;
  *                                          everyone else stays in shadow
  *   { mode: 'on', everyone: true }         live for everyone
+ *   { ..., referrals: true }               friends count as well: members get
+ *                                          an invite code, and a friend who
+ *                                          joins with it moves them up
+ *                                          (sharpLadderReferrals.js). Off
+ *                                          unless this is set.
  *   { mode: 'remove' }                     the way back out: here it behaves
  *                                          like shadow (Stripe is never
  *                                          changed), and the sweep takes the
@@ -25,6 +30,7 @@
  * own and runs the same under test.
  */
 
+const L = require('./sharpLadder');
 const G = require('./sharpLadderLedger');
 
 const MODES = ['off', 'shadow', 'on', 'remove'];
@@ -39,9 +45,10 @@ async function readConfig(db) {
       mode: MODES.includes(data.mode) ? data.mode : 'off',
       only: Array.isArray(data.only) ? data.only.filter((x) => typeof x === 'string') : [],
       everyone: data.everyone === true,
+      referrals: data.referrals === true,
     };
   } catch (err) {
-    return { mode: 'off', only: [], everyone: false };
+    return { mode: 'off', only: [], everyone: false, referrals: false };
   }
 }
 
@@ -130,7 +137,10 @@ async function syncMember({ db, stripe, uid, subscriptionId, invoiceId = null, f
     const held = snap.exists ? snap.data() : null;
     const before = held?.record || G.emptyRecord();
     // Bills held from an earlier subscription are never carried into this one.
+    const startsOver = !!held && typeof held.subscriptionId === 'string' && held.subscriptionId !== subscriptionId;
     let record = full || held?.subscriptionId !== subscriptionId ? { ...before, bills: {} } : before;
+    // Neither are steps earned from friends: leave and come back starts over.
+    if (startsOver) record = { ...record, boosts: [], friendsPaying: 0, clubLostAt: null };
     for (const bill of bills) record = G.recordBill(record, bill).record;
 
     const discounts = G.discountsOn(subscription, customer);
@@ -145,6 +155,13 @@ async function syncMember({ db, stripe, uid, subscriptionId, invoiceId = null, f
         // page shows a ladder price only when it does.
         priceSet: G.priceIsSet(subscription, state, { customer }),
         updatedAt: new Date(now).toISOString(),
+        // Friends: the member's invite code and how many friends have counted
+        // or are still in the wait. Only while friends are switched on.
+        ...(config.referrals ? {
+          refCode: L.referralCode(uid),
+          friendsCounted: L.friendsCounted(record.boosts),
+          friendsWaiting: held && !startsOver && Number.isInteger(held.friendsWaiting) ? held.friendsWaiting : 0,
+        } : {}),
       }),
       record,
       applied: held?.applied ?? null,

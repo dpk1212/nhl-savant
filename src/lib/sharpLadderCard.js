@@ -14,6 +14,11 @@
  * differ, and the card shows nothing if the record disagrees with the copy.
  */
 
+import { isInviteCode } from './ladderInvite.js';
+
+/** Friends: steps skipped for each friend, how many friends count, and the wait in days. Copies of the server's rules. */
+export const LADDER_FRIENDS = { steps: 3, max: 4, holdDays: 14 };
+
 export const LADDER_PLANS = {
   month: {
     word: 'Monthly',
@@ -98,6 +103,39 @@ function barsFor(plan, nextBill) {
   }));
 }
 
+/** Steps from friends as payments on a plan. */
+function friendJump(plan) {
+  return plan === 'week' ? Math.round((LADDER_FRIENDS.steps * 52) / 12) : LADDER_FRIENDS.steps;
+}
+
+/**
+ * The "bring a friend" part, or null when the record carries no invite code
+ * (friends are not switched on).
+ */
+function friendsView(rec, position, nextBillCents) {
+  if (!isInviteCode(rec.refCode)) return null;
+  const counted = whole(rec.friendsCounted) ? Math.min(LADDER_FRIENDS.max, rec.friendsCounted) : 0;
+  const waiting = whole(rec.friendsWaiting) ? rec.friendsWaiting : 0;
+  const left = LADDER_FRIENDS.max - counted;
+  // What one more friend would do to the next bill. Friends only move a member who has started.
+  let gain = null;
+  if (left > 0 && position > 0) {
+    const cents = priceAt(rec.plan, Math.min(floorAt(rec.plan), position + friendJump(rec.plan)) + 1);
+    if (cents < nextBillCents) gain = { fromCents: nextBillCents, toCents: cents };
+  }
+  return {
+    code: rec.refCode,
+    counted,
+    waiting: Math.min(waiting, left),
+    max: LADDER_FRIENDS.max,
+    left,
+    stepsEach: LADDER_FRIENDS.steps,
+    stepsEarned: counted * LADDER_FRIENDS.steps,
+    holdDays: LADDER_FRIENDS.holdDays,
+    gain,
+  };
+}
+
 /**
  * What to draw.
  *   null                          draw nothing
@@ -159,7 +197,9 @@ export function ladderCardView(rec) {
     per: p.per,
     position,
     // Payments that counted. Past the last step this keeps growing while the position stays put.
-    payments: whole(rec.payments) && rec.payments >= position ? rec.payments : position,
+    // A member moved up by friends has a position ahead of their payments.
+    payments: whole(rec.payments) && (rec.payments >= position || (whole(rec.lead) && rec.lead > 0)) ? rec.payments : position,
+    skipped: whole(rec.lead) && rec.lead > 0,
     tier: tierIndex >= 0 ? LADDER_TIERS[tierIndex].name : null,
     tierIndex,
     listCents: p.list,
@@ -172,6 +212,7 @@ export function ladderCardView(rec) {
     nextTier,
     savedCents: whole(rec.savedCents) ? rec.savedCents : 0,
     bars: barsFor(rec.plan, nextBill),
+    friends: friendsView(rec, position, nextBillCents),
     tiers: LADDER_TIERS.map((t, i) => ({
       name: t.name,
       // What the next bill costs once a member is in this tier.

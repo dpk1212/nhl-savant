@@ -17,6 +17,7 @@ const {
   subscriptionGivesAccess,
 } = require('./stripeEventShape');
 const { syncMemberSafely: syncLadder, markAwaySafely: markLadderAway } = require('./sharpLadderSync');
+const { noteFriendPaymentSafely: noteLadderFriend } = require('./sharpLadderReferrals');
 const { legacyStripeConfig } = require('./legacyStripeConfig');
 
 const db = admin.firestore();
@@ -489,6 +490,10 @@ async function handlePaymentSucceeded(invoice) {
     // ladder_config/program switches it on, and can never fail this handler.
     if (subscriptionId) {
       await syncLadder({ db, stripe: getStripe(), uid: userDoc.id, subscriptionId, invoiceId: invoice.id, full: true });
+      // Sharp Ladder, friends: if this member was invited and this is their
+      // first real bill, start the wait. Does nothing unless friends are
+      // switched on, and can never fail this handler.
+      await noteLadderFriend({ db, stripe: getStripe(), uid: userDoc.id, subscriptionId });
     }
   } catch (error) {
     // Rethrow so the webhook answers 500 and Stripe sends the bill again.

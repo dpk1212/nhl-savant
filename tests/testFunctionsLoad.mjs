@@ -85,6 +85,7 @@ const eq = (a, b, m) => { assert.deepEqual(a, b, m); n++; };
     ok(out.startsWith('LOADED '), `${label}: every file loads (${out.slice(0, 160)})`);
     const names = out.slice(7).split(',');
     ok(names.includes('stripeWebhook') && names.includes('ladderNightly'), `${label}: the payment function and the nightly check are both there`);
+    ok(names.includes('claimLadderReferral'), `${label}: the invite-code function is there`);
     ok(!out.includes('stand-in'), `${label}: no key in the output`);
   }
   if (skipped) console.log('testFunctionsLoad: part 2 SKIPPED, the functions packages are not installed here (run from a copy with functions/node_modules, or set NODE_PATH)');

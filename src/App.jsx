@@ -18,6 +18,7 @@ import PushMoveNotice from './components/PushMoveNotice';
 import SharpFlow from './pages/SharpFlow';
 import SplashScreenFallback from './components/SplashScreenFallback';
 import { useSplashScreen } from './hooks/useSplashScreen';
+import { startLadderInvite } from './lib/ladderInviteClaim.js';
 // DISABLED: WelcomeModal (replaced by WelcomePopupModal in TodaysGames)
 // import WelcomeModal from './components/WelcomeModal';
 
@@ -139,6 +140,9 @@ function App() {
   // Stripe checkout return — UI only. Revenue / trial_start come from the
   // Stripe webhook via GA4 Measurement Protocol (deduped by invoice/session id).
   useEffect(() => {
+    // Sharp Ladder invite link (/?invite=CODE). Does nothing for anyone else.
+    startLadderInvite();
+
     const params = new URLSearchParams(window.location.search);
     const checkoutParam = params.get('checkout');
     

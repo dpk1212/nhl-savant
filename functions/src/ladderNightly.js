@@ -15,6 +15,7 @@ const { defineSecret } = require('firebase-functions/params');
 const admin = require('firebase-admin');
 const Stripe = require('stripe');
 const { sweep } = require('./sharpLadderSweep');
+const { settle } = require('./sharpLadderReferrals');
 
 const LADDER_STRIPE_KEY = defineSecret('LADDER_STRIPE_KEY');
 
@@ -30,4 +31,7 @@ exports.ladderNightly = onSchedule({
   const stripe = new Stripe(LADDER_STRIPE_KEY.value());
   const totals = await sweep({ db, stripe });
   console.log('[ladder] nightly check', JSON.stringify(totals));
+  // Friends: invites whose wait is over. Does nothing unless friends are switched on.
+  const friends = await settle({ db, stripe });
+  if (friends.open) console.log('[ladder] nightly friends', JSON.stringify(friends));
 });

@@ -44,6 +44,8 @@ const off = (plan, reason) => ({
   savedCents: 0, unreadable: 0, nextTier: null, priceSet: true,
 });
 
+const FRIENDS = (counted, waiting) => ({ refCode: 'K7WQ4MHP', friendsCounted: counted, friendsWaiting: waiting });
+
 const SAMPLES = [
   ['In the free trial, or before the first regular-price payment', sample('month', 0)],
   ['Monthly, 1 payment made', sample('month', 1)],
@@ -56,6 +58,13 @@ const SAMPLES = [
   ['MUST SHOW NOTHING: the program is not switched on for this member', sample('month', 5, { mode: 'shadow' })],
   ['MUST SHOW NOTHING: Stripe does not hold the lower price yet', sample('month', 5, { priceSet: false })],
   ['MUST SHOW NOTHING: a bill in the history could not be read', sample('month', 5, { unreadable: 1 })],
+  // Friends switched on (the record carries an invite code).
+  ['Friends: monthly, 1 payment, no friends yet', sample('month', 1, FRIENDS(0, 0))],
+  ['Friends: monthly, 4 payments, 1 friend counted and 1 in the wait', sample('month', 7, { ...FRIENDS(1, 1), payments: 4, tenure: 4, lead: 3, savedCents: 1331 })],
+  ['Friends: monthly, 2 payments, all 4 friends counted', sample('month', 14, { ...FRIENDS(4, 0), payments: 2, tenure: 2, lead: 12, savedCents: 291 })],
+  ['Friends: weekly, 3 payments, no friends yet', sample('week', 3, FRIENDS(0, 0))],
+  ['Friends: before the first payment', sample('month', 0, FRIENDS(0, 0))],
+  ['Friends: at the bottom of the ladder (a friend cannot lower the price further)', sample('month', 30, FRIENDS(1, 0))],
 ];
 
 export default function SharpLadderPreview() {
@@ -71,7 +80,7 @@ export default function SharpLadderPreview() {
               <div style={{ color: '#9aa6bd', fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 10px' }}>
                 {SAMPLES.findIndex(([t]) => t === title) + 1}. {title}
               </div>
-              {view ? <SharpLadderCardView view={view} /> : (
+              {view ? <SharpLadderCardView view={view} origin="https://sharpflowhq.com" /> : (
                 <div data-nothing style={{ margin: '0 0 2rem', padding: '14px 16px', border: '1px dashed rgba(180,186,212,0.3)', borderRadius: 12, color: '#8A91B4', fontSize: 13 }}>
                   (nothing is drawn)
                 </div>
