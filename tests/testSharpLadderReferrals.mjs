@@ -423,6 +423,24 @@ async function invited(setup) {
   eq((await R.noteFriendPaymentSafely({ db: broken, stripe: w.stripe, uid: 'fay', subscriptionId: 'sub_fay', log: quiet })).done, false, 'database down: still no throw (reads as switched off)');
   const t2 = await R.settle({ db: broken, stripe: w.stripe, log: quiet });
   eq(t2.granted, 0, 'database down: the nightly part does not throw');
+  // The switch can be read, but the invites cannot.
+  const half = { ...w.db, collection: (name) => { if (name === R.REFERRALS) throw new Error('invites cannot be read'); return w.db.collection(name); } };
+  const t3 = await R.settle({ db: half, stripe: w.stripe, log: quiet });
+  eq([t3.open, t3.granted, t3.errors], [true, 0, 1], 'invites unreadable: the nightly part counts one error and does not throw');
+}
+
+// ── A night that stopped half way does not count a friend twice ──
+{
+  const { w } = await invited(() => ({}));
+  await R.settle({ db: w.db, stripe: w.stripe, now: T0 + 14 * DAY, log: quiet });
+  eq(w.doc('ladder_members/mia').record.boosts.length, 1, 'the friend is on the member record');
+  // As if the run had stopped after moving the member and before marking the invite counted.
+  w.docs.set('ladder_referrals/fay', { ...w.doc('ladder_referrals/fay'), status: 'pending' });
+  const updates = w.stats.updates.length;
+  const t = await R.settle({ db: w.db, stripe: w.stripe, now: T0 + 15 * DAY, log: quiet });
+  const a = w.doc('ladder_members/mia');
+  eq([t.granted, a.record.boosts.length, a.lead, a.position, a.friendsCounted], [1, 1, 3, 5, 1], 'the next night finishes the job: still one friend, 3 steps');
+  eq(w.stats.updates.length, updates, 'and Stripe is not changed again');
 }
 
 console.log(`testSharpLadderReferrals: ${n} checks passed`);

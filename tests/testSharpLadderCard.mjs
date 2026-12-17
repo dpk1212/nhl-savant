@@ -182,6 +182,10 @@ for (const plan of Object.keys(LADDER_PLANS)) {
 eq(ladderCardView(withFriends('month', 3, 1, 2)).friends.waiting, 2, 'friends in the wait are shown');
 eq(ladderCardView(withFriends('month', 3, 3, 9)).friends.waiting, 1, 'never more waiting than places left');
 eq(ladderCardView(withFriends('month', 3, 4, 2)).friends.waiting, 0, 'all four counted: nobody shown as waiting');
+{
+  const f = ladderCardView({ ...withFriends('month', 3, 4), friendsCounted: 7 }).friends;
+  eq([f.counted, f.left, f.stepsEarned, f.gain], [4, 0, 12, null], 'a record that says 7 friends: the card still shows 4 of 4 and 12 steps');
+}
 eq(ladderCardView(withFriends('month', 3, 2)).skipped, true, 'a member moved up by friends: the stairs say paid or skipped');
 eq(ladderCardView(withFriends('month', 3, 0)).skipped, false, 'no friends: just paid');
 eq(ladderCardView({ ...withFriends('month', 3, 1), priceSet: false }), null, 'friends never make the card show a price Stripe does not hold');
