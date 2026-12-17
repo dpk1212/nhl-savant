@@ -500,14 +500,29 @@ export function resolveInstrument({
   // become the number we freeze (Liberty −3.5 vs main −6.5, 2026-10-02).
   const frozen = Number.isFinite(freezeAtMs);
   const multiWallet = fam !== 'ML' && walletsOnSide(pos, side) > 1;
+  // A stamped main stays the ticket when the only wallet is on the other
+  // side of that number (Hurricanes −1.5, one wallet on +2.5, 2026-12-17).
+  // A same-sign alt still follows that wallet (Liberty −3.5 vs main −6.5).
+  const loneFlipOffMain = fam === 'SPREAD'
+    && !multiWallet
+    && Number.isFinite(vaultLine)
+    && Number.isFinite(mainLine)
+    && Number.isFinite(stampedLine)
+    && linesClose(stampedLine, mainLine)
+    && !linesClose(vaultLine, mainLine)
+    && Math.sign(vaultLine) !== 0
+    && Math.sign(mainLine) !== 0
+    && Math.sign(vaultLine) !== Math.sign(mainLine);
   const line = fam === 'ML'
     ? null
     : (frozen && Number.isFinite(stampedLine)
       ? stampedLine
       : (multiWallet && Number.isFinite(mainLine)
         ? mainLine
-        : (Number.isFinite(vaultLine) ? vaultLine
-          : (Number.isFinite(stampedLine) ? stampedLine : mainLine))));
+        : (loneFlipOffMain
+          ? stampedLine
+          : (Number.isFinite(vaultLine) ? vaultLine
+            : (Number.isFinite(stampedLine) ? stampedLine : mainLine)))));
   const variant = classifyVariant(fam, line, mainLine);
   const ticket = vaultTicket(pos, { side, line, family: fam, sport, ...signCtx });
   const tape = pinnGame
