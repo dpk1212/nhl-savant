@@ -45,6 +45,9 @@ const Data = lazy(() => import('./pages/Data'));
 // Lazy load 3D splash screen to reduce initial bundle size
 const SplashScreen = lazy(() => import('./components/SplashScreen'));
 
+// Sharp Ladder moments (a step, a new level, a friend). Loaded apart from the main bundle.
+const LadderMoments = lazy(() => import('./components/LadderMoments.jsx'));
+
 // Design sandbox for the AGSU V12 locked-pick card redesign — #/card-lab
 const LockedPickCardLab = lazy(() => import('./components/preview/LockedPickCardLab'));
 // Design sandbox for Live Position card redesign — #/position-lab (isolated; no SharpFlow changes)
@@ -481,6 +484,11 @@ function AppContent({ dataProcessor, oddsData, startingGoalies, goalieData, stat
         
         {/* Legal footer on every page */}
         <LegalFooter />
+
+        {/* Draws nothing unless a signed-in member has something new on their ladder */}
+        <Suspense fallback={null}>
+          <LadderMoments />
+        </Suspense>
       </div>
     );
   }
