@@ -11,6 +11,7 @@ import { useEffect, useId, useState } from 'react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { ladderCardView, money } from '../lib/sharpLadderCard.js';
+import { inviteLink } from '../lib/ladderInvite.js';
 
 const CSS = `
 .sfl { --navy:#0A0E27; --gold:#F5B82E; --cream:#F4F1E8; --mist:#B4BAD4; --mut:#8A91B4; --green:#2FD57E; --line:rgba(255,255,255,0.09);
@@ -57,6 +58,21 @@ const CSS = `
 .sfl .t.on b { color: var(--mist); }
 .sfl .t.now b { color: var(--cream); }
 .sfl .t.now svg { filter: drop-shadow(0 0 8px rgba(245,184,46,0.55)); }
+.sfl .fr { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(180,186,212,0.14); }
+.sfl .frh { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sfl .frt { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; margin-top: 4px; }
+.sfl .frs { font-size: 13px; color: var(--mist); margin-top: 4px; }
+.sfl .frs em { font-style: normal; font-weight: 700; color: var(--gold); }
+.sfl .frc { flex: none; text-align: right; font-size: 12px; color: var(--mist); }
+.sfl .pips { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px; }
+.sfl .pip { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(180,186,212,0.35); }
+.sfl .pip.in { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 10px rgba(245,184,46,0.45); }
+.sfl .pip.wait { border-style: dashed; border-color: var(--gold); }
+.sfl .frl { display: flex; align-items: stretch; gap: 8px; margin-top: 12px; }
+.sfl .frl code { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,0.28); color: var(--cream); font: 600 13px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: all; }
+.sfl .frl button { flex: none; min-width: 104px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--gold); color: var(--navy); font: 800 13px/1 inherit; font-family: inherit; cursor: pointer; }
+.sfl .frl button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.sfl .frl button.done { background: rgba(47,213,126,0.16); color: var(--green); }
 .sfl h3 { margin: 8px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; color: var(--cream); }
 .sfl .p { margin: 6px 0 0; font-size: 14px; color: var(--mist); line-height: 1.55; max-width: 62ch; }
 .sfl .fine { margin: 14px 0 0; font-size: 12px; color: var(--mut); line-height: 1.5; }
@@ -74,6 +90,9 @@ const CSS = `
   .sfl .stat .k { font-size: 10px; letter-spacing: 0.06em; }
   .sfl .stat b { font-size: 16px; }
   .sfl .tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 4px; }
+  .sfl .frt { font-size: 16px; }
+  .sfl .frl { flex-direction: column; }
+  .sfl .frl button { min-height: 44px; }
 }
 `;
 
@@ -121,8 +140,68 @@ function LadderMedal({ index, size, lit }) {
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+/** Bring a friend: the member's invite link and how many friends have counted. */
+function Friends({ friends, origin }) {
+  const [copied, setCopied] = useState(false);
+  const base = origin || (typeof window !== 'undefined' ? window.location.origin : 'https://sharpflowhq.com');
+  const link = inviteLink(base, friends.code);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // No clipboard here. The link is shown and can be selected by hand.
+    }
+  };
+  const pips = [];
+  for (let i = 0; i < friends.max; i += 1) {
+    pips.push(i < friends.counted ? 'in' : i < friends.counted + friends.waiting ? 'wait' : '');
+  }
+  return (
+    <div className="fr">
+      <div className="frh">
+        <div>
+          <div className="k">Bring a friend</div>
+          {friends.left > 0 ? (
+            <div className="frt">Skip {friends.stepsEach} steps for each friend who joins</div>
+          ) : (
+            <div className="frt">All {friends.max} friends counted</div>
+          )}
+          {friends.left > 0 && friends.gain ? (
+            <div className="frs">
+              Your next friend takes your next bill from {money(friends.gain.fromCents)} to <em>{money(friends.gain.toCents)}</em>
+            </div>
+          ) : null}
+          {friends.left === 0 ? (
+            <div className="frs">You skipped {friends.stepsEarned} steps. Thank you for bringing them.</div>
+          ) : null}
+        </div>
+        <div className="frc" role="img" aria-label={`${friends.counted} of ${friends.max} friends counted${friends.waiting ? `, ${friends.waiting} in the ${friends.holdDays}-day wait` : ''}`}>
+          <div className="pips">{pips.map((p, i) => <i className={`pip ${p}`} key={i} />)}</div>
+          {friends.counted} of {friends.max} counted
+          {friends.waiting ? <><br />{friends.waiting} in the {friends.holdDays}-day wait</> : null}
+        </div>
+      </div>
+      {friends.left > 0 ? (
+        <>
+          <div className="frl">
+            <code>{link.replace(/^https?:\/\//, '')}</code>
+            <button type="button" className={copied ? 'done' : ''} onClick={copy}>{copied ? 'Copied' : 'Copy link'}</button>
+          </div>
+          <p className="fine">
+            A friend counts when they join with your link as a new member, pay their first bill at half the regular
+            price or more, and {friends.holdDays} days pass with no refund. Up to {friends.max} friends count.
+            Steps from friends are part of your ladder, so they start over with it if you cancel.
+          </p>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 /** Draws one view from ladderCardView. Nothing in here reads data. */
-export function SharpLadderCardView({ view }) {
+export function SharpLadderCardView({ view, origin }) {
   if (!view) return null;
 
   if (view.kind === 'yearly') {
@@ -195,7 +274,7 @@ export function SharpLadderCardView({ view }) {
         <span>Lowest, from payment {view.floorBill} <b>{money(view.floorCents)}</b></span>
       </div>
       <div className="legend">
-        {view.start ? null : <span><i style={{ background: 'rgba(244,241,232,0.82)' }} />Paid</span>}
+        {view.start ? null : <span><i style={{ background: 'rgba(244,241,232,0.82)' }} />{view.skipped ? 'Paid or skipped' : 'Paid'}</span>}
         <span><i style={{ background: '#F5B82E' }} />Your next bill</span>
         <span><i style={{ background: 'rgba(180,186,212,0.16)' }} />Still to come</span>
       </div>
@@ -234,6 +313,8 @@ export function SharpLadderCardView({ view }) {
           </div>
         ))}
       </div>
+
+      {view.friends ? <Friends friends={view.friends} origin={origin} /> : null}
 
       <p className="fine">
         Every payment at the regular or ladder price counts. The lower price shows on your bill as “Sharp Ladder”

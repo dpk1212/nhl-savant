@@ -14,8 +14,11 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import {
-  LADDER_PLANS, LADDER_TIERS, floorAt, priceAt, monthlyStep, tierStartsAt, money, ladderCardView,
+  LADDER_PLANS, LADDER_TIERS, LADDER_FRIENDS, floorAt, priceAt, monthlyStep, tierStartsAt, money, ladderCardView,
 } from '../src/lib/sharpLadderCard.js';
+import {
+  INVITE_KEY, INVITE_LETTERS, INVITE_LENGTH, isInviteCode, inviteCodeFrom, readInvite, rememberInvite, noteInviteTry, forgetInvite, inviteLink, inviteAnswerIsFinal,
+} from '../src/lib/ladderInvite.js';
 
 const require = createRequire(import.meta.url);
 const L = require('../functions/src/sharpLadder.js');
@@ -136,5 +139,90 @@ ok(!JSON.stringify(ladderCardView(coupon)).includes('SAVE33'), 'coupon: the code
 // A former member sees none of it: leaving ends the ladder.
 eq([ladderCardView({ ...yearly, away: true }), ladderCardView({ ...coupon, away: true })], [null, null], 'yearly or coupon member whose subscription ended: nothing');
 ok(ladderCardView({ ...good(), away: false }) && ladderCardView({ ...good(), away: undefined }), 'only a true away mark hides the card');
+
+// ── Friends ─────────────────────────────────────────────────────────────
+const CODE = L.referralCode('member-one');
+/** The record the server writes for a member with friends counted, friends switched on. */
+function withFriends(plan, tenure, friends, waiting = 0) {
+  const boosts = Array.from({ length: friends }, (_, i) => ({ kind: 'referral', id: `f${i}`, at: NOW, steps: L.RULES.referralSteps }));
+  const state = { ...L.ladderState({ plan, tenure, boosts, now: NOW }), savedCents: 1234, payments: tenure, unreadable: 0 };
+  return JSON.parse(JSON.stringify(S.summaryOf(state, {
+    mode: 'on', subscriptionId: 'sub_x', wants: null, priceSet: true, updatedAt: 'x',
+    refCode: CODE, friendsCounted: L.friendsCounted(boosts), friendsWaiting: waiting,
+  })));
+}
+eq(LADDER_FRIENDS, { steps: L.RULES.referralSteps, max: L.RULES.referralsThatCount, holdDays: L.RULES.referralHoldDays }, 'friends: the card\'s numbers are the rules\' numbers');
+eq(INVITE_LENGTH, CODE.length, 'invite codes: same length as the server makes');
+for (let i = 0; i < 400; i++) {
+  const code = L.referralCode(`member-${i}`);
+  ok(isInviteCode(code) && [...code].every((ch) => INVITE_LETTERS.includes(ch)), `invite codes: the site accepts the server's code ${i}`);
+}
+for (const text of ['', 'ABC', 'ABCDEFGI', 'abcdefgh', 'ABCDEFG0', 'ABCDEFGHJ', 'ABCDEFG1', 'ABCDEFGH', '22222222']) {
+  eq(isInviteCode(text), L.isReferralCode(text), `invite codes: the site and the server agree about "${text}"`);
+}
+eq(ladderCardView(recordFor('month', 5)).friends, null, 'friends switched off (no code on the record): the card has no friends part');
+eq(ladderCardView({ ...withFriends('month', 5, 0), refCode: 'not a code' }).friends, null, 'a code that is not a code: no friends part');
+for (const plan of Object.keys(LADDER_PLANS)) {
+  for (let tenure = 0; tenure <= floorAt(plan) + 2; tenure += plan === 'week' ? 3 : 1) {
+    for (let friends = 0; friends <= 4; friends++) {
+      const rec = withFriends(plan, tenure, friends);
+      const view = ladderCardView(rec);
+      ok(view && view.kind === 'ladder', `${plan} ${tenure}+${friends}: the card shows`);
+      eq(view.nextBillCents, rec.nextBillCents, `${plan} ${tenure}+${friends}: next bill is the server's`);
+      eq(view.payments, tenure > 0 && friends > 0 ? tenure : Math.max(tenure, view.position), `${plan} ${tenure}+${friends}: payments shown are payments made, not steps skipped`);
+      eq([view.friends.code, view.friends.counted, view.friends.left], [CODE, friends, 4 - friends], `${plan} ${tenure}+${friends}: code and count`);
+      // What the card says one more friend does is what the rules would then charge.
+      const more = friends < 4 && tenure > 0
+        ? L.ladderState({ plan, tenure, boosts: Array(friends + 1).fill({ kind: 'referral' }), now: NOW }).nextBillCents
+        : null;
+      eq(view.friends.gain, more != null && more < rec.nextBillCents ? { fromCents: rec.nextBillCents, toCents: more } : null, `${plan} ${tenure}+${friends}: "your next friend takes your next bill to" is what the rules would charge`);
+    }
+  }
+}
+eq(ladderCardView(withFriends('month', 3, 1, 2)).friends.waiting, 2, 'friends in the wait are shown');
+eq(ladderCardView(withFriends('month', 3, 3, 9)).friends.waiting, 1, 'never more waiting than places left');
+eq(ladderCardView(withFriends('month', 3, 4, 2)).friends.waiting, 0, 'all four counted: nobody shown as waiting');
+{
+  const f = ladderCardView({ ...withFriends('month', 3, 4), friendsCounted: 7 }).friends;
+  eq([f.counted, f.left, f.stepsEarned, f.gain], [4, 0, 12, null], 'a record that says 7 friends: the card still shows 4 of 4 and 12 steps');
+}
+eq(ladderCardView(withFriends('month', 3, 2)).skipped, true, 'a member moved up by friends: the stairs say paid or skipped');
+eq(ladderCardView(withFriends('month', 3, 0)).skipped, false, 'no friends: just paid');
+eq(ladderCardView({ ...withFriends('month', 3, 1), priceSet: false }), null, 'friends never make the card show a price Stripe does not hold');
+eq(ladderCardView({ ...withFriends('month', 3, 1), away: true }), null, 'a member who left sees no card, friends or not');
+
+// Invite links
+eq(inviteLink('https://sharpflowhq.com', CODE), `https://sharpflowhq.com/?invite=${CODE}`, 'the link a member shares');
+eq(inviteLink('https://sharpflowhq.com/', CODE), `https://sharpflowhq.com/?invite=${CODE}`, 'no double slash');
+eq(inviteCodeFrom(`?invite=${CODE}`), CODE, 'the code is read from the address');
+eq(inviteCodeFrom(`?utm_source=x&invite=${CODE.toLowerCase()}&checkout=success`), CODE, 'lower case and other things in the address are fine');
+eq(inviteCodeFrom(`?ref=${CODE}`), null, '?ref= belongs to My Flow share links and is left alone');
+for (const bad of ['', '?invite=', '?invite=ABC', '?invite=ABCDEFGI', '?invite=%3Cscript%3E', null, undefined]) eq(inviteCodeFrom(bad), null, `no code in "${bad}"`);
+{
+  const box = new Map();
+  const storage = { getItem: (k) => (box.has(k) ? box.get(k) : null), setItem: (k, v) => box.set(k, String(v)), removeItem: (k) => box.delete(k) };
+  const T = NOW;
+  const other = L.referralCode('member-two');
+  eq(readInvite(storage, T), null, 'nothing kept at first');
+  eq(rememberInvite(storage, 'nope', T), null, 'a bad code is not kept');
+  eq(rememberInvite(storage, CODE, T), CODE, 'a code is kept');
+  eq(rememberInvite(storage, other, T + 1000), CODE, 'the first link a visitor used wins');
+  eq(readInvite(storage, T + 29 * 86400e3)?.code, CODE, 'still there after 29 days');
+  eq(readInvite(storage, T + 31 * 86400e3), null, 'gone after 30 days');
+  eq(rememberInvite(storage, other, T + 31 * 86400e3), other, 'and a new link can then be kept');
+  for (let i = 0; i < 4; i++) noteInviteTry(storage, T + 31 * 86400e3);
+  eq(readInvite(storage, T + 31 * 86400e3)?.tries, 4, 'attempts are counted');
+  noteInviteTry(storage, T + 31 * 86400e3);
+  eq(readInvite(storage, T + 31 * 86400e3), null, 'after five attempts it stops being sent');
+  forgetInvite(storage);
+  eq(box.has(INVITE_KEY), false, 'handed in: forgotten');
+  box.set(INVITE_KEY, '{not json');
+  eq(readInvite(storage, T), null, 'something broken in the browser: treated as nothing');
+  const dead = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); }, removeItem: () => { throw new Error('blocked'); } };
+  eq([readInvite(dead, T), rememberInvite(dead, CODE, T)], [null, null], 'storage blocked: nothing kept, nothing thrown');
+  noteInviteTry(dead, T); forgetInvite(dead); n++;
+}
+eq([{ ok: true }, { ok: false, reason: 'not_new' }, { ok: false, reason: 'already_claimed' }, { ok: false, reason: 'unknown_code' }].map(inviteAnswerIsFinal), [true, true, true, true], 'a real answer from the server ends it');
+eq([{ ok: false, reason: 'closed' }, { ok: false, reason: 'error' }, null, undefined, {}].map(inviteAnswerIsFinal), [false, false, false, false, false], 'not open yet, or a failure: kept for the next visit');
 
 console.log(`testSharpLadderCard: ${n} checks passed`);

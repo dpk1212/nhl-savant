@@ -29,7 +29,7 @@ eq(shape.subscriptionPeriodEnd({ items: { data: [] } }), null, 'no period end');
 eq(['active', 'trialing', 'past_due', 'canceled', 'unpaid', 'incomplete', 'paused', undefined].map((status) => shape.subscriptionGivesAccess({ status })), [true, true, false, false, false, false, false, false], 'only active and trialing give access');
 
 // ── Stand-ins ───────────────────────────────────────────────────────────
-const state = { users: {}, subs: {}, updates: [], purchases: [], tags: [], ladder: [], ladderResults: [], away: [], awayResults: [], failUpdates: false, earlierBills: [], billLists: [], failBillList: false };
+const state = { users: {}, subs: {}, updates: [], purchases: [], tags: [], ladder: [], ladderResults: [], away: [], awayResults: [], friends: [], friendResults: [], failUpdates: false, earlierBills: [], billLists: [], failBillList: false };
 const logged = [];
 
 function userDoc(id) {
@@ -87,6 +87,7 @@ class StripeStandIn {
 }
 
 const realLadder = require('../functions/src/sharpLadderSync.js');
+const realFriends = require('../functions/src/sharpLadderReferrals.js');
 const realGa4 = { shouldSendPurchase: (inv) => Number(inv?.amount_paid || 0) > 0 && !!inv?.id };
 const standIns = {
   'firebase-functions/params': { defineSecret: () => ({ value: () => 'stand-in-ga-secret' }) },
@@ -113,6 +114,16 @@ const standIns = {
       state.away.push({ uid: args.uid, subscriptionId: args.subscriptionId, wired: !!args.db });
       const result = await realLadder.markAwaySafely(args);
       state.awayResults.push(result);
+      return result;
+    },
+  },
+  './sharpLadderReferrals': {
+    // Friends: records the call, then runs the real thing. With no
+    // ladder_config document it must come back having done nothing.
+    noteFriendPaymentSafely: async (args) => {
+      state.friends.push({ uid: args.uid, subscriptionId: args.subscriptionId, wired: !!args.db && !!args.stripe });
+      const result = await realFriends.noteFriendPaymentSafely(args);
+      state.friendResults.push(result);
       return result;
     },
   },
@@ -152,7 +163,7 @@ async function send(type, object) {
   return res;
 }
 function reset(users, subs) {
-  state.users = users; state.subs = subs; state.updates = []; state.purchases = []; state.tags = []; state.ladder = []; state.ladderResults = []; state.away = []; state.awayResults = []; state.failUpdates = false;
+  state.users = users; state.subs = subs; state.updates = []; state.purchases = []; state.tags = []; state.ladder = []; state.ladderResults = []; state.away = []; state.awayResults = []; state.friends = []; state.friendResults = []; state.failUpdates = false;
   state.earlierBills = []; state.billLists = []; state.failBillList = false;
 }
 
@@ -310,6 +321,8 @@ try {
   reset(member(), { sub_1: sub('active') });
   await send('invoice.paid', newBill());
   eq(state.ladder, [{ uid: 'u1', subscriptionId: 'sub_1', invoiceId: 'in_1', full: true, wired: true }], 'ladder: told about a paid bill, and to rebuild from all of them');
+  eq(state.friends, [{ uid: 'u1', subscriptionId: 'sub_1', wired: true }], 'ladder friends: told about the paid bill too');
+  eq(state.friendResults, [{ done: false }], 'ladder friends: switched off, so nothing was done');
   eq(state.ladderResults, [{ mode: 'off', done: false }], 'ladder: with no switch document it is off and does nothing');
   eq(state.updates.length, 1, 'ladder off: the only write is the member status');
   reset(member(), {});
@@ -327,6 +340,7 @@ try {
     reset(users, { sub_1: sub('active') });
     await send(type, object);
     eq(state.ladder, [], `ladder: not called for ${type} (${object.status || object.customer || 'one-off'})`);
+    eq(state.friends, [], `ladder friends: not called for ${type}`);
     // A subscription that ends is the one event that marks the member's ladder record away.
     eq(state.away.length, type === 'customer.subscription.deleted' ? 1 : 0, `ladder: ${type === 'customer.subscription.deleted' ? 'told the subscription ended' : 'not told anything ended'} for ${type}`);
   }

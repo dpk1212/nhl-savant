@@ -17,6 +17,8 @@
  * All money is in cents.
  */
 
+const crypto = require('crypto');
+
 const DAY = 24 * 60 * 60 * 1000;
 
 function planOf(plan) {
@@ -73,6 +75,12 @@ const RULES = {
   maxLead: 12,
   referralSteps: 3,
   referralsThatCount: 4,
+  // A friend counts once their first real bill, paid at half the regular
+  // price or more, has gone this many days with no refund or dispute.
+  referralHoldDays: 14,
+  referralMinShare: 0.5,
+  // A friend who used a link but never paid stops being tracked after this.
+  referralClaimDays: 45,
   clubFriends: 5,
   clubGraceDays: 30,
   coldWeek: { steps: 2, units: -10, graded: 20, gapDays: 60, perYear: 3 },
@@ -254,6 +262,31 @@ function leadFrom(boosts = []) {
   return Math.min(RULES.maxLead, fromFriends + fromCold);
 }
 
+/** Letters and digits that are hard to mix up when read aloud or typed. */
+const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const CODE_LENGTH = 8;
+
+/**
+ * A member's invite code. Always the same for the same member, and it cannot
+ * be turned back into who they are.
+ */
+function referralCode(uid) {
+  if (typeof uid !== 'string' || !uid) return null;
+  const hash = crypto.createHash('sha256').update(`sharp-ladder-invite:${uid}`).digest();
+  let code = '';
+  for (let i = 0; i < CODE_LENGTH; i += 1) code += CODE_LETTERS[hash[i] % CODE_LETTERS.length];
+  return code;
+}
+
+function isReferralCode(code) {
+  return typeof code === 'string' && code.length === CODE_LENGTH && [...code].every((ch) => CODE_LETTERS.includes(ch));
+}
+
+/** How many friends have counted for this member, up to the number that earn steps. */
+function friendsCounted(boosts = []) {
+  return Math.min(RULES.referralsThatCount, boosts.filter((b) => b.kind === 'referral').length);
+}
+
 /** Half-Off Club: at the floor with five friends paying, or inside the grace period. */
 function inClub({ atFloor, friendsPaying = 0, clubLostAt = null, now }) {
   if (!atFloor) return false;
@@ -347,5 +380,5 @@ module.exports = {
   PLANS, TIERS, RULES, COUPON_PREFIX,
   onLadder, floorAt, priceAt, monthlyStep, tierAt, leadInPayments, convertPosition,
   isLadderCoupon, eligibility, countsAsPayment, coversTime, tenureFrom,
-  isCold, coldGrant, leadFrom, inClub, ladderState, couponFor, allCoupons, savedCents,
+  isCold, coldGrant, leadFrom, referralCode, isReferralCode, friendsCounted, inClub, ladderState, couponFor, allCoupons, savedCents,
 };
