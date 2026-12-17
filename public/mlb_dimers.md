@@ -31,18 +31,16 @@ MLB predictions for Monday, November 16, 2026, powered by advanced data science.
 
 ![Dimers Pro logo](https://www.dimers.com/_app/immutable/assets/dimers-pro-full-logo.kZ0MczEU.svg)
 
-## Every Bet, Every Game, Every Day
+## Find the bets worth making
 
-Access the smartest betting models on the market and join millions of Dimers users who trust
-our data-driven insights to help them place the best bets.
+Uncover where the data and the odds disagree, so you can spot the value and catch the best
+price before you bet.
 
-- Full site access
-- iOS & Android app
-- AI bet assistant
-- Unlimited picks & predictions
-- Unlimited best bets & props
-- Unlimited player projections
-- Private Discord community
+- Unlimited betting picks and predictions
+- Unlimited player projections and props
+- Exclusive betting signals and insights
+- AI betting assistant
+- Full access on web and mobile app
 
 [Get Dimers Pro](https://www.dimers.com/subscription#price-table)
 
@@ -164,27 +162,15 @@ T&Cs apply.
 
 ![BetMGM](https://imgix.cosmicjs.com/0d0de820-132c-11f1-9e28-d5fea3b8af7e-Betmgm-Light.png?auto=format,compress&h=200)
 
-RECOMMENDED
+LIMITED-TIME
 
-Get Up to $1,000 Back in Bonus Bets Over Your First 10 Days.
+Bet $10 Get $150 in Bonus Bets if you Win your First Bet
 
 T&Cs apply.
 
 [Claim now](https://platform.routy.app/route/5010857?affid=10466&ts=5015351&src=main-column&promo=true)
 
 [Read review](https://www.dimers.com/betting/betmgm-sportsbook)
-
-![BetR](https://imgix.cosmicjs.com/9d7e0a60-ceaa-11ef-ac4c-9fb95c248ff6-HorizontalPrimaryDark-1.png?auto=format,compress&h=200)
-
-DFS & PICKS
-
-Sign up and get $10 + 50% Deposit Match up to $200 in Bonus Cash
-
-T&Cs apply.
-
-[Claim Now](https://engagebetr.onelink.me/auSX/Dimers?src=main-column&promo=true)
-
-[Read review](https://www.dimers.com/dfs/betr)
 
 ## MLB predictions today: Data-driven outcomes for every game
 
