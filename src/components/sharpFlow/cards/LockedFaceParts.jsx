@@ -15,6 +15,7 @@ import { useCardRecords } from './useCardRecords.js';
 import { showBetDollars, isPress } from '../../../lib/betDollars.js';
 import { FIN_MARK_PATH } from '../../brand/brandPaths.js';
 import { FACE } from './faceTokens.js';
+import { collegeSideCodes } from '../../../utils/collegeSchool.js';
 
 const FACE_CSS = `
   .sfv { color: ${FACE.text}; font-variant-numeric: tabular-nums; line-height: 1.3; container-type: inline-size; container-name: sfv; }
@@ -186,7 +187,7 @@ function FaceProof({ units, records }) {
   );
 }
 
-function FaceRiver({ model, mine }) {
+function FaceRiver({ model, mine, codes = null }) {
   const ref = useRef(null);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
@@ -274,6 +275,14 @@ function FaceRiver({ model, mine }) {
     });
 
     const info = g.info;
+    // A school's name is often too long for the box's title. When it is,
+    // the box takes the school's scoreboard letters; the name is in full
+    // at the top of the card. Letters the title has room for:
+    const room = g.side === 'ours' ? (narrow ? 6 : 10) : (narrow ? 12 : 18);
+    const boxTitle = (name, side) => {
+      const c = codes?.[side];
+      return c && c.code && c.name === name && String(name).length > room ? c.code : name;
+    };
     const sharpN = info.sharps.length;
     const anyDollars = info.sharps.some(showBetDollars);
     const anyPress = info.sharps.some(isPress);
@@ -288,7 +297,7 @@ function FaceRiver({ model, mine }) {
         style={{ top: boxTop, height: boxH, width: right }}
       >
         <div className="nm">
-          <span>{info.name}</span>
+          <span title={info.name}>{boxTitle(info.name, g.side)}</span>
           {g.side === 'ours' ? <em>{narrow ? 'Ours' : 'Our pick'}</em> : null}
         </div>
         {anyDollars ? (
@@ -340,7 +349,7 @@ function FaceRiver({ model, mine }) {
   );
 }
 
-function SharpsPanel({ model, mine }) {
+function SharpsPanel({ model, mine, codes = null }) {
   if (!model || !model.rows.length) {
     return <div className="sfv-quiet">No wallets are on this market yet.</div>;
   }
@@ -349,7 +358,7 @@ function SharpsPanel({ model, mine }) {
   const many = (model.sides?.ours?.sharps?.length || 0) > 1;
   return (
     <section className="sfv-sec">
-      <FaceRiver model={model} mine={mine} />
+      <FaceRiver model={model} mine={mine} codes={codes} />
       {dots.length >= 2 || life ? (
         <div className="sfv-l20">
           {dots.length >= 2 ? (
@@ -568,7 +577,7 @@ export function FaceBody({ f, mine, tracked, bestOdds, shop, shopFallback, chart
         </button>
       </div>
       <div className="sfv-panel" data-face-panel={tab}>
-        {tab === 'sharps' ? <SharpsPanel model={model} mine={mine} /> : null}
+        {tab === 'sharps' ? <SharpsPanel model={model} mine={mine} codes={collegeSideCodes(f)} /> : null}
         {tab === 'price' ? <PricePanel shop={shop} fallback={shopFallback} chart={chart} /> : null}
         {tab === 'record' ? <RecordPanel f={f} records={records} /> : null}
       </div>

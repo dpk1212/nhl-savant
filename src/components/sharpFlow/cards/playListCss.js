@@ -36,6 +36,15 @@ const PLAY_LIST_CSS = `
 .sfp-row .m { flex: 1; min-width: 0; }
 .sfp-row .m b { display: block; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sfp-row .m span { display: block; margin-top: 1px; font-size: 12px; line-height: 1.3; color: ${FACE.sec}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sfp-row .m b.pk { display: flex; }
+.sfp-row .m b.pk > em { font-style: normal; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sfp-row .m b.pk > i { font-style: normal; flex: none; white-space: pre; }
+.sfp-row .m span.gm { display: flex; }
+.sfp-row .m span.gm > i, .sfp-row .m span.gm > em { font-style: normal; white-space: nowrap; }
+.sfp-row .m span.gm > i { flex: none; }
+.sfp-row .m span.gm > em { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The picked school gives way first; the other keeps every letter until the picked one is down to its stub. */
+.sfp-row .m span.gm > em.pk { flex-shrink: 100000; min-width: 3.4em; }
 .sfp-row .u { flex: none; text-align: right; }
 .sfp-row .u b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: ${FACE.gold}; }
 .sfp-row .u b.done { color: ${FACE.text}; }
