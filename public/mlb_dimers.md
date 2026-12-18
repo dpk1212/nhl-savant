@@ -58,18 +58,6 @@ price before you bet.
 
 ![](https://imgix.cosmicjs.com/d6a67810-474a-11ee-89ab-17371fc03105-swipe-logo.svg?auto=format,compress&w=20) Swipe across to view more offers
 
-![Bet365](https://cdn.cosmicjs.com/3c1eebc0-401e-11ee-bfc4-cb12724541fa-Bet365-Primary-Logo.svg?auto=format,compress&h=200)
-
-FEATURED
-
-Bet $10 Get $200 in Bonus Bets Win or Lose
-
-T&Cs apply.
-
-[Claim Now](https://affiliates.routy.app/route/319978?affId=10466&ts=5015351&src=main-column&promo=true)
-
-[Read review](https://www.dimers.com/betting/bet365-sportsbook)
-
 ![Kalshi](https://cdn.cosmicjs.com/d4897680-a873-11f1-b019-0b1f647f397d-Kalshi-Logo_White.svg?auto=format,compress&h=200)
 
 HOTTEST
@@ -92,18 +80,6 @@ T&Cs apply.
 
 [Claim Now](https://polymarket-app.onelink.me/S8ac/DIMERS?src=main-column&promo=true)
 
-![DraftKings](https://cdn.cosmicjs.com/c5917820-16b6-11f1-a07f-ffa45b2cae93-Draftkings-TCIY-White.svg?auto=format,compress&h=200)
-
-FEATURED
-
-New DraftKings Customers: Bet $5+ Get $150 in Bonus Bets (Paid Over 14 Days)
-
-T&Cs apply.
-
-[Claim now](https://affiliates.routy.app/route/320036?affId=10466&ts=5015351&src=main-column&promo=true)
-
-[Read review](https://www.dimers.com/betting/draftkings-sportsbook)
-
 ![DraftKings Predictions](https://cdn.cosmicjs.com/d19c1020-a6ea-11f1-b021-a733f9d0a0a8-PDCT_Linear_Logo_FullColor_OnDark.svg?auto=format,compress&h=200)
 
 LIMITED-TIME
@@ -113,18 +89,6 @@ New DraftKings Predictions Customers: Spend $5, Get $150 in Bonuses (Paid Over 1
 T&Cs apply.
 
 [Claim Now](https://platform.routy.app/route/5000585?affid=10466&ts=5015351&src=main-column&promo=true)
-
-![Hard Rock Bet](https://cdn.cosmicjs.com/92be3e40-5ea9-11ef-ba22-5b7a9f51630c-HardRockBet-bigg.svg?auto=format,compress&h=200)
-
-NEW PLAYERS
-
-Sign Up Bet $5 Get $500 in No Sweats Bets
-
-T&Cs apply.
-
-[Claim now](https://affiliates.routy.app/route/319984?affId=10466&ts=5015351&src=main-column&promo=true)
-
-[Read review](https://www.dimers.com/betting/hardrock-sportsbook)
 
 ![FanDuel Predicts](https://imgix.cosmicjs.com/682438f0-bde9-11f1-af12-19c569209b1c-fd-predicts.png?auto=format,compress&h=200)
 
@@ -136,41 +100,53 @@ T&Cs apply.
 
 [Claim Now](https://platform.routy.app/route/5000001?affid=10466&ts=5015351&src=main-column&promo=true)
 
-![TheScore Bet](https://cdn.cosmicjs.com/e9272ff0-877c-11f1-ac64-27ec44a0100e-tsb-color-DSIqtzlf.svg?auto=format,compress&h=200)
+![DraftKings Pick6](https://cdn.cosmicjs.com/7ad476b0-165d-11f1-aa13-035ae648be6f-P6_Linear_Logo_FullColor_OnDark.svg?auto=format,compress&h=200)
 
-HOTTEST
+RECOMMENDED
 
-$1,000 First Bet Reset Paid in Bonus Bets!
-
-T&Cs apply.
-
-[Claim Now!](https://affiliates.routy.app/route/390629?affId=10159&ts=5008256&src=main-column&promo=true)
-
-[Read review](https://www.dimers.com/betting/espn-bet-sportsbook)
-
-![FanDuel](https://imgix.cosmicjs.com/bcef7040-118f-11f1-bd1a-5344fff0f60b-fanduel.png?auto=format,compress&h=200)
-
-NEW PLAYERS
-
-Get $250 in Bonus Bets when you wager $5 for 5 days ($50 Bonus Bets per day).
+New DraftKings Customers: Play $5 & Get $50 Instantly in Bonus Picks
 
 T&Cs apply.
 
-[Claim Now](https://platform.routy.app/route/506509?affid=10466&ts=5015351&src=main-column&promo=true)
+[Claim Now](https://dkpsx.sng.link/A4if1/0n50n?_dl=dkpsx%3A%2F%2Fgateway%3Fs%3D886740837&pcid=408796&psn=2115&pcn=Pick6&pscn=SIDEBAR&pcrn=xx&pscid=xx&pcrid=xx&wpcid=408796&wpsrc=2115&wpcn=Pick6&wpscn=SIDEBAR&wpcrn=xx&wpscid=xx&wpcrid=xx&_forward_params=1&src=main-column&promo=true)
 
-[Read review](https://www.dimers.com/betting/fanduel-sportsbook)
+[Read review](https://www.dimers.com/dfs/draftkings-pick6)
 
-![BetMGM](https://imgix.cosmicjs.com/0d0de820-132c-11f1-9e28-d5fea3b8af7e-Betmgm-Light.png?auto=format,compress&h=200)
+![Dabble Fantasy](https://imgix.cosmicjs.com/b3d733a0-be6a-11ee-8229-0f62eab2dd82-Dabble-Rev.png?auto=format,compress&h=200)
 
-LIMITED-TIME
+NEW
 
-Bet $10 Get $150 in Bonus Bets if you Win your First Bet
+$10 FREE on Signup, No Deposit Required
 
 T&Cs apply.
 
-[Claim now](https://platform.routy.app/route/5010857?affid=10466&ts=5015351&src=main-column&promo=true)
+[Claim now](https://affiliates.routy.app/route/328816?affId=10466&ts=5015351&src=main-column&promo=true)
 
-[Read review](https://www.dimers.com/betting/betmgm-sportsbook)
+[Read review](https://www.dimers.com/dfs/dabble-fantasy)
+
+![Parlay Play](https://cdn.cosmicjs.com/c143b440-9f94-11ee-a692-4378f7964dea-ParlayPlay.svg?auto=format,compress&h=200)
+
+RECOMMENDED
+
+Free $5 Promo Entry + 100% Deposit Bonus + 2 Months
+
+T&Cs apply.
+
+[Claim Now](https://parlayplay.io/account/signup?coupon=Dimers&src=main-column&promo=true)
+
+[Read review](https://www.dimers.com/dfs/parlayplay)
+
+![BetR](https://imgix.cosmicjs.com/9d7e0a60-ceaa-11ef-ac4c-9fb95c248ff6-HorizontalPrimaryDark-1.png?auto=format,compress&h=200)
+
+DFS & PICKS
+
+Sign up and get $10 + 50% Deposit Match up to $200 in Bonus Cash
+
+T&Cs apply.
+
+[Claim Now](https://engagebetr.onelink.me/auSX/Dimers?src=main-column&promo=true)
+
+[Read review](https://www.dimers.com/dfs/betr)
 
 ## MLB predictions today: Data-driven outcomes for every game
 
