@@ -1,4 +1,5 @@
 import { logoForTeam } from './teamLogoIndex.js';
+import { isCollegeSport, collegeSchool, collegeCode } from './collegeSchool.js';
 
 /**
  * teamIdentity — crest abbreviation + brand colors for NHL / NBA / MLB.
@@ -179,12 +180,34 @@ function deriveAbbr(name) {
   return nick.slice(0, 3).toUpperCase();
 }
 
+/** Letters for a college badge: "Central Connecticut State" -> "CCS", "Niagara" -> "NIA", "UNLV" -> "UNLV". */
+function collegeAbbr(name, sport) {
+  // The school's scoreboard letters when we know them and the badge has
+  // room; otherwise its initials.
+  const code = collegeCode(name, sport);
+  if (code && code.length <= 4) return code;
+  const school = collegeSchool(name, sport);
+  const parts = String(school || '').replace(/[().']/g, '').split(/[\s-]+/).filter(Boolean);
+  if (!parts.length) return '?';
+  if (parts.length === 1) {
+    const w = parts[0];
+    return (w === w.toUpperCase() ? w.slice(0, 4) : w.slice(0, 3)).toUpperCase();
+  }
+  return parts.slice(0, 4).map((w) => w[0]).join('').toUpperCase();
+}
+
 /**
  * Resolve a crest identity for a team name within a sport/league.
  * @returns {{ abbr: string, c1: string, c2: string }}
  */
 export function getTeamIdentity(name, sport) {
   const league = (sport || '').toUpperCase();
+  // A college team never borrows a pro club's badge: the Blue Devils are not
+  // the New Jersey Devils. With no logo on file it gets its school's letters.
+  if (isCollegeSport(league) && name && !/^(over|under)\b/i.test(String(name).trim())) {
+    const fb = LEAGUE_FALLBACK[league] || { c1: '#334155', c2: '#1e293b' };
+    return { abbr: collegeAbbr(name, league), c1: fb.c1, c2: fb.c2 };
+  }
   if (name && TEAMS[name]) return TEAMS[name];
 
   // Tolerant match: exact-insensitive, then last-word / inclusion.

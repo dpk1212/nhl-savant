@@ -3,7 +3,7 @@
  * Ported from LivePositionCardLab (v12 battle / locked slip).
  * Pure UI: expects a normalized fixture `f`. Adapters map production data.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Check, Lock, LockOpen, Flag, ChevronDown, Clock, X, Star } from 'lucide-react';
 import { AGS_V12_DISPLAY_TIERS, AGS_V12_PATH_TO_DISPLAY } from '../../../lib/ags.js';
 import LockedClarityExpanded from './LockedClarityExpanded';
@@ -11,6 +11,8 @@ import OddsLimitSpark from './OddsLimitSpark';
 import LockTapeSwitch from './LockTapeSwitch';
 import LockedCollapsedRiver from './LockedCollapsedRiver';
 import TeamCrest, { pickCrestName } from './TeamCrest.jsx';
+import { collegeFace, splitCollegePick } from '../../../utils/collegeSchool.js';
+import CollegePick from './CollegePick.jsx';
 import { BookLogo, shopBookKey, EXCHANGE_BOOK_KEYS } from './bookLogo.jsx';
 import HeroShopPrice from './HeroShopPrice.jsx';
 import {
@@ -2878,10 +2880,17 @@ function CollapsedHeader({ live, inClassName }) {
   const matchup = (() => {
     const ok = (s) => s && !/^(over|under)$/i.test(s);
     const nick = (s) => String(s || '').trim().split(/\s+/).pop();
+    // College games are named by school, on totals too.
+    if (f.collegeNamed && f.awaySchool && f.homeSchool) return `${f.awaySchool} @ ${f.homeSchool}`;
     const a = ok(f.awayShort) ? f.awayShort : nick(f.away);
     const h = ok(f.homeShort) ? f.homeShort : nick(f.home);
     return (a && h) ? `${a} @ ${h}` : `${f.away} @ ${f.home}`;
   })();
+  // Two schools can outrun one line on a phone. Then the home school drops
+  // to a line of its own ("@ Texas Tech") rather than either being cut.
+  // Every other sport keeps its single line.
+  const schools = f.collegeNamed && f.awaySchool && f.homeSchool ? [f.awaySchool, `@ ${f.homeSchool}`] : null;
+  const oneLine = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' };
   return (
     <div style={{
       display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
@@ -2899,11 +2908,16 @@ function CollapsedHeader({ live, inClassName }) {
           }}>
             {f.sport}
           </span>
-          <span style={{
-            overflow: 'hidden', textOverflow: 'ellipsis', color: v2 ? FACE.text : C.textSec, fontWeight: v2 ? 600 : 550,
-            letterSpacing: '0.005em',
-          }}>
-            {matchup}
+          <span
+            data-hero-game=""
+            title={schools ? matchup : undefined}
+            style={{
+              overflow: 'hidden', textOverflow: 'ellipsis', color: v2 ? FACE.text : C.textSec, fontWeight: v2 ? 600 : 550,
+              letterSpacing: '0.005em',
+              ...(schools ? { display: 'flex', flexWrap: 'wrap', columnGap: '0.28em', minWidth: 0, lineHeight: 1.25 } : null),
+            }}
+          >
+            {schools ? schools.map((t) => <span key={t} style={oneLine}>{t}</span>) : matchup}
           </span>
           {v2 && !isLive && f.gameTime ? (
             <span className="sf-wide" style={{ color: FACE.sec, flexShrink: 0 }}>· {f.gameTime}</span>
@@ -3001,6 +3015,14 @@ function CollapsedHero({ live, pickClass }) {
     fallbackOdds: heroPx,
   });
   const shopCount = (f.books || []).filter((b) => b && Number.isFinite(b.odds) && !shopRailHidden(b.name)).length;
+  const pickStyle = {
+    fontSize: v2 ? 'clamp(1.5rem, 19cqi, 2rem)' : 'clamp(1.4rem, 18cqi, 1.7rem)',
+    fontWeight: v2 ? 800 : 750, letterSpacing: v2 ? '-0.03em' : '-0.04em',
+    color: v2 ? FACE.text : C.text, lineHeight: 1.05, whiteSpace: 'nowrap',
+  };
+  // A college pick is a school and a bet, fitted to the room beside the
+  // stake. Null for every other sport and for totals.
+  const collegePick = splitCollegePick(f);
   const facePayout = tracked || graded
     ? payoutLabel
     : `+${lockedCardToWin({
@@ -3025,16 +3047,19 @@ function CollapsedHero({ live, pickClass }) {
           </span>
         ) : null}
         <div style={{ minWidth: 0, flex: 1, containerType: 'inline-size' }}>
-          <div
-            className={pickClass}
-            style={{
-              fontSize: v2 ? 'clamp(1.5rem, 19cqi, 2rem)' : 'clamp(1.4rem, 18cqi, 1.7rem)',
-              fontWeight: v2 ? 800 : 750, letterSpacing: v2 ? '-0.03em' : '-0.04em',
-              color: v2 ? FACE.text : C.text, lineHeight: 1.05, whiteSpace: 'nowrap',
-            }}
-          >
-            {f.pickLabel}
-          </div>
+          {collegePick ? (
+            <CollegePick
+              school={collegePick[0]}
+              bet={collegePick[1]}
+              className={pickClass}
+              title={f.pickLabel}
+              style={pickStyle}
+            />
+          ) : (
+            <div className={pickClass} style={pickStyle}>
+              {f.pickLabel}
+            </div>
+          )}
           {!tracked && v2 && Number.isFinite(shop.odds) && (
             <div
               title={shop.book ? `Best available · ${shop.book}` : 'Best available'}
@@ -3488,7 +3513,10 @@ function CollapsedTicketFace({ live, order = 'verdict', gid, mySharps = null }) 
   );
 }
 
-export function LockedPositionCardView({ f, defaultExpanded = false, mySharps = null }) {
+export function LockedPositionCardView({ f: raw, defaultExpanded = false, mySharps = null }) {
+  // College teams are named by school. Showing only; the data is not changed.
+  // Every other sport gets the very same object back.
+  const f = useMemo(() => collegeFace(raw), [raw]);
   const [expanded, setExpanded] = useState(defaultExpanded);
   const tracked = !(f.units > 0);
   const graded = !!(f.graded || f.outcome === 'WIN' || f.outcome === 'LOSS' || f.outcome === 'PUSH');

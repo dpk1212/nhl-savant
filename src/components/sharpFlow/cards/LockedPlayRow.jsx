@@ -3,7 +3,7 @@
  * full card, so the pick, the price and the stake can never disagree with it.
  * Display only.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Lock, LockOpen } from 'lucide-react';
 import TeamCrest, { pickCrestName } from './TeamCrest.jsx';
 import { BookLogo } from './bookLogo.jsx';
@@ -15,6 +15,7 @@ import { useCardRecords } from './useCardRecords.js';
 import { usePlayListStyles } from './playListCss.js';
 import TailFadeQuick from '../../myFlow/TailFadeQuick.jsx';
 import { useMyFlow, quickVisible } from '../../myFlow/myFlowCtx.js';
+import { collegeFace, splitCollegePick } from '../../../utils/collegeSchool.js';
 
 const minus = (s) => String(s ?? '').replace(/-/g, '\u2212');
 
@@ -82,7 +83,9 @@ function LockStatus({ f, clock, graded }) {
   return <span className="lk" title="Locks 15 minutes before the start"><LockOpen size={12} strokeWidth={2.6} />Locks {at} ET</span>;
 }
 
-export default function LockedPlayRow({ f, rowKey, open = false, onTap = null }) {
+export default function LockedPlayRow({ f: raw, rowKey, open = false, onTap = null }) {
+  // College teams are named by school: sixteen schools are the Eagles.
+  const f = useMemo(() => collegeFace(raw), [raw]);
   usePlayListStyles();
   const records = useCardRecords();
   const flow = useMyFlow();
@@ -104,6 +107,14 @@ export default function LockedPlayRow({ f, rowKey, open = false, onTap = null })
     }
   };
   const game = matchupLabel(f);
+  const schools = f.collegeNamed ? { away: f.awaySchool, home: f.homeSchool } : null;
+  // School and bet apart, so a long school shortens and the bet never does.
+  const pick = splitCollegePick(f);
+  // The picked school is already spelled out in the headline, so on a tight
+  // line it gives way first and the opponent stays whole. A headline too
+  // long to be sure of showing in full gives way evenly instead, and a very
+  // short school has nothing to give.
+  const giveWay = pick && f.pickLabel.length <= 24 && String(f.pickSchool).length > 6 ? f.side : null;
   const live = f.isLive || f.gameTime === 'LIVE';
   const quick = quickVisible(flow, f);
 
@@ -125,11 +136,21 @@ export default function LockedPlayRow({ f, rowKey, open = false, onTap = null })
           <div className="tl">{String(f.sport || '').slice(0, 4)}</div>
         )}
         <div className="m">
-          <b>{f.pickLabel}</b>
-          <span>
-            {f.sport}{game ? ` \u00b7 ${game}` : ''}
-            {tracked && f.gameTime ? ` \u00b7 ${live ? 'Live' : f.gameTime}` : ''}
-          </span>
+          {pick ? <b className="pk" title={f.pickLabel}><em>{pick[0]}</em><i>{pick[1]}</i></b> : <b>{f.pickLabel}</b>}
+          {schools ? (
+            <span className="gm" title={`${schools.away} @ ${schools.home}`}>
+              <i>{f.sport}{' \u00b7\u00a0'}</i>
+              <em className={giveWay === 'away' ? 'pk' : undefined}>{schools.away}</em>
+              <i>{'\u00a0@\u00a0'}</i>
+              <em className={giveWay === 'home' ? 'pk' : undefined}>{schools.home}</em>
+              {tracked && f.gameTime ? <i>{`\u00a0\u00b7 ${live ? 'Live' : f.gameTime}`}</i> : null}
+            </span>
+          ) : (
+            <span>
+              {f.sport}{game ? ` \u00b7 ${game}` : ''}
+              {tracked && f.gameTime ? ` \u00b7 ${live ? 'Live' : f.gameTime}` : ''}
+            </span>
+          )}
         </div>
         <div className="u">
           {tracked ? <em>No stake</em> : (

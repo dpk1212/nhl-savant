@@ -19,6 +19,7 @@ import { SharpFlowPaywall } from '../../pages/SharpFlow';
 import LockedFilterBar from '../sharpFlow/LockedFilterBar';
 import { defaultLockedFilter, describeLockedSlate } from '../../lib/lockedFilter.js';
 import { normalizeWalletShort } from '../../lib/mySharps.js';
+import { shortTeamNick } from '../../utils/teamIdentity.js';
 
 const tape = (day, marks) => marks.split('').map((mark, i) => ({
   date: `2026-10-${String(day + i).padStart(2, '0')}`,
@@ -634,6 +635,76 @@ function samplePlays() {
   }));
 }
 
+/**
+ * A college slate (#/locked-card-states?view=college), built from real team
+ * names as they arrive: basketball with the mascot, football without. The
+ * pick label and short names are made the way the live page makes them, so
+ * the row has to turn "Eagles ML" into the school on its own.
+ */
+function collegePlays() {
+  const pickOf = (id) => FIXTURES.find((x) => x.f.id === id).f;
+  const under = pickOf('face-small');
+  const nets = pickOf('face-press');
+  const quiet = FIXTURES.find((x) => x.title.startsWith('NO PLAY')).f;
+  const mk = (src, id, o) => {
+    const total = /^(Over|Under)/.test(o.bet);
+    const awayShort = total ? 'Under' : shortTeamNick(o.away, o.home);
+    const homeShort = total ? 'Over' : shortTeamNick(o.home, o.away);
+    const pickLabel = total ? o.bet : `${o.side === 'home' ? homeShort : awayShort} ${o.bet}`;
+    // The other side, worded the way the live cards word it.
+    const theirs = total
+      ? (/^Over/.test(o.bet) ? 'Under' : 'Over')
+      : (o.side === 'home' ? awayShort : homeShort);
+    return {
+      ...src, id, ...o, awayShort, homeShort, pickLabel,
+      ourMarketLabel: pickLabel,
+      oppMarketLabel: total ? o.bet.replace(/^(Over|Under)/, theirs) : `${theirs} ${o.bet === 'ML' ? 'ML' : ''}`.trim(),
+      against: src.against ? { ...src.against, abbr: theirs } : src.against,
+      marketType: total ? 'total' : o.bet === 'ML' ? 'ml' : 'spread',
+      heroOdds: o.px, lockOdds: o.px, gotOdds: o.px, bestOdds: o.px, liveBestOdds: o.px,
+      bestBook: o.book, liveBestBook: o.book,
+      books: (src.books || []).map((b) => (b.best ? { ...b, name: o.book, odds: o.px } : b)),
+      toWin: (o.units || 0) * (o.px > 0 ? o.px / 100 : 100 / Math.abs(o.px)),
+      commenceMs: now + o.start * 60000,
+    };
+  };
+  const rows = [
+    mk(nets, 'cg-1', { sport: 'CBB', away: 'Binghamton Bearcats', home: 'Niagara Purple Eagles', side: 'home', bet: 'ML', units: 4, px: -113, book: 'Kalshi', start: 200, gameTime: '6:30 PM' }),
+    mk(nets, 'cg-2', { sport: 'CFB', away: 'Kansas State', home: 'Texas Tech', side: 'away', bet: '\u22123.5', units: 3, px: -108, book: 'DraftKings', start: 230, gameTime: '7:00 PM' }),
+    mk(nets, 'cg-3', { sport: 'CBB', away: 'Central Connecticut State Blue Devils', home: 'Massachusetts-Lowell River Hawks', side: 'away', bet: '+12.5', units: 2, px: -110, book: 'FanDuel', start: 240, gameTime: '7:00 PM' }),
+    mk(under, 'cg-4', { sport: 'CBB', away: 'Mississippi Valley State Delta Devils', home: 'Mississippi State Bulldogs', bet: 'Over 141.5', units: 2, px: -105, book: 'Novig', start: 250, gameTime: '7:30 PM' }),
+    mk(nets, 'cg-5', { sport: 'CBB', away: 'Boston College Eagles', home: 'Eastern Michigan Eagles', side: 'away', bet: 'ML', units: 1, px: 124, book: 'BetMGM', start: 260, gameTime: '8:00 PM' }),
+    mk(nets, 'cg-6', { sport: 'CBB', away: 'North Carolina Tar Heels', home: 'Duke Blue Devils', side: 'home', bet: 'ML', units: 1, px: -142, book: 'FanDuel', start: 300, gameTime: '9:00 PM' }),
+    mk(nets, 'cg-7', { sport: 'CBB', away: 'Texas A&M Aggies', home: 'St. John\u2019s Red Storm', side: 'away', bet: '+4.5', units: 0.5, px: -104, book: 'Novig', start: 320, gameTime: '9:30 PM' }),
+    mk(quiet, 'cg-t1', { sport: 'CBB', away: 'Florida Atlantic Owls', home: 'Florida International Golden Panthers', side: 'home', bet: 'ML', units: 0, px: -120, book: 'FanDuel', start: 150, gameTime: '7:00 PM' }),
+    mk(quiet, 'cg-t2', { sport: 'CBB', away: 'Southeastern Louisiana Lions', home: 'George Washington Revolutionaries', side: 'away', bet: 'ML', units: 0, px: 310, book: 'FanDuel', start: 175, gameTime: '7:30 PM' }),
+    mk(quiet, 'cg-t3', { sport: 'CFB', away: 'New Mexico State', home: 'Middle Tennessee', side: 'home', bet: 'ML', units: 0, px: -135, book: 'FanDuel', start: 190, gameTime: '8:00 PM' }),
+  ];
+  return rows.map((f) => ({
+    f,
+    key: f.id,
+    units: f.units || 0,
+    sport: f.sport,
+    commenceMs: f.commenceMs,
+    gameTime: new Date(f.commenceMs).toISOString(),
+    isMonitoring: !(f.units > 0),
+  }));
+}
+
+function CollegePreview() {
+  const [plays] = useState(collegePlays);
+  const [sort, setSort] = useState('units');
+  return (
+    <LockedPlayList
+      picks={plays}
+      sort={sort}
+      onSort={setSort}
+      renderRow={(p, row) => <LockedPlayRow key={p.key} f={p.f} rowKey={p.key} open={row.open} onTap={row.onTap} />}
+      renderCard={(p) => <LockedPositionCardView f={p.f} />}
+    />
+  );
+}
+
 function PagePreview() {
   const [plays] = useState(samplePlays);
   const [sort, setSort] = useState('units');
@@ -913,6 +984,7 @@ const SharpLadderPreview = import.meta.env.DEV ? lazy(() => import('./SharpLadde
 export default function LockedCardStates() {
   const ladder = typeof window !== 'undefined' && /[?&]view=ladder/.test(window.location.hash);
   const page = typeof window !== 'undefined' && /[?&]view=page/.test(window.location.hash);
+  const college = typeof window !== 'undefined' && /[?&]view=college/.test(window.location.hash);
   const paywall = typeof window !== 'undefined' && /[?&]view=paywall/.test(window.location.hash);
   const phone = typeof window !== 'undefined' && /[?&]view=phone/.test(window.location.hash);
   const myflow = typeof window !== 'undefined' && /[?&]view=myflow/.test(window.location.hash);
@@ -927,6 +999,15 @@ export default function LockedCardStates() {
   if (myflow) return <MyFlowPreview />;
   if (paywall) return <PaywallPreview />;
   if (phone) return <PhonePreview />;
+  if (college) {
+    return (
+      <div style={{ minHeight: '100vh', background: '#0B0F1F', padding: '1.5rem 1rem' }}>
+        <div style={{ maxWidth: 780, margin: '0 auto' }}>
+          <CollegePreview />
+        </div>
+      </div>
+    );
+  }
   if (page) {
     return (
       <div style={{ minHeight: '100vh', background: '#0B0F1F', padding: '1.5rem 1rem' }}>
