@@ -72,10 +72,20 @@
  * still needs 10 graded moneylines there to count and has to be up in
  * units there to count as profitable. A wallet whose stored price is a
  * flat 50 cents on nearly every bet has no reads and gives none.
+ *
+ * Sport read. From 2026-12-19, moneylines. The price read above pools a
+ * wallet's moneylines and spreads in every sport. The sport read is the
+ * same number on the wallet's moneylines in one sport only: the average
+ * of its line moves there with the situation taken out, times
+ * bets / (bets + 25), from 8 taped moneylines in that sport. A wallet
+ * with a sport read of 0.296 points or more is skilled on that sport's
+ * moneylines, trusted or not. The list stores those wallets and
+ * mlSkillRung.js counts them on a side. Nothing else reads them. A sport
+ * with no sharp-book tape gives no read.
  */
 
 export const TRUSTED_LIST_FROM = '2026-11-20';
-export const TRUSTED_LIST_VERSION = 6;
+export const TRUSTED_LIST_VERSION = 7;
 export const TRUSTED_LIST_BAR = 0.8;
 export const TRUSTED_LIST_MIN_PRIOR = 300;
 /** Graded bets in the sport and market before a trusted wallet counts there. */
@@ -107,6 +117,17 @@ export const SPORT_DOOR_MIN_READS = 12;
 /** The only market the door opens. */
 export const SPORT_DOOR_MARKET = 'ML';
 const SPORT_DOOR_HALF_WEIGHT = 25;
+
+/** First morning the list carries the sport read. */
+export const ML_SKILL_LIST_FROM = '2026-12-19';
+/** The only market the sport read is kept on. */
+export const ML_SKILL_MARKET = 'ML';
+/**
+ * The sport read a wallet needs, as a share of a dollar: 0.296 points.
+ * It is the top-fifth cut of the pooled price read on every bet before
+ * 2026-11-20 (research step 294).
+ */
+export const ML_SKILL_BAR = 0.00296;
 const SPORT_DOOR_CLIP = 0.1;
 /** A later ticket has to be this many seconds after the wallet's own. */
 const SPORT_DOOR_GAP_SECONDS = 60;
@@ -121,6 +142,10 @@ export function isTrustedListLive(pickDate) {
 
 export function isSportDoorLive(pickDate) {
   return typeof pickDate === 'string' && pickDate >= SPORT_DOOR_FROM;
+}
+
+export function isMlSkillListLive(pickDate) {
+  return typeof pickDate === 'string' && pickDate >= ML_SKILL_LIST_FROM;
 }
 
 export function setTrustedList(index) {
@@ -495,6 +520,7 @@ function keptLine(w) {
 function newState() {
   const state = {
     cells: new Map(), line: new Map(), ids: new Map(), sport: new Map(), house: new Map(),
+    sportLine: new Map(),
     rec: {}, slope: {}, prior: {},
   };
   for (const m of TRUSTED_LIST_MARKETS) {
@@ -635,6 +661,16 @@ function absorbDay(state, par, todays, onBet) {
         w.sum += b.resid;
         state.line.set(b.wallet, w);
       }
+      if (b.market === ML_SKILL_MARKET) {
+        const sp = normTrustedSport(b.sport);
+        if (sp) {
+          if (!state.sportLine.has(b.wallet)) state.sportLine.set(b.wallet, new Map());
+          const w = state.sportLine.get(b.wallet).get(sp) || { n: 0, sum: 0 };
+          w.n += 1;
+          w.sum += b.resid;
+          state.sportLine.get(b.wallet).set(sp, w);
+        }
+      }
     }
     state.ids.set(b.wallet, b.w6);
     const r = state.rec[b.market].get(b.wallet) || { n: 0, S: 0, V: 0 };
@@ -677,6 +713,19 @@ function sportDoors(state, wallet) {
     if (!sport || STANDING_SPORTS.has(sport)) continue;
     const score = sportDoorScore(h);
     if (score != null && score >= SPORT_DOOR_BAR) out[sport] = { score, n: h.n };
+  }
+  return out;
+}
+
+/**
+ * The sports where this wallet's moneyline line read clears the bar:
+ * `{ SPORT: { read, n } }`. Under 8 taped moneylines in a sport is no read.
+ */
+function sportLineReads(state, wallet) {
+  const out = {};
+  for (const [sport, w] of state.sportLine.get(wallet) || []) {
+    const read = keptLine(w);
+    if (sport && read != null && read >= ML_SKILL_BAR) out[sport] = { read, n: w.n };
   }
   return out;
 }
@@ -788,6 +837,36 @@ export function buildTrustedList(rows, asOf) {
       info.doorReads = reads;
     }
   }
+  if (isMlSkillListLive(asOf)) {
+    for (const wallet of state.sportLine.keys()) {
+      const reads = sportLineReads(state, wallet);
+      const skill = Object.keys(reads).sort();
+      if (!skill.length) continue;
+      const id = state.ids.get(wallet) || wallet.slice(-6);
+      const key = listKey(ML_SKILL_MARKET, id);
+      if (!index.has(key)) {
+        index.set(key, {
+          trusted: false,
+          standing: null,
+          score: null,
+          n: state.rec[ML_SKILL_MARKET].get(wallet)?.n ?? 0,
+          sports: profitableSports(state, wallet, ML_SKILL_MARKET),
+          played: playedSports(state, wallet, ML_SKILL_MARKET),
+          record: null,
+          bySport: {},
+        });
+      }
+      const info = index.get(key);
+      // Two wallets can share the last six. The sports add up and the
+      // better read is kept.
+      const had = info.skillReads || {};
+      for (const sport of skill) {
+        if (!had[sport] || reads[sport].read > had[sport].read) had[sport] = reads[sport];
+      }
+      info.skillReads = had;
+      info.skill = Object.keys(had).sort();
+    }
+  }
   return index;
 }
 
@@ -808,8 +887,26 @@ export function serializeTrustedList(index, asOf) {
   const records = [];
   const sportRecords = [];
   const doors = [];
+  const skills = [];
   for (const [key, info] of index?.entries?.() || []) {
     const [market, wallet] = String(key).split('|');
+    if (market === ML_SKILL_MARKET && Array.isArray(info?.skill) && info.skill.length > 0) {
+      const reads = {};
+      for (const sport of info.skill) {
+        const r = info.skillReads?.[sport];
+        reads[sport] = { read: round(r?.read, 5), n: r?.n ?? 0 };
+      }
+      skills.push({
+        market,
+        wallet,
+        skill: [...info.skill],
+        reads,
+        trusted: info.trusted === true,
+        n: info.n ?? 0,
+        sports: Array.isArray(info.sports) ? info.sports : [],
+        played: Array.isArray(info.played) ? info.played : [],
+      });
+    }
     if (market === SPORT_DOOR_MARKET && Array.isArray(info?.door) && info.door.length > 0) {
       const reads = {};
       for (const sport of info.door) {
@@ -854,7 +951,8 @@ export function serializeTrustedList(index, asOf) {
   records.sort(order);
   sportRecords.sort((a, b) => order(a, b) || a.sport.localeCompare(b.sport));
   doors.sort(order);
-  return { asOf, listVersion: TRUSTED_LIST_VERSION, rows, records, sportRecords, doors };
+  skills.sort(order);
+  return { asOf, listVersion: TRUSTED_LIST_VERSION, rows, records, sportRecords, doors, skills };
 }
 
 export function hydrateTrustedList(payload) {
@@ -924,6 +1022,34 @@ export function hydrateTrustedList(payload) {
       const r = row.reads?.[sport];
       info.doorReads[sport] = {
         score: Number.isFinite(Number(r?.score)) ? Number(r.score) : null,
+        n: Number(r?.n) || 0,
+      };
+    }
+  }
+  for (const row of payload?.skills || []) {
+    if (row?.market !== ML_SKILL_MARKET || !row?.wallet || !Array.isArray(row.skill)) continue;
+    const skill = row.skill.map((x) => normTrustedSport(x)).filter(Boolean);
+    if (!skill.length) continue;
+    const key = listKey(row.market, row.wallet);
+    if (!index.has(key)) {
+      index.set(key, {
+        trusted: false,
+        standing: null,
+        score: null,
+        n: Number(row.n) || 0,
+        sports: Array.isArray(row.sports) ? row.sports.map((x) => normTrustedSport(x)) : [],
+        played: Array.isArray(row.played) ? row.played.map((x) => normTrustedSport(x)) : [],
+        record: null,
+        bySport: {},
+      });
+    }
+    const info = index.get(key);
+    info.skill = skill;
+    info.skillReads = {};
+    for (const sport of skill) {
+      const r = row.reads?.[sport];
+      info.skillReads[sport] = {
+        read: Number.isFinite(Number(r?.read)) ? Number(r.read) : null,
         n: Number(r?.n) || 0,
       };
     }
@@ -1002,6 +1128,81 @@ export function trustedSideCount({
   out.for.sort();
   out.against.sort();
   out.margin = out.for.length - out.against.length;
+  return out;
+}
+
+/** True when the wallet's sport read clears the bar on this sport's moneylines. */
+function skilledIn(info, sport) {
+  const sp = normTrustedSport(sport);
+  return !!sp && Array.isArray(info?.skill) && info.skill.includes(sp);
+}
+
+/** True when the list carries at least one wallet with a sport read over the bar. */
+export function mlSkillReady(list = null) {
+  const index = list instanceof Map ? list : listIndex;
+  for (const info of index.values()) {
+    if (Array.isArray(info?.skill) && info.skill.length > 0) return true;
+  }
+  return false;
+}
+
+/** Wallets with a sport read over the bar, and how many per sport. */
+export function mlSkillSizes(list = null) {
+  const index = list instanceof Map ? list : listIndex;
+  const out = { wallets: 0, sports: {} };
+  for (const info of index.values()) {
+    if (!Array.isArray(info?.skill) || !info.skill.length) continue;
+    out.wallets += 1;
+    for (const sport of info.skill) out.sports[sport] = (out.sports[sport] || 0) + 1;
+  }
+  return out;
+}
+
+/**
+ * Skilled moneyline wallets on this side and on the other side of one
+ * game: a sport read over the bar in the row's sport, or `sport` when
+ * the row carries none. `positions` are the live moneyline positions on
+ * that game. A row with a market that is not a moneyline is skipped. A
+ * wallet on both sides counts on its larger ticket.
+ *
+ * @returns {{ for: string[], against: string[], net: number }}
+ */
+export function mlSkillSideCount({
+  side, positions, sport = null, list = null,
+} = {}) {
+  const index = list instanceof Map ? list : listIndex;
+  const mySide = String(side || '').toLowerCase();
+  const out = { for: [], against: [], net: 0 };
+  if (!mySide) return out;
+  const held = new Map();
+  for (const raw of positions || []) {
+    const rowMarket = normTrustedMarket(raw?.marketType || raw?.market);
+    if (rowMarket && rowMarket !== ML_SKILL_MARKET) continue;
+    const wallet = trustedWalletId(raw);
+    const rowSide = String(raw?.side || '').toLowerCase();
+    if (!wallet || !rowSide) continue;
+    if (!skilledIn(index.get(listKey(ML_SKILL_MARKET, wallet)), raw?.sport || sport)) continue;
+    const invested = Number(raw?.invested ?? raw?.size);
+    const size = invested > 0 ? invested : 0;
+    if (!held.has(wallet)) held.set(wallet, new Map());
+    const sides = held.get(wallet);
+    sides.set(rowSide, Math.max(sides.get(rowSide) ?? -1, size));
+  }
+  for (const [wallet, sides] of held) {
+    let top = null;
+    let topSize = -1;
+    for (const [s, size] of sides) {
+      if (size > topSize) {
+        top = s;
+        topSize = size;
+      }
+    }
+    if (top === mySide) out.for.push(wallet);
+    else out.against.push(wallet);
+  }
+  out.for.sort();
+  out.against.sort();
+  out.net = out.for.length - out.against.length;
   return out;
 }
 
