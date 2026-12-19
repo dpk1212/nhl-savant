@@ -6,7 +6,7 @@
 import { STAKE_LEVELS, stakeLevel } from './stakeLevel.js';
 import { compareLockedPicks } from './lockedPickSort.js';
 import { lockClock } from './lockClock.js';
-import { isResolvedLockedPick } from './lockedStatus.js';
+import { isResolvedLockedPick, lockedGameStarted } from './lockedStatus.js';
 import { scaleUnits, unscaleUnits } from './unitDisplayScale.js';
 
 export const PLAY_MODES = ['strength', 'time', 'sport'];
@@ -53,13 +53,17 @@ function lockBucket(p, now) {
   if (isResolvedLockedPick(p)) return 'settled';
   const clock = lockClock(Number(p?.commenceMs), now);
   if (!clock) return 'open';
+  // Locked and not started: the fifteen minutes before the start.
+  if (clock.state === 'locked') return lockedGameStarted(p, now) ? 'live' : 'starting';
   return clock.state;
 }
 
+/** The plays about to start lead the list; a started game sits below the open ones. */
 const TIME_GROUPS = [
+  { id: 'starting', title: 'Locked \u00b7 starts soon' },
   { id: 'soon', title: 'Locks within the hour' },
   { id: 'open', title: 'Locks later' },
-  { id: 'locked', title: 'Locked' },
+  { id: 'live', title: 'Live' },
   { id: 'settled', title: 'Settled' },
 ];
 
