@@ -51,14 +51,28 @@ assert.equal(s.first.key, 'b');
 const solid = s.groups[3];
 assert.ok(Math.min(...solid.rows.map((p) => p.units)) >= Math.max(...solid.folded.map((p) => p.units)));
 
-// Lock time: soon, later, locked, settled, each in start order.
-const t = planPlayList(slate, { mode: 'time', sort: 'time', now: NOW });
-assert.deepEqual(t.groups.map((g) => g.id), ['soon', 'open', 'locked', 'settled']);
-assert.deepEqual(t.groups[0].rows.map((p) => p.key), ['c']);
-assert.deepEqual(t.groups[1].rows.map((p) => p.key), ['e', 'f', 'a', 'd', 'g']);
-assert.deepEqual(t.groups[2].rows.map((p) => p.key), ['b']);
-assert.deepEqual(t.groups[3].rows.map((p) => p.key), ['h']);
+// Lock time: locked and about to start, then soon, later, live, settled, each in start order.
+const t = planPlayList([...slate, pick('live', 2, 'NHL', -20), pick('b2', 1, 'NBA', 12)], { mode: 'time', sort: 'time', now: NOW });
+assert.deepEqual(t.groups.map((g) => g.id), ['starting', 'soon', 'open', 'live', 'settled']);
+assert.deepEqual(t.groups.map((g) => g.title), ['Locked \u00b7 starts soon', 'Locks within the hour', 'Locks later', 'Live', 'Settled']);
+assert.deepEqual(t.groups[0].rows.map((p) => p.key), ['b', 'b2']);
+assert.equal(t.groups[0].note, '5u \u00b7 2 plays');
+assert.deepEqual(t.groups[1].rows.map((p) => p.key), ['c']);
+assert.deepEqual(t.groups[2].rows.map((p) => p.key), ['e', 'f', 'a', 'd', 'g']);
+assert.deepEqual(t.groups[3].rows.map((p) => p.key), ['live']);
+assert.deepEqual(t.groups[4].rows.map((p) => p.key), ['h']);
 assert.ok(t.groups.every((g) => g.folded.length === 0));
+// The play about to start is the one the wide page opens.
+assert.equal(t.first.key, 'b');
+
+// The fifteen minutes run from the lock to the start, both ends in the right group.
+const edge = (startInMin) => planPlayList([pick('x', 1, 'NBA', startInMin)], { mode: 'time', now: NOW }).groups[0].id;
+assert.equal(edge(16), 'soon');
+assert.equal(edge(15), 'starting');
+assert.equal(edge(1), 'starting');
+assert.equal(edge(0), 'live');
+assert.equal(edge(75), 'soon');
+assert.equal(edge(76), 'open');
 
 // A pick with no start time is not called locked.
 const blind = planPlayList([{ key: 'x', units: 1, sport: 'NBA' }], { mode: 'time', now: NOW });
