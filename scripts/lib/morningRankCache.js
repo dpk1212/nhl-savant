@@ -57,6 +57,7 @@ import {
   buildTrustedList,
   hydrateTrustedList,
   isTrustedListLive,
+  mlSkillSizes,
   serializeTrustedList,
   setTrustedList,
   sportDoorSizes,
@@ -320,7 +321,10 @@ function trustedStats(index, source) {
   const counting = trustedListCounting(index);
   const totalSport = trustedSportRecordSizes('TOTAL', index);
   const door = sportDoorSizes(index);
+  const skill = mlSkillSizes(index);
   return {
+    mlSkillWallets: skill.wallets,
+    mlSkillSports: skill.sports,
     trustedSource: source,
     trustedMl: sizes.ML,
     trustedSpread: sizes.SPREAD,

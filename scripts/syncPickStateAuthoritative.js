@@ -514,6 +514,14 @@ import {
 } from '../src/lib/trustedTotalPath.js';
 import { isSportDoorLive, trustedCountStamp } from '../src/lib/trustedList.js';
 import {
+  ML_SKILL_STAMP_FIELDS,
+  applyMlSkillRung,
+  isMlSkillLive,
+  mlSkillFrom,
+  mlSkillStakes,
+  mlSkillStamp,
+} from '../src/lib/mlSkillRung.js';
+import {
   T5_EDGE_BAND_RESCUED_BY,
   T5_EDGE_BAND_STAKE_TIER,
   applyT5EdgeBandRescue,
@@ -6142,6 +6150,7 @@ async function createMissingLockedPicks({
       // above left. An operator kill stays.
       let boardCreate = null;
       let earlyMoveCreate = null;
+      let mlSkillCreate = null;
       {
         const boardCtxCreate = boardScoreContext({
           sport, gameKey, market: marketType, side,
@@ -6223,6 +6232,34 @@ async function createMissingLockedPicks({
             );
           }
           if (earlyMoveCreate.action !== 'EXEMPT') Object.assign(v8Stamps, earlyMoveStamp(earlyMoveCreate));
+        }
+        // Moneyline skill, last on a new moneyline: 1u more when the
+        // skilled wallets are ahead, at most 1u when one or more is
+        // against and none is for. It reads the stake the V12+ disable
+        // above left. An operator kill stays.
+        if (marketType === 'ML') {
+          mlSkillCreate = applyMlSkillRung({
+            units: peakUnitsApplied,
+            pickDate: TARGET_DATE,
+            sport,
+            market: marketType,
+            side,
+            positions,
+            killed: isOperatorKilled({ _id: docId }, side, null),
+          });
+          if (mlSkillCreate.applied) {
+            peakUnitsApplied = mlSkillCreate.units;
+            peakSnapshot.units = peakUnitsApplied;
+            peakSnapshot.unitTier = unitTierLabel(peakUnitsApplied);
+            if (v8Stamps.v8_agsUnitsApplied != null) v8Stamps.v8_agsUnitsApplied = peakUnitsApplied;
+            if (v8Stamps.v8_agsV12UnitsApplied != null) v8Stamps.v8_agsV12UnitsApplied = peakUnitsApplied;
+            console.log(
+              `  ML-SKILL: ${docId} ${side} ${mlSkillCreate.action}/${mlSkillCreate.reason}`
+              + ` ${mlSkillCreate.for.length} for / ${mlSkillCreate.against.length} against`
+              + ` ${mlSkillCreate.unitsPre}u → ${mlSkillCreate.units}u`,
+            );
+          }
+          if (mlSkillCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlSkillStamp(mlSkillCreate));
         }
         // The cards built later in this pass read this one.
         const boardScanKey = `${sport}|${gameKey}|${marketType}`;
@@ -8697,6 +8734,44 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     }
   }
   const earlyMuted = earlyMoveMuted(earlyMovePolicy);
+  // Moneyline skill. Last of every size step on a moneyline, from
+  // ML_SKILL_FROM. It counts the wallets whose line read on this sport's
+  // moneylines clears the bar (trustedList.js), on this side and on the
+  // other side. More for than against is 1u more, to at most 5u. One or
+  // more against and none for is at most 1u. It does not open a side,
+  // rescue a 0, or take a stake to 0. It reads the stake the V12+ disable
+  // below leaves, and a stake this rule changed is not touched by that
+  // step. Manual stake and an operator kill stay. The T-15 freeze already
+  // returned. Always evaluated so the stamp is current.
+  let mlSkillPolicy = null;
+  if (mkt === 'ML') {
+    let skillUnitsIn = finalUnitsApplied;
+    const afterDisable = applyV12plusMlStakeDisable({
+      market: mkt,
+      units: finalUnitsApplied,
+      operatorKilled,
+      manual: skipManualFlinch,
+      v13Action: v13MlPolicy?.action ?? null,
+      stakeTier: hcStakeTier,
+      pickDate,
+      odds: stakeOdds,
+      boardKept: boardPolicy?.applied === true,
+    });
+    if (afterDisable.applied) skillUnitsIn = 0;
+    else if (afterDisable.resized) skillUnitsIn = afterDisable.units;
+    mlSkillPolicy = applyMlSkillRung({
+      units: skillUnitsIn,
+      pickDate,
+      sport: pick.sport,
+      market: mkt,
+      side,
+      positions: group,
+      manual: skipManualFlinch,
+      killed: operatorKilled,
+    });
+    if (mlSkillPolicy.applied) finalUnitsApplied = mlSkillPolicy.units;
+  }
+  const mlSkillApplied = mlSkillPolicy?.applied === true;
   // A board score rescue the early move took to 0 is not a rescue, and a
   // stake the board score had already cut is the board's mute.
   const boardRescued = !earlyMuted && boardScoreRescued(boardPolicy);
@@ -10306,6 +10381,32 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     patch.v8_earlyMoveN = admin.firestore.FieldValue.delete();
     patch.v8_unitsPreEarlyMove = admin.firestore.FieldValue.delete();
   }
+  // Moneyline skill stamp: the count on every moneyline side from the
+  // first live date. A change line is logged when the rule moved the
+  // stake, or the action, the reason, or the count moved.
+  if (mlSkillPolicy && mlSkillPolicy.action !== 'EXEMPT') {
+    Object.assign(patch, mlSkillStamp(mlSkillPolicy));
+    const hadFor = Array.isArray(sd.v8_mlSkillFor) ? sd.v8_mlSkillFor.length : null;
+    const hadAg = Array.isArray(sd.v8_mlSkillAgainst) ? sd.v8_mlSkillAgainst.length : null;
+    const countTxt = `${mlSkillPolicy.for.length} for / ${mlSkillPolicy.against.length} against`;
+    if (mlSkillApplied) {
+      if (sd.v8_mlSkillAction !== mlSkillPolicy.action
+          || Number(sd.v8_mlSkillUnits) !== mlSkillPolicy.units
+          || Number(sd.v8_unitsPreMlSkill) !== mlSkillPolicy.unitsPre) {
+        changes.push(`ML-SKILL: ${mlSkillPolicy.action}/${mlSkillPolicy.reason} ${countTxt} ${mlSkillPolicy.unitsPre}u → ${mlSkillPolicy.units}u`);
+      }
+    } else if ((sd.v8_mlSkillAction ?? null) !== mlSkillPolicy.action
+        || (sd.v8_mlSkillReason ?? null) !== mlSkillPolicy.reason
+        || hadFor !== mlSkillPolicy.for.length
+        || hadAg !== mlSkillPolicy.against.length) {
+      changes.push(
+        `ML-SKILL: ${sd.v8_mlSkillAction ?? '∅'}/${sd.v8_mlSkillReason ?? '∅'} → ${mlSkillPolicy.action}/${mlSkillPolicy.reason} ${countTxt}`
+        + `${mlSkillPolicy.shadow ? ` (stamp only: ${mlSkillPolicy.unitsPre}u would be ${mlSkillPolicy.unitsRule}u)` : ' (stamp)'}`,
+      );
+    }
+  } else if (sd.v8_mlSkillAction != null) {
+    for (const field of ML_SKILL_STAMP_FIELDS) patch[field] = admin.firestore.FieldValue.delete();
+  }
   // The trusted list's count on this side, every market, for the record.
   // Written when it is new or the margin moved.
   {
@@ -10946,7 +11047,8 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   // here, and a kept STEAM-C stake is 3u under the dog cap: the stake is
   // the V13 path's, STEAM-C's 3u, or 0.
   // A moneyline stake the board score changed was sized on what this step
-  // leaves, so it is the last word and this step does not touch it.
+  // leaves, so it is the last word and this step does not touch it. The
+  // same for a stake the moneyline skill rule changed.
   const mlStakeDisable = applyV12plusMlStakeDisable({
     market: mkt,
     units: finalUnitsApplied,
@@ -10956,7 +11058,7 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     stakeTier: hcStakeTier,
     pickDate,
     odds: stakeOdds,
-    boardKept: boardPolicy?.applied === true,
+    boardKept: boardPolicy?.applied === true || mlSkillApplied,
   });
   if (mlStakeDisable.preservedBy === 'board' && finalUnitsApplied > 0
       && sd[V12PLUS_ML_STAKE_DISABLED_FIELD] === true) {
@@ -11030,6 +11132,7 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
         || trustedSpreadPolicy?.action === 'STAKE' || trustedSpreadPolicy?.action === 'MUTE'
         || trustedTotalPolicy?.action === 'STAKE' || trustedTotalPolicy?.action === 'MUTE'
         || boardPolicy?.applied === true
+        || mlSkillApplied
         || earlyMuted)) {
     const lockNow = Number(patch.lock?.units ?? sd.lock?.units);
     const peakNow = Number(patch.peak?.units ?? sd.peak?.units);
@@ -11815,6 +11918,17 @@ async function main() {
   console.log(`EARLY MOVE mute: ${TARGET_DATE >= earlyMoveFrom()
     ? `stakes ${earlyMoveStakes() ? 'ON' : 'OFF (stamp only)'}`
     : 'not live'} from ${earlyMoveFrom()}`);
+  if (isMlSkillLive(TARGET_DATE, 'ML')) {
+    const bySport = Object.entries(morning.mlSkillSports || {})
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([sport, n]) => `${sport} ${n}`)
+      .join(', ');
+    console.log(`ML SKILL: ${morning.mlSkillWallets ?? 0} wallets with a sport read over the bar${bySport ? ` (${bySport})` : ''}`
+      + ` · stakes ${mlSkillStakes() ? 'ON' : 'OFF (stamp only)'} from ${mlSkillFrom()}`);
+    if (!(morning.mlSkillWallets > 0)) {
+      console.warn('ML SKILL: the list carries no sport read. The rule moves no moneyline stake this scan.');
+    }
+  }
   if (isBoardScoreLive(TARGET_DATE)) {
     console.log(`BOARD SCORE book: ${morning.boardSource}, ${morning.boardWallets ?? 0} wallets on ${morning.boardSides ?? '—'} board sides`
       + ` · stakes ${boardScoreStakes() ? 'ON' : 'OFF (stamp only)'} from ${boardScoreFrom()}`);
