@@ -1,7 +1,7 @@
 {
   "CBB": {
     "siena_colgate": {
-      "volume24h": 184525.196486,
+      "volume24h": 202095.413644,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -13,8 +13,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1,
-      "homeProb": 99,
+      "awayProb": 0.1,
+      "homeProb": 100,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -52,8 +52,8 @@
           "Under"
         ],
         "probs": [
-          99,
-          1.1
+          100,
+          0.1
         ],
         "tokenIds": [
           "579387033036065735686520542306650200270359314558999595844896094856612413440",
@@ -71,7 +71,7 @@
       "enrichmentFailed": false
     },
     "ucirvine_hawaii": {
-      "volume24h": 23228.114123,
+      "volume24h": 23420.974123,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -141,7 +141,7 @@
       "enrichmentFailed": false
     },
     "northwestern_oklahomastate": {
-      "volume24h": 17870.545396,
+      "volume24h": 22308.665577,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -153,8 +153,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 17,
-      "homeProb": 83,
+      "awayProb": 30,
+      "homeProb": 70,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -176,8 +176,8 @@
           "Northwestern Wildcats"
         ],
         "probs": [
-          30,
-          70
+          14.5,
+          85.5
         ],
         "tokenIds": [
           "805383060881571609678135926528456525576182706260815820109273505394090573824",
@@ -185,19 +185,19 @@
         ]
       },
       "polyTotal": {
-        "line": 170.5,
-        "title": "O/U 170.5",
+        "line": 129.5,
+        "title": "O/U 129.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          5,
-          95
+          94.9,
+          5.1
         ],
         "tokenIds": [
-          "615784264166678293672520907406075056931687645445631074006886583261179412480",
-          "615784264166678293672520907406075056931687645445631074006886583261179412481"
+          "903613780261249713463722559059564203606041289402114024332779027712761135104",
+          "903613780261249713463722559059564203606041289402114024332779027712761135105"
         ]
       },
       "awayTeam": "Northwestern Wildcats",
@@ -223,8 +223,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 47.5,
-      "homeProb": 52.5,
+      "awayProb": 46,
+      "homeProb": 54,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -250,8 +250,78 @@
       "polyGameDate": "2026-12-21",
       "enrichmentFailed": false
     },
+    "manhattan_newhampshire": {
+      "volume24h": 10362.602666,
+      "liveVolume": null,
+      "awayMoneyPct": 0,
+      "homeMoneyPct": 0,
+      "awayTicketPct": 0,
+      "homeTicketPct": 0,
+      "tradeCount": 0,
+      "sampleCash": 0,
+      "priceMove1h": null,
+      "priceHistory": null,
+      "polySteam": null,
+      "whales": null,
+      "awayProb": 52.5,
+      "homeProb": 47.5,
+      "drawProb": null,
+      "drawMoneyPct": null,
+      "drawTicketPct": null,
+      "polyMl": {
+        "slug": "cbb-manh-nhamp-2026-12-20",
+        "conditionId": "0x011d45e644a53730e9c0cbf6f51d19cc82000000000000000000000000000000",
+        "title": "Manhattan Jaspers vs. New Hampshire Wildcats",
+        "tokenIds": [
+          "504033841976703112556041182087116373470495983178267736070565823107020357632",
+          "504033841976703112556041182087116373470495983178267736070565823107020357633"
+        ],
+        "token0IsAway": true
+      },
+      "polySpread": {
+        "line": -1.5,
+        "title": "Spread -1.5",
+        "outcomes": [
+          "New Hampshire Wildcats",
+          "Manhattan Jaspers"
+        ],
+        "probs": [
+          50,
+          50
+        ],
+        "tokenIds": [
+          "655018566426207534222442377095654197200745533328073632979659666139455160320",
+          "655018566426207534222442377095654197200745533328073632979659666139455160321"
+        ]
+      },
+      "polyTotal": {
+        "line": 141.5,
+        "title": "O/U 141.5",
+        "outcomes": [
+          "Over",
+          "Under"
+        ],
+        "probs": [
+          27,
+          73
+        ],
+        "tokenIds": [
+          "495271351692886930759595960710040470494835855444325633877098848425621848064",
+          "495271351692886930759595960710040470494835855444325633877098848425621848065"
+        ]
+      },
+      "awayTeam": "Manhattan Jaspers",
+      "homeTeam": "New Hampshire Wildcats",
+      "eventId": "1515325",
+      "title": "Manhattan Jaspers vs. New Hampshire Wildcats",
+      "eventSlug": "cbb-manh-nhamp-2026-12-20",
+      "commence": "2026-12-20T18:03:47Z",
+      "polyGameTime": "2026-12-20T18:00:00Z",
+      "polyGameDate": "2026-12-20",
+      "enrichmentFailed": false
+    },
     "army_rutgers": {
-      "volume24h": 9757.839618,
+      "volume24h": 9818.153048,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -286,8 +356,8 @@
           "Army Black Knights"
         ],
         "probs": [
-          84.5,
-          15.5
+          88.5,
+          11.5
         ],
         "tokenIds": [
           "481598384537984785141185373409941943069096848912160130623312090111173197824",
@@ -295,19 +365,19 @@
         ]
       },
       "polyTotal": {
-        "line": 151.5,
-        "title": "O/U 151.5",
+        "line": 118.5,
+        "title": "O/U 118.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          2.7,
-          97.3
+          100,
+          0.1
         ],
         "tokenIds": [
-          "607214890198487494506432518382742788373710911402001166917710712167242661888",
-          "607214890198487494506432518382742788373710911402001166917710712167242661889"
+          "539641347710162239793585474503617693762901425759584933191027519609410420736",
+          "539641347710162239793585474503617693762901425759584933191027519609410420737"
         ]
       },
       "awayTeam": "Army Black Knights",
@@ -320,78 +390,8 @@
       "polyGameDate": "2026-12-20",
       "enrichmentFailed": false
     },
-    "manhattan_newhampshire": {
-      "volume24h": 9174.999943,
-      "liveVolume": null,
-      "awayMoneyPct": 0,
-      "homeMoneyPct": 0,
-      "awayTicketPct": 0,
-      "homeTicketPct": 0,
-      "tradeCount": 0,
-      "sampleCash": 0,
-      "priceMove1h": null,
-      "priceHistory": null,
-      "polySteam": null,
-      "whales": null,
-      "awayProb": 45.5,
-      "homeProb": 54.5,
-      "drawProb": null,
-      "drawMoneyPct": null,
-      "drawTicketPct": null,
-      "polyMl": {
-        "slug": "cbb-manh-nhamp-2026-12-20",
-        "conditionId": "0x011d45e644a53730e9c0cbf6f51d19cc82000000000000000000000000000000",
-        "title": "Manhattan Jaspers vs. New Hampshire Wildcats",
-        "tokenIds": [
-          "504033841976703112556041182087116373470495983178267736070565823107020357632",
-          "504033841976703112556041182087116373470495983178267736070565823107020357633"
-        ],
-        "token0IsAway": true
-      },
-      "polySpread": {
-        "line": -1.5,
-        "title": "Spread -1.5",
-        "outcomes": [
-          "New Hampshire Wildcats",
-          "Manhattan Jaspers"
-        ],
-        "probs": [
-          50,
-          50
-        ],
-        "tokenIds": [
-          "655018566426207534222442377095654197200745533328073632979659666139455160320",
-          "655018566426207534222442377095654197200745533328073632979659666139455160321"
-        ]
-      },
-      "polyTotal": {
-        "line": 123.5,
-        "title": "O/U 123.5",
-        "outcomes": [
-          "Over",
-          "Under"
-        ],
-        "probs": [
-          90.5,
-          9.5
-        ],
-        "tokenIds": [
-          "598634009092359282822176523275674723513162778880492076249741178222782971904",
-          "598634009092359282822176523275674723513162778880492076249741178222782971905"
-        ]
-      },
-      "awayTeam": "Manhattan Jaspers",
-      "homeTeam": "New Hampshire Wildcats",
-      "eventId": "1515325",
-      "title": "Manhattan Jaspers vs. New Hampshire Wildcats",
-      "eventSlug": "cbb-manh-nhamp-2026-12-20",
-      "commence": "2026-12-20T18:03:47Z",
-      "polyGameTime": "2026-12-20T18:00:00Z",
-      "polyGameDate": "2026-12-20",
-      "enrichmentFailed": false
-    },
     "newhaven_bostoncollege": {
-      "volume24h": 8352.675646,
+      "volume24h": 8393.665646,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -403,8 +403,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 0.4,
-      "homeProb": 99.6,
+      "awayProb": 0.1,
+      "homeProb": 100,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -426,8 +426,8 @@
           "New Haven Chargers"
         ],
         "probs": [
-          58.5,
-          41.5
+          98.4,
+          1.6
         ],
         "tokenIds": [
           "855197195427979308060705309272349023300817427414397282382115514761936371712",
@@ -435,19 +435,19 @@
         ]
       },
       "polyTotal": {
-        "line": 128.5,
-        "title": "O/U 128.5",
+        "line": 114.5,
+        "title": "O/U 114.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          55,
-          45
+          100,
+          0.1
         ],
         "tokenIds": [
-          "847234591621014348264380203077451924026513229243982885372170161901640089600",
-          "847234591621014348264380203077451924026513229243982885372170161901640089601"
+          "776960686268710201583867047843600845441271921401043857624256015759260516352",
+          "776960686268710201583867047843600845441271921401043857624256015759260516353"
         ]
       },
       "awayTeam": "New Haven Chargers",
@@ -457,6 +457,76 @@
       "eventSlug": "cbb-nhvn-boscol-2026-12-20",
       "commence": "2026-12-20T17:00:00Z",
       "polyGameTime": "2026-12-20T17:00:00Z",
+      "polyGameDate": "2026-12-20",
+      "enrichmentFailed": false
+    },
+    "houston_floridastate": {
+      "volume24h": 7618.110144,
+      "liveVolume": null,
+      "awayMoneyPct": 0,
+      "homeMoneyPct": 0,
+      "awayTicketPct": 0,
+      "homeTicketPct": 0,
+      "tradeCount": 0,
+      "sampleCash": 0,
+      "priceMove1h": null,
+      "priceHistory": null,
+      "polySteam": null,
+      "whales": null,
+      "awayProb": 98.7,
+      "homeProb": 1.3,
+      "drawProb": null,
+      "drawMoneyPct": null,
+      "drawTicketPct": null,
+      "polyMl": {
+        "slug": "cbb-hou-flst-2026-12-20",
+        "conditionId": "0x011fb155243714e91c289eb0d7da4ae63d000000000000000000000000000000",
+        "title": "Houston Cougars vs. Florida State Seminoles",
+        "tokenIds": [
+          "508309012104146729932428324738830644195436413006531752634240349264043573248",
+          "508309012104146729932428324738830644195436413006531752634240349264043573249"
+        ],
+        "token0IsAway": true
+      },
+      "polySpread": {
+        "line": -11.5,
+        "title": "Spread -11.5",
+        "outcomes": [
+          "Houston Cougars",
+          "Florida State Seminoles"
+        ],
+        "probs": [
+          82.5,
+          17.5
+        ],
+        "tokenIds": [
+          "571784569691350699919236119832156124357025070522990905490035297778166398976",
+          "571784569691350699919236119832156124357025070522990905490035297778166398977"
+        ]
+      },
+      "polyTotal": {
+        "line": 156.5,
+        "title": "O/U 156.5",
+        "outcomes": [
+          "Over",
+          "Under"
+        ],
+        "probs": [
+          83,
+          17
+        ],
+        "tokenIds": [
+          "865024273330398547639902638904559254546099609894762207323627981741699891200",
+          "865024273330398547639902638904559254546099609894762207323627981741699891201"
+        ]
+      },
+      "awayTeam": "Houston Cougars",
+      "homeTeam": "Florida State Seminoles",
+      "eventId": "1515309",
+      "title": "Houston Cougars vs. Florida State Seminoles",
+      "eventSlug": "cbb-hou-flst-2026-12-20",
+      "commence": "2026-12-20T18:01:34Z",
+      "polyGameTime": "2026-12-20T18:00:00Z",
       "polyGameDate": "2026-12-20",
       "enrichmentFailed": false
     },
@@ -474,7 +544,7 @@
       "polySteam": null,
       "whales": null,
       "awayProb": 95.3,
-      "homeProb": 4.7,
+      "homeProb": 4.8,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -530,8 +600,8 @@
       "polyGameDate": "2026-12-20",
       "enrichmentFailed": false
     },
-    "houston_floridastate": {
-      "volume24h": 5666.248026,
+    "idahostate_northdakotastate": {
+      "volume24h": 5927.616015,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -543,60 +613,60 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 97.5,
-      "homeProb": 2.5,
+      "awayProb": 25.5,
+      "homeProb": 74.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
       "polyMl": {
-        "slug": "cbb-hou-flst-2026-12-20",
-        "conditionId": "0x011fb155243714e91c289eb0d7da4ae63d000000000000000000000000000000",
-        "title": "Houston Cougars vs. Florida State Seminoles",
+        "slug": "cbb-idhst-ndkst-2026-12-20",
+        "conditionId": "0x01a2145027372edd28bd2712286a5c48a3000000000000000000000000000000",
+        "title": "Idaho State Bengals vs. North Dakota State Bison",
         "tokenIds": [
-          "508309012104146729932428324738830644195436413006531752634240349264043573248",
-          "508309012104146729932428324738830644195436413006531752634240349264043573249"
+          "738682268929914203218081289997305399635397909775059674507995887749224726528",
+          "738682268929914203218081289997305399635397909775059674507995887749224726529"
         ],
         "token0IsAway": true
       },
       "polySpread": {
-        "line": -11.5,
-        "title": "Spread -11.5",
+        "line": -7.5,
+        "title": "Spread -7.5",
         "outcomes": [
-          "Houston Cougars",
-          "Florida State Seminoles"
+          "North Dakota State Bison",
+          "Idaho State Bengals"
         ],
         "probs": [
-          78,
-          22
+          48,
+          52
         ],
         "tokenIds": [
-          "571784569691350699919236119832156124357025070522990905490035297778166398976",
-          "571784569691350699919236119832156124357025070522990905490035297778166398977"
+          "620052237918411499610116012902846394295748953318378894074094049862413713408",
+          "620052237918411499610116012902846394295748953318378894074094049862413713409"
         ]
       },
       "polyTotal": {
-        "line": 150.5,
-        "title": "O/U 150.5",
+        "line": 153.5,
+        "title": "O/U 153.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          81.5,
-          18.5
+          54,
+          46
         ],
         "tokenIds": [
-          "809025978117279328516223129556182537901231655468225771744596270179386654720",
-          "809025978117279328516223129556182537901231655468225771744596270179386654721"
+          "850732386718419590091626104592077015636931458149264046777348953059197190144",
+          "850732386718419590091626104592077015636931458149264046777348953059197190145"
         ]
       },
-      "awayTeam": "Houston Cougars",
-      "homeTeam": "Florida State Seminoles",
-      "eventId": "1515309",
-      "title": "Houston Cougars vs. Florida State Seminoles",
-      "eventSlug": "cbb-hou-flst-2026-12-20",
-      "commence": "2026-12-20T18:01:34Z",
-      "polyGameTime": "2026-12-20T18:00:00Z",
+      "awayTeam": "Idaho State Bengals",
+      "homeTeam": "North Dakota State Bison",
+      "eventId": "1515323",
+      "title": "Idaho State Bengals vs. North Dakota State Bison",
+      "eventSlug": "cbb-idhst-ndkst-2026-12-20",
+      "commence": "2026-12-20T19:00:00Z",
+      "polyGameTime": "2026-12-20T19:00:00Z",
       "polyGameDate": "2026-12-20",
       "enrichmentFailed": false
     },
@@ -671,7 +741,7 @@
       "enrichmentFailed": false
     },
     "connecticut_virginia": {
-      "volume24h": 4571.855669,
+      "volume24h": 4575.962812,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -740,8 +810,8 @@
       "polyGameDate": "2026-12-20",
       "enrichmentFailed": false
     },
-    "bostonterriers_massachusettslowell": {
-      "volume24h": 3357.354867,
+    "delaware_bryantuniversity": {
+      "volume24h": 4061.098192,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -753,8 +823,78 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 83.5,
-      "homeProb": 16.5,
+      "awayProb": 30.5,
+      "homeProb": 69.5,
+      "drawProb": null,
+      "drawMoneyPct": null,
+      "drawTicketPct": null,
+      "polyMl": {
+        "slug": "cbb-del-bryant-2026-12-20",
+        "conditionId": "0x01b1eadae9fdd3411c1c4c12bff6567b74000000000000000000000000000000",
+        "title": "Delaware Fightin' Blue Hens vs. Bryant Bulldogs",
+        "tokenIds": [
+          "766665689604744440127913349849566416270219849902604492969237336345116934144",
+          "766665689604744440127913349849566416270219849902604492969237336345116934145"
+        ],
+        "token0IsAway": true
+      },
+      "polySpread": {
+        "line": -1.5,
+        "title": "Spread -1.5",
+        "outcomes": [
+          "Delaware Fightin' Blue Hens",
+          "Bryant Bulldogs"
+        ],
+        "probs": [
+          37.5,
+          62.5
+        ],
+        "tokenIds": [
+          "796647977491395040863051206960996289318286799898057808478597674516533477376",
+          "796647977491395040863051206960996289318286799898057808478597674516533477377"
+        ]
+      },
+      "polyTotal": {
+        "line": 144.5,
+        "title": "O/U 144.5",
+        "outcomes": [
+          "Over",
+          "Under"
+        ],
+        "probs": [
+          63,
+          37
+        ],
+        "tokenIds": [
+          "452361836121471555437521952247769661039733920223551051998214716249035767808",
+          "452361836121471555437521952247769661039733920223551051998214716249035767809"
+        ]
+      },
+      "awayTeam": "Delaware Fightin' Blue Hens",
+      "homeTeam": "Bryant Bulldogs",
+      "eventId": "1515321",
+      "title": "Delaware Fightin' Blue Hens vs. Bryant Bulldogs",
+      "eventSlug": "cbb-del-bryant-2026-12-20",
+      "commence": "2026-12-20T18:02:17Z",
+      "polyGameTime": "2026-12-20T18:00:00Z",
+      "polyGameDate": "2026-12-20",
+      "enrichmentFailed": false
+    },
+    "bostonterriers_massachusettslowell": {
+      "volume24h": 3606.837087,
+      "liveVolume": null,
+      "awayMoneyPct": 0,
+      "homeMoneyPct": 0,
+      "awayTicketPct": 0,
+      "homeTicketPct": 0,
+      "tradeCount": 0,
+      "sampleCash": 0,
+      "priceMove1h": null,
+      "priceHistory": null,
+      "polySteam": null,
+      "whales": null,
+      "awayProb": 95.5,
+      "homeProb": 4.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -776,8 +916,8 @@
           "Massachusetts-Lowell River Hawks"
         ],
         "probs": [
-          81.5,
-          18.5
+          94,
+          6
         ],
         "tokenIds": [
           "715484024907491956652019096638228762502695275702659797117569814187403640832",
@@ -785,19 +925,19 @@
         ]
       },
       "polyTotal": {
-        "line": 136.5,
-        "title": "O/U 136.5",
+        "line": 118.5,
+        "title": "O/U 118.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          94,
-          6
+          98.9,
+          1.1
         ],
         "tokenIds": [
-          "893959490880793173569734635623560758482331816423455000643561595406917828608",
-          "893959490880793173569734635623560758482331816423455000643561595406917828609"
+          "527176766333375779275517277526411412220591011931333818608833108276265615360",
+          "527176766333375779275517277526411412220591011931333818608833108276265615361"
         ]
       },
       "awayTeam": "Boston Terriers",
@@ -855,19 +995,19 @@
         ]
       },
       "polyTotal": {
-        "line": 157.5,
-        "title": "O/U 157.5",
+        "line": 151.5,
+        "title": "O/U 151.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          47,
-          53
+          58,
+          42
         ],
         "tokenIds": [
-          "588611629381493682638739997475179945564947852729460321643814076061824581632",
-          "588611629381493682638739997475179945564947852729460321643814076061824581633"
+          "680891232816650746926993064310574181474904806896578721051131021407507447808",
+          "680891232816650746926993064310574181474904806896578721051131021407507447809"
         ]
       },
       "awayTeam": "Southern Jaguars",
@@ -877,76 +1017,6 @@
       "eventSlug": "cbb-south-cah-2026-12-20",
       "commence": "2026-12-20T20:00:00Z",
       "polyGameTime": "2026-12-20T20:00:00Z",
-      "polyGameDate": "2026-12-20",
-      "enrichmentFailed": false
-    },
-    "delaware_bryantuniversity": {
-      "volume24h": 3225.04868,
-      "liveVolume": null,
-      "awayMoneyPct": 0,
-      "homeMoneyPct": 0,
-      "awayTicketPct": 0,
-      "homeTicketPct": 0,
-      "tradeCount": 0,
-      "sampleCash": 0,
-      "priceMove1h": null,
-      "priceHistory": null,
-      "polySteam": null,
-      "whales": null,
-      "awayProb": 49,
-      "homeProb": 51,
-      "drawProb": null,
-      "drawMoneyPct": null,
-      "drawTicketPct": null,
-      "polyMl": {
-        "slug": "cbb-del-bryant-2026-12-20",
-        "conditionId": "0x01b1eadae9fdd3411c1c4c12bff6567b74000000000000000000000000000000",
-        "title": "Delaware Fightin' Blue Hens vs. Bryant Bulldogs",
-        "tokenIds": [
-          "766665689604744440127913349849566416270219849902604492969237336345116934144",
-          "766665689604744440127913349849566416270219849902604492969237336345116934145"
-        ],
-        "token0IsAway": true
-      },
-      "polySpread": {
-        "line": -1.5,
-        "title": "Spread -1.5",
-        "outcomes": [
-          "Delaware Fightin' Blue Hens",
-          "Bryant Bulldogs"
-        ],
-        "probs": [
-          41,
-          59
-        ],
-        "tokenIds": [
-          "796647977491395040863051206960996289318286799898057808478597674516533477376",
-          "796647977491395040863051206960996289318286799898057808478597674516533477377"
-        ]
-      },
-      "polyTotal": {
-        "line": 161.5,
-        "title": "O/U 161.5",
-        "outcomes": [
-          "Over",
-          "Under"
-        ],
-        "probs": [
-          13.5,
-          86.5
-        ],
-        "tokenIds": [
-          "818095242152268071643297830034030431656364405739033509989233913144354537472",
-          "818095242152268071643297830034030431656364405739033509989233913144354537473"
-        ]
-      },
-      "awayTeam": "Delaware Fightin' Blue Hens",
-      "homeTeam": "Bryant Bulldogs",
-      "eventId": "1515321",
-      "title": "Delaware Fightin' Blue Hens vs. Bryant Bulldogs",
-      "eventSlug": "cbb-del-bryant-2026-12-20",
-      "commence": "2026-12-20T18:02:17Z",
-      "polyGameTime": "2026-12-20T18:00:00Z",
       "polyGameDate": "2026-12-20",
       "enrichmentFailed": false
     },
@@ -1056,8 +1126,8 @@
           "Marist Red Foxes"
         ],
         "probs": [
-          47,
-          53
+          46.5,
+          53.5
         ],
         "tokenIds": [
           "840771173240153760344946759733670237473070806579269140244336555880632811520",
@@ -1173,8 +1243,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 74,
-      "homeProb": 26,
+      "awayProb": 74.5,
+      "homeProb": 25.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -1376,8 +1446,8 @@
           "Portland State Vikings"
         ],
         "probs": [
-          46.5,
-          53.5
+          47.5,
+          52.5
         ],
         "tokenIds": [
           "656114550731505610967732086860090806120321445146354483104448989012489666560",
@@ -1392,8 +1462,8 @@
           "Under"
         ],
         "probs": [
-          51,
-          49
+          50.5,
+          49.5
         ],
         "tokenIds": [
           "899387082443697660547072355492056301378507467036337066018594839881662332928",
@@ -1481,7 +1551,7 @@
       "enrichmentFailed": false
     },
     "niagara_duquesne": {
-      "volume24h": 2225.664412,
+      "volume24h": 2230.526095,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -1525,19 +1595,19 @@
         ]
       },
       "polyTotal": {
-        "line": 143.5,
-        "title": "O/U 143.5",
+        "line": 141.5,
+        "title": "O/U 141.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          44.5,
-          55.5
+          50,
+          50
         ],
         "tokenIds": [
-          "857521481244469283880987827456906676622484669066950964276388286744680726528",
-          "857521481244469283880987827456906676622484669066950964276388286744680726529"
+          "573867873649981574650286523059079554192841870206452444084019507932612788224",
+          "573867873649981574650286523059079554192841870206452444084019507932612788225"
         ]
       },
       "awayTeam": "Niagara Purple Eagles",
@@ -1545,76 +1615,6 @@
       "eventId": "1515328",
       "title": "Niagara Purple Eagles vs. Duquesne Dukes",
       "eventSlug": "cbb-niagra-duq-2026-12-20",
-      "commence": "2026-12-20T19:00:00Z",
-      "polyGameTime": "2026-12-20T19:00:00Z",
-      "polyGameDate": "2026-12-20",
-      "enrichmentFailed": false
-    },
-    "idahostate_northdakotastate": {
-      "volume24h": 2225.164109,
-      "liveVolume": null,
-      "awayMoneyPct": 0,
-      "homeMoneyPct": 0,
-      "awayTicketPct": 0,
-      "homeTicketPct": 0,
-      "tradeCount": 0,
-      "sampleCash": 0,
-      "priceMove1h": null,
-      "priceHistory": null,
-      "polySteam": null,
-      "whales": null,
-      "awayProb": 25.5,
-      "homeProb": 74.5,
-      "drawProb": null,
-      "drawMoneyPct": null,
-      "drawTicketPct": null,
-      "polyMl": {
-        "slug": "cbb-idhst-ndkst-2026-12-20",
-        "conditionId": "0x01a2145027372edd28bd2712286a5c48a3000000000000000000000000000000",
-        "title": "Idaho State Bengals vs. North Dakota State Bison",
-        "tokenIds": [
-          "738682268929914203218081289997305399635397909775059674507995887749224726528",
-          "738682268929914203218081289997305399635397909775059674507995887749224726529"
-        ],
-        "token0IsAway": true
-      },
-      "polySpread": {
-        "line": -7.5,
-        "title": "Spread -7.5",
-        "outcomes": [
-          "North Dakota State Bison",
-          "Idaho State Bengals"
-        ],
-        "probs": [
-          48,
-          52
-        ],
-        "tokenIds": [
-          "620052237918411499610116012902846394295748953318378894074094049862413713408",
-          "620052237918411499610116012902846394295748953318378894074094049862413713409"
-        ]
-      },
-      "polyTotal": {
-        "line": 153.5,
-        "title": "O/U 153.5",
-        "outcomes": [
-          "Over",
-          "Under"
-        ],
-        "probs": [
-          54,
-          46
-        ],
-        "tokenIds": [
-          "850732386718419590091626104592077015636931458149264046777348953059197190144",
-          "850732386718419590091626104592077015636931458149264046777348953059197190145"
-        ]
-      },
-      "awayTeam": "Idaho State Bengals",
-      "homeTeam": "North Dakota State Bison",
-      "eventId": "1515323",
-      "title": "Idaho State Bengals vs. North Dakota State Bison",
-      "eventSlug": "cbb-idhst-ndkst-2026-12-20",
       "commence": "2026-12-20T19:00:00Z",
       "polyGameTime": "2026-12-20T19:00:00Z",
       "polyGameDate": "2026-12-20",
@@ -1690,6 +1690,76 @@
       "polyGameDate": "2026-12-20",
       "enrichmentFailed": false
     },
+    "lehigh_floridainternational": {
+      "volume24h": 1737.477295,
+      "liveVolume": null,
+      "awayMoneyPct": 0,
+      "homeMoneyPct": 0,
+      "awayTicketPct": 0,
+      "homeTicketPct": 0,
+      "tradeCount": 0,
+      "sampleCash": 0,
+      "priceMove1h": null,
+      "priceHistory": null,
+      "polySteam": null,
+      "whales": null,
+      "awayProb": 15.5,
+      "homeProb": 84.5,
+      "drawProb": null,
+      "drawMoneyPct": null,
+      "drawTicketPct": null,
+      "polyMl": {
+        "slug": "cbb-lehi-flint-2026-12-20",
+        "conditionId": "0x01f6c73b9f8990ab3b7a67a3aee2a495cc000000000000000000000000000000",
+        "title": "Lehigh Mountain Hawks vs. Florida International Golden Panthers",
+        "tokenIds": [
+          "888332281479858997842276629953151322783049761695410596681600382060011192320",
+          "888332281479858997842276629953151322783049761695410596681600382060011192321"
+        ],
+        "token0IsAway": true
+      },
+      "polySpread": {
+        "line": -11.5,
+        "title": "Spread -11.5",
+        "outcomes": [
+          "Florida International Golden Panthers",
+          "Lehigh Mountain Hawks"
+        ],
+        "probs": [
+          48.5,
+          51.5
+        ],
+        "tokenIds": [
+          "516273564805763455612571051703392085816859660740722708766635006429665165312",
+          "516273564805763455612571051703392085816859660740722708766635006429665165313"
+        ]
+      },
+      "polyTotal": {
+        "line": 155.5,
+        "title": "O/U 155.5",
+        "outcomes": [
+          "Over",
+          "Under"
+        ],
+        "probs": [
+          51,
+          49
+        ],
+        "tokenIds": [
+          "763122332462225748158976831555624314600790724121369739365339052556486180864",
+          "763122332462225748158976831555624314600790724121369739365339052556486180865"
+        ]
+      },
+      "awayTeam": "Lehigh Mountain Hawks",
+      "homeTeam": "Florida International Golden Panthers",
+      "eventId": "1515332",
+      "title": "Lehigh Mountain Hawks vs. Florida International Golden Panthers",
+      "eventSlug": "cbb-lehi-flint-2026-12-20",
+      "commence": "2026-12-20T19:00:00Z",
+      "polyGameTime": "2026-12-20T19:00:00Z",
+      "polyGameDate": "2026-12-20",
+      "enrichmentFailed": false
+    },
     "houstonchristian_tcu": {
       "volume24h": 1679.089198,
       "liveVolume": null,
@@ -1704,7 +1774,7 @@
       "polySteam": null,
       "whales": null,
       "awayProb": 1.5,
-      "homeProb": 98.6,
+      "homeProb": 98.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -1728,6 +1798,76 @@
       "commence": "2026-12-23T01:00:00Z",
       "polyGameTime": "2026-12-23T01:00:00Z",
       "polyGameDate": "2026-12-22",
+      "enrichmentFailed": false
+    },
+    "gardnerwebb_georgia": {
+      "volume24h": 1664.570839,
+      "liveVolume": null,
+      "awayMoneyPct": 0,
+      "homeMoneyPct": 0,
+      "awayTicketPct": 0,
+      "homeTicketPct": 0,
+      "tradeCount": 0,
+      "sampleCash": 0,
+      "priceMove1h": null,
+      "priceHistory": null,
+      "polySteam": null,
+      "whales": null,
+      "awayProb": 1.4,
+      "homeProb": 98.7,
+      "drawProb": null,
+      "drawMoneyPct": null,
+      "drawTicketPct": null,
+      "polyMl": {
+        "slug": "cbb-gardwb-ga-2026-12-20",
+        "conditionId": "0x01f101cef502be44b8011fac2fd3f0c759000000000000000000000000000000",
+        "title": "Gardner-Webb Runnin' Bulldogs vs. Georgia Bulldogs",
+        "tokenIds": [
+          "878135472492857196056757055896645280427599100074450615495430275589459673088",
+          "878135472492857196056757055896645280427599100074450615495430275589459673089"
+        ],
+        "token0IsAway": true
+      },
+      "polySpread": {
+        "line": -30.5,
+        "title": "Spread -30.5",
+        "outcomes": [
+          "Georgia Bulldogs",
+          "Gardner-Webb Runnin' Bulldogs"
+        ],
+        "probs": [
+          46.5,
+          53.5
+        ],
+        "tokenIds": [
+          "782434164388336886298763142625727509571429598871899853394279684251735556096",
+          "782434164388336886298763142625727509571429598871899853394279684251735556097"
+        ]
+      },
+      "polyTotal": {
+        "line": 151.5,
+        "title": "O/U 151.5",
+        "outcomes": [
+          "Over",
+          "Under"
+        ],
+        "probs": [
+          52.5,
+          47.5
+        ],
+        "tokenIds": [
+          "598263652881526553761339113743353142644972315491386029588556595183499608064",
+          "598263652881526553761339113743353142644972315491386029588556595183499608065"
+        ]
+      },
+      "awayTeam": "Gardner-Webb Runnin' Bulldogs",
+      "homeTeam": "Georgia Bulldogs",
+      "eventId": "1515312",
+      "title": "Gardner-Webb Runnin' Bulldogs vs. Georgia Bulldogs",
+      "eventSlug": "cbb-gardwb-ga-2026-12-20",
+      "commence": "2026-12-20T19:00:00Z",
+      "polyGameTime": "2026-12-20T19:00:00Z",
+      "polyGameDate": "2026-12-20",
       "enrichmentFailed": false
     },
     "jacksonstate_saintlouis": {
@@ -1775,19 +1915,19 @@
         ]
       },
       "polyTotal": {
-        "line": 157.5,
-        "title": "O/U 157.5",
+        "line": 154.5,
+        "title": "O/U 154.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          46,
-          54
+          53.5,
+          46.5
         ],
         "tokenIds": [
-          "824124662335596268189814318033449144171507510980455959836882019885315522560",
-          "824124662335596268189814318033449144171507510980455959836882019885315522561"
+          "635172688374851059998079154875697240006836092664815164817682383510037331968",
+          "635172688374851059998079154875697240006836092664815164817682383510037331969"
         ]
       },
       "awayTeam": "Jackson State Tigers",
@@ -1800,148 +1940,8 @@
       "polyGameDate": "2026-12-20",
       "enrichmentFailed": false
     },
-    "gardnerwebb_georgia": {
-      "volume24h": 1543.510839,
-      "liveVolume": null,
-      "awayMoneyPct": 0,
-      "homeMoneyPct": 0,
-      "awayTicketPct": 0,
-      "homeTicketPct": 0,
-      "tradeCount": 0,
-      "sampleCash": 0,
-      "priceMove1h": null,
-      "priceHistory": null,
-      "polySteam": null,
-      "whales": null,
-      "awayProb": 1.4,
-      "homeProb": 98.7,
-      "drawProb": null,
-      "drawMoneyPct": null,
-      "drawTicketPct": null,
-      "polyMl": {
-        "slug": "cbb-gardwb-ga-2026-12-20",
-        "conditionId": "0x01f101cef502be44b8011fac2fd3f0c759000000000000000000000000000000",
-        "title": "Gardner-Webb Runnin' Bulldogs vs. Georgia Bulldogs",
-        "tokenIds": [
-          "878135472492857196056757055896645280427599100074450615495430275589459673088",
-          "878135472492857196056757055896645280427599100074450615495430275589459673089"
-        ],
-        "token0IsAway": true
-      },
-      "polySpread": {
-        "line": -30.5,
-        "title": "Spread -30.5",
-        "outcomes": [
-          "Georgia Bulldogs",
-          "Gardner-Webb Runnin' Bulldogs"
-        ],
-        "probs": [
-          45,
-          55
-        ],
-        "tokenIds": [
-          "782434164388336886298763142625727509571429598871899853394279684251735556096",
-          "782434164388336886298763142625727509571429598871899853394279684251735556097"
-        ]
-      },
-      "polyTotal": {
-        "line": 151.5,
-        "title": "O/U 151.5",
-        "outcomes": [
-          "Over",
-          "Under"
-        ],
-        "probs": [
-          53,
-          47
-        ],
-        "tokenIds": [
-          "598263652881526553761339113743353142644972315491386029588556595183499608064",
-          "598263652881526553761339113743353142644972315491386029588556595183499608065"
-        ]
-      },
-      "awayTeam": "Gardner-Webb Runnin' Bulldogs",
-      "homeTeam": "Georgia Bulldogs",
-      "eventId": "1515312",
-      "title": "Gardner-Webb Runnin' Bulldogs vs. Georgia Bulldogs",
-      "eventSlug": "cbb-gardwb-ga-2026-12-20",
-      "commence": "2026-12-20T19:00:00Z",
-      "polyGameTime": "2026-12-20T19:00:00Z",
-      "polyGameDate": "2026-12-20",
-      "enrichmentFailed": false
-    },
-    "lehigh_floridainternational": {
-      "volume24h": 1337.677296,
-      "liveVolume": null,
-      "awayMoneyPct": 0,
-      "homeMoneyPct": 0,
-      "awayTicketPct": 0,
-      "homeTicketPct": 0,
-      "tradeCount": 0,
-      "sampleCash": 0,
-      "priceMove1h": null,
-      "priceHistory": null,
-      "polySteam": null,
-      "whales": null,
-      "awayProb": 15.5,
-      "homeProb": 84.5,
-      "drawProb": null,
-      "drawMoneyPct": null,
-      "drawTicketPct": null,
-      "polyMl": {
-        "slug": "cbb-lehi-flint-2026-12-20",
-        "conditionId": "0x01f6c73b9f8990ab3b7a67a3aee2a495cc000000000000000000000000000000",
-        "title": "Lehigh Mountain Hawks vs. Florida International Golden Panthers",
-        "tokenIds": [
-          "888332281479858997842276629953151322783049761695410596681600382060011192320",
-          "888332281479858997842276629953151322783049761695410596681600382060011192321"
-        ],
-        "token0IsAway": true
-      },
-      "polySpread": {
-        "line": -11.5,
-        "title": "Spread -11.5",
-        "outcomes": [
-          "Florida International Golden Panthers",
-          "Lehigh Mountain Hawks"
-        ],
-        "probs": [
-          48.5,
-          51.5
-        ],
-        "tokenIds": [
-          "516273564805763455612571051703392085816859660740722708766635006429665165312",
-          "516273564805763455612571051703392085816859660740722708766635006429665165313"
-        ]
-      },
-      "polyTotal": {
-        "line": 154.5,
-        "title": "O/U 154.5",
-        "outcomes": [
-          "Over",
-          "Under"
-        ],
-        "probs": [
-          55,
-          45
-        ],
-        "tokenIds": [
-          "773974524651204569528096935774399941651638967235077801093193210892547784704",
-          "773974524651204569528096935774399941651638967235077801093193210892547784705"
-        ]
-      },
-      "awayTeam": "Lehigh Mountain Hawks",
-      "homeTeam": "Florida International Golden Panthers",
-      "eventId": "1515332",
-      "title": "Lehigh Mountain Hawks vs. Florida International Golden Panthers",
-      "eventSlug": "cbb-lehi-flint-2026-12-20",
-      "commence": "2026-12-20T19:00:00Z",
-      "polyGameTime": "2026-12-20T19:00:00Z",
-      "polyGameDate": "2026-12-20",
-      "enrichmentFailed": false
-    },
     "centralconnecticutstate_fordham": {
-      "volume24h": 1250.104751,
+      "volume24h": 1263.054282,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -1976,8 +1976,8 @@
           "Central Connecticut State Blue Devils"
         ],
         "probs": [
-          56,
-          44
+          55.5,
+          44.5
         ],
         "tokenIds": [
           "540381272526525658962983187171822688642827986288118542858894597011206569984",
@@ -2011,7 +2011,7 @@
       "enrichmentFailed": false
     },
     "howard_utep": {
-      "volume24h": 1191.858453,
+      "volume24h": 1193.710305,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -2121,7 +2121,7 @@
       "enrichmentFailed": false
     },
     "utahtech_calstatefullerton": {
-      "volume24h": 1122.860992,
+      "volume24h": 1124.821777,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -2165,19 +2165,19 @@
         ]
       },
       "polyTotal": {
-        "line": 167.5,
-        "title": "O/U 167.5",
+        "line": 165.5,
+        "title": "O/U 165.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          53.5,
-          46.5
+          57.5,
+          42.5
         ],
         "tokenIds": [
-          "814769093326147825245692807028822538581214375811661426424829748489459073024",
-          "814769093326147825245692807028822538581214375811661426424829748489459073025"
+          "578667858017931299396811695263259006106299471978601405410569838830475542528",
+          "578667858017931299396811695263259006106299471978601405410569838830475542529"
         ]
       },
       "awayTeam": "Utah Tech Trailblazers",
@@ -2203,8 +2203,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 2.1,
-      "homeProb": 97.9,
+      "awayProb": 2.3,
+      "homeProb": 97.7,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -2243,8 +2243,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.1,
-      "homeProb": 99,
+      "awayProb": 0.5,
+      "homeProb": 99.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -2275,19 +2275,19 @@
         ]
       },
       "polyTotal": {
-        "line": 149.5,
-        "title": "O/U 149.5",
+        "line": 151.5,
+        "title": "O/U 151.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          50.5,
-          49.5
+          48.5,
+          51.5
         ],
         "tokenIds": [
-          "620317682755095095450531357844534400714059710994630249530142645928675246080",
-          "620317682755095095450531357844534400714059710994630249530142645928675246081"
+          "568548515428282248119253766878294947518261060063150893878315133690062045184",
+          "568548515428282248119253766878294947518261060063150893878315133690062045185"
         ]
       },
       "awayTeam": "Alcorn State Braves",
@@ -2313,8 +2313,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 70,
-      "homeProb": 30,
+      "awayProb": 70.5,
+      "homeProb": 29.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -2353,8 +2353,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 8.5,
-      "homeProb": 91.5,
+      "awayProb": 8,
+      "homeProb": 92,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -2425,19 +2425,19 @@
         ]
       },
       "polyTotal": {
-        "line": 133.5,
-        "title": "O/U 133.5",
+        "line": 128.5,
+        "title": "O/U 128.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          53,
-          47
+          62.5,
+          37.5
         ],
         "tokenIds": [
-          "658710038298856778294928772567262883930014871009456432811808694505970860032",
-          "658710038298856778294928772567262883930014871009456432811808694505970860033"
+          "840912241100683518489595541247109258930575106186071820675437742808369201152",
+          "840912241100683518489595541247109258930575106186071820675437742808369201153"
         ]
       },
       "awayTeam": "Vermont Catamounts",
@@ -2503,8 +2503,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.7,
-      "homeProb": 98.4,
+      "awayProb": 1.9,
+      "homeProb": 98.1,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -2583,8 +2583,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 3.4,
-      "homeProb": 96.7,
+      "awayProb": 3.1,
+      "homeProb": 96.9,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -2663,8 +2663,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 55.5,
-      "homeProb": 44.5,
+      "awayProb": 56.5,
+      "homeProb": 43.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -2903,8 +2903,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 33,
-      "homeProb": 67,
+      "awayProb": 33.5,
+      "homeProb": 66.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -3055,19 +3055,19 @@
         ]
       },
       "polyTotal": {
-        "line": 148.5,
-        "title": "O/U 148.5",
+        "line": 149.5,
+        "title": "O/U 149.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          52.5,
-          47.5
+          49.5,
+          50.5
         ],
         "tokenIds": [
-          "457081670499076186492090476091267303957181642981225156260617651620249862144",
-          "457081670499076186492090476091267303957181642981225156260617651620249862145"
+          "697987356534676194525025759202209690180221349834461234122463863008114245632",
+          "697987356534676194525025759202209690180221349834461234122463863008114245633"
         ]
       },
       "awayTeam": "Fairleigh Dickinson Knights",
@@ -3173,8 +3173,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 8.5,
-      "homeProb": 91.5,
+      "awayProb": 9,
+      "homeProb": 91,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -3213,8 +3213,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 53,
-      "homeProb": 47,
+      "awayProb": 52.5,
+      "homeProb": 47.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -3253,8 +3253,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 19.5,
-      "homeProb": 80.5,
+      "awayProb": 22,
+      "homeProb": 78,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -3333,8 +3333,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 35.5,
-      "homeProb": 64.5,
+      "awayProb": 36.5,
+      "homeProb": 63.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -3373,8 +3373,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 44,
-      "homeProb": 56,
+      "awayProb": 43.5,
+      "homeProb": 56.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -3683,8 +3683,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 32.5,
-      "homeProb": 67.5,
+      "awayProb": 33,
+      "homeProb": 67,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -3763,8 +3763,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 13.5,
-      "homeProb": 86.5,
+      "awayProb": 14,
+      "homeProb": 86,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -3843,8 +3843,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 4.5,
-      "homeProb": 95.5,
+      "awayProb": 5,
+      "homeProb": 95,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -3883,7 +3883,7 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.3,
+      "awayProb": 1.2,
       "homeProb": 98.8,
       "drawProb": null,
       "drawMoneyPct": null,
@@ -3923,8 +3923,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 40.5,
-      "homeProb": 59.5,
+      "awayProb": 41.5,
+      "homeProb": 58.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -3963,7 +3963,7 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.3,
+      "awayProb": 1.2,
       "homeProb": 98.8,
       "drawProb": null,
       "drawMoneyPct": null,
@@ -4003,7 +4003,7 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.3,
+      "awayProb": 1.2,
       "homeProb": 98.8,
       "drawProb": null,
       "drawMoneyPct": null,
@@ -4043,8 +4043,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 39,
-      "homeProb": 61,
+      "awayProb": 38.5,
+      "homeProb": 61.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -4123,8 +4123,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.3,
-      "homeProb": 98.8,
+      "awayProb": 1.4,
+      "homeProb": 98.7,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -4243,8 +4243,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 2,
-      "homeProb": 98,
+      "awayProb": 2.4,
+      "homeProb": 97.7,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -4283,8 +4283,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 39,
-      "homeProb": 61,
+      "awayProb": 40.5,
+      "homeProb": 59.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -4323,8 +4323,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 79.5,
-      "homeProb": 20.5,
+      "awayProb": 78.5,
+      "homeProb": 21.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -4643,8 +4643,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 51.5,
-      "homeProb": 48.5,
+      "awayProb": 51,
+      "homeProb": 49,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -4683,8 +4683,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 25,
-      "homeProb": 75,
+      "awayProb": 25.5,
+      "homeProb": 74.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -4723,8 +4723,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 68.5,
-      "homeProb": 31.5,
+      "awayProb": 67,
+      "homeProb": 33,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -4763,8 +4763,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 50.5,
-      "homeProb": 49.5,
+      "awayProb": 51,
+      "homeProb": 49,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -4843,8 +4843,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 28.5,
-      "homeProb": 71.5,
+      "awayProb": 28,
+      "homeProb": 72,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -5083,8 +5083,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.5,
-      "homeProb": 98.5,
+      "awayProb": 1.3,
+      "homeProb": 98.8,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -5123,8 +5123,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 64.5,
-      "homeProb": 35.5,
+      "awayProb": 68,
+      "homeProb": 32,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -5163,8 +5163,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 73,
-      "homeProb": 27,
+      "awayProb": 72,
+      "homeProb": 28,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -5203,8 +5203,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.9,
-      "homeProb": 98,
+      "awayProb": 2.5,
+      "homeProb": 97.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -5243,8 +5243,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 35,
-      "homeProb": 65,
+      "awayProb": 34.5,
+      "homeProb": 65.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -5283,8 +5283,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.4,
-      "homeProb": 98.6,
+      "awayProb": 1.3,
+      "homeProb": 98.8,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -5323,8 +5323,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.4,
-      "homeProb": 98.6,
+      "awayProb": 1.8,
+      "homeProb": 98.2,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -5563,8 +5563,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 6,
-      "homeProb": 94,
+      "awayProb": 6.5,
+      "homeProb": 93.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -5603,8 +5603,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 24,
-      "homeProb": 76,
+      "awayProb": 24.5,
+      "homeProb": 75.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -5723,8 +5723,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 34.5,
-      "homeProb": 65.5,
+      "awayProb": 34,
+      "homeProb": 66,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -5763,8 +5763,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 48,
-      "homeProb": 52,
+      "awayProb": 50.5,
+      "homeProb": 49.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -5803,8 +5803,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 44.5,
-      "homeProb": 55.5,
+      "awayProb": 44,
+      "homeProb": 56,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -5923,8 +5923,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 9.5,
-      "homeProb": 90.5,
+      "awayProb": 9,
+      "homeProb": 91,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -6003,7 +6003,7 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.3,
+      "awayProb": 1.2,
       "homeProb": 98.8,
       "drawProb": null,
       "drawMoneyPct": null,
@@ -6124,7 +6124,7 @@
       "polySteam": null,
       "whales": null,
       "awayProb": 1.3,
-      "homeProb": 98.8,
+      "homeProb": 98.7,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -6203,8 +6203,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 4.8,
-      "homeProb": 95.2,
+      "awayProb": 5.3,
+      "homeProb": 94.7,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -6323,8 +6323,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.3,
-      "homeProb": 98.8,
+      "awayProb": 1.5,
+      "homeProb": 98.6,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -6523,8 +6523,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 68.5,
-      "homeProb": 31.5,
+      "awayProb": 67,
+      "homeProb": 33,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -6563,7 +6563,7 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.3,
+      "awayProb": 1.2,
       "homeProb": 98.8,
       "drawProb": null,
       "drawMoneyPct": null,
@@ -6723,8 +6723,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.3,
-      "homeProb": 98.8,
+      "awayProb": 1.5,
+      "homeProb": 98.6,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -6763,8 +6763,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 33,
-      "homeProb": 67,
+      "awayProb": 32,
+      "homeProb": 68,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -6803,8 +6803,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 50,
-      "homeProb": 50,
+      "awayProb": 49.5,
+      "homeProb": 50.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -6883,8 +6883,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 15.5,
-      "homeProb": 84.5,
+      "awayProb": 23,
+      "homeProb": 77,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -6963,8 +6963,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 66.5,
-      "homeProb": 33.5,
+      "awayProb": 65,
+      "homeProb": 35,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -7043,8 +7043,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 40.5,
-      "homeProb": 59.5,
+      "awayProb": 40,
+      "homeProb": 60,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -7203,7 +7203,7 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.3,
+      "awayProb": 1.2,
       "homeProb": 98.8,
       "drawProb": null,
       "drawMoneyPct": null,
@@ -7283,8 +7283,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 22,
-      "homeProb": 78,
+      "awayProb": 22.5,
+      "homeProb": 77.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -7363,8 +7363,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.4,
-      "homeProb": 98.6,
+      "awayProb": 1.3,
+      "homeProb": 98.7,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -7403,8 +7403,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 2.3,
-      "homeProb": 97.8,
+      "awayProb": 2.4,
+      "homeProb": 97.7,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -7483,8 +7483,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 11.5,
-      "homeProb": 88.5,
+      "awayProb": 12,
+      "homeProb": 88,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -7803,7 +7803,7 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.3,
+      "awayProb": 1.2,
       "homeProb": 98.8,
       "drawProb": null,
       "drawMoneyPct": null,
@@ -7883,8 +7883,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 22.5,
-      "homeProb": 77.5,
+      "awayProb": 21,
+      "homeProb": 79,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -7923,8 +7923,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.9,
-      "homeProb": 98.1,
+      "awayProb": 1.8,
+      "homeProb": 98.2,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -8083,8 +8083,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 3.4,
-      "homeProb": 96.6,
+      "awayProb": 3.9,
+      "homeProb": 96.1,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -8203,8 +8203,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 1.9,
-      "homeProb": 98,
+      "awayProb": 2.5,
+      "homeProb": 97.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -8363,8 +8363,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 44.5,
-      "homeProb": 55.5,
+      "awayProb": 45,
+      "homeProb": 55,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -8403,8 +8403,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 39.5,
-      "homeProb": 60.5,
+      "awayProb": 38,
+      "homeProb": 62,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -8523,8 +8523,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 72.5,
-      "homeProb": 27.5,
+      "awayProb": 72,
+      "homeProb": 28,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -8563,8 +8563,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 72,
-      "homeProb": 28,
+      "awayProb": 71,
+      "homeProb": 29,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -8643,8 +8643,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 63,
-      "homeProb": 37,
+      "awayProb": 62.5,
+      "homeProb": 37.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -9033,7 +9033,7 @@
   },
   "NHL": {
     "phi_bos": {
-      "volume24h": 111369.881619,
+      "volume24h": 405513.379104,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -9045,8 +9045,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 65.5,
-      "homeProb": 34.5,
+      "awayProb": 80.5,
+      "homeProb": 19.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -9068,8 +9068,8 @@
           "Philadelphia Flyers"
         ],
         "probs": [
-          17,
-          83
+          8.5,
+          91.5
         ],
         "tokenIds": [
           "459356163921487009191832076694973604464017079957427087290892161598172954624",
@@ -9084,8 +9084,8 @@
           "Under"
         ],
         "probs": [
-          51.5,
-          48.5
+          59,
+          41
         ],
         "tokenIds": [
           "834010452452077714665958626817218535627648657412426402899327064860734259200",
@@ -9103,7 +9103,7 @@
       "enrichmentFailed": false
     },
     "dal_wpg": {
-      "volume24h": 39070.590219,
+      "volume24h": 39121.229153,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -9147,19 +9147,19 @@
         ]
       },
       "polyTotal": {
-        "line": 4.5,
-        "title": "Dallas Stars vs. Winnipeg Jets: O/U 4.5",
+        "line": 5.5,
+        "title": "Dallas Stars vs. Winnipeg Jets: O/U 5.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          76,
-          24
+          52.5,
+          47.5
         ],
         "tokenIds": [
-          "741199797425752017550570155811693518491479402603218376477102358562770780160",
-          "741199797425752017550570155811693518491479402603218376477102358562770780161"
+          "788067145531003892314515279244049498914325563111101270380736607356209594368",
+          "788067145531003892314515279244049498914325563111101270380736607356209594369"
         ]
       },
       "awayTeam": "Dallas Stars",
@@ -9173,7 +9173,7 @@
       "enrichmentFailed": false
     },
     "tbl_det": {
-      "volume24h": 32948.939359,
+      "volume24h": 33159.197203,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -9243,7 +9243,7 @@
       "enrichmentFailed": false
     },
     "nyr_nyi": {
-      "volume24h": 24427.036791,
+      "volume24h": 24485.253387,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -9313,7 +9313,7 @@
       "enrichmentFailed": false
     },
     "sea_col": {
-      "volume24h": 22590.299932,
+      "volume24h": 22603.457827,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -9383,7 +9383,7 @@
       "enrichmentFailed": false
     },
     "ana_edm": {
-      "volume24h": 14938.892952,
+      "volume24h": 14955.286395,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -9453,7 +9453,7 @@
       "enrichmentFailed": false
     },
     "nsh_njd": {
-      "volume24h": 12296.91033,
+      "volume24h": 12313.859483,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -9523,7 +9523,7 @@
       "enrichmentFailed": false
     },
     "lak_buf": {
-      "volume24h": 9859.99942,
+      "volume24h": 9876.666087,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -9644,8 +9644,8 @@
           "Under"
         ],
         "probs": [
-          46.5,
-          53.5
+          45.5,
+          54.5
         ],
         "tokenIds": [
           "761301168736983614104409914687716952143484078241130502653986070073089982464",
@@ -9838,8 +9838,8 @@
           "Philadelphia Flyers"
         ],
         "probs": [
-          31,
-          69
+          30.5,
+          69.5
         ],
         "tokenIds": [
           "787012396247932184222483133643728088045693512839627167019355971934706728960",
@@ -9854,8 +9854,8 @@
           "Under"
         ],
         "probs": [
-          55,
-          45
+          54.5,
+          45.5
         ],
         "tokenIds": [
           "761727336282791918259759332636035461856704077024915750270468234524774891520",
@@ -9917,19 +9917,19 @@
         ]
       },
       "polyTotal": {
-        "line": 6.5,
-        "title": "Utah vs. Vancouver Canucks: O/U 6.5",
+        "line": 7.5,
+        "title": "Utah vs. Vancouver Canucks: O/U 7.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          49,
-          51
+          28.5,
+          71.5
         ],
         "tokenIds": [
-          "564980339699030158963821685307849937578648541611786828202488232995419324416",
-          "564980339699030158963821685307849937578648541611786828202488232995419324417"
+          "623202079284254014738288450001084753870853628448689133202783958894228013056",
+          "623202079284254014738288450001084753870853628448689133202783958894228013057"
         ]
       },
       "awayTeam": "Utah",
@@ -9946,7 +9946,7 @@
   "MLB": {},
   "NBA": {
     "hou_tor": {
-      "volume24h": 244514.924773,
+      "volume24h": 245876.3516,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -9981,8 +9981,8 @@
           "Raptors"
         ],
         "probs": [
-          53.5,
-          46.5
+          54.5,
+          45.5
         ],
         "tokenIds": [
           "711212900853932465660756990631057142400232223399939791828196242909076389888",
@@ -10016,7 +10016,7 @@
       "enrichmentFailed": false
     },
     "gsw_mil": {
-      "volume24h": 211049.64851,
+      "volume24h": 211425.215072,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -10060,19 +10060,19 @@
         ]
       },
       "polyTotal": {
-        "line": 229.5,
-        "title": "O/U 229.5",
+        "line": 233.5,
+        "title": "O/U 233.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          56.5,
-          43.5
+          48.5,
+          51.5
         ],
         "tokenIds": [
-          "779480238745552734288812553938533412938506914539714409272909540488906801152",
-          "779480238745552734288812553938533412938506914539714409272909540488906801153"
+          "703251269832947127726284087330406585263131591737325014928957042485845032960",
+          "703251269832947127726284087330406585263131591737325014928957042485845032961"
         ]
       },
       "awayTeam": "Warriors",
@@ -10086,7 +10086,7 @@
       "enrichmentFailed": false
     },
     "phx_mem": {
-      "volume24h": 159078.448163,
+      "volume24h": 161557.257441,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -10156,7 +10156,7 @@
       "enrichmentFailed": false
     },
     "okc_atl": {
-      "volume24h": 147060.46858,
+      "volume24h": 147577.835857,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -10191,8 +10191,8 @@
           "Hawks"
         ],
         "probs": [
-          46.5,
-          53.5
+          45.5,
+          54.5
         ],
         "tokenIds": [
           "803849559603574607064092362964565247563943376720220932592745997849895895040",
@@ -10207,8 +10207,8 @@
           "Under"
         ],
         "probs": [
-          49.5,
-          50.5
+          51.5,
+          48.5
         ],
         "tokenIds": [
           "743503905244676598661465208869437050183262588935694824233498746425501024256",
@@ -10226,7 +10226,7 @@
       "enrichmentFailed": false
     },
     "was_bkn": {
-      "volume24h": 126859.554261,
+      "volume24h": 128148.858103,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -10296,7 +10296,7 @@
       "enrichmentFailed": false
     },
     "uth_cle": {
-      "volume24h": 113671.340663,
+      "volume24h": 113861.483064,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -10366,7 +10366,7 @@
       "enrichmentFailed": false
     },
     "sac_mia": {
-      "volume24h": 109205.382681,
+      "volume24h": 111070.385863,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -10435,8 +10435,78 @@
       "polyGameDate": "2026-12-20",
       "enrichmentFailed": false
     },
+    "det_bos": {
+      "volume24h": 100350.841769,
+      "liveVolume": null,
+      "awayMoneyPct": 0,
+      "homeMoneyPct": 0,
+      "awayTicketPct": 0,
+      "homeTicketPct": 0,
+      "tradeCount": 0,
+      "sampleCash": 0,
+      "priceMove1h": null,
+      "priceHistory": null,
+      "polySteam": null,
+      "whales": null,
+      "awayProb": 23.5,
+      "homeProb": 76.5,
+      "drawProb": null,
+      "drawMoneyPct": null,
+      "drawTicketPct": null,
+      "polyMl": {
+        "slug": "nba-det-bos-2026-12-20",
+        "conditionId": "0x01295cae67d3c34c219401dbb9fc4a4d36000000000000000000000000000000",
+        "title": "Pistons vs. Celtics",
+        "tokenIds": [
+          "525393240868085200027787793026567711191110521779298386232484185797983993856",
+          "525393240868085200027787793026567711191110521779298386232484185797983993857"
+        ],
+        "token0IsAway": true
+      },
+      "polySpread": {
+        "line": -7.5,
+        "title": "Spread -7.5",
+        "outcomes": [
+          "Celtics",
+          "Pistons"
+        ],
+        "probs": [
+          55.5,
+          44.5
+        ],
+        "tokenIds": [
+          "903855649015222295121452399069539147828569990643314343928564836527387967488",
+          "903855649015222295121452399069539147828569990643314343928564836527387967489"
+        ]
+      },
+      "polyTotal": {
+        "line": 213.5,
+        "title": "O/U 213.5",
+        "outcomes": [
+          "Over",
+          "Under"
+        ],
+        "probs": [
+          50.5,
+          49.5
+        ],
+        "tokenIds": [
+          "520362811345701660266549162259793520005252862774322749769135841862911787008",
+          "520362811345701660266549162259793520005252862774322749769135841862911787009"
+        ]
+      },
+      "awayTeam": "Pistons",
+      "homeTeam": "Celtics",
+      "eventId": "1515477",
+      "title": "Pistons vs. Celtics",
+      "eventSlug": "nba-det-bos-2026-12-20",
+      "commence": "2026-12-21T01:10:00Z",
+      "polyGameTime": "2026-12-21T01:00:00Z",
+      "polyGameDate": "2026-12-20",
+      "enrichmentFailed": false
+    },
     "sas_nop": {
-      "volume24h": 91846.127527,
+      "volume24h": 93121.177617,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -10505,78 +10575,8 @@
       "polyGameDate": "2026-12-20",
       "enrichmentFailed": false
     },
-    "det_bos": {
-      "volume24h": 72068.204429,
-      "liveVolume": null,
-      "awayMoneyPct": 0,
-      "homeMoneyPct": 0,
-      "awayTicketPct": 0,
-      "homeTicketPct": 0,
-      "tradeCount": 0,
-      "sampleCash": 0,
-      "priceMove1h": null,
-      "priceHistory": null,
-      "polySteam": null,
-      "whales": null,
-      "awayProb": 24.5,
-      "homeProb": 75.5,
-      "drawProb": null,
-      "drawMoneyPct": null,
-      "drawTicketPct": null,
-      "polyMl": {
-        "slug": "nba-det-bos-2026-12-20",
-        "conditionId": "0x01295cae67d3c34c219401dbb9fc4a4d36000000000000000000000000000000",
-        "title": "Pistons vs. Celtics",
-        "tokenIds": [
-          "525393240868085200027787793026567711191110521779298386232484185797983993856",
-          "525393240868085200027787793026567711191110521779298386232484185797983993857"
-        ],
-        "token0IsAway": true
-      },
-      "polySpread": {
-        "line": -7.5,
-        "title": "Spread -7.5",
-        "outcomes": [
-          "Celtics",
-          "Pistons"
-        ],
-        "probs": [
-          55.5,
-          44.5
-        ],
-        "tokenIds": [
-          "903855649015222295121452399069539147828569990643314343928564836527387967488",
-          "903855649015222295121452399069539147828569990643314343928564836527387967489"
-        ]
-      },
-      "polyTotal": {
-        "line": 213.5,
-        "title": "O/U 213.5",
-        "outcomes": [
-          "Over",
-          "Under"
-        ],
-        "probs": [
-          50.5,
-          49.5
-        ],
-        "tokenIds": [
-          "520362811345701660266549162259793520005252862774322749769135841862911787008",
-          "520362811345701660266549162259793520005252862774322749769135841862911787009"
-        ]
-      },
-      "awayTeam": "Pistons",
-      "homeTeam": "Celtics",
-      "eventId": "1515477",
-      "title": "Pistons vs. Celtics",
-      "eventSlug": "nba-det-bos-2026-12-20",
-      "commence": "2026-12-21T01:10:00Z",
-      "polyGameTime": "2026-12-21T01:00:00Z",
-      "polyGameDate": "2026-12-20",
-      "enrichmentFailed": false
-    },
     "ind_lac": {
-      "volume24h": 69680.310935,
+      "volume24h": 72269.185185,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -10627,8 +10627,8 @@
           "Under"
         ],
         "probs": [
-          50,
-          50
+          50.5,
+          49.5
         ],
         "tokenIds": [
           "507963691208251017826407590366108736302621786457111777885070538344528609280",
@@ -10858,8 +10858,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 61,
-      "homeProb": 39,
+      "awayProb": 61.5,
+      "homeProb": 38.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -10978,8 +10978,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 44,
-      "homeProb": 56,
+      "awayProb": 43.5,
+      "homeProb": 56.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -11138,8 +11138,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 58.5,
-      "homeProb": 41.5,
+      "awayProb": 57.5,
+      "homeProb": 42.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -11167,48 +11167,8 @@
     }
   },
   "SOC": {
-    "mun_ars": {
-      "volume24h": 3536038.677556,
-      "liveVolume": null,
-      "awayMoneyPct": 0,
-      "homeMoneyPct": 0,
-      "awayTicketPct": 0,
-      "homeTicketPct": 0,
-      "tradeCount": 0,
-      "sampleCash": 0,
-      "priceMove1h": null,
-      "priceHistory": null,
-      "polySteam": null,
-      "whales": null,
-      "awayProb": 0.1,
-      "homeProb": 100,
-      "drawProb": 0.1,
-      "drawMoneyPct": 0,
-      "drawTicketPct": 0,
-      "polyMl": {
-        "slug": "epl-ars-mun-2026-12-20-mun",
-        "conditionId": "0x02d3b5e3278b95e0de947ccecb1105402c000300000000000000000000000200",
-        "title": "Will Manchester United FC win on 2026-12-20?",
-        "tokenIds": [
-          "1278685767996035909267155121657126208052433482612169254470823295784339898880",
-          "1278685767996035909267155121657126208052433482612169254470823295784339898881"
-        ],
-        "token0IsAway": true
-      },
-      "polySpread": null,
-      "polyTotal": null,
-      "awayTeam": "Manchester United FC",
-      "homeTeam": "Arsenal FC",
-      "eventId": "1550282",
-      "title": "Arsenal FC vs. Manchester United FC",
-      "eventSlug": "epl-ars-mun-2026-12-20",
-      "commence": "2026-12-20T16:30:00Z",
-      "polyGameTime": "2026-12-20T16:30:00Z",
-      "polyGameDate": "2026-12-20",
-      "enrichmentFailed": false
-    },
     "ast_che": {
-      "volume24h": 19197.227551,
+      "volume24h": 19218.504147,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -11248,7 +11208,7 @@
       "enrichmentFailed": false
     },
     "elc_ala": {
-      "volume24h": 228208.614292,
+      "volume24h": 286675.784007,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -11260,9 +11220,9 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 15.5,
-      "homeProb": 49.5,
-      "drawProb": 35.5,
+      "awayProb": 14.5,
+      "homeProb": 45.5,
+      "drawProb": 40.5,
       "drawMoneyPct": 0,
       "drawTicketPct": 0,
       "polyMl": {
@@ -11288,7 +11248,7 @@
       "enrichmentFailed": false
     },
     "lev_get": {
-      "volume24h": 79713.691379,
+      "volume24h": 84733.490604,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -11300,9 +11260,9 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 20.5,
+      "awayProb": 19.5,
       "homeProb": 34.5,
-      "drawProb": 43.5,
+      "drawProb": 46.5,
       "drawMoneyPct": 0,
       "drawTicketPct": 0,
       "polyMl": {
@@ -11328,7 +11288,7 @@
       "enrichmentFailed": false
     },
     "bet_bil": {
-      "volume24h": 2333.652663,
+      "volume24h": 2388.39776,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -11372,7 +11332,7 @@
   "WNBA": {},
   "NFL": {
     "jax_hou": {
-      "volume24h": 1054753.493657,
+      "volume24h": 1079763.508016,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -11384,8 +11344,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 48.5,
-      "homeProb": 51.5,
+      "awayProb": 45.5,
+      "homeProb": 54.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -11407,8 +11367,8 @@
           "Texans"
         ],
         "probs": [
-          46,
-          54
+          41.5,
+          58.5
         ],
         "tokenIds": [
           "840020931882931773930038488380724074487086482110640067344428166007496900608",
@@ -11423,8 +11383,8 @@
           "Under"
         ],
         "probs": [
-          44.5,
-          55.5
+          41,
+          59
         ],
         "tokenIds": [
           "900918332718122970099712827936012489218588917054725252239166989971010617344",
@@ -11442,7 +11402,7 @@
       "enrichmentFailed": false
     },
     "cin_car": {
-      "volume24h": 1302971.728176,
+      "volume24h": 1380993.046813,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -11454,8 +11414,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 58.5,
-      "homeProb": 41.5,
+      "awayProb": 48.5,
+      "homeProb": 51.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -11477,8 +11437,8 @@
           "Panthers"
         ],
         "probs": [
-          55.5,
-          44.5
+          45.5,
+          54.5
         ],
         "tokenIds": [
           "589663543997208904881968461181876745411114961016589609796625704737373683712",
@@ -11493,8 +11453,8 @@
           "Under"
         ],
         "probs": [
-          79.5,
-          20.5
+          88.5,
+          11.5
         ],
         "tokenIds": [
           "779086415524923664319024867466329876732344482648294133826882117539905667072",
@@ -11512,7 +11472,7 @@
       "enrichmentFailed": false
     },
     "atl_was": {
-      "volume24h": 580486.560394,
+      "volume24h": 914957.983407,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -11524,8 +11484,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 25.5,
-      "homeProb": 74.5,
+      "awayProb": 33.5,
+      "homeProb": 66.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -11547,8 +11507,8 @@
           "Commanders"
         ],
         "probs": [
-          22,
-          78
+          31.5,
+          68.5
         ],
         "tokenIds": [
           "701303096711347126173064180012246939741663983543704805362057994718574280704",
@@ -11563,8 +11523,8 @@
           "Under"
         ],
         "probs": [
-          32.5,
-          67.5
+          28.5,
+          71.5
         ],
         "tokenIds": [
           "510453425925045492283377990273397201044053444700752911307953903572279623680",
@@ -11582,7 +11542,7 @@
       "enrichmentFailed": false
     },
     "no_tb": {
-      "volume24h": 405917.219001,
+      "volume24h": 433515.5431,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -11594,8 +11554,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 30.5,
-      "homeProb": 69.5,
+      "awayProb": 25.5,
+      "homeProb": 74.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -11617,8 +11577,8 @@
           "Buccaneers"
         ],
         "probs": [
-          29,
-          71
+          22,
+          78
         ],
         "tokenIds": [
           "520872766719575380267493402113344701457075373318120878838836110352837509120",
@@ -11633,8 +11593,8 @@
           "Under"
         ],
         "probs": [
-          40.5,
-          59.5
+          44.5,
+          55.5
         ],
         "tokenIds": [
           "708792742590131988241697461423386510854648764765413360278823268686330068992",
@@ -11652,7 +11612,7 @@
       "enrichmentFailed": false
     },
     "bal_pit": {
-      "volume24h": 965865.399671,
+      "volume24h": 991984.525853,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -11664,8 +11624,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 43.5,
-      "homeProb": 56.5,
+      "awayProb": 42.5,
+      "homeProb": 57.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -11687,8 +11647,8 @@
           "Steelers"
         ],
         "probs": [
-          40.5,
-          59.5
+          40,
+          60
         ],
         "tokenIds": [
           "491072379335578843389152045502874320044430962198473647327852600302130692096",
@@ -11703,8 +11663,8 @@
           "Under"
         ],
         "probs": [
-          39.5,
-          60.5
+          30,
+          70
         ],
         "tokenIds": [
           "577873911634240028982371456737671066885920912459386188545905602806895607808",
@@ -11722,7 +11682,7 @@
       "enrichmentFailed": false
     },
     "cle_nyg": {
-      "volume24h": 461551.801643,
+      "volume24h": 509884.079681,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -11734,8 +11694,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 58.5,
-      "homeProb": 41.5,
+      "awayProb": 54.5,
+      "homeProb": 45.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -11757,8 +11717,8 @@
           "Giants"
         ],
         "probs": [
-          56.5,
-          43.5
+          53.5,
+          46.5
         ],
         "tokenIds": [
           "837581334431243989668082539750554959388453446551945149875084173061679742976",
@@ -11766,19 +11726,19 @@
         ]
       },
       "polyTotal": {
-        "line": 40.5,
-        "title": "O/U 40.5",
+        "line": 38.5,
+        "title": "O/U 38.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          47.5,
-          52.5
+          40.5,
+          59.5
         ],
         "tokenIds": [
-          "456934003000302936719967223538991839259366503094331303416967001790889328640",
-          "456934003000302936719967223538991839259366503094331303416967001790889328641"
+          "516745400723314730407924670333315934264797364392530808281436383344725065728",
+          "516745400723314730407924670333315934264797364392530808281436383344725065729"
         ]
       },
       "awayTeam": "Browns",
@@ -11792,7 +11752,7 @@
       "enrichmentFailed": false
     },
     "ind_ten": {
-      "volume24h": 470984.375428,
+      "volume24h": 547343.902998,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -11804,8 +11764,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 15.5,
-      "homeProb": 84.5,
+      "awayProb": 17.5,
+      "homeProb": 82.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -11827,8 +11787,8 @@
           "Titans"
         ],
         "probs": [
-          13,
-          87
+          15.5,
+          84.5
         ],
         "tokenIds": [
           "514048600227720345952656010199075389736876939331490571336366888707252289536",
@@ -11836,19 +11796,19 @@
         ]
       },
       "polyTotal": {
-        "line": 46.5,
-        "title": "O/U 46.5",
+        "line": 48.5,
+        "title": "O/U 48.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          79,
-          21
+          68.5,
+          31.5
         ],
         "tokenIds": [
-          "680935128138880541549621550097884334514234116661835270665771639327149785088",
-          "680935128138880541549621550097884334514234116661835270665771639327149785089"
+          "844064103998426089361830451716817397115341182166136767561091709374547623936",
+          "844064103998426089361830451716817397115341182166136767561091709374547623937"
         ]
       },
       "awayTeam": "Colts",
@@ -11862,7 +11822,7 @@
       "enrichmentFailed": false
     },
     "mia_gb": {
-      "volume24h": 2111068.885607,
+      "volume24h": 2162043.253984,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -11874,8 +11834,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 15.5,
-      "homeProb": 84.5,
+      "awayProb": 11.5,
+      "homeProb": 88.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -11897,8 +11857,8 @@
           "Packers"
         ],
         "probs": [
-          14,
-          86
+          10,
+          90
         ],
         "tokenIds": [
           "594361245774739822529656250980241936381713152383874773954052913869214449664",
@@ -11913,8 +11873,8 @@
           "Under"
         ],
         "probs": [
-          33.5,
-          66.5
+          32,
+          68
         ],
         "tokenIds": [
           "893238421684618989175438666071777991336595191686867400553609683861332033536",
@@ -11932,7 +11892,7 @@
       "enrichmentFailed": false
     },
     "nyj_ari": {
-      "volume24h": 87150.525016,
+      "volume24h": 87327.523733,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -12002,7 +11962,7 @@
       "enrichmentFailed": false
     },
     "dal_lar": {
-      "volume24h": 158040.629029,
+      "volume24h": 159717.149029,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -12072,7 +12032,7 @@
       "enrichmentFailed": false
     },
     "den_lv": {
-      "volume24h": 115751.227862,
+      "volume24h": 115830.960269,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -12142,7 +12102,7 @@
       "enrichmentFailed": false
     },
     "det_min": {
-      "volume24h": 309082.64254,
+      "volume24h": 309325.081013,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -12212,7 +12172,7 @@
       "enrichmentFailed": false
     },
     "ne_kc": {
-      "volume24h": 47590.715188,
+      "volume24h": 47690.715188,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -12319,8 +12279,8 @@
           "Middle Tennessee"
         ],
         "probs": [
-          15,
-          85
+          12,
+          88
         ],
         "tokenIds": [
           "457124619747317652772299874490621270111587987611418379696549378951835811840",
@@ -12354,7 +12314,7 @@
       "enrichmentFailed": false
     },
     "wmu_txst": {
-      "volume24h": 12641.377575,
+      "volume24h": 12691.377575,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -12366,8 +12326,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 18.5,
-      "homeProb": 81.5,
+      "awayProb": 17.5,
+      "homeProb": 82.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -12529,8 +12489,8 @@
           "New Mexico"
         ],
         "probs": [
-          15,
-          85
+          15.5,
+          84.5
         ],
         "tokenIds": [
           "623785273918999102661794571856936148747495758299106239134386815974881886208",
@@ -12599,8 +12559,8 @@
           "Oregon State"
         ],
         "probs": [
-          13,
-          87
+          22,
+          78
         ],
         "tokenIds": [
           "605280914733676609728431359424804353282661629903148247710949591135482281984",
@@ -12716,8 +12676,8 @@
       "priceHistory": null,
       "polySteam": null,
       "whales": null,
-      "awayProb": 54.5,
-      "homeProb": 45.5,
+      "awayProb": 56,
+      "homeProb": 44,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -12739,8 +12699,8 @@
           "Miami (OH)"
         ],
         "probs": [
-          14,
-          86
+          14.5,
+          85.5
         ],
         "tokenIds": [
           "664378025989748121788322250345701850938627072130195063774860966200682217472",
@@ -12809,8 +12769,8 @@
           "Pittsburgh"
         ],
         "probs": [
-          19.5,
-          80.5
+          18.5,
+          81.5
         ],
         "tokenIds": [
           "548452581715115875197197276947787489499990099422844609043595252867578986496",
@@ -12949,8 +12909,8 @@
           "Washington"
         ],
         "probs": [
-          8,
-          92
+          8.5,
+          91.5
         ],
         "tokenIds": [
           "758747012302136184288296103128250636656594713567610205147760145868701827072",
@@ -13019,8 +12979,8 @@
           "Central Michigan"
         ],
         "probs": [
-          18.5,
-          81.5
+          17.5,
+          82.5
         ],
         "tokenIds": [
           "677090698868397192980062480757203231465384366007859641979274567876255678464",
@@ -13028,19 +12988,19 @@
         ]
       },
       "polyTotal": {
-        "line": 46.5,
-        "title": "O/U 46.5",
+        "line": 48.5,
+        "title": "O/U 48.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          53,
-          47
+          46,
+          54
         ],
         "tokenIds": [
-          "567977891170273134709278253632720205572272618520332204006342554883987603456",
-          "567977891170273134709278253632720205572272618520332204006342554883987603457"
+          "481750300027198903652369267464775733533940575211153086121777251052792315904",
+          "481750300027198903652369267464775733533940575211153086121777251052792315905"
         ]
       },
       "awayTeam": "Marshall",
@@ -13089,8 +13049,8 @@
           "Tulane"
         ],
         "probs": [
-          15.5,
-          84.5
+          16,
+          84
         ],
         "tokenIds": [
           "668819412785582068145049620685540922704770108818042850035886770362196688896",
@@ -13159,8 +13119,8 @@
           "UCF"
         ],
         "probs": [
-          10.5,
-          89.5
+          11,
+          89
         ],
         "tokenIds": [
           "708570074130596702028632219379196151938364563644306156148296388523700781056",
@@ -13229,8 +13189,8 @@
           "Jacksonville State"
         ],
         "probs": [
-          24.5,
-          75.5
+          22.5,
+          77.5
         ],
         "tokenIds": [
           "612651631448016058817306201246705894352726820712230616521289518641903042560",
@@ -13238,19 +13198,19 @@
         ]
       },
       "polyTotal": {
-        "line": 49.5,
-        "title": "O/U 49.5",
+        "line": 53.5,
+        "title": "O/U 53.5",
         "outcomes": [
           "Over",
           "Under"
         ],
         "probs": [
-          47.5,
-          52.5
+          40,
+          60
         ],
         "tokenIds": [
-          "639363687341308033893732375108512504804067418736256920216260107326317395968",
-          "639363687341308033893732375108512504804067418736256920216260107326317395969"
+          "709205398162876693294838016237244118919049584505796598558079147729645207552",
+          "709205398162876693294838016237244118919049584505796598558079147729645207553"
         ]
       },
       "awayTeam": "Louisiana",
@@ -13299,8 +13259,8 @@
           "UNLV"
         ],
         "probs": [
-          14.5,
-          85.5
+          15,
+          85
         ],
         "tokenIds": [
           "866930101229563665200912686327833753557394223027515096110853264322800386048",
@@ -13369,8 +13329,8 @@
           "Northwestern"
         ],
         "probs": [
-          22,
-          78
+          19.5,
+          80.5
         ],
         "tokenIds": [
           "562066392561302697309118035835914061621607507061629089515176641461800140800",
@@ -13406,7 +13366,7 @@
   },
   "ATP": {
     "mateuscardosoalves_juanpabloficovich": {
-      "volume24h": 155157.98175,
+      "volume24h": 155910.09175,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -13448,7 +13408,7 @@
   },
   "CS2": {
     "dnk_haze": {
-      "volume24h": 8853.933944,
+      "volume24h": 8877.430022,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -13459,16 +13419,16 @@
       "priceMove1h": null,
       "priceHistory": {
         "points": [
-          39
+          35
         ],
-        "open": 39,
-        "current": 39,
+        "open": 35,
+        "current": 35,
         "change": 0
       },
       "polySteam": null,
       "whales": null,
-      "awayProb": 39,
-      "homeProb": 61,
+      "awayProb": 35,
+      "homeProb": 65,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -13495,7 +13455,7 @@
       "enrichmentFailed": false
     },
     "teamoverdrive_teamstrogo": {
-      "volume24h": 5214.78299,
+      "volume24h": 6780.62863,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -13506,16 +13466,16 @@
       "priceMove1h": null,
       "priceHistory": {
         "points": [
-          77
+          90
         ],
-        "open": 77,
-        "current": 77,
+        "open": 90,
+        "current": 90,
         "change": 0
       },
       "polySteam": null,
       "whales": null,
-      "awayProb": 77,
-      "homeProb": 23,
+      "awayProb": 90,
+      "homeProb": 10,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -13542,7 +13502,7 @@
       "enrichmentFailed": false
     },
     "falconsforce_ttgesports": {
-      "volume24h": 8919.627793,
+      "volume24h": 11948.677318,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -13553,16 +13513,16 @@
       "priceMove1h": null,
       "priceHistory": {
         "points": [
-          57.5
+          50
         ],
-        "open": 57.5,
-        "current": 57.5,
+        "open": 50,
+        "current": 50,
         "change": 0
       },
       "polySteam": null,
       "whales": null,
-      "awayProb": 57.5,
-      "homeProb": 42.5,
+      "awayProb": 50,
+      "homeProb": 50,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -13583,13 +13543,13 @@
       "eventId": "1588854",
       "title": "Counter-Strike: Falcons Force vs TTG Esports (BO3) - ESEA European Finals Playof",
       "eventSlug": "cs2-fal-ttgesp-2026-12-20",
-      "commence": "2026-12-20T18:30:00Z",
-      "polyGameTime": "2026-12-20T18:30:00Z",
+      "commence": "2026-12-20T18:45:00Z",
+      "polyGameTime": "2026-12-20T18:45:00Z",
       "polyGameDate": "2026-12-20",
       "enrichmentFailed": false
     },
     "lafalconeta_papagaio": {
-      "volume24h": 58402.118035,
+      "volume24h": 60826.957665,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -13600,16 +13560,16 @@
       "priceMove1h": null,
       "priceHistory": {
         "points": [
-          0.5
+          44.4
         ],
-        "open": 0.5,
-        "current": 0.5,
+        "open": 44.4,
+        "current": 44.4,
         "change": 0
       },
       "polySteam": null,
       "whales": null,
-      "awayProb": 0.5,
-      "homeProb": 99.5,
+      "awayProb": 44.4,
+      "homeProb": 55.6,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -13730,7 +13690,7 @@
       "enrichmentFailed": false
     },
     "marsborne_farmville": {
-      "volume24h": 450.44651,
+      "volume24h": 490.369587,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -13741,16 +13701,16 @@
       "priceMove1h": null,
       "priceHistory": {
         "points": [
-          89
+          88
         ],
-        "open": 89,
-        "current": 89,
+        "open": 88,
+        "current": 88,
         "change": 0
       },
       "polySteam": null,
       "whales": null,
-      "awayProb": 89,
-      "homeProb": 11,
+      "awayProb": 88,
+      "homeProb": 12,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -13788,16 +13748,16 @@
       "priceMove1h": null,
       "priceHistory": {
         "points": [
-          74
+          72
         ],
-        "open": 74,
-        "current": 74,
+        "open": 72,
+        "current": 72,
         "change": 0
       },
       "polySteam": null,
       "whales": null,
-      "awayProb": 74,
-      "homeProb": 26,
+      "awayProb": 72,
+      "homeProb": 28,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -13835,16 +13795,16 @@
       "priceMove1h": null,
       "priceHistory": {
         "points": [
-          62.5
+          63.5
         ],
-        "open": 62.5,
-        "current": 62.5,
+        "open": 63.5,
+        "current": 63.5,
         "change": 0
       },
       "polySteam": null,
       "whales": null,
-      "awayProb": 62.5,
-      "homeProb": 37.5,
+      "awayProb": 63.5,
+      "homeProb": 36.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -13882,16 +13842,16 @@
       "priceMove1h": null,
       "priceHistory": {
         "points": [
-          66
+          65.5
         ],
-        "open": 66,
-        "current": 66,
+        "open": 65.5,
+        "current": 65.5,
         "change": 0
       },
       "polySteam": null,
       "whales": null,
-      "awayProb": 66,
-      "homeProb": 34,
+      "awayProb": 65.5,
+      "homeProb": 34.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -13976,16 +13936,16 @@
       "priceMove1h": null,
       "priceHistory": {
         "points": [
-          54
+          53.5
         ],
-        "open": 54,
-        "current": 54,
+        "open": 53.5,
+        "current": 53.5,
         "change": 0
       },
       "polySteam": null,
       "whales": null,
-      "awayProb": 54,
-      "homeProb": 46,
+      "awayProb": 53.5,
+      "homeProb": 46.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -14012,7 +13972,7 @@
       "enrichmentFailed": false
     },
     "badbeavers_thechosenfew": {
-      "volume24h": 17.183675,
+      "volume24h": 19.79906,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -14070,16 +14030,16 @@
       "priceMove1h": null,
       "priceHistory": {
         "points": [
-          31
+          29.5
         ],
-        "open": 31,
-        "current": 31,
+        "open": 29.5,
+        "current": 29.5,
         "change": 0
       },
       "polySteam": null,
       "whales": null,
-      "awayProb": 31,
-      "homeProb": 69,
+      "awayProb": 29.5,
+      "homeProb": 70.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -14164,16 +14124,16 @@
       "priceMove1h": null,
       "priceHistory": {
         "points": [
-          54
+          56.5
         ],
-        "open": 54,
-        "current": 54,
+        "open": 56.5,
+        "current": 56.5,
         "change": 0
       },
       "polySteam": null,
       "whales": null,
-      "awayProb": 54,
-      "homeProb": 46,
+      "awayProb": 56.5,
+      "homeProb": 43.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -14200,7 +14160,7 @@
       "enrichmentFailed": false
     },
     "heroic_b8": {
-      "volume24h": 618770.33303,
+      "volume24h": 689434.251475,
       "liveVolume": null,
       "awayMoneyPct": 0,
       "homeMoneyPct": 0,
@@ -14211,16 +14171,16 @@
       "priceMove1h": null,
       "priceHistory": {
         "points": [
-          82.5
+          86.5
         ],
-        "open": 82.5,
-        "current": 82.5,
+        "open": 86.5,
+        "current": 86.5,
         "change": 0
       },
       "polySteam": null,
       "whales": null,
-      "awayProb": 82.5,
-      "homeProb": 17.5,
+      "awayProb": 86.5,
+      "homeProb": 13.5,
       "drawProb": null,
       "drawMoneyPct": null,
       "drawTicketPct": null,
@@ -14248,5 +14208,5 @@
     }
   },
   "LOL": {},
-  "updatedAt": "2026-12-20T18:29:47.113Z"
+  "updatedAt": "2026-12-20T18:44:16.368Z"
 }
