@@ -108,7 +108,7 @@ T&Cs apply.
 
 LIMITED-TIME
 
-New DraftKings Predictions Customers: Spend $5, Get $150 in Bonuses (Paid Over 14 Days)
+New DraftKings Predictions Customers: Spend $5, Get $150 in Bonuses or Crown Cash (Paid Over 14 Days)
 
 T&Cs apply.
 
