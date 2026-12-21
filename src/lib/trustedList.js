@@ -1206,6 +1206,67 @@ export function mlSkillSideCount({
   return out;
 }
 
+/**
+ * The two counts the moneyline confirmation reads (mlConfirm.js), on one
+ * side of one game, from the live moneyline positions on it.
+ *
+ *   trusted   every wallet trusted on the moneyline list this morning.
+ *             It does not need 10 bets in the sport or to be up there.
+ *   skilled   a sport read over the bar in the row's sport, or `sport`
+ *             when the row carries none.
+ *
+ * Home and away rows only. A wallet holding both sides counts on
+ * neither, for both counts: that is how the research counted them
+ * (steps 304 to 306), and it is not how `trustedSideCount` and
+ * `mlSkillSideCount` count, which take the larger ticket.
+ *
+ * @returns {{
+ *   trustedFor: string[], trustedAgainst: string[], lead: number,
+ *   skillFor: string[], skillAgainst: string[], skillNet: number,
+ *   both: string[],
+ * }}
+ */
+export function mlConfirmSideCount({
+  side, positions, sport = null, list = null,
+} = {}) {
+  const index = list instanceof Map ? list : listIndex;
+  const mySide = String(side || '').toLowerCase();
+  const out = {
+    trustedFor: [], trustedAgainst: [], lead: 0, skillFor: [], skillAgainst: [], skillNet: 0, both: [],
+  };
+  if (mySide !== 'home' && mySide !== 'away') return out;
+  const held = new Map();
+  for (const raw of positions || []) {
+    const rowMarket = normTrustedMarket(raw?.marketType || raw?.market);
+    if (rowMarket && rowMarket !== ML_SKILL_MARKET) continue;
+    const wallet = trustedWalletId(raw);
+    const rowSide = String(raw?.side || '').toLowerCase();
+    if (!wallet || (rowSide !== 'home' && rowSide !== 'away')) continue;
+    const info = index.get(listKey(ML_SKILL_MARKET, wallet));
+    const trusted = info?.trusted === true;
+    const skilled = skilledIn(info, raw?.sport || sport);
+    if (!trusted && !skilled) continue;
+    if (!held.has(wallet)) held.set(wallet, { sides: new Set(), trusted: false, skilled: false });
+    const h = held.get(wallet);
+    h.sides.add(rowSide);
+    h.trusted = h.trusted || trusted;
+    h.skilled = h.skilled || skilled;
+  }
+  for (const [wallet, h] of held) {
+    if (h.sides.size > 1) {
+      out.both.push(wallet);
+      continue;
+    }
+    const mine = h.sides.has(mySide);
+    if (h.trusted) (mine ? out.trustedFor : out.trustedAgainst).push(wallet);
+    if (h.skilled) (mine ? out.skillFor : out.skillAgainst).push(wallet);
+  }
+  for (const k of ['trustedFor', 'trustedAgainst', 'skillFor', 'skillAgainst', 'both']) out[k].sort();
+  out.lead = out.trustedFor.length - out.trustedAgainst.length;
+  out.skillNet = out.skillFor.length - out.skillAgainst.length;
+  return out;
+}
+
 /** True when the list carries at least one record in this market. */
 export function trustedRecordsReady(market, list = null) {
   const index = list instanceof Map ? list : listIndex;
