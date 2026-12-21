@@ -1,24 +1,24 @@
 {
-  "scannedAt": "2026-12-21T18:53:51.676Z",
-  "elapsedSec": 167.1,
+  "scannedAt": "2026-12-21T19:06:11.269Z",
+  "elapsedSec": 183.1,
   "phase": "PHASE_2_MERGE_ENABLED",
   "todayGamesCount": 281,
   "summary": {
     "total": 1078,
-    "coveredByMain": 107,
-    "recovered": 40,
-    "recoveredPositions": 1388,
-    "noPositions": 931,
+    "coveredByMain": 108,
+    "recovered": 43,
+    "recoveredPositions": 1419,
+    "noPositions": 927,
     "apiError": 0,
     "addressNotFound": 0,
     "coveragePct": 100,
     "merge": {
-      "ml": 67,
-      "spread": 35,
-      "total": 28,
-      "dropped_shadow_gate": 801,
-      "dropped_excluded": 436,
-      "dropped_duplicate": 21
+      "ml": 71,
+      "spread": 37,
+      "total": 26,
+      "dropped_shadow_gate": 805,
+      "dropped_excluded": 455,
+      "dropped_duplicate": 25
     }
   },
   "perWallet": [
@@ -363,8 +363,24 @@
       "tier": "CONFIRMED",
       "name": "pauleta23",
       "sports": "NHL",
-      "status": "SCANNED_NO_POSITIONS_TODAY",
-      "addr": "0x6b23c73159b753c96d3c1ed94413f113300c04a3"
+      "status": "RECOVERED_VIA_WHITELIST_SCAN",
+      "addr": "0x6b23c73159b753c96d3c1ed94413f113300c04a3",
+      "positionsCount": 1,
+      "statsSource": "profile.bySport.positions",
+      "avgSportBet": 16,
+      "willPassShadowGate": 1,
+      "willDropAtShadowGate": 0,
+      "positions": [
+        {
+          "sport": "NHL",
+          "gameKey": "wsh_tor",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 10,
+          "entryLine": null,
+          "passesShadow": true
+        }
+      ]
     },
     {
       "walletShort": "0c2659",
@@ -915,11 +931,11 @@
       "sports": "SOC",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x821dab0565ebf5b327f51db06223fdcfe01acf16",
-      "positionsCount": 242,
+      "positionsCount": 232,
       "statsSource": "sports_sharps.perSport",
       "avgSportBet": 651,
-      "willPassShadowGate": 98,
-      "willDropAtShadowGate": 144,
+      "willPassShadowGate": 99,
+      "willDropAtShadowGate": 133,
       "positions": [
         {
           "sport": "NBA",
@@ -953,7 +969,7 @@
           "gameKey": "ast_che",
           "marketType": "ml",
           "side": "home",
-          "invested": 5014,
+          "invested": 4747,
           "entryLine": null,
           "passesShadow": true
         },
@@ -1069,6 +1085,15 @@
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
+          "side": "away",
+          "invested": 690,
+          "entryLine": 40.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "spread",
           "side": "home",
           "invested": 739,
           "entryLine": -10.5,
@@ -1113,15 +1138,6 @@
         {
           "sport": "NBA",
           "gameKey": "mil_sas",
-          "marketType": "total",
-          "side": "under",
-          "invested": 539,
-          "entryLine": 224.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "away",
           "invested": 494,
@@ -1140,10 +1156,28 @@
         {
           "sport": "NBA",
           "gameKey": "mil_sas",
+          "marketType": "total",
+          "side": "under",
+          "invested": 539,
+          "entryLine": 224.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "away",
           "invested": 495,
           "entryLine": 38.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "total",
+          "side": "over",
+          "invested": 499,
+          "entryLine": 226.5,
           "passesShadow": true
         },
         {
@@ -1210,12 +1244,12 @@
           "passesShadow": false
         },
         {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
+          "sport": "NBA",
+          "gameKey": "mil_sas",
           "marketType": "spread",
-          "side": "away",
-          "invested": 395,
-          "entryLine": 31.5,
+          "side": "home",
+          "invested": 367,
+          "entryLine": 3.5,
           "passesShadow": true
         },
         {
@@ -1231,9 +1265,9 @@
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
-          "side": "home",
-          "invested": 367,
-          "entryLine": 3.5,
+          "side": "away",
+          "invested": 341,
+          "entryLine": 32.5,
           "passesShadow": true
         },
         {
@@ -1243,15 +1277,6 @@
           "side": "away",
           "invested": 365,
           "entryLine": 24.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 341,
-          "entryLine": 32.5,
           "passesShadow": true
         },
         {
@@ -1274,20 +1299,20 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "por_bkn",
-          "marketType": "total",
-          "side": "over",
-          "invested": 353,
-          "entryLine": 218.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
           "gameKey": "chi_mia",
           "marketType": "spread",
           "side": "away",
           "invested": 341,
           "entryLine": 31.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "por_bkn",
+          "marketType": "total",
+          "side": "over",
+          "invested": 353,
+          "entryLine": 218.5,
           "passesShadow": true
         },
         {
@@ -1309,15 +1334,6 @@
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "por_bkn",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 344,
-          "entryLine": 1.5,
-          "passesShadow": true
-        },
-        {
           "sport": "CBB",
           "gameKey": "lipscomb_austinpeay",
           "marketType": "total",
@@ -1334,6 +1350,15 @@
           "invested": 301,
           "entryLine": null,
           "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "por_bkn",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 344,
+          "entryLine": 1.5,
+          "passesShadow": true
         },
         {
           "sport": "NBA",
@@ -1401,19 +1426,19 @@
         {
           "sport": "NBA",
           "gameKey": "mil_sas",
-          "marketType": "total",
-          "side": "under",
-          "invested": 242,
-          "entryLine": 223.5,
+          "marketType": "spread",
+          "side": "away",
+          "invested": 225,
+          "entryLine": 22.5,
           "passesShadow": true
         },
         {
           "sport": "NBA",
           "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 225,
-          "entryLine": 22.5,
+          "marketType": "total",
+          "side": "under",
+          "invested": 242,
+          "entryLine": 223.5,
           "passesShadow": true
         },
         {
@@ -1453,15 +1478,6 @@
           "passesShadow": true
         },
         {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 217,
-          "entryLine": 30.5,
-          "passesShadow": false
-        },
-        {
           "sport": "SOC",
           "gameKey": "bri_ful",
           "marketType": "ml",
@@ -1477,15 +1493,6 @@
           "side": "away",
           "invested": 203,
           "entryLine": 19.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "por_bkn",
-          "marketType": "total",
-          "side": "over",
-          "invested": 208,
-          "entryLine": 219.5,
           "passesShadow": true
         },
         {
@@ -1507,13 +1514,13 @@
           "passesShadow": true
         },
         {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 194,
-          "entryLine": 32.5,
-          "passesShadow": false
+          "sport": "NBA",
+          "gameKey": "por_bkn",
+          "marketType": "total",
+          "side": "over",
+          "invested": 208,
+          "entryLine": 219.5,
+          "passesShadow": true
         },
         {
           "sport": "NBA",
@@ -1534,15 +1541,6 @@
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "por_bkn",
-          "marketType": "total",
-          "side": "over",
-          "invested": 190,
-          "entryLine": 220.5,
-          "passesShadow": true
-        },
-        {
           "sport": "CBB",
           "gameKey": "queensuniversityofcharlotte_westgeorgia",
           "marketType": "spread",
@@ -1550,6 +1548,15 @@
           "invested": 184,
           "entryLine": 5.5,
           "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "por_bkn",
+          "marketType": "total",
+          "side": "over",
+          "invested": 190,
+          "entryLine": 220.5,
+          "passesShadow": true
         },
         {
           "sport": "NBA",
@@ -1696,21 +1703,21 @@
           "passesShadow": true
         },
         {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 126,
-          "entryLine": -32.5,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "sac_orl",
           "marketType": "spread",
           "side": "away",
           "invested": 136,
           "entryLine": 7.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 123,
+          "entryLine": 2.5,
           "passesShadow": true
         },
         {
@@ -1739,15 +1746,6 @@
           "invested": 117,
           "entryLine": null,
           "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "over",
-          "invested": 98,
-          "entryLine": 229.5,
-          "passesShadow": true
         },
         {
           "sport": "NBA",
@@ -1808,6 +1806,15 @@
           "gameKey": "sac_orl",
           "marketType": "spread",
           "side": "away",
+          "invested": 104,
+          "entryLine": 33.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "sac_orl",
+          "marketType": "spread",
+          "side": "away",
           "invested": 110,
           "entryLine": 3.5,
           "passesShadow": true
@@ -1819,15 +1826,6 @@
           "side": "away",
           "invested": 100,
           "entryLine": -1.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "sac_orl",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 104,
-          "entryLine": 33.5,
           "passesShadow": true
         },
         {
@@ -1849,15 +1847,6 @@
           "passesShadow": false
         },
         {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 98,
-          "entryLine": 40.5,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "por_bkn",
           "marketType": "spread",
@@ -1867,15 +1856,6 @@
           "passesShadow": true
         },
         {
-          "sport": "CBB",
-          "gameKey": "lemoyne_notredame",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 93,
-          "entryLine": -15.5,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "ind_lal",
           "marketType": "spread",
@@ -1883,6 +1863,15 @@
           "invested": 90,
           "entryLine": 25.5,
           "passesShadow": true
+        },
+        {
+          "sport": "CBB",
+          "gameKey": "queensuniversityofcharlotte_westgeorgia",
+          "marketType": "total",
+          "side": "over",
+          "invested": 88,
+          "entryLine": 159.5,
+          "passesShadow": false
         },
         {
           "sport": "NBA",
@@ -1948,15 +1937,6 @@
           "passesShadow": false
         },
         {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 79,
-          "entryLine": -20.5,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "phi_cha",
           "marketType": "spread",
@@ -1972,6 +1952,15 @@
           "side": "away",
           "invested": 74,
           "entryLine": -2.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "por_bkn",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 69,
+          "entryLine": 21.5,
           "passesShadow": true
         },
         {
@@ -1994,30 +1983,21 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 68,
-          "entryLine": 29.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 66,
-          "entryLine": 2.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "home",
           "invested": 63,
           "entryLine": -8.5,
           "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 68,
+          "entryLine": 29.5,
+          "passesShadow": true
         },
         {
           "sport": "CBB",
@@ -2035,15 +2015,6 @@
           "side": "away",
           "invested": 53,
           "entryLine": -12.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "over",
-          "invested": 57,
-          "entryLine": 227.5,
           "passesShadow": false
         },
         {
@@ -2183,11 +2154,11 @@
         },
         {
           "sport": "CBB",
-          "gameKey": "quinnipiac_pepperdine",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 41,
-          "entryLine": -14.5,
+          "gameKey": "uncasheville_uab",
+          "marketType": "ml",
+          "side": "away",
+          "invested": 45,
+          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -2197,6 +2168,15 @@
           "side": "over",
           "invested": 40,
           "entryLine": 234.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CBB",
+          "gameKey": "quinnipiac_pepperdine",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 41,
+          "entryLine": -14.5,
           "passesShadow": false
         },
         {
@@ -2453,20 +2433,20 @@
         },
         {
           "sport": "CBB",
-          "gameKey": "lindenwood_kansasstate",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 13,
-          "entryLine": 16.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "CBB",
           "gameKey": "greenbay_southdakotastate",
           "marketType": "total",
           "side": "over",
           "invested": 12,
           "entryLine": 145.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CBB",
+          "gameKey": "lindenwood_kansasstate",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 13,
+          "entryLine": 16.5,
           "passesShadow": false
         },
         {
@@ -2476,15 +2456,6 @@
           "side": "home",
           "invested": 19,
           "entryLine": -17.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "over",
-          "invested": 10,
-          "entryLine": 230.5,
           "passesShadow": false
         },
         {
@@ -2524,30 +2495,12 @@
           "passesShadow": false
         },
         {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 9,
-          "entryLine": -39.5,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "mem_nop",
           "marketType": "spread",
           "side": "away",
           "invested": 8,
           "entryLine": -1.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "CBB",
-          "gameKey": "merrimack_maine",
-          "marketType": "total",
-          "side": "over",
-          "invested": 8,
-          "entryLine": 128.5,
           "passesShadow": false
         },
         {
@@ -2596,21 +2549,21 @@
           "passesShadow": false
         },
         {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "total",
-          "side": "over",
-          "invested": 5,
-          "entryLine": 180.5,
-          "passesShadow": false
-        },
-        {
           "sport": "NHL",
           "gameKey": "cbj_phi",
           "marketType": "total",
           "side": "over",
           "invested": 5,
           "entryLine": 5.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NHL",
+          "gameKey": "wsh_tor",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 5,
+          "entryLine": -2.5,
           "passesShadow": false
         },
         {
@@ -2629,15 +2582,6 @@
           "side": "away",
           "invested": 4,
           "entryLine": 21.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "CBB",
-          "gameKey": "merrimack_maine",
-          "marketType": "total",
-          "side": "under",
-          "invested": 5,
-          "entryLine": 127.5,
           "passesShadow": false
         },
         {
@@ -2728,6 +2672,15 @@
           "side": "over",
           "invested": 3,
           "entryLine": 5.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CBB",
+          "gameKey": "californiabaptist_purdue",
+          "marketType": "total",
+          "side": "under",
+          "invested": 3,
+          "entryLine": 139.5,
           "passesShadow": false
         },
         {
@@ -2857,15 +2810,6 @@
           "passesShadow": false
         },
         {
-          "sport": "CBB",
-          "gameKey": "uncasheville_uab",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 2,
-          "entryLine": null,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
@@ -2903,15 +2847,6 @@
         },
         {
           "sport": "CBB",
-          "gameKey": "queensuniversityofcharlotte_westgeorgia",
-          "marketType": "total",
-          "side": "over",
-          "invested": 2,
-          "entryLine": 164.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "CBB",
           "gameKey": "lamar_texasriograndevalley",
           "marketType": "ml",
           "side": "away",
@@ -2938,21 +2873,21 @@
           "passesShadow": false
         },
         {
+          "sport": "CBB",
+          "gameKey": "siuedwardsville_kansascity",
+          "marketType": "total",
+          "side": "under",
+          "invested": 1,
+          "entryLine": 141.5,
+          "passesShadow": false
+        },
+        {
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "away",
           "invested": 1,
           "entryLine": 6.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "CBB",
-          "gameKey": "merrimack_maine",
-          "marketType": "total",
-          "side": "under",
-          "invested": 1,
-          "entryLine": 128.5,
           "passesShadow": false
         },
         {
@@ -2966,15 +2901,6 @@
         },
         {
           "sport": "CBB",
-          "gameKey": "milwaukee_vanderbilt",
-          "marketType": "total",
-          "side": "under",
-          "invested": 1,
-          "entryLine": 153.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "CBB",
           "gameKey": "prairieviewam_texas",
           "marketType": "total",
           "side": "over",
@@ -2984,11 +2910,11 @@
         },
         {
           "sport": "CBB",
-          "gameKey": "queensuniversityofcharlotte_westgeorgia",
+          "gameKey": "milwaukee_vanderbilt",
           "marketType": "total",
           "side": "under",
           "invested": 1,
-          "entryLine": 162.5,
+          "entryLine": 153.5,
           "passesShadow": false
         },
         {
@@ -3058,6 +2984,15 @@
           "sport": "NBA",
           "gameKey": "den_lac",
           "marketType": "spread",
+          "side": "away",
+          "invested": 1,
+          "entryLine": -14.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "den_lac",
+          "marketType": "spread",
           "side": "home",
           "invested": 1,
           "entryLine": 5.5,
@@ -3079,15 +3014,6 @@
           "side": "away",
           "invested": 0,
           "entryLine": 21.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "CBB",
-          "gameKey": "lemoyne_notredame",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 0,
-          "entryLine": 15.5,
           "passesShadow": false
         },
         {
@@ -3380,8 +3306,7 @@
       "tier": "WR50",
       "name": "gt7238",
       "sports": "",
-      "status": "SCANNED_NO_POSITIONS_TODAY",
-      "addr": "0x91a2bae9dc384b65ee9734ff58714fca8f24e415"
+      "status": "COVERED_BY_MAIN"
     },
     {
       "walletShort": "25172c",
@@ -3661,7 +3586,7 @@
           "gameKey": "ne_kc",
           "marketType": "ml",
           "side": "away",
-          "invested": 3193,
+          "invested": 3202,
           "entryLine": null,
           "passesShadow": false
         }
@@ -3998,8 +3923,24 @@
       "tier": "CONFIRMED",
       "name": "JokerTheClown",
       "sports": "NFL",
-      "status": "SCANNED_NO_POSITIONS_TODAY",
-      "addr": "0x819dfea4ffa9c4d3ef27f00e2dbac7e9e93507f1"
+      "status": "RECOVERED_VIA_WHITELIST_SCAN",
+      "addr": "0x819dfea4ffa9c4d3ef27f00e2dbac7e9e93507f1",
+      "positionsCount": 1,
+      "statsSource": "profile.bySport.positions",
+      "avgSportBet": 4453,
+      "willPassShadowGate": 1,
+      "willDropAtShadowGate": 0,
+      "positions": [
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 1588,
+          "entryLine": -6.5,
+          "passesShadow": true
+        }
+      ]
     },
     {
       "walletShort": "353a6c",
@@ -4180,12 +4121,21 @@
       "sports": "WNBA,SOC,UFC,NHL",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0xdc41c39b95453c943174f369926018f6963bdd7e",
-      "positionsCount": 85,
+      "positionsCount": 93,
       "statsSource": "profile.bySport.positions",
-      "avgSportBet": 4269,
-      "willPassShadowGate": 31,
-      "willDropAtShadowGate": 54,
+      "avgSportBet": 2281,
+      "willPassShadowGate": 32,
+      "willDropAtShadowGate": 61,
       "positions": [
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 18732,
+          "entryLine": -13.5,
+          "passesShadow": true
+        },
         {
           "sport": "NBA",
           "gameKey": "mil_sas",
@@ -4223,30 +4173,30 @@
           "passesShadow": true
         },
         {
+          "sport": "NHL",
+          "gameKey": "wsh_tor",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 4413,
+          "entryLine": null,
+          "passesShadow": true
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 3769,
+          "entryLine": -14.5,
+          "passesShadow": true
+        },
+        {
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "away",
           "invested": 2810,
           "entryLine": 15.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 3001,
-          "entryLine": -13.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 2799,
-          "entryLine": -14.5,
           "passesShadow": true
         },
         {
@@ -4259,21 +4209,21 @@
           "passesShadow": true
         },
         {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 2253,
+          "entryLine": null,
+          "passesShadow": true
+        },
+        {
           "sport": "NBA",
           "gameKey": "sac_orl",
           "marketType": "total",
           "side": "over",
           "invested": 1783,
           "entryLine": 216.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 1744,
-          "entryLine": null,
           "passesShadow": true
         },
         {
@@ -4308,8 +4258,8 @@
           "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "away",
-          "invested": 943,
-          "entryLine": 26.5,
+          "invested": 956,
+          "entryLine": 30.5,
           "passesShadow": true
         },
         {
@@ -4317,9 +4267,18 @@
           "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "away",
-          "invested": 956,
-          "entryLine": 30.5,
+          "invested": 943,
+          "entryLine": 26.5,
           "passesShadow": true
+        },
+        {
+          "sport": "SOC",
+          "gameKey": "ast_che",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 920,
+          "entryLine": null,
+          "passesShadow": false
         },
         {
           "sport": "NBA",
@@ -4403,15 +4362,6 @@
           "passesShadow": true
         },
         {
-          "sport": "CBB",
-          "gameKey": "appalachianstate_gramblingstate",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 480,
-          "entryLine": null,
-          "passesShadow": true
-        },
-        {
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "total",
@@ -4422,11 +4372,11 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "por_bkn",
-          "marketType": "spread",
+          "gameKey": "mem_nop",
+          "marketType": "ml",
           "side": "away",
-          "invested": 438,
-          "entryLine": -9.5,
+          "invested": 476,
+          "entryLine": null,
           "passesShadow": true
         },
         {
@@ -4436,6 +4386,15 @@
           "side": "away",
           "invested": 442,
           "entryLine": -5.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "por_bkn",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 438,
+          "entryLine": -9.5,
           "passesShadow": true
         },
         {
@@ -4475,15 +4434,6 @@
           "passesShadow": false
         },
         {
-          "sport": "CBB",
-          "gameKey": "tarletonstate_stetson",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 333,
-          "entryLine": null,
-          "passesShadow": true
-        },
-        {
           "sport": "NBA",
           "gameKey": "por_bkn",
           "marketType": "spread",
@@ -4491,6 +4441,15 @@
           "invested": 295,
           "entryLine": -11.5,
           "passesShadow": false
+        },
+        {
+          "sport": "CBB",
+          "gameKey": "tarletonstate_stetson",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 333,
+          "entryLine": null,
+          "passesShadow": true
         },
         {
           "sport": "CFB",
@@ -4574,6 +4533,15 @@
           "passesShadow": false
         },
         {
+          "sport": "NHL",
+          "gameKey": "wsh_tor",
+          "marketType": "total",
+          "side": "over",
+          "invested": 204,
+          "entryLine": 5.5,
+          "passesShadow": false
+        },
+        {
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "total",
@@ -4619,12 +4587,21 @@
           "passesShadow": false
         },
         {
-          "sport": "CBB",
-          "gameKey": "merrimack_maine",
-          "marketType": "ml",
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
           "side": "away",
-          "invested": 131,
-          "entryLine": null,
+          "invested": 132,
+          "entryLine": 15.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NFL",
+          "gameKey": "ne_kc",
+          "marketType": "total",
+          "side": "over",
+          "invested": 124,
+          "entryLine": 38.5,
           "passesShadow": false
         },
         {
@@ -4646,24 +4623,6 @@
           "passesShadow": false
         },
         {
-          "sport": "NHL",
-          "gameKey": "wsh_tor",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 113,
-          "entryLine": null,
-          "passesShadow": false
-        },
-        {
-          "sport": "NFL",
-          "gameKey": "ne_kc",
-          "marketType": "total",
-          "side": "over",
-          "invested": 101,
-          "entryLine": 38.5,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "den_lac",
           "marketType": "ml",
@@ -4679,6 +4638,24 @@
           "side": "home",
           "invested": 84,
           "entryLine": -27.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "phi_cha",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 92,
+          "entryLine": -2.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NHL",
+          "gameKey": "wsh_tor",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 90,
+          "entryLine": 1.5,
           "passesShadow": false
         },
         {
@@ -4706,15 +4683,6 @@
           "side": "under",
           "invested": 71,
           "entryLine": 218.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NHL",
-          "gameKey": "wsh_tor",
-          "marketType": "total",
-          "side": "over",
-          "invested": 62,
-          "entryLine": 5.5,
           "passesShadow": false
         },
         {
@@ -4754,6 +4722,24 @@
           "passesShadow": false
         },
         {
+          "sport": "NHL",
+          "gameKey": "wsh_tor",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 48,
+          "entryLine": 2.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CBB",
+          "gameKey": "georgewashington_utahstate",
+          "marketType": "ml",
+          "side": "away",
+          "invested": 48,
+          "entryLine": null,
+          "passesShadow": false
+        },
+        {
           "sport": "CBB",
           "gameKey": "bradley_northerniowa",
           "marketType": "ml",
@@ -4769,15 +4755,6 @@
           "side": "home",
           "invested": 41,
           "entryLine": -11.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "CBB",
-          "gameKey": "georgewashington_utahstate",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 43,
-          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -4862,6 +4839,15 @@
           "passesShadow": false
         },
         {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "ml",
+          "side": "away",
+          "invested": 24,
+          "entryLine": null,
+          "passesShadow": false
+        },
+        {
           "sport": "NBA",
           "gameKey": "nyk_cle",
           "marketType": "total",
@@ -4916,12 +4902,30 @@
           "passesShadow": false
         },
         {
+          "sport": "CBB",
+          "gameKey": "coastalcarolina_williammary",
+          "marketType": "ml",
+          "side": "away",
+          "invested": 4,
+          "entryLine": null,
+          "passesShadow": false
+        },
+        {
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "total",
           "side": "under",
           "invested": 4,
           "entryLine": 222.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 4,
+          "entryLine": -40.5,
           "passesShadow": false
         },
         {
@@ -4949,6 +4953,15 @@
           "side": "home",
           "invested": 3,
           "entryLine": -11.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 0,
+          "entryLine": -17.5,
           "passesShadow": false
         }
       ]
@@ -5146,11 +5159,11 @@
       "sports": "UFC,NHL,CS2",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x1b47e9b128e6b671edebfb2cac23dd3efc40d814",
-      "positionsCount": 2,
+      "positionsCount": 3,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 2089,
       "willPassShadowGate": 1,
-      "willDropAtShadowGate": 1,
+      "willDropAtShadowGate": 2,
       "positions": [
         {
           "sport": "NBA",
@@ -5160,6 +5173,15 @@
           "invested": 3215,
           "entryLine": null,
           "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 114,
+          "entryLine": null,
+          "passesShadow": false
         },
         {
           "sport": "SOC",
@@ -5489,10 +5511,10 @@
       "sports": "MLB,WNBA,CFB,NHL",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x7e5972bfc25819775ee5a9d4f191919375487b8b",
-      "positionsCount": 26,
+      "positionsCount": 27,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 846,
-      "willPassShadowGate": 14,
+      "willPassShadowGate": 15,
       "willDropAtShadowGate": 12,
       "positions": [
         {
@@ -5609,6 +5631,15 @@
           "marketType": "ml",
           "side": "home",
           "invested": 117,
+          "entryLine": null,
+          "passesShadow": true
+        },
+        {
+          "sport": "CBB",
+          "gameKey": "houstonchristian_tcu",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 106,
           "entryLine": null,
           "passesShadow": true
         },
@@ -5780,7 +5811,7 @@
           "gameKey": "ne_kc",
           "marketType": "spread",
           "side": "away",
-          "invested": 7245,
+          "invested": 7692,
           "entryLine": 10.5,
           "passesShadow": true
         }
@@ -5872,10 +5903,10 @@
       "sports": "",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0xf7f0b0b1e9c0fe02ccad926916ee31aef74b912c",
-      "positionsCount": 29,
+      "positionsCount": 33,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 406,
-      "willPassShadowGate": 18,
+      "willPassShadowGate": 22,
       "willDropAtShadowGate": 11,
       "positions": [
         {
@@ -5943,11 +5974,29 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "phi_cha",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 143,
+          "entryLine": -2.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 133,
+          "entryLine": -3.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
           "marketType": "spread",
           "side": "away",
           "invested": 123,
-          "entryLine": -1.5,
+          "entryLine": -4.5,
           "passesShadow": true
         },
         {
@@ -5970,11 +6019,29 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "phi_cha",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 123,
+          "entryLine": -1.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
           "gameKey": "sac_orl",
           "marketType": "total",
           "side": "over",
           "invested": 125,
           "entryLine": 217.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 118,
+          "entryLine": 3.5,
           "passesShadow": true
         },
         {
@@ -5997,20 +6064,20 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 118,
-          "entryLine": 3.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
           "gameKey": "phi_cha",
           "marketType": "total",
           "side": "under",
           "invested": 98,
           "entryLine": 215.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NFL",
+          "gameKey": "ne_kc",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 99,
+          "entryLine": 17.5,
           "passesShadow": true
         },
         {
@@ -6024,11 +6091,11 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "under",
-          "invested": 96,
-          "entryLine": 229.5,
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 80,
+          "entryLine": -6.5,
           "passesShadow": true
         },
         {
@@ -6113,21 +6180,21 @@
           "passesShadow": false
         },
         {
-          "sport": "NHL",
-          "gameKey": "stl_fla",
-          "marketType": "total",
-          "side": "under",
-          "invested": 3,
-          "entryLine": 5.5,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "sac_orl",
           "marketType": "spread",
           "side": "away",
           "invested": 2,
           "entryLine": 11.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NHL",
+          "gameKey": "stl_fla",
+          "marketType": "total",
+          "side": "under",
+          "invested": 3,
+          "entryLine": 5.5,
           "passesShadow": false
         },
         {
@@ -6762,11 +6829,11 @@
       "sports": "",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x1bc32be106439240f59aa25668e613831a5cdc6e",
-      "positionsCount": 12,
+      "positionsCount": 11,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 410,
       "willPassShadowGate": 4,
-      "willDropAtShadowGate": 8,
+      "willDropAtShadowGate": 7,
       "positions": [
         {
           "sport": "NBA",
@@ -6803,15 +6870,6 @@
           "invested": 80,
           "entryLine": null,
           "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "over",
-          "invested": 33,
-          "entryLine": 229.5,
-          "passesShadow": false
         },
         {
           "sport": "NBA",
@@ -6901,11 +6959,11 @@
       "sports": "CFB",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x051adea0d16c85df8a8a9c7e400e0655905d1db9",
-      "positionsCount": 48,
+      "positionsCount": 49,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 240,
-      "willPassShadowGate": 33,
-      "willDropAtShadowGate": 15,
+      "willPassShadowGate": 35,
+      "willDropAtShadowGate": 14,
       "positions": [
         {
           "sport": "NHL",
@@ -6962,6 +7020,24 @@
           "passesShadow": true
         },
         {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 485,
+          "entryLine": -17.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 398,
+          "entryLine": -24.5,
+          "passesShadow": true
+        },
+        {
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
@@ -6980,15 +7056,6 @@
           "passesShadow": true
         },
         {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 280,
-          "entryLine": 9.5,
-          "passesShadow": true
-        },
-        {
           "sport": "NBA",
           "gameKey": "por_bkn",
           "marketType": "spread",
@@ -7004,6 +7071,15 @@
           "side": "home",
           "invested": 269,
           "entryLine": 3.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 280,
+          "entryLine": 9.5,
           "passesShadow": true
         },
         {
@@ -7029,8 +7105,8 @@
           "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "away",
-          "invested": 152,
-          "entryLine": 6.5,
+          "invested": 159,
+          "entryLine": 9.5,
           "passesShadow": true
         },
         {
@@ -7038,8 +7114,8 @@
           "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "away",
-          "invested": 159,
-          "entryLine": 9.5,
+          "invested": 152,
+          "entryLine": 6.5,
           "passesShadow": true
         },
         {
@@ -7049,15 +7125,6 @@
           "side": "home",
           "invested": 165,
           "entryLine": -13.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "under",
-          "invested": 160,
-          "entryLine": 230.5,
           "passesShadow": true
         },
         {
@@ -7097,21 +7164,21 @@
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 99,
-          "entryLine": -6.5,
-          "passesShadow": true
-        },
-        {
           "sport": "NHL",
           "gameKey": "stl_fla",
           "marketType": "spread",
           "side": "home",
           "invested": 88,
           "entryLine": -2.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 99,
+          "entryLine": -6.5,
           "passesShadow": true
         },
         {
@@ -7139,6 +7206,15 @@
           "side": "over",
           "invested": 69,
           "entryLine": 60.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "total",
+          "side": "over",
+          "invested": 60,
+          "entryLine": 226.5,
           "passesShadow": true
         },
         {
@@ -7250,15 +7326,6 @@
           "passesShadow": false
         },
         {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 8,
-          "entryLine": -24.5,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "den_lac",
           "marketType": "spread",
@@ -7290,6 +7357,15 @@
           "gameKey": "por_bkn",
           "marketType": "spread",
           "side": "away",
+          "invested": 4,
+          "entryLine": -10.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "por_bkn",
+          "marketType": "spread",
+          "side": "away",
           "invested": 2,
           "entryLine": -7.5,
           "passesShadow": false
@@ -7313,12 +7389,12 @@
           "passesShadow": false
         },
         {
-          "sport": "NBA",
-          "gameKey": "por_bkn",
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
           "marketType": "spread",
-          "side": "away",
-          "invested": 2,
-          "entryLine": -10.5,
+          "side": "home",
+          "invested": 1,
+          "entryLine": -27.5,
           "passesShadow": false
         },
         {
@@ -7328,15 +7404,6 @@
           "side": "home",
           "invested": 1,
           "entryLine": -18.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 1,
-          "entryLine": -27.5,
           "passesShadow": false
         }
       ]
@@ -8238,11 +8305,11 @@
       "sports": "",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x32bb3f0f842da76d3c3bba7d6d76376334733c1a",
-      "positionsCount": 45,
+      "positionsCount": 47,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 607,
-      "willPassShadowGate": 17,
-      "willDropAtShadowGate": 28,
+      "willPassShadowGate": 18,
+      "willDropAtShadowGate": 29,
       "positions": [
         {
           "sport": "NBA",
@@ -8281,6 +8348,15 @@
           "passesShadow": true
         },
         {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 255,
+          "entryLine": 14.5,
+          "passesShadow": true
+        },
+        {
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
@@ -8299,21 +8375,21 @@
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "ind_lal",
-          "marketType": "total",
-          "side": "under",
-          "invested": 193,
-          "entryLine": 227.5,
-          "passesShadow": true
-        },
-        {
           "sport": "CFB",
           "gameKey": "wmu_txst",
           "marketType": "spread",
           "side": "home",
           "invested": 179,
           "entryLine": -24.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "ind_lal",
+          "marketType": "total",
+          "side": "under",
+          "invested": 193,
+          "entryLine": 227.5,
           "passesShadow": true
         },
         {
@@ -8396,6 +8472,15 @@
           "invested": 72,
           "entryLine": -16.5,
           "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "chi_mia",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 45,
+          "entryLine": -8.5,
+          "passesShadow": false
         },
         {
           "sport": "NBA",
@@ -8776,12 +8861,21 @@
       "sports": "",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x0d2d845a6ff64e31e04a70afce8a573940767ff5",
-      "positionsCount": 325,
+      "positionsCount": 333,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 286,
-      "willPassShadowGate": 193,
-      "willDropAtShadowGate": 132,
+      "willPassShadowGate": 204,
+      "willDropAtShadowGate": 129,
       "positions": [
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 2907,
+          "entryLine": 24.5,
+          "passesShadow": true
+        },
         {
           "sport": "CFB",
           "gameKey": "wmu_txst",
@@ -8796,7 +8890,7 @@
           "gameKey": "wmu_txst",
           "marketType": "spread",
           "side": "away",
-          "invested": 1448,
+          "invested": 2373,
           "entryLine": 27.5,
           "passesShadow": true
         },
@@ -8814,8 +8908,8 @@
           "gameKey": "wmu_txst",
           "marketType": "spread",
           "side": "away",
-          "invested": 1080,
-          "entryLine": 24.5,
+          "invested": 1122,
+          "entryLine": 17.5,
           "passesShadow": true
         },
         {
@@ -8825,15 +8919,6 @@
           "side": "away",
           "invested": 1057,
           "entryLine": 1.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 1113,
-          "entryLine": 13.5,
           "passesShadow": true
         },
         {
@@ -8852,6 +8937,33 @@
           "side": "over",
           "invested": 955,
           "entryLine": 38.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 965,
+          "entryLine": 14.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 904,
+          "entryLine": 13.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "ml",
+          "side": "away",
+          "invested": 748,
+          "entryLine": null,
           "passesShadow": true
         },
         {
@@ -8875,10 +8987,10 @@
         {
           "sport": "CFB",
           "gameKey": "wmu_txst",
-          "marketType": "total",
-          "side": "under",
-          "invested": 676,
-          "entryLine": 58.5,
+          "marketType": "spread",
+          "side": "away",
+          "invested": 685,
+          "entryLine": 6.5,
           "passesShadow": true
         },
         {
@@ -8886,8 +8998,17 @@
           "gameKey": "wmu_txst",
           "marketType": "spread",
           "side": "away",
-          "invested": 653,
-          "entryLine": 14.5,
+          "invested": 690,
+          "entryLine": 16.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "total",
+          "side": "under",
+          "invested": 676,
+          "entryLine": 58.5,
           "passesShadow": true
         },
         {
@@ -8900,12 +9021,12 @@
           "passesShadow": true
         },
         {
-          "sport": "NHL",
-          "gameKey": "wsh_tor",
-          "marketType": "total",
-          "side": "over",
-          "invested": 404,
-          "entryLine": 5.5,
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 421,
+          "entryLine": -5.5,
           "passesShadow": true
         },
         {
@@ -8919,11 +9040,29 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "chi_mia",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 394,
+          "entryLine": null,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "away",
           "invested": 396,
           "entryLine": 13.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 369,
+          "entryLine": -10.5,
           "passesShadow": true
         },
         {
@@ -8941,6 +9080,15 @@
           "marketType": "ml",
           "side": "away",
           "invested": 359,
+          "entryLine": null,
+          "passesShadow": true
+        },
+        {
+          "sport": "NHL",
+          "gameKey": "stl_tbl",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 328,
           "entryLine": null,
           "passesShadow": true
         },
@@ -8972,12 +9120,21 @@
           "passesShadow": true
         },
         {
+          "sport": "NHL",
+          "gameKey": "wsh_tor",
+          "marketType": "total",
+          "side": "over",
+          "invested": 277,
+          "entryLine": 5.5,
+          "passesShadow": true
+        },
+        {
           "sport": "NBA",
-          "gameKey": "mil_sas",
+          "gameKey": "mem_nop",
           "marketType": "spread",
-          "side": "home",
-          "invested": 316,
-          "entryLine": 1.5,
+          "side": "away",
+          "invested": 311,
+          "entryLine": -3.5,
           "passesShadow": true
         },
         {
@@ -8990,12 +9147,12 @@
           "passesShadow": true
         },
         {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
+          "sport": "NBA",
+          "gameKey": "mil_sas",
           "marketType": "spread",
-          "side": "away",
-          "invested": 311,
-          "entryLine": 20.5,
+          "side": "home",
+          "invested": 310,
+          "entryLine": 1.5,
           "passesShadow": true
         },
         {
@@ -9012,8 +9169,17 @@
           "gameKey": "wmu_txst",
           "marketType": "spread",
           "side": "away",
-          "invested": 300,
-          "entryLine": 16.5,
+          "invested": 311,
+          "entryLine": 20.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "CBB",
+          "gameKey": "queensuniversityofcharlotte_westgeorgia",
+          "marketType": "total",
+          "side": "over",
+          "invested": 264,
+          "entryLine": 159.5,
           "passesShadow": true
         },
         {
@@ -9023,6 +9189,24 @@
           "side": "home",
           "invested": 262,
           "entryLine": -9.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 275,
+          "entryLine": -6.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 267,
+          "entryLine": -4.5,
           "passesShadow": true
         },
         {
@@ -9053,21 +9237,12 @@
           "passesShadow": true
         },
         {
-          "sport": "CBB",
-          "gameKey": "appalachianstate_gramblingstate",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 288,
-          "entryLine": null,
-          "passesShadow": true
-        },
-        {
           "sport": "NBA",
           "gameKey": "mem_nop",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 269,
-          "entryLine": null,
+          "marketType": "total",
+          "side": "over",
+          "invested": 259,
+          "entryLine": 224.5,
           "passesShadow": true
         },
         {
@@ -9077,24 +9252,6 @@
           "side": "home",
           "invested": 272,
           "entryLine": 11.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NHL",
-          "gameKey": "stl_tbl",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 248,
-          "entryLine": null,
-          "passesShadow": true
-        },
-        {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 241,
-          "entryLine": -30.5,
           "passesShadow": true
         },
         {
@@ -9125,12 +9282,12 @@
           "passesShadow": true
         },
         {
-          "sport": "NFL",
-          "gameKey": "ne_kc",
+          "sport": "NBA",
+          "gameKey": "mem_nop",
           "marketType": "spread",
           "side": "away",
-          "invested": 216,
-          "entryLine": 5.5,
+          "invested": 220,
+          "entryLine": -7.5,
           "passesShadow": true
         },
         {
@@ -9140,6 +9297,15 @@
           "side": "home",
           "invested": 255,
           "entryLine": -6.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NFL",
+          "gameKey": "ne_kc",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 216,
+          "entryLine": 5.5,
           "passesShadow": true
         },
         {
@@ -9224,12 +9390,30 @@
           "passesShadow": true
         },
         {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "total",
+          "side": "over",
+          "invested": 183,
+          "entryLine": 58.5,
+          "passesShadow": true
+        },
+        {
           "sport": "NBA",
           "gameKey": "por_bkn",
           "marketType": "spread",
           "side": "home",
           "invested": 199,
           "entryLine": 6.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NHL",
+          "gameKey": "vgk_ana",
+          "marketType": "ml",
+          "side": "away",
+          "invested": 180,
+          "entryLine": null,
           "passesShadow": true
         },
         {
@@ -9269,24 +9453,6 @@
           "passesShadow": true
         },
         {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 163,
-          "entryLine": 30.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "SOC",
-          "gameKey": "ast_che",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 167,
-          "entryLine": null,
-          "passesShadow": true
-        },
-        {
           "sport": "NBA",
           "gameKey": "phx_min",
           "marketType": "total",
@@ -9314,15 +9480,6 @@
           "passesShadow": true
         },
         {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 145,
-          "entryLine": 47.5,
-          "passesShadow": true
-        },
-        {
           "sport": "CFB",
           "gameKey": "stan_orst",
           "marketType": "spread",
@@ -9342,20 +9499,20 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 147,
+          "entryLine": -8.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
           "gameKey": "por_bkn",
           "marketType": "spread",
           "side": "home",
           "invested": 157,
           "entryLine": 7.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "CBB",
-          "gameKey": "appalachianstate_gramblingstate",
-          "marketType": "total",
-          "side": "under",
-          "invested": 144,
-          "entryLine": 137.5,
           "passesShadow": true
         },
         {
@@ -9395,12 +9552,21 @@
           "passesShadow": true
         },
         {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 135,
+          "sport": "NHL",
+          "gameKey": "wsh_tor",
+          "marketType": "total",
+          "side": "under",
+          "invested": 134,
           "entryLine": 6.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 153,
+          "entryLine": -8.5,
           "passesShadow": true
         },
         {
@@ -9432,15 +9598,6 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 153,
-          "entryLine": -8.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
           "gameKey": "ind_lal",
           "marketType": "ml",
           "side": "home",
@@ -9458,6 +9615,15 @@
           "passesShadow": true
         },
         {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 109,
+          "entryLine": 2.5,
+          "passesShadow": true
+        },
+        {
           "sport": "CFB",
           "gameKey": "del_miaoh",
           "marketType": "spread",
@@ -9468,20 +9634,20 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "por_bkn",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 120,
-          "entryLine": 4.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
           "gameKey": "ind_lal",
           "marketType": "spread",
           "side": "home",
           "invested": 98,
           "entryLine": -5.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "por_bkn",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 120,
+          "entryLine": 4.5,
           "passesShadow": true
         },
         {
@@ -9503,21 +9669,21 @@
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "total",
-          "side": "under",
-          "invested": 104,
-          "entryLine": 224.5,
-          "passesShadow": true
-        },
-        {
           "sport": "CBB",
           "gameKey": "virginiamilitary_virginiatech",
           "marketType": "ml",
           "side": "home",
           "invested": 98,
           "entryLine": null,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "total",
+          "side": "under",
+          "invested": 104,
+          "entryLine": 224.5,
           "passesShadow": true
         },
         {
@@ -9539,24 +9705,6 @@
           "passesShadow": true
         },
         {
-          "sport": "NHL",
-          "gameKey": "wsh_tor",
-          "marketType": "total",
-          "side": "under",
-          "invested": 88,
-          "entryLine": 6.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NHL",
-          "gameKey": "stl_tbl",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 83,
-          "entryLine": null,
-          "passesShadow": true
-        },
-        {
           "sport": "NBA",
           "gameKey": "sac_orl",
           "marketType": "total",
@@ -9572,15 +9720,6 @@
           "side": "home",
           "invested": 103,
           "entryLine": -4.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 74,
-          "entryLine": 35.5,
           "passesShadow": true
         },
         {
@@ -9620,21 +9759,12 @@
           "passesShadow": true
         },
         {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 78,
-          "entryLine": 5.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "over",
-          "invested": 65,
-          "entryLine": 229.5,
+          "sport": "SOC",
+          "gameKey": "ast_che",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 76,
+          "entryLine": null,
           "passesShadow": true
         },
         {
@@ -9657,11 +9787,11 @@
         },
         {
           "sport": "CBB",
-          "gameKey": "bucknell_hofstra",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 72,
-          "entryLine": 7.5,
+          "gameKey": "abilenechristian_floridagulfcoast",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 104,
+          "entryLine": null,
           "passesShadow": true
         },
         {
@@ -9674,12 +9804,48 @@
           "passesShadow": true
         },
         {
+          "sport": "CBB",
+          "gameKey": "bucknell_hofstra",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 72,
+          "entryLine": 7.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 78,
+          "entryLine": 5.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 69,
+          "entryLine": -11.5,
+          "passesShadow": true
+        },
+        {
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "home",
           "invested": 82,
           "entryLine": -11.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 70,
+          "entryLine": -2.5,
           "passesShadow": true
         },
         {
@@ -9729,6 +9895,15 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "den_lac",
+          "marketType": "total",
+          "side": "under",
+          "invested": 69,
+          "entryLine": 233.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
           "gameKey": "sac_orl",
           "marketType": "ml",
           "side": "home",
@@ -9738,20 +9913,20 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "chi_mia",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 64,
+          "entryLine": 8.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
           "gameKey": "por_bkn",
           "marketType": "spread",
           "side": "home",
           "invested": 73,
           "entryLine": 2.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 63,
-          "entryLine": 6.5,
           "passesShadow": true
         },
         {
@@ -9782,15 +9957,6 @@
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "total",
-          "side": "over",
-          "invested": 63,
-          "entryLine": 226.5,
-          "passesShadow": true
-        },
-        {
           "sport": "CBB",
           "gameKey": "queensuniversityofcharlotte_westgeorgia",
           "marketType": "ml",
@@ -9806,6 +9972,33 @@
           "side": "under",
           "invested": 60,
           "entryLine": 218.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "total",
+          "side": "over",
+          "invested": 63,
+          "entryLine": 226.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 56,
+          "entryLine": null,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 57,
+          "entryLine": 6.5,
           "passesShadow": true
         },
         {
@@ -9856,33 +10049,6 @@
         {
           "sport": "NBA",
           "gameKey": "mil_sas",
-          "marketType": "total",
-          "side": "under",
-          "invested": 57,
-          "entryLine": 222.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "CBB",
-          "gameKey": "abilenechristian_floridagulfcoast",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 104,
-          "entryLine": null,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "ind_lal",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 50,
-          "entryLine": -21.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "home",
           "invested": 50,
@@ -9909,6 +10075,15 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "ind_lal",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 50,
+          "entryLine": -21.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
           "gameKey": "den_lac",
           "marketType": "spread",
           "side": "home",
@@ -9917,21 +10092,21 @@
           "passesShadow": true
         },
         {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "total",
-          "side": "under",
-          "invested": 50,
-          "entryLine": 180.5,
+          "sport": "NBA",
+          "gameKey": "sac_orl",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 49,
+          "entryLine": 11.5,
           "passesShadow": true
         },
         {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 52,
-          "entryLine": null,
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "total",
+          "side": "over",
+          "invested": 46,
+          "entryLine": 226.5,
           "passesShadow": true
         },
         {
@@ -9966,17 +10141,17 @@
           "gameKey": "sac_orl",
           "marketType": "spread",
           "side": "away",
-          "invested": 49,
-          "entryLine": 11.5,
+          "invested": 51,
+          "entryLine": 10.5,
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "sac_orl",
-          "marketType": "spread",
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "ml",
           "side": "away",
-          "invested": 51,
-          "entryLine": 10.5,
+          "invested": 52,
+          "entryLine": null,
           "passesShadow": true
         },
         {
@@ -9985,24 +10160,6 @@
           "marketType": "ml",
           "side": "home",
           "invested": 46,
-          "entryLine": null,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "total",
-          "side": "over",
-          "invested": 46,
-          "entryLine": 222.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "CS2",
-          "gameKey": "dnk_encelade",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 44,
           "entryLine": null,
           "passesShadow": true
         },
@@ -10025,6 +10182,15 @@
           "passesShadow": true
         },
         {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 44,
+          "entryLine": 3.5,
+          "passesShadow": true
+        },
+        {
           "sport": "CS2",
           "gameKey": "wwteam_young27",
           "marketType": "ml",
@@ -10034,12 +10200,12 @@
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "mem_nop",
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
           "marketType": "spread",
-          "side": "home",
+          "side": "away",
           "invested": 44,
-          "entryLine": 3.5,
+          "entryLine": 30.5,
           "passesShadow": true
         },
         {
@@ -10232,15 +10398,6 @@
           "passesShadow": true
         },
         {
-          "sport": "SOC",
-          "gameKey": "bet_bil",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 26,
-          "entryLine": null,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "den_lac",
           "marketType": "spread",
@@ -10322,6 +10479,24 @@
           "passesShadow": false
         },
         {
+          "sport": "NBA",
+          "gameKey": "phx_min",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 21,
+          "entryLine": -30.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "total",
+          "side": "under",
+          "invested": 20,
+          "entryLine": 222.5,
+          "passesShadow": true
+        },
+        {
           "sport": "CBB",
           "gameKey": "newmexico_oregonstate",
           "marketType": "total",
@@ -10331,13 +10506,13 @@
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "phx_min",
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
           "marketType": "spread",
-          "side": "home",
-          "invested": 21,
-          "entryLine": -30.5,
-          "passesShadow": true
+          "side": "away",
+          "invested": 19,
+          "entryLine": 7.5,
+          "passesShadow": false
         },
         {
           "sport": "CBB",
@@ -10364,6 +10539,15 @@
           "side": "home",
           "invested": 20,
           "entryLine": -35.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 18,
+          "entryLine": 6.5,
           "passesShadow": true
         },
         {
@@ -10412,12 +10596,12 @@
           "passesShadow": true
         },
         {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
+          "sport": "SOC",
+          "gameKey": "ast_che",
+          "marketType": "ml",
           "side": "away",
-          "invested": 15,
-          "entryLine": 30.5,
+          "invested": 16,
+          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -10430,15 +10614,6 @@
           "passesShadow": true
         },
         {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "total",
-          "side": "under",
-          "invested": 15,
-          "entryLine": 178.5,
-          "passesShadow": true
-        },
-        {
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
@@ -10448,13 +10623,13 @@
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "ind_lal",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 12,
-          "entryLine": -23.5,
-          "passesShadow": true
+          "sport": "SOC",
+          "gameKey": "bet_bil",
+          "marketType": "ml",
+          "side": "away",
+          "invested": 13,
+          "entryLine": null,
+          "passesShadow": false
         },
         {
           "sport": "NBA",
@@ -10472,6 +10647,15 @@
           "side": "home",
           "invested": 12,
           "entryLine": null,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "ind_lal",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 12,
+          "entryLine": -23.5,
           "passesShadow": true
         },
         {
@@ -10520,15 +10704,6 @@
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "phx_min",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 10,
-          "entryLine": -15.5,
-          "passesShadow": true
-        },
-        {
           "sport": "CFB",
           "gameKey": "wmu_txst",
           "marketType": "spread",
@@ -10536,6 +10711,15 @@
           "invested": 10,
           "entryLine": 4.5,
           "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "phx_min",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 10,
+          "entryLine": -15.5,
+          "passesShadow": true
         },
         {
           "sport": "NFL",
@@ -10547,15 +10731,6 @@
           "passesShadow": false
         },
         {
-          "sport": "NHL",
-          "gameKey": "buf_pit",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 9,
-          "entryLine": null,
-          "passesShadow": true
-        },
-        {
           "sport": "NBA",
           "gameKey": "por_bkn",
           "marketType": "spread",
@@ -10563,6 +10738,15 @@
           "invested": 5,
           "entryLine": -30.5,
           "passesShadow": false
+        },
+        {
+          "sport": "NHL",
+          "gameKey": "buf_pit",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 9,
+          "entryLine": null,
+          "passesShadow": true
         },
         {
           "sport": "CBB",
@@ -10580,6 +10764,15 @@
           "side": "home",
           "invested": 11,
           "entryLine": -20.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 15,
+          "entryLine": -36.5,
           "passesShadow": true
         },
         {
@@ -10610,21 +10803,21 @@
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 15,
-          "entryLine": -36.5,
-          "passesShadow": true
-        },
-        {
           "sport": "CFB",
           "gameKey": "tol_gaso",
           "marketType": "spread",
           "side": "away",
           "invested": 6,
           "entryLine": 6.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 6,
+          "entryLine": 23.5,
           "passesShadow": false
         },
         {
@@ -10647,12 +10840,12 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "chi_mia",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 6,
-          "entryLine": null,
-          "passesShadow": false
+          "gameKey": "mil_sas",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 24,
+          "entryLine": -38.5,
+          "passesShadow": true
         },
         {
           "sport": "CBB",
@@ -10664,6 +10857,15 @@
           "passesShadow": false
         },
         {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 5,
+          "entryLine": 40.5,
+          "passesShadow": false
+        },
+        {
           "sport": "CBB",
           "gameKey": "mcneesestate_easttexasam",
           "marketType": "total",
@@ -10671,15 +10873,6 @@
           "invested": 5,
           "entryLine": 147.5,
           "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 24,
-          "entryLine": -38.5,
-          "passesShadow": true
         },
         {
           "sport": "NBA",
@@ -10706,15 +10899,6 @@
           "side": "away",
           "invested": 5,
           "entryLine": null,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "chi_mia",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 4,
-          "entryLine": -35.5,
           "passesShadow": false
         },
         {
@@ -10772,6 +10956,15 @@
           "passesShadow": false
         },
         {
+          "sport": "NBA",
+          "gameKey": "chi_mia",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 4,
+          "entryLine": -35.5,
+          "passesShadow": false
+        },
+        {
           "sport": "NFL",
           "gameKey": "ne_kc",
           "marketType": "ml",
@@ -10817,21 +11010,21 @@
           "passesShadow": false
         },
         {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 8,
+          "entryLine": -26.5,
+          "passesShadow": true
+        },
+        {
           "sport": "NHL",
           "gameKey": "stl_fla",
           "marketType": "total",
           "side": "over",
           "invested": 3,
           "entryLine": 5.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "CBB",
-          "gameKey": "easternkentucky_airforce",
-          "marketType": "total",
-          "side": "under",
-          "invested": 4,
-          "entryLine": 167.5,
           "passesShadow": false
         },
         {
@@ -10844,13 +11037,13 @@
           "passesShadow": false
         },
         {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 8,
-          "entryLine": -26.5,
-          "passesShadow": true
+          "sport": "CBB",
+          "gameKey": "easternkentucky_airforce",
+          "marketType": "total",
+          "side": "under",
+          "invested": 4,
+          "entryLine": 167.5,
+          "passesShadow": false
         },
         {
           "sport": "NBA",
@@ -10859,15 +11052,6 @@
           "side": "home",
           "invested": 4,
           "entryLine": -2.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "chi_mia",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 4,
-          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -10886,15 +11070,6 @@
           "side": "home",
           "invested": 3,
           "entryLine": null,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "por_bkn",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 6,
-          "entryLine": -19.5,
           "passesShadow": false
         },
         {
@@ -10922,6 +11097,24 @@
           "side": "away",
           "invested": 2,
           "entryLine": 14.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 3,
+          "entryLine": -13.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NHL",
+          "gameKey": "buf_pit",
+          "marketType": "total",
+          "side": "under",
+          "invested": 3,
+          "entryLine": 6.5,
           "passesShadow": false
         },
         {
@@ -10962,12 +11155,30 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "den_lac",
+          "marketType": "total",
+          "side": "over",
+          "invested": 3,
+          "entryLine": 233.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
           "gameKey": "phi_cha",
           "marketType": "ml",
           "side": "away",
           "invested": 3,
           "entryLine": null,
           "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 12,
+          "entryLine": -40.5,
+          "passesShadow": true
         },
         {
           "sport": "NBA",
@@ -10985,24 +11196,6 @@
           "side": "away",
           "invested": 3,
           "entryLine": -6.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 3,
-          "entryLine": -3.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "total",
-          "side": "over",
-          "invested": 3,
-          "entryLine": 178.5,
           "passesShadow": false
         },
         {
@@ -11024,39 +11217,30 @@
           "passesShadow": false
         },
         {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "total",
+          "side": "over",
+          "invested": 3,
+          "entryLine": 224.5,
+          "passesShadow": false
+        },
+        {
           "sport": "CFB",
           "gameKey": "wmu_txst",
           "marketType": "spread",
           "side": "home",
           "invested": 3,
-          "entryLine": -13.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "sac_orl",
-          "marketType": "total",
-          "side": "over",
-          "invested": 3,
-          "entryLine": 216.5,
+          "entryLine": -14.5,
           "passesShadow": false
         },
         {
           "sport": "NBA",
           "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "away",
+          "marketType": "total",
+          "side": "over",
           "invested": 3,
-          "entryLine": -1.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NHL",
-          "gameKey": "wsh_tor",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 3,
-          "entryLine": -1.5,
+          "entryLine": 222.5,
           "passesShadow": false
         },
         {
@@ -11070,20 +11254,29 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "mil_sas",
+          "gameKey": "sac_orl",
           "marketType": "total",
           "side": "over",
           "invested": 3,
-          "entryLine": 224.5,
+          "entryLine": 216.5,
           "passesShadow": false
         },
         {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "total",
-          "side": "over",
+          "sport": "CBB",
+          "gameKey": "californiabaptist_purdue",
+          "marketType": "spread",
+          "side": "away",
           "invested": 3,
-          "entryLine": 58.5,
+          "entryLine": 23.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NHL",
+          "gameKey": "wsh_tor",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 3,
+          "entryLine": -1.5,
           "passesShadow": false
         },
         {
@@ -11093,15 +11286,6 @@
           "side": "away",
           "invested": 2,
           "entryLine": null,
-          "passesShadow": false
-        },
-        {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 3,
-          "entryLine": -14.5,
           "passesShadow": false
         },
         {
@@ -11120,15 +11304,6 @@
           "side": "under",
           "invested": 3,
           "entryLine": 6.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "CBB",
-          "gameKey": "californiabaptist_purdue",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 3,
-          "entryLine": 23.5,
           "passesShadow": false
         },
         {
@@ -11168,6 +11343,15 @@
           "passesShadow": false
         },
         {
+          "sport": "NBA",
+          "gameKey": "por_bkn",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 6,
+          "entryLine": -19.5,
+          "passesShadow": false
+        },
+        {
           "sport": "CBB",
           "gameKey": "lindenwood_kansasstate",
           "marketType": "total",
@@ -11186,21 +11370,21 @@
           "passesShadow": false
         },
         {
-          "sport": "CFB",
-          "gameKey": "del_miaoh",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 3,
-          "entryLine": null,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "por_bkn",
           "marketType": "total",
           "side": "under",
           "invested": 2,
           "entryLine": 219.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "del_miaoh",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 3,
+          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -11240,6 +11424,15 @@
           "passesShadow": false
         },
         {
+          "sport": "NBA",
+          "gameKey": "phi_cha",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 2,
+          "entryLine": 1.5,
+          "passesShadow": false
+        },
+        {
           "sport": "NFL",
           "gameKey": "ne_kc",
           "marketType": "spread",
@@ -11258,15 +11451,6 @@
           "passesShadow": false
         },
         {
-          "sport": "NBA",
-          "gameKey": "phi_cha",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 2,
-          "entryLine": 1.5,
-          "passesShadow": false
-        },
-        {
           "sport": "NHL",
           "gameKey": "wsh_tor",
           "marketType": "total",
@@ -11282,15 +11466,6 @@
           "side": "home",
           "invested": 3,
           "entryLine": -9.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 2,
-          "entryLine": -5.5,
           "passesShadow": false
         },
         {
@@ -11339,12 +11514,12 @@
           "passesShadow": false
         },
         {
-          "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "spread",
-          "side": "away",
+          "sport": "CBB",
+          "gameKey": "bucknell_hofstra",
+          "marketType": "total",
+          "side": "over",
           "invested": 2,
-          "entryLine": -6.5,
+          "entryLine": 132.5,
           "passesShadow": false
         },
         {
@@ -11357,48 +11532,12 @@
           "passesShadow": false
         },
         {
-          "sport": "CBB",
-          "gameKey": "bucknell_hofstra",
-          "marketType": "total",
-          "side": "over",
-          "invested": 2,
-          "entryLine": 132.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 2,
-          "entryLine": 6.5,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "home",
           "invested": 3,
           "entryLine": -12.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "under",
-          "invested": 2,
-          "entryLine": 229.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 2,
-          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -11429,6 +11568,15 @@
           "passesShadow": false
         },
         {
+          "sport": "NHL",
+          "gameKey": "stl_tbl",
+          "marketType": "ml",
+          "side": "away",
+          "invested": 2,
+          "entryLine": null,
+          "passesShadow": false
+        },
+        {
           "sport": "CBB",
           "gameKey": "lamar_texasriograndevalley",
           "marketType": "spread",
@@ -11439,20 +11587,20 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "chi_mia",
+          "marketType": "ml",
+          "side": "away",
+          "invested": 2,
+          "entryLine": null,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
           "gameKey": "phx_min",
           "marketType": "spread",
           "side": "home",
           "invested": 2,
           "entryLine": -34.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "SOC",
-          "gameKey": "ast_che",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 2,
-          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -11543,6 +11691,15 @@
           "side": "home",
           "invested": 1,
           "entryLine": 3.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 1,
+          "entryLine": -1.5,
           "passesShadow": false
         },
         {
@@ -12057,10 +12214,10 @@
       "sports": "",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0xad5353afe30c2da57709e2704ef3ccdcf67eef24",
-      "positionsCount": 9,
+      "positionsCount": 7,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 114,
-      "willPassShadowGate": 9,
+      "willPassShadowGate": 7,
       "willDropAtShadowGate": 0,
       "positions": [
         {
@@ -12091,15 +12248,6 @@
           "passesShadow": true
         },
         {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 100,
-          "entryLine": -32.5,
-          "passesShadow": true
-        },
-        {
           "sport": "NBA",
           "gameKey": "phx_min",
           "marketType": "total",
@@ -12124,15 +12272,6 @@
           "side": "over",
           "invested": 83,
           "entryLine": 234.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "over",
-          "invested": 60,
-          "entryLine": 229.5,
           "passesShadow": true
         },
         {
@@ -12349,10 +12488,10 @@
       "sports": "NHL,CBB",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x0d6a1ada6d7ff785ab4b7263d9ce8e2baa85aa98",
-      "positionsCount": 5,
+      "positionsCount": 6,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 14389,
-      "willPassShadowGate": 1,
+      "willPassShadowGate": 2,
       "willDropAtShadowGate": 4,
       "positions": [
         {
@@ -12361,6 +12500,15 @@
           "marketType": "ml",
           "side": "away",
           "invested": 20761,
+          "entryLine": null,
+          "passesShadow": true
+        },
+        {
+          "sport": "NHL",
+          "gameKey": "wsh_tor",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 3286,
           "entryLine": null,
           "passesShadow": true
         },
@@ -12743,12 +12891,39 @@
       "sports": "",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x2559b5bae55fc693e15896e816aae2761d8eb2e3",
-      "positionsCount": 40,
+      "positionsCount": 45,
       "statsSource": "profile.bySport.positions",
-      "avgSportBet": 362,
-      "willPassShadowGate": 12,
-      "willDropAtShadowGate": 28,
+      "avgSportBet": 2542,
+      "willPassShadowGate": 16,
+      "willDropAtShadowGate": 29,
       "positions": [
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 1296,
+          "entryLine": 15.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 473,
+          "entryLine": -17.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 378,
+          "entryLine": -16.5,
+          "passesShadow": true
+        },
         {
           "sport": "NBA",
           "gameKey": "chi_mia",
@@ -12762,10 +12937,19 @@
           "sport": "CFB",
           "gameKey": "wmu_txst",
           "marketType": "spread",
-          "side": "home",
-          "invested": 256,
-          "entryLine": -16.5,
+          "side": "away",
+          "invested": 272,
+          "entryLine": 13.5,
           "passesShadow": true
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 190,
+          "entryLine": -27.5,
+          "passesShadow": false
         },
         {
           "sport": "CBB",
@@ -12799,8 +12983,8 @@
           "gameKey": "wmu_txst",
           "marketType": "spread",
           "side": "home",
-          "invested": 190,
-          "entryLine": -27.5,
+          "invested": 124,
+          "entryLine": -24.5,
           "passesShadow": false
         },
         {
@@ -12811,15 +12995,6 @@
           "invested": 96,
           "entryLine": 8.5,
           "passesShadow": true
-        },
-        {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 124,
-          "entryLine": -24.5,
-          "passesShadow": false
         },
         {
           "sport": "NBA",
@@ -12873,6 +13048,24 @@
           "side": "home",
           "invested": 44,
           "entryLine": -13.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NHL",
+          "gameKey": "wsh_tor",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 44,
+          "entryLine": null,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "chi_mia",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 42,
+          "entryLine": -10.5,
           "passesShadow": true
         },
         {
@@ -13005,15 +13198,6 @@
           "sport": "NBA",
           "gameKey": "phi_cha",
           "marketType": "spread",
-          "side": "away",
-          "invested": 9,
-          "entryLine": -1.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "phi_cha",
-          "marketType": "spread",
           "side": "home",
           "invested": 8,
           "entryLine": -1.5,
@@ -13026,6 +13210,15 @@
           "side": "over",
           "invested": 9,
           "entryLine": 219.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "phi_cha",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 9,
+          "entryLine": -1.5,
           "passesShadow": false
         },
         {
@@ -13047,8 +13240,8 @@
           "passesShadow": false
         },
         {
-          "sport": "CBB",
-          "gameKey": "lindenwood_kansasstate",
+          "sport": "NFL",
+          "gameKey": "ne_kc",
           "marketType": "ml",
           "side": "away",
           "invested": 6,
@@ -13056,8 +13249,8 @@
           "passesShadow": false
         },
         {
-          "sport": "NFL",
-          "gameKey": "ne_kc",
+          "sport": "CBB",
+          "gameKey": "lindenwood_kansasstate",
           "marketType": "ml",
           "side": "away",
           "invested": 6,
@@ -13377,12 +13570,21 @@
       "sports": "NFL,CS2",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x2117ae94a97d69b78cbc81b6680a62deb1955c26",
-      "positionsCount": 2,
+      "positionsCount": 3,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 3049,
-      "willPassShadowGate": 1,
+      "willPassShadowGate": 2,
       "willDropAtShadowGate": 1,
       "positions": [
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 786,
+          "entryLine": null,
+          "passesShadow": true
+        },
         {
           "sport": "NBA",
           "gameKey": "mil_sas",
@@ -13489,11 +13691,11 @@
       "sports": "",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x958bdb8aa30b8e5bd1fe4ee071f309c84e97f826",
-      "positionsCount": 18,
+      "positionsCount": 20,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 8355,
       "willPassShadowGate": 11,
-      "willDropAtShadowGate": 7,
+      "willDropAtShadowGate": 9,
       "positions": [
         {
           "sport": "NBA",
@@ -13605,6 +13807,15 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "total",
+          "side": "under",
+          "invested": 105,
+          "entryLine": 223.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
           "gameKey": "sac_orl",
           "marketType": "spread",
           "side": "home",
@@ -13637,6 +13848,15 @@
           "side": "home",
           "invested": 33,
           "entryLine": -9.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "por_bkn",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 19,
+          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -13725,7 +13945,7 @@
           "gameKey": "mil_sas",
           "marketType": "ml",
           "side": "home",
-          "invested": 10648,
+          "invested": 19092,
           "entryLine": null,
           "passesShadow": true
         },
@@ -13788,7 +14008,7 @@
           "gameKey": "chi_mia",
           "marketType": "ml",
           "side": "away",
-          "invested": 9,
+          "invested": 14,
           "entryLine": null,
           "passesShadow": false
         },
@@ -13834,8 +14054,24 @@
       "tier": "WR50",
       "name": "3246545234532523",
       "sports": "",
-      "status": "SCANNED_NO_POSITIONS_TODAY",
-      "addr": "0xa18c5cf2bc6eec389d2d512582ae14654b99d792"
+      "status": "RECOVERED_VIA_WHITELIST_SCAN",
+      "addr": "0xa18c5cf2bc6eec389d2d512582ae14654b99d792",
+      "positionsCount": 1,
+      "statsSource": "profile.bySport.positions",
+      "avgSportBet": 7879,
+      "willPassShadowGate": 0,
+      "willDropAtShadowGate": 1,
+      "positions": [
+        {
+          "sport": "NBA",
+          "gameKey": "nyk_cle",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 0,
+          "entryLine": null,
+          "passesShadow": false
+        }
+      ]
     },
     {
       "walletShort": "99e319",
@@ -13863,15 +14099,15 @@
       "positionsCount": 23,
       "statsSource": "sports_sharps.perSport",
       "avgSportBet": 3204,
-      "willPassShadowGate": 9,
-      "willDropAtShadowGate": 14,
+      "willPassShadowGate": 10,
+      "willDropAtShadowGate": 13,
       "positions": [
         {
           "sport": "NFL",
           "gameKey": "ne_kc",
           "marketType": "ml",
           "side": "home",
-          "invested": 6105,
+          "invested": 6222,
           "entryLine": null,
           "passesShadow": true
         },
@@ -13931,6 +14167,15 @@
         },
         {
           "sport": "NHL",
+          "gameKey": "wsh_tor",
+          "marketType": "total",
+          "side": "under",
+          "invested": 380,
+          "entryLine": 6.5,
+          "passesShadow": true
+        },
+        {
+          "sport": "NHL",
           "gameKey": "stl_fla",
           "marketType": "spread",
           "side": "away",
@@ -13961,7 +14206,7 @@
           "gameKey": "bet_bil",
           "marketType": "ml",
           "side": "away",
-          "invested": 158,
+          "invested": 163,
           "entryLine": null,
           "passesShadow": false
         },
@@ -14038,12 +14283,12 @@
           "passesShadow": false
         },
         {
-          "sport": "NHL",
-          "gameKey": "wsh_tor",
-          "marketType": "total",
-          "side": "under",
-          "invested": 9,
-          "entryLine": 6.5,
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "ml",
+          "side": "away",
+          "invested": 11,
+          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -14057,19 +14302,10 @@
         },
         {
           "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 5,
-          "entryLine": null,
-          "passesShadow": false
-        },
-        {
-          "sport": "CFB",
           "gameKey": "lib_unm",
           "marketType": "ml",
           "side": "home",
-          "invested": 3,
+          "invested": 6,
           "entryLine": null,
           "passesShadow": false
         }
@@ -14378,7 +14614,16 @@
           "gameKey": "ast_che",
           "marketType": "ml",
           "side": "away",
-          "invested": 104,
+          "invested": 106,
+          "entryLine": null,
+          "passesShadow": false
+        },
+        {
+          "sport": "SOC",
+          "gameKey": "bet_bil",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 99,
           "entryLine": null,
           "passesShadow": false
         },
@@ -14392,13 +14637,13 @@
           "passesShadow": true
         },
         {
-          "sport": "SOC",
-          "gameKey": "bet_bil",
+          "sport": "NHL",
+          "gameKey": "wsh_tor",
           "marketType": "ml",
-          "side": "home",
-          "invested": 87,
+          "side": "away",
+          "invested": 58,
           "entryLine": null,
-          "passesShadow": false
+          "passesShadow": true
         },
         {
           "sport": "NBA",
@@ -14417,15 +14662,6 @@
           "invested": 48,
           "entryLine": 9.5,
           "passesShadow": false
-        },
-        {
-          "sport": "NHL",
-          "gameKey": "wsh_tor",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 30,
-          "entryLine": null,
-          "passesShadow": true
         },
         {
           "sport": "NBA",
@@ -14856,10 +15092,10 @@
       "sports": "SOC,NBA",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x10a6fadcbacd66330862206f6199b197e3ad4d8b",
-      "positionsCount": 3,
+      "positionsCount": 4,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 32626,
-      "willPassShadowGate": 3,
+      "willPassShadowGate": 4,
       "willDropAtShadowGate": 0,
       "positions": [
         {
@@ -14878,6 +15114,15 @@
           "side": "away",
           "invested": 831,
           "entryLine": null,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "total",
+          "side": "over",
+          "invested": 682,
+          "entryLine": 223.5,
           "passesShadow": true
         },
         {
@@ -15361,7 +15606,7 @@
           "gameKey": "ne_kc",
           "marketType": "spread",
           "side": "away",
-          "invested": 2438,
+          "invested": 2451,
           "entryLine": 9.5,
           "passesShadow": true
         },
@@ -15743,10 +15988,10 @@
       "sports": "CFB,NHL",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x898b4ce2037316badeaba718110f4ffb41c36c00",
-      "positionsCount": 89,
+      "positionsCount": 88,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 15,
-      "willPassShadowGate": 32,
+      "willPassShadowGate": 31,
       "willDropAtShadowGate": 57,
       "positions": [
         {
@@ -16002,15 +16247,6 @@
           "passesShadow": false
         },
         {
-          "sport": "SOC",
-          "gameKey": "ast_che",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 60,
-          "entryLine": null,
-          "passesShadow": true
-        },
-        {
           "sport": "NBA",
           "gameKey": "phx_min",
           "marketType": "total",
@@ -16018,6 +16254,15 @@
           "invested": 58,
           "entryLine": 220.5,
           "passesShadow": false
+        },
+        {
+          "sport": "SOC",
+          "gameKey": "ast_che",
+          "marketType": "ml",
+          "side": "away",
+          "invested": 60,
+          "entryLine": null,
+          "passesShadow": true
         },
         {
           "sport": "NBA",
@@ -16029,15 +16274,6 @@
           "passesShadow": false
         },
         {
-          "sport": "NHL",
-          "gameKey": "car_vgk",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 56,
-          "entryLine": 1.5,
-          "passesShadow": true
-        },
-        {
           "sport": "CFB",
           "gameKey": "ill_unc",
           "marketType": "ml",
@@ -16047,13 +16283,13 @@
           "passesShadow": false
         },
         {
-          "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "under",
-          "invested": 60,
-          "entryLine": 229.5,
-          "passesShadow": false
+          "sport": "NHL",
+          "gameKey": "car_vgk",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 56,
+          "entryLine": 1.5,
+          "passesShadow": true
         },
         {
           "sport": "NHL",
@@ -16120,20 +16356,20 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 41,
-          "entryLine": null,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
           "gameKey": "chi_mia",
           "marketType": "spread",
           "side": "home",
           "invested": 43,
           "entryLine": -8.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "ml",
+          "side": "away",
+          "invested": 41,
+          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -16192,6 +16428,15 @@
         },
         {
           "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 34,
+          "entryLine": 14.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CFB",
           "gameKey": "del_miaoh",
           "marketType": "ml",
           "side": "away",
@@ -16227,15 +16472,6 @@
           "passesShadow": false
         },
         {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 30,
-          "entryLine": -31.5,
-          "passesShadow": true
-        },
-        {
           "sport": "NHL",
           "gameKey": "wsh_tor",
           "marketType": "spread",
@@ -16260,6 +16496,15 @@
           "side": "home",
           "invested": 45,
           "entryLine": -14.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "nyk_cle",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 28,
+          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -16488,15 +16733,6 @@
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "nyk_cle",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 3,
-          "entryLine": null,
-          "passesShadow": false
-        },
-        {
           "sport": "CBB",
           "gameKey": "newmexico_oregonstate",
           "marketType": "ml",
@@ -16711,21 +16947,12 @@
       "sports": "NBA",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x5b6331e7ff0831a3fe2ed12004747db1a9c911a4",
-      "positionsCount": 20,
-      "statsSource": "fallback",
-      "avgSportBet": 6948,
+      "positionsCount": 19,
+      "statsSource": "profile.bySport.positions",
+      "avgSportBet": 1395,
       "willPassShadowGate": 2,
-      "willDropAtShadowGate": 18,
+      "willDropAtShadowGate": 17,
       "positions": [
-        {
-          "sport": "CBB",
-          "gameKey": "northflorida_texasam",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 533,
-          "entryLine": -30.5,
-          "passesShadow": false
-        },
         {
           "sport": "NFL",
           "gameKey": "ne_kc",
@@ -17071,18 +17298,27 @@
       "sports": "",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0x84cfffc3f16dcc353094de30d4a45226eccd2f63",
-      "positionsCount": 230,
+      "positionsCount": 239,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 15515,
       "willPassShadowGate": 38,
-      "willDropAtShadowGate": 192,
+      "willDropAtShadowGate": 201,
       "positions": [
         {
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "ml",
           "side": "home",
-          "invested": 32948,
+          "invested": 32860,
+          "entryLine": null,
+          "passesShadow": true
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "nyk_cle",
+          "marketType": "ml",
+          "side": "away",
+          "invested": 29107,
           "entryLine": null,
           "passesShadow": true
         },
@@ -17091,16 +17327,16 @@
           "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "away",
-          "invested": 23527,
+          "invested": 23508,
           "entryLine": 15.5,
           "passesShadow": true
         },
         {
           "sport": "NBA",
-          "gameKey": "nyk_cle",
+          "gameKey": "mem_nop",
           "marketType": "ml",
           "side": "away",
-          "invested": 16574,
+          "invested": 22638,
           "entryLine": null,
           "passesShadow": true
         },
@@ -17132,21 +17368,21 @@
           "passesShadow": true
         },
         {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 8761,
-          "entryLine": -13.5,
-          "passesShadow": true
-        },
-        {
           "sport": "NBA",
           "gameKey": "chi_mia",
           "marketType": "ml",
           "side": "away",
-          "invested": 8378,
+          "invested": 11247,
           "entryLine": null,
+          "passesShadow": true
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 8942,
+          "entryLine": -13.5,
           "passesShadow": true
         },
         {
@@ -17159,6 +17395,15 @@
           "passesShadow": true
         },
         {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 6325,
+          "entryLine": -14.5,
+          "passesShadow": true
+        },
+        {
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
@@ -17168,39 +17413,12 @@
           "passesShadow": true
         },
         {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 5736,
-          "entryLine": -14.5,
-          "passesShadow": true
-        },
-        {
           "sport": "NFL",
           "gameKey": "ne_kc",
           "marketType": "spread",
           "side": "home",
-          "invested": 3644,
+          "invested": 3660,
           "entryLine": -9.5,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "por_bkn",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 3695,
-          "entryLine": null,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "phx_min",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 2847,
-          "entryLine": null,
           "passesShadow": true
         },
         {
@@ -17214,20 +17432,20 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "por_bkn",
+          "gameKey": "phx_min",
           "marketType": "ml",
-          "side": "away",
-          "invested": 2626,
+          "side": "home",
+          "invested": 2733,
           "entryLine": null,
           "passesShadow": true
         },
         {
           "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "over",
-          "invested": 2171,
-          "entryLine": 229.5,
+          "gameKey": "por_bkn",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 2595,
+          "entryLine": null,
           "passesShadow": true
         },
         {
@@ -17246,6 +17464,15 @@
           "side": "home",
           "invested": 1665,
           "entryLine": null,
+          "passesShadow": true
+        },
+        {
+          "sport": "NFL",
+          "gameKey": "ne_kc",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 1664,
+          "entryLine": -10.5,
           "passesShadow": true
         },
         {
@@ -17276,15 +17503,6 @@
           "passesShadow": true
         },
         {
-          "sport": "NFL",
-          "gameKey": "ne_kc",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 1380,
-          "entryLine": -10.5,
-          "passesShadow": true
-        },
-        {
           "sport": "NBA",
           "gameKey": "por_bkn",
           "marketType": "spread",
@@ -17307,18 +17525,18 @@
           "gameKey": "ne_kc",
           "marketType": "total",
           "side": "over",
-          "invested": 1181,
+          "invested": 1217,
           "entryLine": 36.5,
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "total",
-          "side": "under",
-          "invested": 1141,
-          "entryLine": 224.5,
-          "passesShadow": false
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 999,
+          "entryLine": null,
+          "passesShadow": true
         },
         {
           "sport": "NBA",
@@ -17334,7 +17552,7 @@
           "gameKey": "tol_gaso",
           "marketType": "ml",
           "side": "away",
-          "invested": 960,
+          "invested": 977,
           "entryLine": null,
           "passesShadow": true
         },
@@ -17349,15 +17567,6 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "over",
-          "invested": 730,
-          "entryLine": 231.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
           "gameKey": "mem_nop",
           "marketType": "ml",
           "side": "home",
@@ -17367,11 +17576,29 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "den_lac",
+          "marketType": "total",
+          "side": "over",
+          "invested": 678,
+          "entryLine": 231.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "away",
           "invested": 738,
           "entryLine": 22.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "por_bkn",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 631,
+          "entryLine": -7.5,
           "passesShadow": false
         },
         {
@@ -17385,6 +17612,15 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "total",
+          "side": "under",
+          "invested": 729,
+          "entryLine": 224.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
           "gameKey": "por_bkn",
           "marketType": "spread",
           "side": "away",
@@ -17394,11 +17630,11 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "por_bkn",
+          "gameKey": "mem_nop",
           "marketType": "spread",
           "side": "away",
-          "invested": 541,
-          "entryLine": -7.5,
+          "invested": 646,
+          "entryLine": -4.5,
           "passesShadow": false
         },
         {
@@ -17412,15 +17648,6 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "total",
-          "side": "over",
-          "invested": 568,
-          "entryLine": 222.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
           "gameKey": "phi_cha",
           "marketType": "spread",
           "side": "away",
@@ -17430,11 +17657,20 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "por_bkn",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 532,
+          "entryLine": -5.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "total",
           "side": "over",
-          "invested": 544,
-          "entryLine": 223.5,
+          "invested": 535,
+          "entryLine": 222.5,
           "passesShadow": false
         },
         {
@@ -17475,19 +17711,10 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "total",
-          "side": "under",
-          "invested": 513,
-          "entryLine": 223.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "por_bkn",
+          "gameKey": "mem_nop",
           "marketType": "spread",
           "side": "away",
-          "invested": 472,
+          "invested": 514,
           "entryLine": -5.5,
           "passesShadow": false
         },
@@ -17501,15 +17728,6 @@
           "passesShadow": false
         },
         {
-          "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 480,
-          "entryLine": -4.5,
-          "passesShadow": false
-        },
-        {
           "sport": "CFB",
           "gameKey": "tol_gaso",
           "marketType": "spread",
@@ -17519,13 +17737,13 @@
           "passesShadow": true
         },
         {
-          "sport": "NBA",
-          "gameKey": "mem_nop",
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
           "marketType": "spread",
-          "side": "away",
-          "invested": 439,
-          "entryLine": -5.5,
-          "passesShadow": false
+          "side": "home",
+          "invested": 456,
+          "entryLine": -16.5,
+          "passesShadow": true
         },
         {
           "sport": "NFL",
@@ -17544,15 +17762,6 @@
           "invested": 421,
           "entryLine": 3.5,
           "passesShadow": true
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "total",
-          "side": "over",
-          "invested": 386,
-          "entryLine": 224.5,
-          "passesShadow": false
         },
         {
           "sport": "CFB",
@@ -17609,13 +17818,13 @@
           "passesShadow": true
         },
         {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
+          "sport": "NBA",
+          "gameKey": "mil_sas",
           "marketType": "spread",
-          "side": "away",
-          "invested": 357,
-          "entryLine": 14.5,
-          "passesShadow": true
+          "side": "home",
+          "invested": 350,
+          "entryLine": -6.5,
+          "passesShadow": false
         },
         {
           "sport": "NBA",
@@ -17645,15 +17854,6 @@
           "passesShadow": false
         },
         {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 327,
-          "entryLine": -6.5,
-          "passesShadow": false
-        },
-        {
           "sport": "CFB",
           "gameKey": "utsa_afa",
           "marketType": "ml",
@@ -17673,11 +17873,11 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "under",
-          "invested": 309,
-          "entryLine": 230.5,
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 285,
+          "entryLine": 11.5,
           "passesShadow": false
         },
         {
@@ -17687,6 +17887,15 @@
           "side": "over",
           "invested": 277,
           "entryLine": 228.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "total",
+          "side": "under",
+          "invested": 283,
+          "entryLine": 224.5,
           "passesShadow": false
         },
         {
@@ -17709,20 +17918,20 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "chi_mia",
+          "gameKey": "mem_nop",
           "marketType": "spread",
-          "side": "away",
-          "invested": 260,
-          "entryLine": 8.5,
+          "side": "home",
+          "invested": 275,
+          "entryLine": -2.5,
           "passesShadow": false
         },
         {
           "sport": "CFB",
           "gameKey": "wmu_txst",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 258,
-          "entryLine": null,
+          "marketType": "spread",
+          "side": "away",
+          "invested": 275,
+          "entryLine": 10.5,
           "passesShadow": true
         },
         {
@@ -17775,8 +17984,17 @@
           "gameKey": "phx_min",
           "marketType": "spread",
           "side": "home",
-          "invested": 213,
+          "invested": 217,
           "entryLine": -8.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "stan_orst",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 209,
+          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -17786,6 +18004,15 @@
           "side": "over",
           "invested": 204,
           "entryLine": 217.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "chi_mia",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 200,
+          "entryLine": 8.5,
           "passesShadow": false
         },
         {
@@ -17807,30 +18034,12 @@
           "passesShadow": false
         },
         {
-          "sport": "NFL",
-          "gameKey": "ne_kc",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 191,
-          "entryLine": 10.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "away",
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "total",
+          "side": "under",
           "invested": 192,
-          "entryLine": 8.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 187,
-          "entryLine": -6.5,
+          "entryLine": 58.5,
           "passesShadow": false
         },
         {
@@ -17844,29 +18053,38 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 192,
+          "entryLine": 8.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NFL",
+          "gameKey": "ne_kc",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 191,
+          "entryLine": -17.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 187,
+          "entryLine": -6.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
           "gameKey": "por_bkn",
           "marketType": "total",
           "side": "over",
           "invested": 192,
           "entryLine": 219.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "over",
-          "invested": 158,
-          "entryLine": 228.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "CFB",
-          "gameKey": "stan_orst",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 175,
-          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -17907,6 +18125,24 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 160,
+          "entryLine": 3.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 133,
+          "entryLine": -27.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
           "gameKey": "por_bkn",
           "marketType": "spread",
           "side": "away",
@@ -17930,6 +18166,24 @@
           "side": "away",
           "invested": 137,
           "entryLine": -9.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 148,
+          "entryLine": 6.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 147,
+          "entryLine": 8.5,
           "passesShadow": false
         },
         {
@@ -17978,15 +18232,6 @@
           "passesShadow": false
         },
         {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 133,
-          "entryLine": -27.5,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
@@ -18005,12 +18250,30 @@
           "passesShadow": false
         },
         {
+          "sport": "NBA",
+          "gameKey": "den_lac",
+          "marketType": "total",
+          "side": "over",
+          "invested": 121,
+          "entryLine": 233.5,
+          "passesShadow": false
+        },
+        {
           "sport": "CFB",
           "gameKey": "lib_unm",
           "marketType": "spread",
           "side": "away",
           "invested": 122,
           "entryLine": -2.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "den_lac",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 130,
+          "entryLine": 9.5,
           "passesShadow": false
         },
         {
@@ -18023,12 +18286,12 @@
           "passesShadow": false
         },
         {
-          "sport": "NFL",
-          "gameKey": "ne_kc",
+          "sport": "NBA",
+          "gameKey": "mem_nop",
           "marketType": "spread",
           "side": "home",
-          "invested": 118,
-          "entryLine": -17.5,
+          "invested": 115,
+          "entryLine": 5.5,
           "passesShadow": false
         },
         {
@@ -18041,48 +18304,12 @@
           "passesShadow": false
         },
         {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 120,
-          "entryLine": null,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "nyk_cle",
           "marketType": "spread",
           "side": "away",
           "invested": 107,
           "entryLine": -2.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 107,
-          "entryLine": -2.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 101,
-          "entryLine": -10.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 99,
-          "entryLine": 3.5,
           "passesShadow": false
         },
         {
@@ -18117,35 +18344,8 @@
           "gameKey": "mil_sas",
           "marketType": "spread",
           "side": "away",
-          "invested": 55,
-          "entryLine": 2.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 89,
-          "entryLine": 9.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "away",
           "invested": 77,
           "entryLine": 38.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 81,
-          "entryLine": -2.5,
           "passesShadow": false
         },
         {
@@ -18194,6 +18394,15 @@
           "passesShadow": false
         },
         {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 66,
+          "entryLine": -10.5,
+          "passesShadow": false
+        },
+        {
           "sport": "NFL",
           "gameKey": "ne_kc",
           "marketType": "ml",
@@ -18213,6 +18422,15 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "phi_cha",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 60,
+          "entryLine": 15.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
           "gameKey": "por_bkn",
           "marketType": "spread",
           "side": "away",
@@ -18222,11 +18440,20 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "phi_cha",
+          "gameKey": "mem_nop",
           "marketType": "spread",
+          "side": "home",
+          "invested": 57,
+          "entryLine": 4.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "ml",
           "side": "away",
-          "invested": 60,
-          "entryLine": 15.5,
+          "invested": 64,
+          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -18254,6 +18481,15 @@
           "side": "home",
           "invested": 53,
           "entryLine": -5.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 34,
+          "entryLine": 2.5,
           "passesShadow": false
         },
         {
@@ -18302,15 +18538,6 @@
           "passesShadow": false
         },
         {
-          "sport": "NBA",
-          "gameKey": "den_lac",
-          "marketType": "total",
-          "side": "under",
-          "invested": 46,
-          "entryLine": 231.5,
-          "passesShadow": false
-        },
-        {
           "sport": "CFB",
           "gameKey": "ill_unc",
           "marketType": "total",
@@ -18338,21 +18565,21 @@
           "passesShadow": false
         },
         {
-          "sport": "CFB",
-          "gameKey": "wyo_tuln",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 42,
-          "entryLine": 3.5,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "ind_lal",
           "marketType": "spread",
           "side": "away",
           "invested": 43,
           "entryLine": 27.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wyo_tuln",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 42,
+          "entryLine": 3.5,
           "passesShadow": false
         },
         {
@@ -18365,30 +18592,12 @@
           "passesShadow": false
         },
         {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 32,
-          "entryLine": 10.5,
-          "passesShadow": false
-        },
-        {
           "sport": "NFL",
           "gameKey": "ne_kc",
           "marketType": "spread",
           "side": "home",
           "invested": 42,
           "entryLine": -1.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 19,
-          "entryLine": -3.5,
           "passesShadow": false
         },
         {
@@ -18404,9 +18613,9 @@
           "sport": "NBA",
           "gameKey": "mil_sas",
           "marketType": "spread",
-          "side": "home",
-          "invested": 42,
-          "entryLine": -15.5,
+          "side": "away",
+          "invested": 19,
+          "entryLine": -3.5,
           "passesShadow": false
         },
         {
@@ -18416,6 +18625,15 @@
           "side": "away",
           "invested": 39,
           "entryLine": 9.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 39,
+          "entryLine": -7.5,
           "passesShadow": false
         },
         {
@@ -18447,6 +18665,15 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 17,
+          "entryLine": -5.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
           "gameKey": "phi_cha",
           "marketType": "spread",
           "side": "away",
@@ -18461,15 +18688,6 @@
           "side": "away",
           "invested": 32,
           "entryLine": 7.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "spread",
-          "side": "away",
-          "invested": 17,
-          "entryLine": -5.5,
           "passesShadow": false
         },
         {
@@ -18501,6 +18719,15 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "den_lac",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 30,
+          "entryLine": 7.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
           "gameKey": "ind_lal",
           "marketType": "total",
           "side": "over",
@@ -18528,20 +18755,20 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "total",
+          "side": "over",
+          "invested": 29,
+          "entryLine": 224.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
           "gameKey": "det_atl",
           "marketType": "ml",
           "side": "home",
           "invested": 28,
           "entryLine": null,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
-          "gameKey": "mil_sas",
-          "marketType": "total",
-          "side": "under",
-          "invested": 28,
-          "entryLine": 222.5,
           "passesShadow": false
         },
         {
@@ -18600,6 +18827,24 @@
         },
         {
           "sport": "NBA",
+          "gameKey": "chi_mia",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 24,
+          "entryLine": -8.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mem_nop",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 24,
+          "entryLine": 2.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
           "gameKey": "phi_cha",
           "marketType": "total",
           "side": "over",
@@ -18649,7 +18894,7 @@
           "marketType": "spread",
           "side": "home",
           "invested": 22,
-          "entryLine": 2.5,
+          "entryLine": -1.5,
           "passesShadow": false
         },
         {
@@ -18699,15 +18944,6 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 21,
-          "entryLine": -1.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "NBA",
           "gameKey": "okc_nop",
           "marketType": "ml",
           "side": "away",
@@ -18752,6 +18988,15 @@
           "passesShadow": false
         },
         {
+          "sport": "NBA",
+          "gameKey": "den_lac",
+          "marketType": "total",
+          "side": "under",
+          "invested": 17,
+          "entryLine": 235.5,
+          "passesShadow": false
+        },
+        {
           "sport": "CFB",
           "gameKey": "wmu_txst",
           "marketType": "total",
@@ -18761,21 +19006,21 @@
           "passesShadow": false
         },
         {
-          "sport": "CFB",
-          "gameKey": "sdsu_unlv",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 14,
-          "entryLine": null,
-          "passesShadow": false
-        },
-        {
           "sport": "NBA",
           "gameKey": "por_bkn",
           "marketType": "spread",
           "side": "away",
           "invested": 13,
           "entryLine": -3.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "sdsu_unlv",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 14,
+          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -18803,6 +19048,15 @@
           "side": "away",
           "invested": 13,
           "entryLine": 9.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "total",
+          "side": "over",
+          "invested": 11,
+          "entryLine": 223.5,
           "passesShadow": false
         },
         {
@@ -18842,12 +19096,30 @@
           "passesShadow": false
         },
         {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 8,
+          "entryLine": -30.5,
+          "passesShadow": false
+        },
+        {
           "sport": "NBA",
           "gameKey": "nyk_cle",
           "marketType": "spread",
           "side": "away",
           "invested": 8,
           "entryLine": -3.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 8,
+          "entryLine": 17.5,
           "passesShadow": false
         },
         {
@@ -18897,11 +19169,11 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "total",
-          "side": "over",
+          "gameKey": "chi_mia",
+          "marketType": "ml",
+          "side": "home",
           "invested": 7,
-          "entryLine": 224.5,
+          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -18914,21 +19186,30 @@
           "passesShadow": false
         },
         {
-          "sport": "NBA",
-          "gameKey": "hou_phi",
-          "marketType": "ml",
-          "side": "home",
-          "invested": 7,
-          "entryLine": null,
-          "passesShadow": false
-        },
-        {
           "sport": "CFB",
           "gameKey": "stan_orst",
           "marketType": "spread",
           "side": "home",
           "invested": 7,
           "entryLine": -7.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "por_bkn",
+          "marketType": "spread",
+          "side": "home",
+          "invested": 7,
+          "entryLine": 12.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "hou_phi",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 7,
+          "entryLine": null,
           "passesShadow": false
         },
         {
@@ -18983,6 +19264,15 @@
           "side": "home",
           "invested": 6,
           "entryLine": 2.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "total",
+          "side": "over",
+          "invested": 5,
+          "entryLine": 226.5,
           "passesShadow": false
         },
         {
@@ -19076,6 +19366,15 @@
           "passesShadow": false
         },
         {
+          "sport": "NBA",
+          "gameKey": "hou_phi",
+          "marketType": "ml",
+          "side": "away",
+          "invested": 3,
+          "entryLine": null,
+          "passesShadow": false
+        },
+        {
           "sport": "CFB",
           "gameKey": "wmu_txst",
           "marketType": "spread",
@@ -19094,21 +19393,21 @@
           "passesShadow": false
         },
         {
+          "sport": "CFB",
+          "gameKey": "wmu_txst",
+          "marketType": "spread",
+          "side": "away",
+          "invested": 2,
+          "entryLine": 14.5,
+          "passesShadow": false
+        },
+        {
           "sport": "NFL",
           "gameKey": "ne_kc",
           "marketType": "spread",
           "side": "home",
           "invested": 2,
           "entryLine": -3.5,
-          "passesShadow": false
-        },
-        {
-          "sport": "CFB",
-          "gameKey": "wmu_txst",
-          "marketType": "spread",
-          "side": "home",
-          "invested": 2,
-          "entryLine": -30.5,
           "passesShadow": false
         },
         {
@@ -19145,6 +19444,15 @@
           "side": "home",
           "invested": 2,
           "entryLine": 4.5,
+          "passesShadow": false
+        },
+        {
+          "sport": "NBA",
+          "gameKey": "mil_sas",
+          "marketType": "total",
+          "side": "under",
+          "invested": 1,
+          "entryLine": 226.5,
           "passesShadow": false
         }
       ]
@@ -19775,7 +20083,7 @@
           "gameKey": "ast_che",
           "marketType": "ml",
           "side": "home",
-          "invested": 5305,
+          "invested": 6455,
           "entryLine": null,
           "passesShadow": true
         },
@@ -19888,10 +20196,10 @@
       "sports": "NHL",
       "status": "RECOVERED_VIA_WHITELIST_SCAN",
       "addr": "0xb53b9dce5924480d6ceecbb27a385b2408e07df5",
-      "positionsCount": 18,
+      "positionsCount": 17,
       "statsSource": "profile.bySport.positions",
       "avgSportBet": 346,
-      "willPassShadowGate": 14,
+      "willPassShadowGate": 13,
       "willDropAtShadowGate": 4,
       "positions": [
         {
@@ -19923,27 +20231,9 @@
         },
         {
           "sport": "NBA",
-          "gameKey": "mem_nop",
-          "marketType": "ml",
-          "side": "away",
-          "invested": 200,
-          "entryLine": null,
-          "passesShadow": true
-        },
-        {
-          "sport": "NBA",
           "gameKey": "sac_orl",
           "marketType": "ml",
           "side": "away",
-          "invested": 200,
-          "entryLine": null,
-          "passesShadow": true
-        },
-        {
-          "sport": "SOC",
-          "gameKey": "ast_che",
-          "marketType": "ml",
-          "side": "home",
           "invested": 200,
           "entryLine": null,
           "passesShadow": true
@@ -19981,6 +20271,15 @@
           "marketType": "ml",
           "side": "home",
           "invested": 192,
+          "entryLine": null,
+          "passesShadow": true
+        },
+        {
+          "sport": "SOC",
+          "gameKey": "ast_che",
+          "marketType": "ml",
+          "side": "home",
+          "invested": 200,
           "entryLine": null,
           "passesShadow": true
         },
@@ -20196,7 +20495,7 @@
           "gameKey": "ast_che",
           "marketType": "ml",
           "side": "home",
-          "invested": 9994,
+          "invested": 11637,
           "entryLine": null,
           "passesShadow": true
         },
