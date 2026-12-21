@@ -6,6 +6,41 @@ _Related: [`TAPE_SIZING.md`](./TAPE_SIZING.md) · [`SKILL_FEATURES.md`](./SKILL_
 
 ---
 
+## MONEYLINE CONFIRMATION — cancel on unconfirmed moneylines under 3.5u, last step, from 2026-12-22
+
+_Code: `src/lib/mlConfirm.js` (tiers, rule, stamp) · counts in `src/lib/trustedList.js` (`mlConfirmSideCount`) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the skill rule and the V12+ disable) · tests `src/lib/mlConfirm.test.js` · research `research/skill/306a_prep.py` … `308a_sports.py` · live-function replay `research/skill/309a_parity.mjs`_
+
+**The counts.** Both from the live moneyline positions on the game, home and away rows only. A wallet holding both sides counts on neither (the skill rule and the trusted count stamp take its larger ticket; this rule does not).
+
+- **Trusted lead:** wallets trusted on this morning's moneyline list on the side, minus those on the other side. Any sport. The wallet does not need 10 bets or a profit in the sport, and a sport-door wallet is not one. This is not `v8_trustedListMargin` (profitable in the sport) or `v8_v13MlMargin` (10+ bets there, door wallets in).
+- **Skilled:** wallets with a sport read over the bar in this sport, the wallets `mlSkillRung.js` counts.
+
+**The tiers.** FOR is a trusted lead of 2 or more, or more skilled wallets for than against. AGAINST is a trusted lead under 0, or a skilled wallet against with none for. CONFIRMED is a FOR and no AGAINST. OPPOSED is an AGAINST and no FOR. PLAIN is the rest.
+
+**The rule.** A staked moneyline that is not CONFIRMED, and that the ladder staked under 3.5u before the skill rule, goes to 0 (`mutedBy: ml-unconfirmed`, health MUTED). The NBA is read, stamped, and left. A CONFIRMED moneyline stays, and so does one the ladder staked at 3.5u or more. Spreads and totals are not read.
+
+**Order.** After every other size step, the skill rule and the V12+ disable included. It never opens a side or adds a unit. The lock stage, the path stamps, and the board score's read of the card stay as computed, so no other card moves because this one was cancelled. The card is a 0u record and keeps grading.
+
+**What always wins.** Manual stake, operator kill, and the T-15 freeze. A morning the list did not build, or carries no sport read, moves nothing (`EXEMPT`, no stamp). The counts move during the day, so a card can be cancelled on one scan and staked on the next until T-15.
+
+**Where it came from (staked moneylines, counts before T-15, stakes as the book runs with the skill rule).**
+
+| | Not confirmed, under 3.5u | Every other moneyline |
+| --- | --- | --- |
+| Jul 12 – Oct 5 | 125-120, −6.3u on 456u | 115-48, +102.4u on 711u |
+| Oct 6 – Nov 19 | 102-74, +7.7u on 342u | 122-69, +72.1u on 618u |
+| Nov 20 – Dec 20 | 151-106, −19.1u on 392u | 174-91, +150.1u on 774u |
+
+The cancelled cards are flat, not losers: they win about as often as their prices need. The gain is in return on units and win rate, not in profit every period (Oct 6 – Nov 19 gives up 7.7u). The NBA is the exception by sport (not confirmed, under 3.5u: 45-21, +26.4u on 135u), so it is left: with the NBA left, Oct 6 – Nov 19 is +85.1u on 1,226u for the whole book against +78.8u on 1,474u as run, and Nov 20 – Dec 20 is +202.2u on 1,228u against +170.7u on 1,578u.
+
+**What it costs and where it is thin.** The rule was found on these same cards. Tennis, CS2, and LoL have no sport read, so only a trusted lead of 2 confirms there and most of their cards go (tennis not confirmed under 3.5u was 47-26, +11.6u on 98u). Inside the cancelled group, edge under 5 was +33.4u on 522u and edge 5 or more was −42.7u on 621u; that split was not used. Review the cancelled cards' unstaked record after 30 days, by sport, by `v8_winnerAlignEdge`, and by first lock time.
+
+**Stamps.** `v8_mlConfirmAction` (CANCEL / PASS) · `v8_mlConfirmReason` (`confirmed`, `plain`, `opposed`, and `plain_` / `opposed_` + `sport_left`, `ladder_stake`, `manual_stake`, `operator_kill`, `no_stake`, `stamp_only`) · `v8_mlConfirmTier` · `v8_mlConfirmTrustedFor` · `v8_mlConfirmTrustedAgainst` · `v8_mlConfirmLead` · `v8_mlConfirmSkillFor` · `v8_mlConfirmSkillAgainst` · `v8_mlConfirmLadderUnits` · `v8_mlConfirmUnits` · `v8_unitsPreMlConfirm`.
+
+**Rollback.** Set env `ML_CONFIRM_STAKES=0` on the sync workflows, or `ML_CONFIRM_STAKES_DEFAULT = false`. The counts keep stamping and no stake moves.
+
+---
+
 ## EARLY MOVE AGAINST — mute on spreads and totals, after the board score, from 2026-12-08
 
 _Code: `src/lib/earlyMoveMute.js` (read, rule, stamp) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the board score) · tests `src/lib/earlyMoveMute.test.js` · research `research/skill/283a_against.py` · live-function replay `research/skill/284a_replay.mjs`, `284b_parity.py`_
