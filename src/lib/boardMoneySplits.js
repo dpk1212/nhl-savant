@@ -284,6 +284,8 @@ function explicitWhaleMarket(t) {
   if (m === 'total' || m === 'totals') return 'TOTAL';
   if (m === 'spread' || m === 'spreads') return 'SPREAD';
   if (m === 'ml' || m === 'moneyline') return 'ML';
+  // Props, halves, quarters and team totals. Named, and on no card.
+  if (m === 'other' || m === 'prop') return 'OTHER';
   return null;
 }
 
