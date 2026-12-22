@@ -87,4 +87,34 @@ const shared = {
   assert(!sp.walletRows.some((r) => r.wallet.endsWith('8d3672')), 'spread card must not include the ML ticket');
 }
 
+// Polymarket whale trades name their market from 2026-12-22. A prop, a
+// spread ticket and a total on the same team must stay off the moneyline card.
+{
+  const tagged = {
+    NFL: {
+      car_gb: {
+        whales: {
+          topTrades: [
+            { amount: 5000, outcome: 'Packers', wallet: '0xwhale1', marketType: 'ml' },
+            { amount: 7000, outcome: 'Packers', wallet: '0xwhale2', marketType: 'spread' },
+            { amount: 9000, outcome: 'Packers', wallet: '0xwhale3', marketType: 'other' },
+            { amount: 4000, outcome: 'Over', wallet: '0xwhale4', marketType: 'total' },
+            { amount: 3000, outcome: 'Panthers', wallet: '0xwhale5', marketType: 'ml' },
+          ],
+        },
+      },
+    },
+  };
+  const ml = buildWideBoardMoneySplits({ ...shared, polyData: tagged, marketType: 'ml' });
+  assert(ml.whales.ours === 5000, `tagged ML whale ours want 5000 got ${ml.whales.ours}`);
+  assert(ml.whales.theirs === 3000, `tagged ML whale theirs want 3000 got ${ml.whales.theirs}`);
+  const sp = buildWideBoardMoneySplits({ ...shared, polyData: tagged, marketType: 'spread' });
+  assert(sp.whales.ours === 7000, `tagged spread whale ours want 7000 got ${sp.whales.ours}`);
+  assert(sp.whales.theirs === 0, `tagged spread whale theirs want 0 got ${sp.whales.theirs}`);
+  // No split yet on a game (null percents) is no exchange flow, not a crash.
+  const empty = { NFL: { car_gb: { sampleCash: 0, awayMoneyPct: null, homeMoneyPct: null } } };
+  const none = buildWideBoardMoneySplits({ ...shared, polyData: empty, marketType: 'ml' });
+  assert(none.exchange.total === 0, `null split must be no flow, got ${none.exchange.total}`);
+}
+
 console.log('testBoardMoneyMarket: ok');

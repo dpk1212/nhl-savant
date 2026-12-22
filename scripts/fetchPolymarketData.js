@@ -64,6 +64,19 @@ import {
 } from './lib/totalMarketFilter.js';
 import { allocateScheduleKey, pickScheduleKeyByStart } from './lib/doubleheaderKey.js';
 import { applyCommenceOverrides } from './lib/commenceOverrides.js';
+import {
+  createV2Client,
+  emptySplit,
+  feedReport,
+  fetchMarketTrades,
+  lastHourRows,
+  liveVolumeTotal,
+  moneylineSplit,
+  priceHistoryRows,
+  soccerSplit,
+  tradesFromV2,
+  whaleMarketTags,
+} from './lib/polymarketDataV2.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -71,10 +84,13 @@ dotenv.config({ path: join(ROOT, '.env') });
 
 const GAMMA = 'https://gamma-api.polymarket.com';
 const ODDS_API_KEY = process.env.ODDS_API_KEY;
-const DATA = 'https://data-api.polymarket.com';
-const CLOB = 'https://clob.polymarket.com';
 
 const httpFetch = typeof globalThis.fetch === 'function' ? globalThis.fetch : (await import('node-fetch')).default;
+
+// Trades, whale trades, live volume and price history all read Data API v2.
+// Paced per published limit, and every call is counted so a dead one is
+// reported at the end of the run (see scripts/lib/polymarketDataV2.js).
+const v2 = createV2Client(httpFetch);
 
 // Number of per-game enrichments (each = ~5 sequential Polymarket calls) kept
 // in flight at once. Gamma/CLOB tolerate more parallelism than data-api
@@ -288,35 +304,26 @@ function nflEventGameKey(ev) {
   return teams ? makeNFLGameKey(teams[0], teams[1]) : null;
 }
 
+// Each call below keeps its own failure off the game: a timeout on one
+// leaves that field empty and the rest of the card intact. The v2 client
+// counts the failure, and the run reports a call that is down.
+
 async function getLiveVolume(eventId) {
-  // Data API v1 answers 410. That call sits in front of the price history,
-  // and a throw there used to keep the one-point skeleton. Tennis and
-  // esports have no book tape, so the card line stayed flat.
   try {
-    const data = await get(`/live-volume?id=${eventId}`, DATA);
-    return Array.isArray(data) ? data[0] : data;
+    return liveVolumeTotal(await v2.get('volume', `/live-volume?id=${eventId}`));
   } catch {
     return null;
   }
 }
 
-async function getAllTrades(eventId) {
-  const PAGE = 500;
-  let all = [];
-  let offset = 0;
-  while (true) {
-    const params = new URLSearchParams({ eventId: String(eventId), limit: String(PAGE), offset: String(offset) });
-    try {
-      const batch = await get(`/trades?${params}`, DATA);
-      if (!Array.isArray(batch) || batch.length === 0) break;
-      all = all.concat(batch);
-      if (batch.length < PAGE) break;
-      offset += batch.length;
-    } catch {
-      break;
-    }
+/** Every trade in one market. null when the call failed. */
+async function getMarketTrades(conditionId) {
+  if (!conditionId) return null;
+  try {
+    return await fetchMarketTrades((path) => v2.get('trades', path), conditionId);
+  } catch {
+    return null;
   }
-  return all;
 }
 
 async function getWhaleTrades(eventId, minCash = 500, limit = 50) {
@@ -325,87 +332,22 @@ async function getWhaleTrades(eventId, minCash = 500, limit = 50) {
     filterType: 'CASH', filterAmount: String(minCash),
   });
   try {
-    const trades = await get(`/trades?${params}`, DATA);
-    return Array.isArray(trades) ? trades : [];
+    return tradesFromV2(await v2.get('whales', `/trades?${params}`));
   } catch { return []; }
 }
 
-async function getPriceHistory(tokenId, interval = '1h') {
+/**
+ * The last day of one token's price, oldest first, as `{ t, p }`.
+ * One-minute rows unless `bucketSeconds` asks for a coarser grid.
+ */
+async function getPriceHistory(tokenId, { bucketSeconds = null } = {}) {
   try {
-    const params = new URLSearchParams({ market: tokenId, interval });
-    const data = await get(`/prices-history?${params}`, CLOB);
-    return data?.history || [];
+    const params = new URLSearchParams({ token_id: String(tokenId), interval: '1d' });
+    if (bucketSeconds) params.set('bucket_seconds', String(bucketSeconds));
+    return priceHistoryRows(await v2.get('prices', `/prices-history?${params}`));
   } catch {
     return [];
   }
-}
-
-function aggregateTrades(trades, awayRaw, homeRaw) {
-  let totalCash = 0;
-  let awayCash = 0, homeCash = 0;
-  let awayTickets = 0, homeTickets = 0;
-  const nAway = normalize(awayRaw);
-  const nHome = normalize(homeRaw);
-
-  for (const t of trades) {
-    const cash = (t.size || 0) * (t.price || 0);
-    totalCash += cash;
-    const outcome = normalize(t.outcome || '');
-    const isAway = outcome.includes(nAway) || nAway.includes(outcome) || outcome === 'yes';
-    const isHome = outcome.includes(nHome) || nHome.includes(outcome) || outcome === 'no';
-
-    if (isAway) { awayCash += cash; awayTickets++; }
-    else if (isHome) { homeCash += cash; homeTickets++; }
-    else { awayCash += cash; awayTickets++; }
-  }
-  const totalTickets = awayTickets + homeTickets;
-  return {
-    totalCash: Math.round(totalCash),
-    awayMoneyPct: totalCash > 0 ? Number((awayCash / totalCash * 100).toFixed(1)) : 0,
-    homeMoneyPct: totalCash > 0 ? Number((homeCash / totalCash * 100).toFixed(1)) : 0,
-    awayTicketPct: totalTickets > 0 ? Number((awayTickets / totalTickets * 100).toFixed(1)) : 0,
-    homeTicketPct: totalTickets > 0 ? Number((homeTickets / totalTickets * 100).toFixed(1)) : 0,
-    ticketCount: trades.length,
-  };
-}
-
-/**
- * SOC trade aggregation. Soccer events are negRisk with one binary market per
- * outcome, so trade outcomes are "Yes"/"No" and the side lives in the market
- * title ("Will Mexico win on 2026-06-18?", "Will X vs. Y end in a draw?").
- * Only Yes-side trades are attributed to a side; No-side cash counts in total.
- */
-function aggregateSoccerTrades(trades, awayRaw, homeRaw) {
-  let totalCash = 0;
-  let awayCash = 0, homeCash = 0, drawCash = 0;
-  let awayTickets = 0, homeTickets = 0, drawTickets = 0;
-  const nAway = normalize(awayRaw);
-  const nHome = normalize(homeRaw);
-
-  for (const t of trades) {
-    const cash = (t.size || 0) * (t.price || 0);
-    totalCash += cash;
-    if (normalize(t.outcome || '') !== 'yes') continue;
-    const title = normalize(t.title || '');
-    if (/endinadraw/.test(title)) {
-      drawCash += cash; drawTickets++;
-    } else if (nAway && title.includes(nAway)) {
-      awayCash += cash; awayTickets++;
-    } else if (nHome && title.includes(nHome)) {
-      homeCash += cash; homeTickets++;
-    }
-  }
-  const totalTickets = awayTickets + homeTickets + drawTickets;
-  return {
-    totalCash: Math.round(totalCash),
-    awayMoneyPct: totalCash > 0 ? Number((awayCash / totalCash * 100).toFixed(1)) : 0,
-    homeMoneyPct: totalCash > 0 ? Number((homeCash / totalCash * 100).toFixed(1)) : 0,
-    drawMoneyPct: totalCash > 0 ? Number((drawCash / totalCash * 100).toFixed(1)) : 0,
-    awayTicketPct: totalTickets > 0 ? Number((awayTickets / totalTickets * 100).toFixed(1)) : 0,
-    homeTicketPct: totalTickets > 0 ? Number((homeTickets / totalTickets * 100).toFixed(1)) : 0,
-    drawTicketPct: totalTickets > 0 ? Number((drawTickets / totalTickets * 100).toFixed(1)) : 0,
-    ticketCount: trades.length,
-  };
 }
 
 function priceMovePct(history) {
@@ -1713,11 +1655,7 @@ async function run() {
     // can run concurrently without racing on shared state.
     enrichJobs.push(async () => {
      try {
-      const live = await getLiveVolume(id);
-      const trades = await getAllTrades(id);
-      const agg = sport === 'SOC'
-        ? aggregateSoccerTrades(trades, teams[0], teams[1])
-        : aggregateTrades(trades, teams[0], teams[1]);
+      const liveVolume = await getLiveVolume(id);
 
       let priceMove1h = null;
       let priceHistory = null;
@@ -1826,11 +1764,12 @@ async function run() {
       if (typeof tokenIds === 'string') tokenIds = JSON.parse(tokenIds || '[]').filter(Boolean);
       else if (mlMarket?.tokens) tokenIds = mlMarket.tokens.map(t => t.token_id);
       if (Array.isArray(tokenIds) && tokenIds.length > 0) {
-        hist1h = await getPriceHistory(tokenIds[0], '1h');
+        // One day of one-minute prices. The last hour is cut from it.
+        hist24h = await getPriceHistory(tokenIds[0]);
+        hist1h = lastHourRows(hist24h);
         priceMove1h = priceMovePct(hist1h);
 
         // 24h price history for sparkline (sample ~12 points)
-        hist24h = await getPriceHistory(tokenIds[0], '1d');
         if (hist24h && hist24h.length >= 2) {
           const step = Math.max(1, Math.floor(hist24h.length / 12));
           const sampled = [];
@@ -1852,6 +1791,11 @@ async function run() {
 
       // Whale trades ($500+) with individual trade details
       const whales = await getWhaleTrades(id, 500, 75);
+      const whaleTags = whaleMarketTags(markets, [
+        mlMarket?.conditionId,
+        sport === 'SOC' ? socHomeMarket?.conditionId : null,
+        sport === 'SOC' ? socDrawMarket?.conditionId : null,
+      ]);
       let whaleData = null;
       if (whales.length > 0) {
         let totalCash = 0, buyCount = 0, sellCount = 0;
@@ -1872,7 +1816,7 @@ async function run() {
               else if (normalize(teams[1]) && tTitle.includes(normalize(teams[1]))) outcomeLabel = teams[1];
             }
           }
-          tradeDetails.push({
+          const whaleRow = {
             amount: Math.round(cash),
             side: t.side || 'BUY',
             outcome: outcomeLabel,
@@ -1880,7 +1824,12 @@ async function run() {
             ts: t.timestamp ? Number(t.timestamp) * 1000 : null,
             wallet: t.proxyWallet || null,
             traderName: t.name || t.pseudonym || null,
-          });
+          };
+          // ml, spread, total, or other (props, halves, quarters). The
+          // board counts a tagged trade on the matching card only.
+          const marketTag = t.conditionId ? whaleTags.get(t.conditionId) : null;
+          if (marketTag) whaleRow.marketType = marketTag;
+          tradeDetails.push(whaleRow);
         }
         tradeDetails.sort((a, b) => b.amount - a.amount);
         whaleData = {
@@ -1948,6 +1897,29 @@ async function run() {
         token0IsAway = true; // mlMarket is the away-team market; Yes token = away
       }
 
+      // Tickets and money: taker buys in the match-winner market only.
+      // The old call read every trade on the event, so props, spreads and
+      // totals were counted as moneyline tickets.
+      let agg = emptySplit();
+      if (sport === 'SOC') {
+        const byResult = {};
+        for (const [result, m] of [['away', mlMarket], ['home', socHomeMarket], ['draw', socDrawMarket]]) {
+          const got = await getMarketTrades(m?.conditionId);
+          byResult[result] = got?.trades || [];
+          if (got?.capped) console.log(`   Trades capped at ${got.trades.length} (${title}, ${result})`);
+        }
+        agg = soccerSplit(byResult);
+      } else if (mlMarket?.conditionId && Array.isArray(tokenIds) && tokenIds.length >= 2) {
+        const got = await getMarketTrades(mlMarket.conditionId);
+        if (got) {
+          agg = moneylineSplit(got.trades, {
+            awayToken: tokenIds[token0IsAway ? 0 : 1],
+            homeToken: tokenIds[token0IsAway ? 1 : 0],
+          });
+          if (got.capped) console.log(`   Trades capped at ${got.trades.length} (${title})`);
+        }
+      }
+
       // Flip price history to always represent the AWAY team
       if (!token0IsAway && priceHistory) {
         priceHistory = {
@@ -1990,7 +1962,7 @@ async function run() {
         else if (spreadMarket.tokens) sTokenIds = spreadMarket.tokens.map(t => t.token_id);
         if (Array.isArray(sTokenIds) && sTokenIds.length > 0) {
           polySpread.tokenIds = sTokenIds.slice(0, 2);
-          const sHist = await getPriceHistory(sTokenIds[0], '1d');
+          const sHist = await getPriceHistory(sTokenIds[0], { bucketSeconds: 300 });
           if (sHist && sHist.length >= 2) {
             const step = Math.max(1, Math.floor(sHist.length / 12));
             const sampled = [];
@@ -2026,7 +1998,7 @@ async function run() {
         else if (totalMarket.tokens) tTokenIds = totalMarket.tokens.map(t => t.token_id);
         if (Array.isArray(tTokenIds) && tTokenIds.length > 0) {
           polyTotal.tokenIds = tTokenIds.slice(0, 2);
-          const tHist = await getPriceHistory(tTokenIds[0], '1d');
+          const tHist = await getPriceHistory(tTokenIds[0], { bucketSeconds: 300 });
           if (tHist && tHist.length >= 2) {
             const step = Math.max(1, Math.floor(tHist.length / 12));
             const sampled = [];
@@ -2053,7 +2025,7 @@ async function run() {
       } : null;
       bucket[key] = {
         volume24h: Number(vol24),
-        liveVolume: live?.total != null ? Number(live.total) : null,
+        liveVolume,
         awayMoneyPct: agg.awayMoneyPct,
         homeMoneyPct: agg.homeMoneyPct,
         awayTicketPct: agg.awayTicketPct,
@@ -2093,6 +2065,15 @@ async function run() {
   // game (serial) now runs ENRICH_CONCURRENCY games at a time.
   console.log(`Enriching ${enrichJobs.length} matched game(s) (concurrency=${ENRICH_CONCURRENCY})...`);
   await mapPool(enrichJobs, ENRICH_CONCURRENCY, (job) => job());
+
+  // A call that is down prints a GitHub error line. Before this, a retired
+  // address wrote zeros for seven weeks and every run reported success.
+  for (const [kind, h] of Object.entries(v2.health)) {
+    console.log(`Polymarket ${kind}: ${h.calls - h.failed} of ${h.calls} calls ok`);
+  }
+  for (const line of feedReport(v2.health)) {
+    console.log(`::${line.level}::${line.text}`);
+  }
 
   const outPath = join(ROOT, 'public', 'polymarket_data.json');
   writeFileSync(outPath, JSON.stringify(out, null, 2), 'utf8');
