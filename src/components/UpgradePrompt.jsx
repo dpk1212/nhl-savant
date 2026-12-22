@@ -98,7 +98,7 @@ const UpgradePrompt = ({ type = 'inline', usedPicks = [], potentialProfit = null
           marginTop: '0.75rem',
           marginBottom: 0
         }}>
-          7-day money-back guarantee · Cancel anytime
+          Cancel anytime
         </p>
       </div>
     );
@@ -255,7 +255,7 @@ const UpgradePrompt = ({ type = 'inline', usedPicks = [], potentialProfit = null
             marginBottom: 0,
             lineHeight: '1.5'
           }}>
-            7-day money-back guarantee · Cancel anytime
+            Cancel anytime
           </p>
 
           <style>{`

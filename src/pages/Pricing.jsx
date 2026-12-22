@@ -1313,11 +1313,8 @@ const Pricing = () => {
           color: 'rgba(241, 245, 249, 0.6)',
           lineHeight: '1.8'
         }}>
-          <div style={{ marginBottom: '0.5rem' }}>
-            🔒 Secure checkout with Stripe | Cancel anytime, no questions asked
-          </div>
           <div>
-            Full refund within 7 days if you're not satisfied
+            🔒 Secure checkout with Stripe | Cancel anytime, no questions asked
           </div>
         </div>
       </div>

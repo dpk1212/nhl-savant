@@ -11,32 +11,6 @@ import { useSubscription } from '../hooks/useSubscription';
 import { useBasketballBetStats } from '../hooks/useBasketballBetStats';
 import './CBBPaywall.css';
 
-export function CBBEarlyAccessBanner() {
-  const { user } = useAuth();
-  const { isPremium, isFree } = useSubscription(user);
-  const navigate = useNavigate();
-  
-  // Only show to free users
-  if (!isFree) return null;
-  
-  return (
-    <div className="cbb-early-access-banner">
-      <div className="banner-content">
-        <span className="banner-icon">🏆</span>
-        <span className="banner-text">
-          <strong>Lock 40% off for life</strong> — <strong>$15.99/mo</strong> <s style={{opacity: 0.7}}>$25.99</s> • Code: <strong>HEREFIRST</strong>
-        </span>
-        <button 
-          className="banner-cta"
-          onClick={() => navigate('/pricing')}
-        >
-          Lock 40% Off →
-        </button>
-      </div>
-    </div>
-  );
-}
-
 export function CBBSoftPaywall({ games, onUpgradeClick, onDismiss }) {
   const { user } = useAuth();
   const { isPremium, isFree } = useSubscription(user);
@@ -184,29 +158,6 @@ export function CBBSoftPaywall({ games, onUpgradeClick, onDismiss }) {
             </div>
           )}
           
-          {/* Founding Rate + Promo Code */}
-          <div className="value-calculation">
-            <div className="calc-row" style={{ justifyContent: 'center', gap: '0.5rem' }}>
-              <span style={{ fontWeight: '600' }}>Founding Rate:</span>
-              <span><strong style={{ color: '#10B981' }}>$15.99/mo</strong> <s style={{opacity: 0.5, fontSize: '0.85em'}}>$25.99</s></span>
-            </div>
-            <div style={{ textAlign: 'center', fontSize: '0.813rem', color: 'rgba(255,255,255,0.7)', marginTop: '0.25rem' }}>
-              <strong style={{ color: '#10B981' }}>40% off locked forever</strong> for founding members
-            </div>
-            {/* Promo code reminder */}
-            <div style={{ 
-              marginTop: '0.75rem',
-              padding: '0.625rem 0.75rem',
-              background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(16, 185, 129, 0.15) 100%)',
-              border: '1px solid rgba(212, 175, 55, 0.4)',
-              borderRadius: '8px',
-              textAlign: 'center',
-              fontSize: '0.875rem'
-            }}>
-              <span style={{ color: '#D4AF37' }}>💰 Use code <strong>HEREFIRST</strong> at checkout</span>
-            </div>
-          </div>
-          
           {/* CTA Buttons */}
           <div className="paywall-actions">
             <button 
@@ -307,39 +258,12 @@ export function CBBUpgradeModal({ show, onClose }) {
         {/* Pricing Section */}
         <div className="modal-pricing">
           <div className="pricing-card featured">
-            <div className="early-access-badge">
-              🏆 40% OFF FOR LIFE
-            </div>
-            
-            <div className="price-display">
-              <div className="price-main">
-                <span className="price-amount">$15.99</span>
-                <span className="price-period">/month</span>
-                <span style={{marginLeft: '0.5rem', opacity: 0.6, textDecoration: 'line-through', fontSize: '1.25rem'}}>$25.99</span>
-              </div>
-              <div className="price-lock">
-                🔒 Locked forever — thanks for being early
-              </div>
-            </div>
-            
             <div className="features-list">
               <div className="feature">✅ All CBB picks daily (4-8 games)</div>
               <div className="feature">✅ Full model breakdowns + matchup intel</div>
               <div className="feature">✅ Real-time odds tracking</div>
               <div className="feature">✅ Closing line value analysis</div>
               <div className="feature">✅ Performance tracking dashboard</div>
-              <div className="feature">✅ Priority Discord community</div>
-            </div>
-            
-            <div className="limited-access-note" style={{ 
-              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(212, 175, 55, 0.1) 100%)',
-              border: '1px solid rgba(16, 185, 129, 0.3)',
-              borderRadius: '8px',
-              padding: '0.75rem'
-            }}>
-              <div style={{ fontSize: '0.875rem', opacity: 0.9 }}>
-                Lock <strong style={{ color: '#10B981' }}>40% off for life</strong> — $15.99/mo • Code: <strong style={{ color: '#D4AF37' }}>HEREFIRST</strong>
-              </div>
             </div>
             
             <button 
@@ -357,15 +281,6 @@ export function CBBUpgradeModal({ show, onClose }) {
         
         {/* Social Proof */}
         <div className="modal-social-proof">
-          <div className="testimonials">
-            <div className="testimonial">
-              "Best CBB model I've found. +34u in 3 weeks." - @sharpbettor
-            </div>
-            <div className="testimonial">
-              "The matchup intel alone is worth it. Consistent CLV." - @datadriven
-            </div>
-          </div>
-          
           {!statsLoading && stats.gradedBets > 0 && (
             <div className="recent-results">
               <strong>Season Record:</strong> {stats.wins}-{stats.losses} ({stats.winRate.toFixed(1)}% win rate) • +{stats.unitsWon.toFixed(1)}u profit

@@ -15397,7 +15397,6 @@ export function SharpFlowPaywall({ isMobile, lockedCount, pnlData, teaserGames, 
           }}>
             <span style={{ ...T.micro, color: B.textMuted, fontSize: '0.62rem' }}>✓ $0 due today</span>
             <span style={{ ...T.micro, color: B.textMuted, fontSize: '0.62rem' }}>✓ Cancel in 2 clicks</span>
-            <span style={{ ...T.micro, color: B.textMuted, fontSize: '0.62rem' }}>✓ 7-day money-back guarantee</span>
           </div>
 
           {/* Objection killers + fallback pricing link */}
