@@ -357,15 +357,6 @@ export function CBBUpgradeModal({ show, onClose }) {
         
         {/* Social Proof */}
         <div className="modal-social-proof">
-          <div className="testimonials">
-            <div className="testimonial">
-              "Best CBB model I've found. +34u in 3 weeks." - @sharpbettor
-            </div>
-            <div className="testimonial">
-              "The matchup intel alone is worth it. Consistent CLV." - @datadriven
-            </div>
-          </div>
-          
           {!statsLoading && stats.gradedBets > 0 && (
             <div className="recent-results">
               <strong>Season Record:</strong> {stats.wins}-{stats.losses} ({stats.winRate.toFixed(1)}% win rate) • +{stats.unitsWon.toFixed(1)}u profit
