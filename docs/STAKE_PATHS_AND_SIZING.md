@@ -6,6 +6,44 @@ _Related: [`TAPE_SIZING.md`](./TAPE_SIZING.md) · [`SKILL_FEATURES.md`](./SKILL_
 
 ---
 
+## MONEYLINE AGREEMENT PRESS — 1u more on confirmed moneylines with an agreement score of +2, last step, from 2026-12-23
+
+_Code: `src/lib/mlAgree.js` (reads, rule, stamp) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the confirmation) · tests `src/lib/mlAgree.test.js` · research `research/skill/316a_agree.py` … `316d_replay.py` · live-function replay `research/skill/316h_live.py`, `316i_parity.mjs`, `316j_expect.mjs`_
+
+**The reads.** Three reads of whether sharp money agreed with the side after our trusted wallets got on it. Each is +1, 0, or −1, and the score is the three added up. The trusted wallets are the ones the confirmation counts: trusted on this morning's moneyline list, holding one side only.
+
+- **Entry:** the fair-book moneyline tape (`pinnacle_history.json`, `history`) in the 30 minutes after each trusted wallet on the side was first seen (`firstSeen` on its position), in points of no-vig win probability, averaged over those wallets. +0.4 or more is +1, −0.4 or lower is −1. An entry under 30 minutes old is not read.
+- **Late:** a trusted wallet first seen on the side from 60 to 15 minutes before the start is +1. One on the other side in that window is −1. Both is 0.
+- **Line:** the same tape from 3h15 before the start to now. +1.0 point or more is +1, −1.0 or lower is −1.
+
+**The rule.** A staked moneyline that is CONFIRMED (the tier above) with a score of +2 or more gets 1u more, is at least 3u, and is at most 5u. NBA, NHL, CBB, CFB, and NFL. Everything else stays.
+
+**Order.** After every other size step, the confirmation included. It does not open a side, rescue a 0, or lower a stake. The reads move until T-15, so a press can arrive on one scan and leave on the next, and the lock units follow the bet both ways. Most presses arrive inside the last hour, because the late read and most of the line read are only there then. Lock alerts do not go out again on a press.
+
+**What always wins.** Manual stake, operator kill, and the T-15 freeze. A morning the list did not build, or carries no sport read, moves nothing (`EXEMPT`, no stamp), and so does a card with no start time. The board score's team cap (moneyline + spread on one team at most 6u, the spread trims) reads the pressed stake.
+
+**Where it came from (five-sport moneylines, Oct 31 – Dec 19, stakes as the book runs with the skill rule and the confirmation).** Found and measured on the same days; there are no unseen days because the tape starts Oct 31.
+
+| | Record | Units |
+| --- | --- | --- |
+| Staked, CONFIRMED, score +2 or more | 29-7 | +61.4u on 113u |
+| Staked, every other moneyline | 159-77 | +125.4u on 677u |
+
+| Units the press adds, live function on the research cards | Nov 20 – Dec 19 | Oct 31 – Nov 19 |
+| --- | --- | --- |
+| Last scan at T-15 | +17.4u on 24u | +2.1u on 7u |
+| Last scan at T-20 | +12.9u on 25u | +2.0u on 9u |
+| Last scan at T-26 | +6.0u on 21u | +0.7u on 9u |
+| Average, last scan T-15 to T-26 | +11.8u on 23u | +1.7u on 8u |
+
+Scans run about 11 minutes apart, so the last one before the freeze lands anywhere from T-15 to T-26. The press is worth less the earlier it lands. It rests on about 34 cards, four wallets carry most of them, and the late read did not hold up on Aug – Oct 5 when it was tested alone. Left out after a replay: reserving 4u and up for these cards (−6.5u, −3.3u), a rescue at 0u (19-11, +1.7u flat), a floor on a score of +1, and a 0 on the unconfirmed cards with the score against them that the confirmation leaves (18 cards, 16 of them NBA, 10-8).
+
+**Stamps.** On every five-sport moneyline side. `v8_mlAgreeAction` (PRESS / PASS) · `v8_mlAgreeReason` (`agree`, `below`, `agree_unconfirmed`, `agree_no_stake`, `agree_at_max`, `agree_manual_stake`, `agree_operator_kill`, `agree_stamp_only`) · `v8_mlAgreeScore` · `v8_mlAgreeEntry` · `v8_mlAgreeLate` · `v8_mlAgreeLine` · `v8_mlAgreeEntryMove` · `v8_mlAgreeEntryN` · `v8_mlAgreeLineMove` · `v8_mlAgreeLateFor` · `v8_mlAgreeLateAgainst` · `v8_mlAgreeTier` · `v8_mlAgreeUnits` · `v8_unitsPreMlAgree`. The two moves are as of the last scan that changed a read, the tier, or the action.
+
+**Rollback.** Set env `ML_AGREE_STAKES=0` on the sync workflows, or `ML_AGREE_STAKES_DEFAULT = false`. The reads keep stamping and no stake moves.
+
+---
+
 ## MONEYLINE CONFIRMATION — cancel on unconfirmed moneylines under 3.5u, last step, from 2026-12-22
 
 _Code: `src/lib/mlConfirm.js` (tiers, rule, stamp) · counts in `src/lib/trustedList.js` (`mlConfirmSideCount`) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the skill rule and the V12+ disable) · tests `src/lib/mlConfirm.test.js` · research `research/skill/306a_prep.py` … `308a_sports.py` · live-function replay `research/skill/309a_parity.mjs`_

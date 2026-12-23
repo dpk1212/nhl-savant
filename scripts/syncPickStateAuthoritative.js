@@ -533,6 +533,16 @@ import {
   mlConfirmStamp,
 } from '../src/lib/mlConfirm.js';
 import {
+  ML_AGREE_STAMP_FIELDS,
+  applyMlAgree,
+  isMlAgreeLive,
+  mlAgreeFrom,
+  mlAgreePressed,
+  mlAgreeStakes,
+  mlAgreeStamp,
+  mlAgreeStampMoved,
+} from '../src/lib/mlAgree.js';
+import {
   T5_EDGE_BAND_RESCUED_BY,
   T5_EDGE_BAND_STAKE_TIER,
   applyT5EdgeBandRescue,
@@ -6307,6 +6317,38 @@ async function createMissingLockedPicks({
             );
           }
           if (mlConfirmCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlConfirmStamp(mlConfirmCreate));
+          // Moneyline agreement press, after the confirmation. A new
+          // staked moneyline that is CONFIRMED with an agreement score
+          // of +2 or more is written 1u up, at 3u or more, at most 5u.
+          // It does not open a side. An operator kill stays.
+          const tapeAgree = pinnTapeFromMeta(
+            gameMeta, { sport, gameKey }, marketType, side, { peak: { line } }, { meta },
+          );
+          const mlAgreeCreate = applyMlAgree({
+            units: peakUnitsApplied,
+            pickDate: TARGET_DATE,
+            sport,
+            market: marketType,
+            side,
+            positions,
+            pinnGame: tapeAgree.pinnGame,
+            commenceMs: tapeAgree.commenceMs,
+            nowMs: now,
+            killed: isOperatorKilled({ _id: docId }, side, null),
+          });
+          if (mlAgreePressed(mlAgreeCreate)) {
+            peakUnitsApplied = mlAgreeCreate.units;
+            peakSnapshot.units = peakUnitsApplied;
+            peakSnapshot.unitTier = unitTierLabel(peakUnitsApplied);
+            if (v8Stamps.v8_agsUnitsApplied != null) v8Stamps.v8_agsUnitsApplied = peakUnitsApplied;
+            if (v8Stamps.v8_agsV12UnitsApplied != null) v8Stamps.v8_agsV12UnitsApplied = peakUnitsApplied;
+            console.log(
+              `  ML-AGREE: ${docId} ${side} score ${mlAgreeCreate.score}`
+              + ` (entry ${mlAgreeCreate.entry}, late ${mlAgreeCreate.late}, line ${mlAgreeCreate.line})`
+              + ` ${mlAgreeCreate.unitsPre}u → ${mlAgreeCreate.units}u`,
+            );
+          }
+          if (mlAgreeCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlAgreeStamp(mlAgreeCreate));
         }
         // The cards built later in this pass read this one.
         const boardScanKey = `${sport}|${gameKey}|${marketType}`;
@@ -11253,6 +11295,66 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     for (const field of ML_CONFIRM_STAMP_FIELDS) patch[field] = admin.firestore.FieldValue.delete();
   }
 
+  // Moneyline agreement press — after the confirmation, from
+  // ML_AGREE_FROM (mlAgree.js). Three reads of whether sharp money agreed
+  // with the side after our trusted wallets got on it: the fair-book tape
+  // in the 30 minutes after their entry, a trusted wallet arriving in the
+  // last hour, and the tape over the 3 hours into the freeze. A staked
+  // moneyline that is CONFIRMED with a score of +2 or more gets 1u more,
+  // is at least 3u, and is at most 5u. It does not open a side, rescue a
+  // 0, or lower a stake. NBA, NHL, CBB, CFB, and NFL. Manual stake and an
+  // operator kill stay. The T-15 freeze already returned. Always
+  // evaluated so the stamp is current: a press the reads no longer back
+  // falls away on the next scan, and the lock follows the bet.
+  let mlAgreePolicy = null;
+  if (mkt === 'ML') {
+    const tapeAgree = pinnTapeFromMeta(gameMeta, pick, mkt, side, sd);
+    mlAgreePolicy = applyMlAgree({
+      units: finalUnitsApplied,
+      pickDate,
+      sport: pick.sport,
+      market: mkt,
+      side,
+      positions: group,
+      pinnGame: tapeAgree.pinnGame,
+      commenceMs: ct ?? tapeAgree.commenceMs,
+      nowMs: now,
+      manual: skipManualFlinch,
+      killed: operatorKilled,
+    });
+  }
+  const mlAgreeApplied = mlAgreePressed(mlAgreePolicy);
+  if (mlAgreeApplied) {
+    finalUnitsApplied = mlAgreePolicy.units;
+    patch.finalUnits = finalUnitsApplied;
+    patch.v8_agsUnitsApplied = finalUnitsApplied;
+    patch.v8_agsV12UnitsApplied = finalUnitsApplied;
+  }
+  // Moneyline agreement stamp: the three reads on every five-sport
+  // moneyline side from the first live date. A change line is logged when
+  // the rule moved the stake, or the action, the reason, the tier, or one
+  // of the three reads moved.
+  if (mlAgreePolicy && mlAgreePolicy.action !== 'EXEMPT') {
+    Object.assign(patch, mlAgreeStamp(mlAgreePolicy));
+    const agreeTxt = `score ${mlAgreePolicy.score}`
+      + ` (entry ${mlAgreePolicy.entry}, late ${mlAgreePolicy.late}, line ${mlAgreePolicy.line})`
+      + ` ${mlAgreePolicy.tier}`;
+    if (mlAgreeApplied) {
+      if (sd.v8_mlAgreeAction !== 'PRESS'
+          || Number(sd.v8_mlAgreeUnits) !== mlAgreePolicy.units
+          || Number(sd.v8_unitsPreMlAgree) !== mlAgreePolicy.unitsPre) {
+        changes.push(`ML-AGREE: ${agreeTxt} ${mlAgreePolicy.unitsPre}u → ${mlAgreePolicy.units}u`);
+      }
+    } else if (mlAgreeStampMoved(sd, mlAgreePolicy)) {
+      changes.push(
+        `ML-AGREE: ${sd.v8_mlAgreeAction ?? '∅'}/${sd.v8_mlAgreeReason ?? '∅'} → ${mlAgreePolicy.action}/${mlAgreePolicy.reason} ${agreeTxt}`
+        + `${mlAgreePolicy.shadow ? ` (stamp only: ${mlAgreePolicy.unitsPre}u would be ${mlAgreePolicy.unitsRule}u)` : ' (stamp)'}`,
+      );
+    }
+  } else if (sd.v8_mlAgreeAction != null) {
+    for (const field of ML_AGREE_STAMP_FIELDS) patch[field] = admin.firestore.FieldValue.delete();
+  }
+
   // The bet size is finalUnits. A v13 or trusted spread stake or mute
   // rewrites the lock and peak units to that number so the review snapshot
   // matches the bet.
@@ -11266,7 +11368,11 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
         || earlyMuted
         // A moneyline the confirmation cancelled on an earlier scan and
         // no longer does: the lock follows the bet back up.
-        || sd.v8_mlConfirmAction === 'CANCEL')) {
+        || sd.v8_mlConfirmAction === 'CANCEL'
+        // A moneyline the agreement press raised, or raised on an earlier
+        // scan and no longer does: the lock follows the bet.
+        || mlAgreeApplied
+        || sd.v8_mlAgreeAction === 'PRESS')) {
     const lockNow = Number(patch.lock?.units ?? sd.lock?.units);
     const peakNow = Number(patch.peak?.units ?? sd.peak?.units);
     if (lockNow !== finalUnitsApplied || peakNow !== finalUnitsApplied) {
@@ -12065,6 +12171,9 @@ async function main() {
   console.log(`ML CONFIRM: ${isMlConfirmLive(TARGET_DATE, 'ML')
     ? `stakes ${mlConfirmStakes() ? 'ON' : 'OFF (stamp only)'}`
     : 'not live'} from ${mlConfirmFrom()}`);
+  console.log(`ML AGREE: ${isMlAgreeLive(TARGET_DATE, 'ML', 'NBA')
+    ? `stakes ${mlAgreeStakes() ? 'ON' : 'OFF (stamp only)'}`
+    : 'not live'} from ${mlAgreeFrom()}`);
   if (isBoardScoreLive(TARGET_DATE)) {
     console.log(`BOARD SCORE book: ${morning.boardSource}, ${morning.boardWallets ?? 0} wallets on ${morning.boardSides ?? '—'} board sides`
       + ` · stakes ${boardScoreStakes() ? 'ON' : 'OFF (stamp only)'} from ${boardScoreFrom()}`);
