@@ -1,22 +1,22 @@
 # Wallet Profiles Summary
 
-Generated: 12/22/2026, 5:06:44 PM ET · V8 cutover: 2026-04-18 · whitelistVersion: 5
+Generated: 12/22/2026, 10:21:59 PM ET · V8 cutover: 2026-04-18 · whitelistVersion: 5
 
 Monitoring artifact for the nightly `sharpWalletProfiles` rebuild. Shows how many wallets qualify for each whitelist tier per sport, who the top performers are, and what changed since the last run.
 
-**Population**: 1887 wallets · 62130 graded picks · 115902 graded positions.
+**Population**: 1889 wallets · 62445 graded picks · 116498 graded positions.
 
 ## Population by verdict
 
 | Verdict | Wallets |
 |---|---|
-| INCONCLUSIVE | 486 |
-| CONFIRMED_WINNER | 381 |
-| CONFIRMED_BLEEDER | 378 |
-| MIXED_PICKS_GOOD_$_BAD | 204 |
-| MIXED_PICKS_BAD_$_GOOD | 180 |
-| POSITIONS_ONLY_NEGATIVE | 129 |
-| POSITIONS_ONLY_POSITIVE | 119 |
+| INCONCLUSIVE | 485 |
+| CONFIRMED_WINNER | 380 |
+| CONFIRMED_BLEEDER | 379 |
+| MIXED_PICKS_GOOD_$_BAD | 206 |
+| MIXED_PICKS_BAD_$_GOOD | 181 |
+| POSITIONS_ONLY_NEGATIVE | 128 |
+| POSITIONS_ONLY_POSITIVE | 120 |
 | PICKS_ONLY_NEGATIVE | 8 |
 | PICKS_ONLY_POSITIVE | 2 |
 
@@ -27,14 +27,14 @@ Door 2 Proven = Source B n≥6 WR≥55 $ROI>3. A-only cannot be Proven. FLAT is 
 | Sport | CONFIRMED | FLAT-or-better | WR50-only | Active (≥2 bets) | Any activity |
 |---|---|---|---|---|---|
 | ATP | 25 | 25 | 67 | 184 | 266 |
-| CBB | 29 | 29 | 49 | 133 | 185 |
-| CFB | 54 | 54 | 120 | 286 | 369 |
+| CBB | 26 | 26 | 51 | 136 | 186 |
+| CFB | 54 | 54 | 127 | 288 | 372 |
 | CS2 | 50 | 50 | 143 | 337 | 425 |
 | LOL | 12 | 12 | 50 | 133 | 206 |
 | MLB | 50 | 50 | 131 | 308 | 451 |
-| NBA | 124 | 124 | 322 | 751 | 910 |
+| NBA | 125 | 125 | 323 | 754 | 912 |
 | NFL | 80 | 80 | 205 | 485 | 634 |
-| NHL | 48 | 48 | 125 | 287 | 383 |
+| NHL | 48 | 48 | 124 | 288 | 384 |
 | SOC | 87 | 87 | 227 | 522 | 741 |
 | UFC | 25 | 25 | 89 | 218 | 350 |
 | WNBA | 13 | 13 | 36 | 104 | 164 |
@@ -46,12 +46,12 @@ Per-sport breakdown of how each FLAT-or-better wallet earned its tier. **B (new)
 | Sport | A | A+B | B (new) | FLAT-or-better total | % from B-only |
 |---|---|---|---|---|---|
 | ATP | 0 | 21 | 4 | 25 | 16% |
-| CBB | 0 | 27 | 2 | 29 | 6.9% |
+| CBB | 0 | 24 | 2 | 26 | 7.7% |
 | CFB | 0 | 54 | 0 | 54 | 0% |
 | CS2 | 0 | 47 | 3 | 50 | 6% |
 | LOL | 0 | 10 | 2 | 12 | 16.7% |
 | MLB | 0 | 46 | 4 | 50 | 8% |
-| NBA | 0 | 122 | 2 | 124 | 1.6% |
+| NBA | 0 | 123 | 2 | 125 | 1.6% |
 | NFL | 0 | 79 | 1 | 80 | 1.3% |
 | NHL | 0 | 45 | 3 | 48 | 6.3% |
 | SOC | 0 | 85 | 2 | 87 | 2.3% |
@@ -79,16 +79,16 @@ Per-sport breakdown of how each FLAT-or-better wallet earned its tier. **B (new)
 
 | # | Wallet | Tier | N | WR% | Flat ROI | Flat PnL (u) | $ ROI | $ PnL |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 3f8a61 | CONFIRMED | 6 | 83.3% | +75.4% | +4.52 | +54.4% | +2272 |
-| 2 | cc9f80 | CONFIRMED | 12 | 83.3% | +56.3% | +6.75 | +55.9% | +75600 |
+| 1 | cc9f80 | CONFIRMED | 12 | 83.3% | +56.3% | +6.75 | +55.9% | +75600 |
+| 2 | 3f8a61 | CONFIRMED | 7 | 71.4% | +50.4% | +3.52 | +39.8% | +1837 |
 | 3 | 51176e | CONFIRMED | 11 | 81.8% | +49% | +5.39 | +29.6% | +17779 |
-| 4 | 1d5a4f | CONFIRMED | 7 | 71.4% | +47.1% | +3.30 | +86.1% | +11288 |
-| 5 | 8e6753 | CONFIRMED | 3 | 66.7% | +39.1% | +1.17 | +5.2% | +698 |
-| 6 | b77626 | CONFIRMED | 15 | 73.3% | +35.5% | +5.32 | +11.5% | +4011 |
-| 7 | 621848 | CONFIRMED | 25 | 60% | +34.8% | +8.70 | +17.9% | +6334 |
-| 8 | 1e462e | CONFIRMED | 3 | 66.7% | +30.5% | +0.91 | +15.3% | +226 |
-| 9 | e3ca79 | CONFIRMED | 3 | 66.7% | +28.2% | +0.85 | +20.9% | +3018 |
-| 10 | 04c524 | CONFIRMED | 8 | 75% | +27% | +2.16 | +13% | +749 |
+| 4 | 8e6753 | CONFIRMED | 3 | 66.7% | +39.1% | +1.17 | +5.2% | +698 |
+| 5 | 1d5a4f | CONFIRMED | 11 | 72.7% | +38.6% | +4.25 | +81.9% | +12133 |
+| 6 | 621848 | CONFIRMED | 25 | 60% | +34.8% | +8.70 | +17.9% | +6334 |
+| 7 | 1e462e | CONFIRMED | 3 | 66.7% | +30.5% | +0.91 | +15.3% | +226 |
+| 8 | e3ca79 | CONFIRMED | 3 | 66.7% | +28.2% | +0.85 | +20.9% | +3018 |
+| 9 | 04c524 | CONFIRMED | 8 | 75% | +27% | +2.16 | +13% | +749 |
+| 10 | b77626 | CONFIRMED | 18 | 66.7% | +24.7% | +4.45 | +9.1% | +3288 |
 
 ### CFB
 
@@ -191,9 +191,9 @@ Per-sport breakdown of how each FLAT-or-better wallet earned its tier. **B (new)
 | 5 | a58b6c | CONFIRMED | 7 | 71.4% | +49.9% | +3.50 | +4% | +1733 |
 | 6 | b20078 | CONFIRMED | 4 | 75% | +49.6% | +1.99 | +32% | +24999 |
 | 7 | c698b9 | CONFIRMED | 4 | 75% | +48.2% | +1.93 | +10.2% | +6355 |
-| 8 | abe2d0 | CONFIRMED | 4 | 75% | +47.2% | +1.89 | +45% | +102146 |
-| 9 | fcc12b | CONFIRMED | 12 | 75% | +44.8% | +5.38 | +4.2% | +40265 |
-| 10 | fb954a | CONFIRMED | 11 | 63.6% | +42.4% | +4.66 | +70.3% | +25778 |
+| 8 | fcc12b | CONFIRMED | 12 | 75% | +44.8% | +5.38 | +4.2% | +40265 |
+| 9 | fb954a | CONFIRMED | 11 | 63.6% | +42.4% | +4.66 | +70.3% | +25778 |
+| 10 | 7923c4 | CONFIRMED | 21 | 71.4% | +35.4% | +7.44 | +8.3% | +116594 |
 
 ### SOC
 
@@ -244,7 +244,7 @@ Per-sport breakdown of how each FLAT-or-better wallet earned its tier. **B (new)
 
 Definition: `causalPctPos` from `src/lib/walletClvSkill.js` — % of graded positions since **2026-04-01** with CLV > 0, requiring ≥ **5** events. Stored on every profile as `clvSkill` and upserted to `sharpWalletProfiles` each `grade-sharp-actions` run.
 
-**Coverage:** 693 / 1887 wallets scored · mean pctPos **60.1%**.
+**Coverage:** 694 / 1889 wallets scored · mean pctPos **60.1%**.
 
 | # | Wallet | Beats close % | n (CLV grades) | nPos | Verdict |
 |---|---|---|---|---|---|
@@ -266,7 +266,40 @@ Definition: `causalPctPos` from `src/lib/walletClvSkill.js` — % of graded posi
 
 ## Churn since last run
 
-_No whitelist-tier changes vs. the prior run._
+**30** wallet-sport tier changes since the prior run.
+
+| Wallet | Sport | From | To | Notes |
+|---|---|---|---|---|
+| 0d51f3 | CFB | — | WR50 |  |
+| 10395c | NBA | CONFIRMED | WR50 |  |
+| 19d0d0 | NBA | CONFIRMED | WR50 |  |
+| 1d5a4f | CFB | — | WR50 |  |
+| 2bdb86 | CFB | WR50 | — |  |
+| 341bc7 | NHL | WR50 | — |  |
+| 360851 | CFB | — | WR50 |  |
+| 394d4e | NBA | — | WR50 |  |
+| 3a72c1 | CBB | CONFIRMED | — |  |
+| 3bdd7e | CFB | — | WR50 |  |
+| 453446 | CFB | CONFIRMED | WR50 |  |
+| 48947a | NHL | — | WR50 |  |
+| 4b0719 | CBB | CONFIRMED | WR50 |  |
+| 4b0719 | CFB | — | WR50 |  |
+| 5c2194 | CFB | WR50 | CONFIRMED |  |
+| 65d906 | CFB | — | WR50 |  |
+| 70be3f | NHL | CONFIRMED | WR50 |  |
+| 779397 | NBA | WR50 | CONFIRMED |  |
+| 89bd08 | NHL | WR50 | — |  |
+| 9684f0 | NBA | — | WR50 |  |
+| 99d792 | NBA | — | WR50 |  |
+| 99e319 | CFB | — | WR50 |  |
+| a1684d | CFB | — | WR50 |  |
+| c5cea1 | NBA | WR50 | — |  |
+| cd36dd | NHL | WR50 | — |  |
+| e07df5 | NBA | WR50 | CONFIRMED |  |
+| e07df5 | NHL | WR50 | CONFIRMED |  |
+| e91faa | NBA | WR50 | CONFIRMED |  |
+| e98a97 | NHL | — | WR50 |  |
+| f2f960 | CBB | CONFIRMED | WR50 |  |
 
 ---
 *Generated by `scripts/exportWalletProfiles.js`.*
