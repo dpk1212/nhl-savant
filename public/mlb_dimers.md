@@ -86,7 +86,7 @@ T&Cs apply.
 
 RECOMMENDED
 
-Deposit $10, Get $25
+Deposit $10, Earn up to $70
 
 T&Cs apply.
 
@@ -162,27 +162,15 @@ T&Cs apply.
 
 ![BetMGM](https://imgix.cosmicjs.com/0d0de820-132c-11f1-9e28-d5fea3b8af7e-Betmgm-Light.png?auto=format,compress&h=200)
 
-RECOMMENDED
+LIMITED-TIME
 
-Get Up to $1,000 Back in Bonus Bets Over Your First 10 Days.
+Bet $10 Get $150 in Bonus Bets if you Win your First Bet
 
 T&Cs apply.
 
 [Claim now](https://platform.routy.app/route/5010857?affid=10466&ts=5015351&src=main-column&promo=true)
 
 [Read review](https://www.dimers.com/betting/betmgm-sportsbook)
-
-![BetR](https://imgix.cosmicjs.com/9d7e0a60-ceaa-11ef-ac4c-9fb95c248ff6-HorizontalPrimaryDark-1.png?auto=format,compress&h=200)
-
-DFS & PICKS
-
-Sign up and get $10 + 50% Deposit Match up to $200 in Bonus Cash
-
-T&Cs apply.
-
-[Claim Now](https://engagebetr.onelink.me/auSX/Dimers?src=main-column&promo=true)
-
-[Read review](https://www.dimers.com/dfs/betr)
 
 ## MLB predictions today: Data-driven outcomes for every game
 
