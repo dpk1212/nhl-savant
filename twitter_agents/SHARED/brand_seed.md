@@ -3,6 +3,8 @@
 Last synced: 2026-07-12 — Social Neuron–style essentials + existing interviews
 Sources: `BRAND_MESSAGING.md` · `MY_VOICE_PROFILE.md` · `TWITTER.md` · agent `brand_answers.md`
 
+Product facts moved on 2026-12-07. Read `baseline_context.md` in this folder first. The public name is Sharp Flow, two words. The site is sharpflowhq.com. The handle is still @Real_NHL_Savant. Voice bans below still bind. Where this seed names only NHL Savant, the baseline wins.
+
 ## Strength: 8 / 8 essentials
 
 | # | Essential | Status |

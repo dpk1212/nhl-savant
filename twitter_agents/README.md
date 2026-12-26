@@ -42,6 +42,7 @@ Missing learn brief / empty idea_queue / missing angle_candidates → FAIL
 
 ## Shared sources of truth
 
+- `SHARED/baseline_context.md` — locked 2026-12-07 product, account read, 70/30 Hormozi/Gary. Read before any of the files below.
 - `SHARED/brand_seed.md` — Brand Brain 8/8 essentials
 - `SHARED/learn_brief_latest.md` · `learning_ledger.json` — Learn weights
 - `twitter_drafts/idea_queue.json` — Ideate cards
