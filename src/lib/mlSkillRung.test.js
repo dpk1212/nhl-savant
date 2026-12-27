@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   ML_SKILL_FROM,
+  ML_SKILL_STAKES_DEFAULT,
   ML_SKILL_STAMP_FIELDS,
   applyMlSkillRung,
   isMlSkillLive,
+  mlSkillStakes,
   mlSkillStamp,
 } from './mlSkillRung.js';
 import {
@@ -20,6 +22,10 @@ import {
 } from './trustedList.js';
 
 const DAY = ML_SKILL_FROM;
+
+// The stakes are off by default from 2026-12-27. These tests read the
+// rule itself, so they run with the switch on.
+process.env.ML_SKILL_STAKES = '1';
 
 /** A list with skilled wallets: `{ id: ['NBA', ...] }`. */
 function listOf(skilled, extra = {}) {
@@ -170,7 +176,29 @@ test('env ML_SKILL_STAKES=0 stamps and moves nothing', () => {
     assert.equal(out.shadow, true);
     assert.equal(out.reason, 'ahead_stamp_only');
   } finally {
-    delete process.env.ML_SKILL_STAKES;
+    process.env.ML_SKILL_STAKES = '1';
+  }
+});
+
+test('with no env the stakes are off: the count stamps and no stake moves', () => {
+  const list = listOf({ aaaaaa: ['NBA'], bbbbbb: ['NBA'] });
+  delete process.env.ML_SKILL_STAKES;
+  try {
+    assert.equal(ML_SKILL_STAKES_DEFAULT, false);
+    assert.equal(mlSkillStakes(), false);
+    const add = run({ list, positions: [pos('aaaaaa', 'home')] });
+    assert.equal(add.applied, false);
+    assert.equal(add.action, 'PASS');
+    assert.equal(add.units, 2);
+    assert.equal(add.reason, 'ahead_stamp_only');
+    const cap = run({ list, positions: [pos('aaaaaa', 'away'), pos('bbbbbb', 'away')], units: 3 });
+    assert.equal(cap.applied, false);
+    assert.equal(cap.units, 3);
+    assert.equal(cap.unitsRule, 1);
+    assert.equal(cap.reason, 'against_stamp_only');
+    assert.equal(mlSkillStamp(add).v8_mlSkillAction, 'PASS');
+  } finally {
+    process.env.ML_SKILL_STAKES = '1';
   }
 });
 
