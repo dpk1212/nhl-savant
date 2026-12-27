@@ -6,6 +6,52 @@ _Related: [`TAPE_SIZING.md`](./TAPE_SIZING.md) · [`SKILL_FEATURES.md`](./SKILL_
 
 ---
 
+## MONEYLINE WALLET COUNT — NBA / NFL / CFB / NHL moneylines sized by trusted wallets on the side, from 2026-12-27
+
+_Code: `src/lib/mlWalletCount.js` (rule, stamp) · count in `src/lib/trustedList.js` (`trustedSideCount`, the `v8_trustedListFor` count) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the skill rule, before the V12+ disable and the confirmation) · tests `src/lib/mlWalletCount.test.js` · research `research/skill/319k_cap_replay.py` … `319r_one_wallet_sweep.py`_
+
+**The count.** Wallets trusted on this morning's moneyline list, with 10 or more bets in the sport and up in units there, on this side of the live moneyline positions. A wallet on both sides counts on its larger ticket. It is the count every card already carries as `v8_trustedListFor`.
+
+**The rule.** NBA, NFL, CFB, and NHL moneylines that are staked:
+
+| Trusted wallets on the side | Stake |
+| --- | --- |
+| Two or more | at least 3u, held under the dog cap (`oddsCap.js`: +121 to +150 → 2.5u, +151 to +199 → 1.5u, +200 → 1u) |
+| One or none | at most 2u |
+
+It does not open a side, rescue a 0, or take a stake to 0. Spreads and totals are not read. CBB, tennis, CS2, soccer, and every other sport are read, stamped, and left.
+
+**Shipped with it: the skill rule's stakes are off.** `ML_SKILL_STAKES_DEFAULT = false` in `mlSkillRung.js`, every sport. The skill count keeps stamping, and the confirmation below still reads the skilled wallets. On the staked book the skill rule's moves were worth +2.6u Dec 19 – 24 and −6.2u Dec 25 – 26.
+
+**Order.** After the skill rule, on the stake the V12+ disable leaves, and a stake this rule changed is not touched by that step. The confirmation runs after it and still reads the ladder stake from before this rule, so what it cancels does not change.
+
+**What always wins.** Manual stake, operator kill, and the T-15 freeze. A morning the list did not build moves nothing (`EXEMPT`, no stamp). The count moves during the day, so a card can be capped on one scan and floored on the next until T-15.
+
+**Where it came from (staked cards, Nov 20 – Dec 26, as staked at the lock price).**
+
+| | Record |
+| --- | --- |
+| Two or more for, every market | 134-80, +76.2u on 522u (32% of the stake, 61% of the profit) |
+| One or none for, every market | 333-236, +48.0u on 1,108u |
+| These four sports, moneylines, two or more for | 67-31, +58.1u on 263u |
+| These four sports, moneylines, one or none, staked over 2u | 22-19, −12.7u on 138u |
+
+Replayed on the book as it ran (skill rule off, cap 2u, floor 3u under the dog cap), change against what was staked:
+
+| Nov 20 – Dec 12 | Dec 13 – 18 | Dec 19 – 24 | Dec 25 – 26 | Era | Worst day |
+| --- | --- | --- | --- | --- | --- |
+| +6.7u | +1.4u | +2.3u | +5.2u | +15.6u, on 33u less staked (108 cards moved) | −14.0u against −16.7u |
+
+A floor that ignored the dog cap replayed at +22.6u over the era and +4.8u from Dec 13; under the cap it is +15.6u and +8.9u. It was shipped under the cap so a long underdog does not carry 3u.
+
+**What is not proven.** Two or more against one is about 1.5 luck swings on moneylines, under the usual bar. The four sports were chosen on the same cards (the cap acts on 41 of them). The floor's gain is from before Dec 13: since then two-or-more moneylines in these sports are 23-19, +1.0u on 124u. In CBB and tennis a large one-wallet moneyline held up, which is why those sports are left; CBB's record leaned on one wallet that stopped betting Dec 16. No single stamp sorted the one-wallet moneylines (260 tested, `319r`); the count of older-system trust-ON wallets on the side (`v8_trustCounts.forOn` ≥ 2) is the one lead and is being watched, not used. This is Dale's call as a risk rule: the top sizes are for plays more than one trusted wallet is on.
+
+**Stamps.** `v8_mlWalletCountAction` (FLOOR / CAP / PASS) · `v8_mlWalletCountReason` (`two_plus`, `under_two`, `two_plus_at_floor`, `under_two_at_cap`, and `two_plus_` / `under_two_` + `sport_left`, `manual_stake`, `operator_kill`, `no_stake`, `stamp_only`) · `v8_mlWalletCountFor` · `v8_mlWalletCountUnits` · `v8_unitsPreMlWalletCount`.
+
+**Rollback.** Set env `ML_WALLET_COUNT_STAKES=0` on the sync workflows, or `ML_WALLET_COUNT_STAKES_DEFAULT = false`. The count keeps stamping and no stake moves. The skill rule's stakes come back with `ML_SKILL_STAKES=1` or `ML_SKILL_STAKES_DEFAULT = true`.
+
+---
+
 ## MONEYLINE CONFIRMATION — cancel on unconfirmed moneylines under 3.5u, last step, from 2026-12-22
 
 _Code: `src/lib/mlConfirm.js` (tiers, rule, stamp) · counts in `src/lib/trustedList.js` (`mlConfirmSideCount`) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the skill rule and the V12+ disable) · tests `src/lib/mlConfirm.test.js` · research `research/skill/306a_prep.py` … `308a_sports.py` · live-function replay `research/skill/309a_parity.mjs`_
