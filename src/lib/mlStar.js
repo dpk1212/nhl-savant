@@ -21,11 +21,19 @@
  *                    prices in the sport (level under 0 on 30 or more
  *                    bets): 0.
  *
+ *   TWO-PLUS STAR    A staked card with two or more trusted wallets on
+ *                    the side and a star on the side, trusted or not:
+ *                    1u more, to at most 5u, under the dog cap. It
+ *                    stacks on the agreement press and never lowers a
+ *                    stake. A star against does not hold it, a weak
+ *                    wallet among the trusted does not cancel it, and a
+ *                    two-plus card at 0 is not rescued.
+ *
  * Every sport a moneyline card is written in. The trusted count is the
  * one the card carries as v8_trustedListFor (trustedSideCount). A star
  * on both sides of a game counts on neither. A moneyline with two or
- * more trusted wallets on the side is not read: the wallet count and the
- * agreement press size those.
+ * more trusted wallets on the side and no star is not read: the wallet
+ * count and the agreement press size those.
  *
  * It runs last on a moneyline, after the agreement press, because the
  * rescue acts on cards the steps before it took to 0. The rescue only
@@ -76,8 +84,27 @@
  * two rest on the class records above, not on their own replay. 62 of
  * the 114 rescue cards are CBB.
  *
+ * The two-plus star boost (research step 327, same cards and levels).
+ * Staked moneylines with two or more trusted wallets, today's units:
+ *
+ *   a star on the side                26-8, +39.7u on 92u
+ *   no star on the side               58-27, +61.6u on 238u
+ *   The boost on top of the press     29 cards, 23-6, +9.1u on 28u more
+ *     Nov 20 – Dec 12 +4.6u | Dec 13 – 18 +3.0u | Dec 19 – 24 +1.6u |
+ *     Dec 25 – 27 -0.1u. Worst day -1.0u. 11 star wallets behind it, all
+ *     at or above .500 on those cards.
+ *
+ * Not proven: it is 29 cards read on the days the bar was set on, the
+ * gap to the no-star cards is about one luck swing on every graded
+ * two-plus side, and NBA is 12-6. Two stars on one side is too rare to
+ * read (4 staked cards, 3-1), and two trusted wallets at a level of 1 or
+ * more were no better than one (21-14), so the count of stars is not
+ * used: one is enough. A weak trusted wallet on a two-plus card did not
+ * hurt it (13-2).
+ *
  * Rollback: ML_STAR_STAKES_DEFAULT = false, or env ML_STAR_STAKES=0. The
- * class keeps stamping and no stake moves.
+ * class keeps stamping and no stake moves. The two-plus boost alone:
+ * ML_STAR_TWO_PLUS_DEFAULT = false, or env ML_STAR_TWO_PLUS=0.
  */
 
 import { oddsCap } from './oddsCap.js';
@@ -108,6 +135,11 @@ export const ML_STAR_RESCUE_UNITS = 3;
 export const ML_STAR_BOOST_UNITS = 1;
 /** The boost stops here, under the dog cap. */
 export const ML_STAR_BOOST_MAX = 3;
+/** Added to a staked two-plus card with a star on the side. */
+export const ML_STAR_TWO_PLUS_UNITS = 1;
+/** The two-plus boost stops here, under the dog cap. */
+export const ML_STAR_TWO_PLUS_MAX = 5;
+export const ML_STAR_TWO_PLUS_DEFAULT = true;
 /** The rescue reads prices from here... */
 export const ML_STAR_MIN_ODDS = -425;
 /** ...through here. */
@@ -138,6 +170,17 @@ export function mlStarStakes() {
   return ML_STAR_STAKES_DEFAULT;
 }
 
+/** False leaves two-plus cards out of the rule, as they were before the boost. */
+export function mlStarTwoPlus() {
+  const raw = globalThis.process?.env?.ML_STAR_TWO_PLUS ?? null;
+  if (typeof raw === 'string' && raw.trim() !== '') {
+    const v = raw.trim().toLowerCase();
+    if (v === '0' || v === 'false' || v === 'off') return false;
+    if (v === '1' || v === 'true' || v === 'on') return true;
+  }
+  return ML_STAR_TWO_PLUS_DEFAULT;
+}
+
 export function isMlStarLive(pickDate, market) {
   return typeof pickDate === 'string' && pickDate >= mlStarFrom()
     && isTrustedListLive(pickDate)
@@ -156,6 +199,13 @@ export function mlStarBoostUnits(units, odds = null) {
   const pre = Number.isFinite(Number(units)) ? Math.max(0, Number(units)) : 0;
   const american = odds == null || odds === '' ? NaN : Number(odds);
   return Math.max(pre, oddsCap(Math.min(ML_STAR_BOOST_MAX, pre + ML_STAR_BOOST_UNITS), american));
+}
+
+/** A staked two-plus card with a star on the side: 1u more to at most 5u under the dog cap, never less than it has. */
+export function mlStarTwoPlusUnits(units, odds = null) {
+  const pre = Number.isFinite(Number(units)) ? Math.max(0, Number(units)) : 0;
+  const american = odds == null || odds === '' ? NaN : Number(odds);
+  return Math.max(pre, oddsCap(Math.min(ML_STAR_TWO_PLUS_MAX, pre + ML_STAR_TWO_PLUS_UNITS), american));
 }
 
 const round2 = (v) => (Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
@@ -230,7 +280,21 @@ export function applyMlStar({
     for: starsFor.map((r) => r.wallet),
     against: starsAgainst.map((r) => r.wallet),
   };
-  if (trusted > ML_STAR_MAX_TRUSTED) return { ...read, action: 'PASS', reason: 'two_plus' };
+  if (trusted > ML_STAR_MAX_TRUSTED) {
+    // Two or more trusted wallets. A staked card with a star on the side
+    // is 1u up, to at most 5u, on top of whatever the agreement press
+    // did. Nothing else about a two-plus card is read here.
+    if (!(pre > 0) || !starsFor.length || !mlStarTwoPlus()) {
+      return { ...read, action: 'PASS', reason: 'two_plus' };
+    }
+    const want = mlStarTwoPlusUnits(pre, odds);
+    const rule = { ...read, cls: 'STRONG', unitsRule: want };
+    if (manual === true) return { ...rule, action: 'PASS', reason: 'two_plus_manual_stake' };
+    if (killed === true) return { ...rule, action: 'PASS', reason: 'two_plus_operator_kill' };
+    if (want === pre) return { ...rule, action: 'PASS', reason: 'two_plus_at_max' };
+    if (!mlStarStakes()) return { ...rule, action: 'PASS', reason: 'two_plus_stamp_only', shadow: true };
+    return { ...rule, applied: true, units: want, action: 'BOOST', reason: 'two_plus_star' };
+  }
 
   const staked = pre > 0;
   const loneStar = !!loneLevel && loneLevel.z >= ML_STAR_BAR;

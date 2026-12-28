@@ -10,6 +10,8 @@ import {
   ML_STAR_RESCUE_UNITS,
   ML_STAR_STAKE_TIER,
   ML_STAR_STAMP_FIELDS,
+  ML_STAR_TWO_PLUS_MAX,
+  ML_STAR_TWO_PLUS_UNITS,
   applyMlStar,
   isMlStarLive,
   mlStarBoosted,
@@ -19,6 +21,7 @@ import {
   mlStarRescueUnits,
   mlStarStamp,
   mlStarStampMoved,
+  mlStarTwoPlusUnits,
 } from './mlStar.js';
 import {
   ML_STAR_LIST_FROM,
@@ -430,4 +433,114 @@ test('the side levels: home and away rows, moneylines only, both sides counts on
   assert.deepEqual(out.for.map((r) => r.wallet), ['aaaaaa', 'cccccc']);
   assert.deepEqual(out.against.map((r) => r.wallet), ['bbbbbb']);
   assert.deepEqual(out.both, ['wwwwww']);
+});
+
+test('two-plus: a staked card with a star on the side is 1u up, to at most 5u, under the dog cap', () => {
+  assert.equal(ML_STAR_TWO_PLUS_UNITS, 1);
+  assert.equal(ML_STAR_TWO_PLUS_MAX, 5);
+  const two = [pos('tttttt', 'home'), pos('uuuuuu', 'home')];
+  // The star is a wallet that is not on the trusted list.
+  const out = run({ list: LIST, units: 3, positions: [...two, pos('aaaaaa', 'home')] });
+  assert.equal(out.action, 'BOOST');
+  assert.equal(out.reason, 'two_plus_star');
+  assert.equal(out.cls, 'STRONG');
+  assert.equal(out.trusted, 2);
+  assert.equal(out.units, 4);
+  assert.equal(out.unitsPre, 3);
+  assert.deepEqual(out.for, ['aaaaaa']);
+  assert.equal(mlStarBoosted(out), true);
+  // The star is one of the trusted wallets.
+  const own = run({ list: LIST, units: 4, positions: [pos('tttttt', 'home'), pos('ssssss', 'home')] });
+  assert.equal(own.action, 'BOOST');
+  assert.equal(own.units, 5);
+  // On top of a press that already reached 5u there is nothing to add.
+  const top = run({ list: LIST, units: 5, positions: [...two, pos('aaaaaa', 'home')] });
+  assert.equal(top.action, 'PASS');
+  assert.equal(top.reason, 'two_plus_at_max');
+  assert.equal(top.units, 5);
+  assert.equal(run({ list: LIST, units: 4.5, positions: [...two, pos('aaaaaa', 'home')] }).units, 5);
+  // The dog cap holds it, and it never lowers a stake.
+  assert.equal(mlStarTwoPlusUnits(3, -150), 4);
+  assert.equal(mlStarTwoPlusUnits(2.5, 130), 2.5);
+  assert.equal(mlStarTwoPlusUnits(1.5, 160), 1.5);
+  assert.equal(mlStarTwoPlusUnits(1, 130), 2);
+  const dog = run({ list: LIST, units: 2.5, odds: 130, positions: [...two, pos('aaaaaa', 'home')] });
+  assert.equal(dog.action, 'PASS');
+  assert.equal(dog.reason, 'two_plus_at_max');
+});
+
+test('two-plus: no star, a level under 2, or a card at 0 is left as it was', () => {
+  const two = [pos('tttttt', 'home'), pos('uuuuuu', 'home')];
+  const none = run({ list: LIST, units: 3, positions: two });
+  assert.equal(none.action, 'PASS');
+  assert.equal(none.reason, 'two_plus');
+  assert.equal(none.cls, null);
+  assert.equal(none.units, 3);
+  const near = run({ list: LIST, units: 3, positions: [...two, pos('cccccc', 'home')] });
+  assert.equal(near.reason, 'two_plus');
+  // A two-plus card at 0 is not rescued.
+  const zero = run({ list: LIST, units: 0, positions: [...two, pos('aaaaaa', 'home')] });
+  assert.equal(zero.action, 'PASS');
+  assert.equal(zero.reason, 'two_plus');
+  assert.equal(zero.units, 0);
+  // The star is in another sport.
+  const nba = run({ list: LIST, units: 3, positions: [...two, pos('nnnnnn', 'home')] });
+  assert.equal(nba.reason, 'two_plus');
+});
+
+test('two-plus: a star against does not hold it, a star on both sides does not count, a weak wallet does not cancel', () => {
+  const two = [pos('tttttt', 'home'), pos('uuuuuu', 'home')];
+  const against = run({ list: LIST, units: 3, positions: [...two, pos('aaaaaa', 'home'), pos('bbbbbb', 'away')] });
+  assert.equal(against.action, 'BOOST');
+  assert.equal(against.units, 4);
+  assert.deepEqual(against.against, ['bbbbbb']);
+  const both = run({ list: LIST, units: 3, positions: [...two, pos('aaaaaa', 'home', 500), pos('aaaaaa', 'away', 50)] });
+  assert.equal(both.reason, 'two_plus');
+  const weak = run({ list: LIST, units: 3, positions: [pos('tttttt', 'home'), pos('wwwwww', 'home')] });
+  assert.equal(weak.action, 'PASS');
+  assert.equal(weak.units, 3);
+  const weakStar = run({ list: LIST, units: 3, positions: [pos('wwwwww', 'home'), pos('ssssss', 'home')] });
+  assert.equal(weakStar.action, 'BOOST');
+  assert.equal(weakStar.units, 4);
+});
+
+test('two-plus: manual stake, operator kill, and the switches', () => {
+  const positions = [pos('tttttt', 'home'), pos('uuuuuu', 'home'), pos('aaaaaa', 'home')];
+  const manual = run({ list: LIST, units: 3, positions, manual: true });
+  assert.equal(manual.action, 'PASS');
+  assert.equal(manual.reason, 'two_plus_manual_stake');
+  assert.equal(manual.units, 3);
+  assert.equal(manual.unitsRule, 4);
+  const killed = run({ list: LIST, units: 3, positions, killed: true });
+  assert.equal(killed.reason, 'two_plus_operator_kill');
+  assert.equal(killed.units, 3);
+  // A new card takes the boost on its first scan.
+  assert.equal(run({ list: LIST, units: 3, positions, created: true }).units, 4);
+  process.env.ML_STAR_STAKES = '0';
+  try {
+    const off = run({ list: LIST, units: 3, positions });
+    assert.equal(off.action, 'PASS');
+    assert.equal(off.reason, 'two_plus_stamp_only');
+    assert.equal(off.shadow, true);
+    assert.equal(off.units, 3);
+    assert.equal(off.unitsRule, 4);
+  } finally {
+    delete process.env.ML_STAR_STAKES;
+  }
+  process.env.ML_STAR_TWO_PLUS = '0';
+  try {
+    const off = run({ list: LIST, units: 3, positions });
+    assert.equal(off.action, 'PASS');
+    assert.equal(off.reason, 'two_plus');
+    assert.equal(off.units, 3);
+    // The single-wallet rule is not touched by that switch.
+    assert.equal(run({ list: LIST, positions: [pos('aaaaaa', 'home')] }).action, 'RESCUE');
+  } finally {
+    delete process.env.ML_STAR_TWO_PLUS;
+  }
+  const stamp = mlStarStamp(run({ list: LIST, units: 3, positions }));
+  assert.equal(stamp.v8_mlStarAction, 'BOOST');
+  assert.equal(stamp.v8_mlStarReason, 'two_plus_star');
+  assert.equal(stamp.v8_mlStarUnits, 4);
+  assert.equal(stamp.v8_unitsPreMlStar, 3);
 });

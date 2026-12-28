@@ -6419,9 +6419,10 @@ async function createMissingLockedPicks({
           if (mlAgreeCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlAgreeStamp(mlAgreeCreate));
           // Moneyline star sort, last on a new moneyline. A new staked
           // moneyline whose one trusted wallet is a star in the sport is
-          // written 1u up, at most 3u, under the dog cap; one whose one
-          // trusted wallet is below its own prices there is written at 0
-          // and keeps grading. The rescue of a 0u card comes from the
+          // written 1u up, at most 3u, under the dog cap; one with two or
+          // more trusted wallets and a star on the side is written 1u up,
+          // at most 5u; one whose one trusted wallet is below its own
+          // prices there is written at 0 and keeps grading. The rescue of a 0u card comes from the
           // reconcile on the next scan. An operator kill stays.
           const mlStarCreate = applyMlStar({
             units: peakUnitsApplied,
@@ -6441,7 +6442,8 @@ async function createMissingLockedPicks({
             if (v8Stamps.v8_agsUnitsApplied != null) v8Stamps.v8_agsUnitsApplied = peakUnitsApplied;
             if (v8Stamps.v8_agsV12UnitsApplied != null) v8Stamps.v8_agsV12UnitsApplied = peakUnitsApplied;
             console.log(
-              `  ML-STAR: ${docId} ${side} STRONG lone level ${mlStarCreate.lone}`
+              `  ML-STAR: ${docId} ${side} STRONG ${mlStarCreate.reason}`
+              + ` (trusted ${mlStarCreate.trusted}, best level ${mlStarCreate.best})`
               + ` ${mlStarCreate.unitsPre}u → ${mlStarCreate.units}u`,
             );
           } else if (mlStarCancelled(mlStarCreate)) {
@@ -11558,6 +11560,9 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   //   other side of the moneyline and not the spread on the other team.
   //   A staked card whose one trusted wallet is a star, with no star
   //   against, gets 1u more, to at most 3u, under the dog cap.
+  //   A staked card with two or more trusted wallets and a star on the
+  //   side gets 1u more, to at most 5u, under the dog cap, on top of the
+  //   agreement press.
   //   A staked card whose one trusted wallet is below its own prices in
   //   the sport is 0 and keeps grading.
   // It is last because the rescue acts on what the steps above took to
