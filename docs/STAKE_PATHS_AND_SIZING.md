@@ -6,7 +6,57 @@ _Related: [`TAPE_SIZING.md`](./TAPE_SIZING.md) · [`SKILL_FEATURES.md`](./SKILL_
 
 ---
 
-## MONEYLINE AGREEMENT PRESS — 1u more on two-plus moneylines with an agreement score of +2, last step, from 2026-12-28
+## MONEYLINE STAR SORT — single-wallet moneylines sorted by the wallet's level in the sport, last step, from 2026-12-28
+
+_Code: `src/lib/mlStar.js` (rule, stamp) · the level in `src/lib/trustedList.js` (`starLevels`, `mlStarLevel`, `mlStarSideLevels`, stored on the morning list as `stars`, list version 8) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the agreement press; the write guard that keeps a rung off a game with a ladder stake on the other side) · tests `src/lib/mlStar.test.js` · research `research/skill/326a_stars.py` … `326g_peer.py` · live-function replay `research/skill/326h_parity.py`, `326h_parity.mjs`_
+
+**The level.** A wallet's level in a sport is how far its graded moneyline results there sit above the prices it paid, in luck swings: the sum of (won − price) over the root of the summed price × (1 − price), on 30 or more bets dated before the morning. Every wallet with a level is stored on the morning list, trusted or not. A **star** is a level of 2 or more.
+
+**The rule.** Moneylines with at most one trusted wallet on the side (the wallet count's count, `v8_trustedListFor`), every sport a moneyline card is written in.
+
+| Class | Card | What happens |
+| --- | --- | --- |
+| STRONG, at 0u | On the board, a star on the side (trusted or not), no star against, price −425 through +200, nothing staked against it | **3u**, under the dog cap (`oddsCap.js`: +121 to +150 → 2.5u, +151 to +199 → 1.5u, +200 → 1u) |
+| STRONG, staked | The one trusted wallet on the side is a star, no star against | **+1u**, to at most 3u, under the dog cap. Never lowers a stake |
+| ORDINARY | Every other staked card | Left. The wallet count's 2u cap still holds it on NBA / NFL / CFB / NHL |
+| WEAK | Staked, and the one trusted wallet on the side is below its own prices in the sport (level under 0 on 30 or more bets) | **0**, and the card keeps grading |
+
+A star on both sides of a game counts on neither. A moneyline with two or more trusted wallets on the side is not read: the wallet count and the agreement press size those.
+
+**Order.** Last on a moneyline, after the agreement press, because the rescue acts on cards the steps before it took to 0 (the V12+ disable, the v13 mute, the board score, the confirmation). The rescue reads a card that is already on the board: lock stage LOCKED and not superseded. It does not open a side the board never showed, and the lock stage stays as computed. "Nothing staked against it" is the other side of the moneyline and the spread card on the other team; when the other side takes a ladder stake in the same scan, the write guard drops the rescue. A new card is written with the boost or the cancel, and its rescue comes from the reconcile on the next scan. A rescued card carries `v8_rescuedBy: ml-star` and the `V13-ML` stake tier, so it shows and alerts at T-15 as every other staked moneyline does. The positions move until T-15, so a rescue or a boost can arrive on one scan and leave on the next, and the lock units follow the bet both ways.
+
+**What always wins.** Manual stake, operator kill, and the T-15 freeze. A morning the list did not build, or carries no level, moves nothing (`EXEMPT`, no stamp). The first scan after the merge rebuilds the morning list once, because the list version moved to 8.
+
+**Where it came from (graded moneyline cards, Nov 20 – Dec 27, under today's rules, levels walked forward).** Through Dec 19 a star on a side is read from the card's wallet stamps and from its own tickets first seen 15 minutes or more before the start; from Dec 20 the levels are frozen at Dec 19.
+
+| | Record | Units |
+| --- | --- | --- |
+| 0u, at most one trusted wallet, a star on the side, none against (flat 1u) | 70-49 | +15.7u on 119u |
+| Every other 0u card of that kind (flat 1u) | 388-322 | −38.9u on 710u |
+| One trusted wallet, staked, that wallet a star | 17-8 | +22.3u on 60u |
+| One trusted wallet, staked, ordinary | 75-46 | +17.9u on 256u |
+| One trusted wallet, staked, below its own prices | 3-4 | −7.6u on 17u |
+
+Units the rule adds, the live function on those 1,709 cards (same answer as the research replay on every card before the two guards below):
+
+| | Cards | Nov 20 – Dec 12 | Dec 13 – 18 | Dec 19 – 24 | Dec 25 – 27 | Era |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rescue at 3u | 111 (68-43) | +36.3u | +2.6u | +3.1u | +4.3u | +46.3u on 296u |
+| Boost +1u | 14 (8-6) | +2.4u | 0 | −0.5u | −1.0u | +0.9u on 13u |
+| Weak to 0 | 7 (3-4) | −1.4u | +9.0u | 0 | 0 | +7.6u on 17u less |
+| All three | | +37.2u | +11.6u | +2.6u | +3.3u | +54.7u on 292u more staked |
+
+The rule's own worst day is −12.3u; the book's worst day stays −14.0u. About 3 rescues and 8u more staked a day. The replay had no lock-stage guard and no spread guard: those two hold 3 of its 114 rescues (the held cards went 2-1, +2.0u).
+
+**What is not proven.** The levels and the bar of 2 were read on the same cards the rule was replayed on. 3u is Dale's call: the return per unit held from 1u (18%) to 3u (16%), and the worst rescue day went from −5.0u to −13.0u. Rescued favorites (−425 to −121) were flat: 31-16, −1.0u at 3u. Where the star is the one trusted wallet the rescue was 35-27, +10.2u at 3u and −5.7u in Nov 20 – Dec 12; where no trusted wallet is on the side it was 35-17, +38.0u. 62 of the 114 rescue cards are CBB. The boost and the cancel rest on the class records, not on their own replay (14 and 7 cards). The live list takes the level at the wallet's average price; the research took it at the first-seen price. At the average price the rescue is 69-45, +44.5u at 3u and the weak set is 2-2, −3.3u on 4 cards. The scan script wiring was checked statically and by tests of the rule; it was not run end to end against the database before the merge.
+
+**Stamps.** On every moneyline side the rule reads. `v8_mlStarAction` (RESCUE / BOOST / CANCEL / PASS) · `v8_mlStarReason` (`strong`, `weak`, `ordinary`, `two_plus`, `no_star`, `star_against`, `strong_star_against`, `strong_at_max`, `strong_price_out`, `strong_no_price`, `strong_pick_against`, `strong_off_board`, `strong_new_card`, `*_manual_stake`, `*_operator_kill`, `*_stamp_only`) · `v8_mlStarClass` (STRONG / ORDINARY / WEAK) · `v8_mlStarTrusted` · `v8_mlStarLone` (the one trusted wallet's level) · `v8_mlStarBest` (the best level on the side) · `v8_mlStarFor` · `v8_mlStarAgainst` (the stars) · `v8_mlStarUnits` · `v8_unitsPreMlStar`. A cancelled card carries `mutedBy: ml-weak-record`; a rescue dropped at the write carries `mutedBy: ml-other-side`.
+
+**Rollback.** Set env `ML_STAR_STAKES=0` on the sync workflows, or `ML_STAR_STAKES_DEFAULT = false`. The class keeps stamping and no stake moves.
+
+---
+
+## MONEYLINE AGREEMENT PRESS — 1u more on two-plus moneylines with an agreement score of +2, from 2026-12-28
 
 _Code: `src/lib/mlAgree.js` (reads, rule, stamp) · count in `src/lib/trustedList.js` (`trustedSideCount`, the `v8_trustedListFor` count) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the confirmation) · tests `src/lib/mlAgree.test.js` · research `research/skill/321a_in.py` … `322b_twoplus.py` · live-function replay `research/skill/323a_parity.py`, `323b_parity.mjs`_
 
@@ -18,7 +68,7 @@ _Code: `src/lib/mlAgree.js` (reads, rule, stamp) · count in `src/lib/trustedLis
 
 **The rule.** A staked moneyline with two or more trusted wallets on the side (the wallet-count rule's count below, `v8_trustedListFor`) and a score of +2 or more gets 1u more, to at most 5u, held under the dog cap (`oddsCap.js`: +121 to +150 → 2.5u, +151 to +199 → 1.5u, +200 → 1u). NBA, NHL, CBB, CFB, and NFL. Everything else stays: a one-wallet moneyline is not pressed whatever its score, and a score against the side cancels nothing.
 
-**Order.** After every other size step, the wallet count and the confirmation included. It does not open a side, rescue a 0, or lower a stake. The reads move until T-15, so a press can arrive on one scan and leave on the next, and the lock units follow the bet both ways. Most presses arrive inside the last hour, because the late read and most of the line read are only there then. Lock alerts do not go out again on a press.
+**Order.** After the wallet count and the confirmation; only the star sort above runs after it. It does not open a side, rescue a 0, or lower a stake. The reads move until T-15, so a press can arrive on one scan and leave on the next, and the lock units follow the bet both ways. Most presses arrive inside the last hour, because the late read and most of the line read are only there then. Lock alerts do not go out again on a press.
 
 **What always wins.** Manual stake, operator kill, and the T-15 freeze. A morning the list did not build, or carries no sport read, moves nothing (`EXEMPT`, no stamp), and so does a card with no start time. The board score's team cap (moneyline + spread on one team at most 6u, the spread trims) reads the pressed stake.
 
