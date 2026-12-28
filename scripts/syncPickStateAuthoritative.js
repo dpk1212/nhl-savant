@@ -543,6 +543,14 @@ import {
   mlAgreeStampMoved,
 } from '../src/lib/mlAgree.js';
 import {
+  ML_WALLET_COUNT_STAMP_FIELDS,
+  applyMlWalletCount,
+  isMlWalletCountLive,
+  mlWalletCountFrom,
+  mlWalletCountStakes,
+  mlWalletCountStamp,
+} from '../src/lib/mlWalletCount.js';
+import {
   T5_EDGE_BAND_RESCUED_BY,
   T5_EDGE_BAND_STAKE_TIER,
   applyT5EdgeBandRescue,
@@ -6281,14 +6289,43 @@ async function createMissingLockedPicks({
             );
           }
           if (mlSkillCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlSkillStamp(mlSkillCreate));
-          // Moneyline confirmation, after the skill rule. A new moneyline
-          // that is not confirmed, and that the ladder staked under 3.5u,
-          // is written at 0 and keeps grading. The NBA is left. An
-          // operator kill stays. The lock stage and the path stamps stay
-          // as computed, the same as the V12+ disable above.
+          // Moneyline wallet count, after the skill rule. NBA, NFL, CFB,
+          // and NHL: a new moneyline with two or more trusted wallets on
+          // the side is at least 3u under the dog cap, and one with fewer
+          // is at most 2u. A 0 stays 0. An operator kill stays.
+          const mlCountCreate = applyMlWalletCount({
+            units: peakUnitsApplied,
+            pickDate: TARGET_DATE,
+            sport,
+            market: marketType,
+            side,
+            positions,
+            odds: stakeOdds ?? odds ?? null,
+            killed: isOperatorKilled({ _id: docId }, side, null),
+          });
+          const ladderUnitsCreate = mlSkillCreate.applied ? mlSkillCreate.unitsPre : peakUnitsApplied;
+          if (mlCountCreate.applied) {
+            peakUnitsApplied = mlCountCreate.units;
+            peakSnapshot.units = peakUnitsApplied;
+            peakSnapshot.unitTier = unitTierLabel(peakUnitsApplied);
+            if (v8Stamps.v8_agsUnitsApplied != null) v8Stamps.v8_agsUnitsApplied = peakUnitsApplied;
+            if (v8Stamps.v8_agsV12UnitsApplied != null) v8Stamps.v8_agsV12UnitsApplied = peakUnitsApplied;
+            console.log(
+              `  ML-COUNT: ${docId} ${side} ${mlCountCreate.action}/${mlCountCreate.reason}`
+              + ` ${mlCountCreate.count} trusted for`
+              + ` ${mlCountCreate.unitsPre}u → ${mlCountCreate.units}u`,
+            );
+          }
+          if (mlCountCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlWalletCountStamp(mlCountCreate));
+          // Moneyline confirmation, after the skill rule and the wallet
+          // count. A new moneyline that is not confirmed, and that the
+          // ladder staked under 3.5u before those two, is written at 0 and
+          // keeps grading. The NBA is left. An operator kill stays. The
+          // lock stage and the path stamps stay as computed, the same as
+          // the V12+ disable above.
           const mlConfirmCreate = applyMlConfirm({
             units: peakUnitsApplied,
-            ladderUnits: mlSkillCreate.applied ? mlSkillCreate.unitsPre : peakUnitsApplied,
+            ladderUnits: ladderUnitsCreate,
             pickDate: TARGET_DATE,
             sport,
             market: marketType,
@@ -6318,9 +6355,10 @@ async function createMissingLockedPicks({
           }
           if (mlConfirmCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlConfirmStamp(mlConfirmCreate));
           // Moneyline agreement press, after the confirmation. A new
-          // staked moneyline that is CONFIRMED with an agreement score
-          // of +2 or more is written 1u up, at 3u or more, at most 5u.
-          // It does not open a side. An operator kill stays.
+          // staked moneyline with two or more trusted wallets on the
+          // side and an agreement score of +2 or more is written 1u up,
+          // at most 5u, under the dog cap. It does not open a side. An
+          // operator kill stays.
           const tapeAgree = pinnTapeFromMeta(
             gameMeta, { sport, gameKey }, marketType, side, { peak: { line } }, { meta },
           );
@@ -6331,6 +6369,7 @@ async function createMissingLockedPicks({
             market: marketType,
             side,
             positions,
+            odds: stakeOdds ?? odds ?? null,
             pinnGame: tapeAgree.pinnGame,
             commenceMs: tapeAgree.commenceMs,
             nowMs: now,
@@ -8861,6 +8900,53 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     if (mlSkillPolicy.applied) finalUnitsApplied = mlSkillPolicy.units;
   }
   const mlSkillApplied = mlSkillPolicy?.applied === true;
+  // Moneyline wallet count. After the skill rule, from ML_WALLET_COUNT_FROM
+  // (mlWalletCount.js). NBA, NFL, CFB, and NHL moneylines: two or more
+  // trusted wallets on the side (the count stamped as v8_trustedListFor)
+  // is at least 3u under the dog cap, and fewer is at most 2u. It does not
+  // open a side, rescue a 0, or take a stake to 0. Like the skill rule it
+  // reads the stake the V12+ disable below leaves, and a stake this rule
+  // changed is not touched by that step. Manual stake and an operator
+  // kill stay. The T-15 freeze already returned. Always evaluated so the
+  // stamp is current.
+  let mlCountPolicy = null;
+  // The ladder stake the confirmation reads: before the skill rule and
+  // before this one.
+  let mlLadderUnits = null;
+  if (mkt === 'ML') {
+    let countUnitsIn = finalUnitsApplied;
+    if (!mlSkillApplied) {
+      const afterDisable = applyV12plusMlStakeDisable({
+        market: mkt,
+        units: finalUnitsApplied,
+        operatorKilled,
+        manual: skipManualFlinch,
+        v13Action: v13MlPolicy?.action ?? null,
+        stakeTier: hcStakeTier,
+        pickDate,
+        odds: stakeOdds,
+        boardKept: boardPolicy?.applied === true,
+      });
+      if (afterDisable.applied) countUnitsIn = 0;
+      else if (afterDisable.resized) countUnitsIn = afterDisable.units;
+    }
+    mlCountPolicy = applyMlWalletCount({
+      units: countUnitsIn,
+      pickDate,
+      sport: pick.sport,
+      market: mkt,
+      side,
+      positions: group,
+      odds: stakeOdds,
+      manual: skipManualFlinch,
+      killed: operatorKilled,
+    });
+    if (mlCountPolicy.applied) {
+      mlLadderUnits = mlSkillApplied ? mlSkillPolicy.unitsPre : mlCountPolicy.unitsPre;
+      finalUnitsApplied = mlCountPolicy.units;
+    }
+  }
+  const mlCountApplied = mlCountPolicy?.applied === true;
   // A board score rescue the early move took to 0 is not a rescue, and a
   // stake the board score had already cut is the board's mute.
   const boardRescued = !earlyMuted && boardScoreRescued(boardPolicy);
@@ -10501,6 +10587,30 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   } else if (sd.v8_mlSkillAction != null) {
     for (const field of ML_SKILL_STAMP_FIELDS) patch[field] = admin.firestore.FieldValue.delete();
   }
+  // Moneyline wallet count stamp: the count on every moneyline side from
+  // the first live date. A change line is logged when the rule moved the
+  // stake, or the action, the reason, or the count moved.
+  if (mlCountPolicy && mlCountPolicy.action !== 'EXEMPT') {
+    Object.assign(patch, mlWalletCountStamp(mlCountPolicy));
+    const hadCount = sd.v8_mlWalletCountFor == null ? null : Number(sd.v8_mlWalletCountFor);
+    const countTxt = `${mlCountPolicy.count} trusted for`;
+    if (mlCountApplied) {
+      if (sd.v8_mlWalletCountAction !== mlCountPolicy.action
+          || Number(sd.v8_mlWalletCountUnits) !== mlCountPolicy.units
+          || Number(sd.v8_unitsPreMlWalletCount) !== mlCountPolicy.unitsPre) {
+        changes.push(`ML-COUNT: ${mlCountPolicy.action}/${mlCountPolicy.reason} ${countTxt} ${mlCountPolicy.unitsPre}u → ${mlCountPolicy.units}u`);
+      }
+    } else if ((sd.v8_mlWalletCountAction ?? null) !== mlCountPolicy.action
+        || (sd.v8_mlWalletCountReason ?? null) !== mlCountPolicy.reason
+        || hadCount !== mlCountPolicy.count) {
+      changes.push(
+        `ML-COUNT: ${sd.v8_mlWalletCountAction ?? '∅'}/${sd.v8_mlWalletCountReason ?? '∅'} → ${mlCountPolicy.action}/${mlCountPolicy.reason} ${countTxt}`
+        + `${mlCountPolicy.shadow ? ` (stamp only: ${mlCountPolicy.unitsPre}u would be ${mlCountPolicy.unitsRule}u)` : ' (stamp)'}`,
+      );
+    }
+  } else if (sd.v8_mlWalletCountAction != null) {
+    for (const field of ML_WALLET_COUNT_STAMP_FIELDS) patch[field] = admin.firestore.FieldValue.delete();
+  }
   // The trusted list's count on this side, every market, for the record.
   // Written when it is new or the margin moved.
   {
@@ -11142,7 +11252,8 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   // the V13 path's, STEAM-C's 3u, or 0.
   // A moneyline stake the board score changed was sized on what this step
   // leaves, so it is the last word and this step does not touch it. The
-  // same for a stake the moneyline skill rule changed.
+  // same for a stake the moneyline skill rule or the moneyline wallet
+  // count changed.
   const mlStakeDisable = applyV12plusMlStakeDisable({
     market: mkt,
     units: finalUnitsApplied,
@@ -11152,7 +11263,7 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     stakeTier: hcStakeTier,
     pickDate,
     odds: stakeOdds,
-    boardKept: boardPolicy?.applied === true || mlSkillApplied,
+    boardKept: boardPolicy?.applied === true || mlSkillApplied || mlCountApplied,
   });
   if (mlStakeDisable.preservedBy === 'board' && finalUnitsApplied > 0
       && sd[V12PLUS_ML_STAKE_DISABLED_FIELD] === true) {
@@ -11220,7 +11331,8 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   // Moneyline confirmation — after every other size step, from
   // ML_CONFIRM_FROM (mlConfirm.js). A moneyline that is not CONFIRMED by
   // the trusted lead or the skilled wallets, and that the ladder staked
-  // under 3.5u before the skill rule, is 0. The NBA is left. It never
+  // under 3.5u before the skill rule and the wallet count, is 0. The NBA
+  // is left. It never
   // opens a side or adds a unit. Manual stake and an operator kill stay.
   // The T-15 freeze already returned. The lock stage, the path stamps,
   // and the board score's read of this card stay as computed, so nothing
@@ -11230,7 +11342,9 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   if (mkt === 'ML') {
     mlConfirmPolicy = applyMlConfirm({
       units: finalUnitsApplied,
-      ladderUnits: mlSkillApplied ? mlSkillPolicy.unitsPre : finalUnitsApplied,
+      ladderUnits: mlCountApplied
+        ? mlLadderUnits
+        : (mlSkillApplied ? mlSkillPolicy.unitsPre : finalUnitsApplied),
       pickDate,
       sport: pick.sport,
       market: mkt,
@@ -11300,12 +11414,14 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   // with the side after our trusted wallets got on it: the fair-book tape
   // in the 30 minutes after their entry, a trusted wallet arriving in the
   // last hour, and the tape over the 3 hours into the freeze. A staked
-  // moneyline that is CONFIRMED with a score of +2 or more gets 1u more,
-  // is at least 3u, and is at most 5u. It does not open a side, rescue a
-  // 0, or lower a stake. NBA, NHL, CBB, CFB, and NFL. Manual stake and an
-  // operator kill stay. The T-15 freeze already returned. Always
-  // evaluated so the stamp is current: a press the reads no longer back
-  // falls away on the next scan, and the lock follows the bet.
+  // moneyline with two or more trusted wallets on the side (the count
+  // stamped as v8_trustedListFor) and a score of +2 or more gets 1u
+  // more, to at most 5u, under the dog cap. It does not open a side,
+  // rescue a 0, or lower a stake. NBA, NHL, CBB, CFB, and NFL. Manual
+  // stake and an operator kill stay. The T-15 freeze already returned.
+  // Always evaluated so the stamp is current: a press the reads no
+  // longer back falls away on the next scan, and the lock follows the
+  // bet.
   let mlAgreePolicy = null;
   if (mkt === 'ML') {
     const tapeAgree = pinnTapeFromMeta(gameMeta, pick, mkt, side, sd);
@@ -11316,6 +11432,7 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
       market: mkt,
       side,
       positions: group,
+      odds: stakeOdds,
       pinnGame: tapeAgree.pinnGame,
       commenceMs: ct ?? tapeAgree.commenceMs,
       nowMs: now,
@@ -11338,7 +11455,7 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     Object.assign(patch, mlAgreeStamp(mlAgreePolicy));
     const agreeTxt = `score ${mlAgreePolicy.score}`
       + ` (entry ${mlAgreePolicy.entry}, late ${mlAgreePolicy.late}, line ${mlAgreePolicy.line})`
-      + ` ${mlAgreePolicy.tier}`;
+      + ` ${mlAgreePolicy.count} trusted for`;
     if (mlAgreeApplied) {
       if (sd.v8_mlAgreeAction !== 'PRESS'
           || Number(sd.v8_mlAgreeUnits) !== mlAgreePolicy.units
@@ -11365,6 +11482,11 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
         || trustedTotalPolicy?.action === 'STAKE' || trustedTotalPolicy?.action === 'MUTE'
         || boardPolicy?.applied === true
         || mlSkillApplied
+        || mlCountApplied
+        // A moneyline the skill rule or the wallet count sized on an
+        // earlier scan and no longer does: the lock follows the bet.
+        || sd.v8_mlSkillAction === 'ADD' || sd.v8_mlSkillAction === 'CAP'
+        || sd.v8_mlWalletCountAction === 'FLOOR' || sd.v8_mlWalletCountAction === 'CAP'
         || earlyMuted
         // A moneyline the confirmation cancelled on an earlier scan and
         // no longer does: the lock follows the bet back up.
@@ -12168,6 +12290,9 @@ async function main() {
       console.warn('ML SKILL: the list carries no sport read. The rule moves no moneyline stake this scan.');
     }
   }
+  console.log(`ML WALLET COUNT: ${isMlWalletCountLive(TARGET_DATE, 'ML')
+    ? `stakes ${mlWalletCountStakes() ? 'ON' : 'OFF (stamp only)'}`
+    : 'not live'} from ${mlWalletCountFrom()}`);
   console.log(`ML CONFIRM: ${isMlConfirmLive(TARGET_DATE, 'ML')
     ? `stakes ${mlConfirmStakes() ? 'ON' : 'OFF (stamp only)'}`
     : 'not live'} from ${mlConfirmFrom()}`);

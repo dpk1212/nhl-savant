@@ -1,6 +1,15 @@
 /**
  * Moneyline skill. From 2026-12-19 (Dale's call).
  *
+ * STAKES OFF from 2026-12-27 (Dale's call): ML_SKILL_STAKES_DEFAULT is
+ * false, so the count below keeps stamping and no stake moves. On the
+ * staked book its stake moves were worth +2.6u Dec 19 – 24 and −6.2u
+ * Dec 25 – 26 (−3.6u in all, research/skill/319o_package.py), and the
+ * added unit was part of what took one-wallet moneylines to 4u and 5u.
+ * The moneyline wallet count (mlWalletCount.js) sizes in its place.
+ * Turn it back on with ML_SKILL_STAKES_DEFAULT = true or env
+ * ML_SKILL_STAKES=1.
+ *
  * A wallet is skilled on a sport's moneylines when its sport read clears
  * the bar (trustedList.js): Pinnacle's fair line moved toward its earlier
  * moneylines in that sport after we first saw them, with the situation
@@ -34,8 +43,8 @@
  * hold on the second window and are left out. The against side is about
  * 1.4 luck swings over both windows, which is why it is a cap and not 0.
  *
- * Rollback: ML_SKILL_STAKES_DEFAULT = false, or env ML_SKILL_STAKES=0.
- * The count keeps stamping and no stake moves.
+ * Switch: ML_SKILL_STAKES_DEFAULT, or env ML_SKILL_STAKES=0 / 1. Off,
+ * the count keeps stamping and no stake moves.
  */
 
 import {
@@ -52,7 +61,8 @@ export const ML_SKILL_AHEAD = 1;
 export const ML_SKILL_ADD_UNITS = 1;
 export const ML_SKILL_MAX_UNITS = 5;
 export const ML_SKILL_CAP_UNITS = 1;
-export const ML_SKILL_STAKES_DEFAULT = true;
+/** Off from 2026-12-27: the count stamps and no stake moves. */
+export const ML_SKILL_STAKES_DEFAULT = false;
 export const ML_SKILL_REASON = 'ml_skill';
 
 /** ML_SKILL_FROM, or env ML_SKILL_FROM (YYYY-MM-DD) for a dry run on an earlier slate. */

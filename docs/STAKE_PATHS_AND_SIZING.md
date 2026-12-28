@@ -6,41 +6,92 @@ _Related: [`TAPE_SIZING.md`](./TAPE_SIZING.md) · [`SKILL_FEATURES.md`](./SKILL_
 
 ---
 
-## MONEYLINE AGREEMENT PRESS — 1u more on confirmed moneylines with an agreement score of +2, last step, from 2026-12-23
+## MONEYLINE AGREEMENT PRESS — 1u more on two-plus moneylines with an agreement score of +2, last step, from 2026-12-28
 
-_Code: `src/lib/mlAgree.js` (reads, rule, stamp) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the confirmation) · tests `src/lib/mlAgree.test.js` · research `research/skill/316a_agree.py` … `316d_replay.py` · live-function replay `research/skill/316h_live.py`, `316i_parity.mjs`, `316j_expect.mjs`_
+_Code: `src/lib/mlAgree.js` (reads, rule, stamp) · count in `src/lib/trustedList.js` (`trustedSideCount`, the `v8_trustedListFor` count) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the confirmation) · tests `src/lib/mlAgree.test.js` · research `research/skill/321a_in.py` … `322b_twoplus.py` · live-function replay `research/skill/323a_parity.py`, `323b_parity.mjs`_
 
-**The reads.** Three reads of whether sharp money agreed with the side after our trusted wallets got on it. Each is +1, 0, or −1, and the score is the three added up. The trusted wallets are the ones the confirmation counts: trusted on this morning's moneyline list, holding one side only.
+**The reads.** Three reads of whether sharp money agreed with the side after our trusted wallets got on it. Each is +1, 0, or −1, and the score is the three added up. The trusted wallets the reads follow are the ones the confirmation counts: trusted on this morning's moneyline list, holding one side only.
 
 - **Entry:** the fair-book moneyline tape (`pinnacle_history.json`, `history`) in the 30 minutes after each trusted wallet on the side was first seen (`firstSeen` on its position), in points of no-vig win probability, averaged over those wallets. +0.4 or more is +1, −0.4 or lower is −1. An entry under 30 minutes old is not read.
 - **Late:** a trusted wallet first seen on the side from 60 to 15 minutes before the start is +1. One on the other side in that window is −1. Both is 0.
 - **Line:** the same tape from 3h15 before the start to now. +1.0 point or more is +1, −1.0 or lower is −1.
 
-**The rule.** A staked moneyline that is CONFIRMED (the tier above) with a score of +2 or more gets 1u more, is at least 3u, and is at most 5u. NBA, NHL, CBB, CFB, and NFL. Everything else stays.
+**The rule.** A staked moneyline with two or more trusted wallets on the side (the wallet-count rule's count below, `v8_trustedListFor`) and a score of +2 or more gets 1u more, to at most 5u, held under the dog cap (`oddsCap.js`: +121 to +150 → 2.5u, +151 to +199 → 1.5u, +200 → 1u). NBA, NHL, CBB, CFB, and NFL. Everything else stays: a one-wallet moneyline is not pressed whatever its score, and a score against the side cancels nothing.
 
-**Order.** After every other size step, the confirmation included. It does not open a side, rescue a 0, or lower a stake. The reads move until T-15, so a press can arrive on one scan and leave on the next, and the lock units follow the bet both ways. Most presses arrive inside the last hour, because the late read and most of the line read are only there then. Lock alerts do not go out again on a press.
+**Order.** After every other size step, the wallet count and the confirmation included. It does not open a side, rescue a 0, or lower a stake. The reads move until T-15, so a press can arrive on one scan and leave on the next, and the lock units follow the bet both ways. Most presses arrive inside the last hour, because the late read and most of the line read are only there then. Lock alerts do not go out again on a press.
 
 **What always wins.** Manual stake, operator kill, and the T-15 freeze. A morning the list did not build, or carries no sport read, moves nothing (`EXEMPT`, no stamp), and so does a card with no start time. The board score's team cap (moneyline + spread on one team at most 6u, the spread trims) reads the pressed stake.
 
-**Where it came from (five-sport moneylines, Oct 31 – Dec 19, stakes as the book runs with the skill rule and the confirmation).** Found and measured on the same days; there are no unseen days because the tape starts Oct 31.
+**Where it came from (five-sport staked moneylines, Nov 20 – Dec 27, sized as the wallet-count rule sizes them, score read at the last scan before T-15).**
 
 | | Record | Units |
 | --- | --- | --- |
-| Staked, CONFIRMED, score +2 or more | 29-7 | +61.4u on 113u |
-| Staked, every other moneyline | 159-77 | +125.4u on 677u |
+| Two or more for, score +2 or more | 22-4 | +48.7u on 76u |
+| Two or more for, score under +2 | 51-24 | +44.3u on 220u |
+| One or none for, score +2 or more | 8-4 | +0.7u on 21u |
+| One or none for, score under +2 | 84-46 | +44.9u on 245u |
 
-| Units the press adds, live function on the research cards | Nov 20 – Dec 19 | Oct 31 – Nov 19 |
-| --- | --- | --- |
-| Last scan at T-15 | +17.4u on 24u | +2.1u on 7u |
-| Last scan at T-20 | +12.9u on 25u | +2.0u on 9u |
-| Last scan at T-26 | +6.0u on 21u | +0.7u on 9u |
-| Average, last scan T-15 to T-26 | +11.8u on 23u | +1.7u on 8u |
+Units the press adds, the live function on those cards (same answer as the research replay on all 243):
 
-Scans run about 11 minutes apart, so the last one before the freeze lands anywhere from T-15 to T-26. The press is worth less the earlier it lands. It rests on about 34 cards, four wallets carry most of them, and the late read did not hold up on Aug – Oct 5 when it was tested alone. Left out after a replay: reserving 4u and up for these cards (−6.5u, −3.3u), a rescue at 0u (19-11, +1.7u flat), a floor on a score of +1, and a 0 on the unconfirmed cards with the score against them that the confirmation leaves (18 cards, 16 of them NBA, 10-8).
+| Last scan at | Cards | Nov 20 – Dec 12 | Dec 13 – 18 | Dec 19 – 24 | Dec 25 – 27 | Era |
+| --- | --- | --- | --- | --- | --- | --- |
+| T-15 | 20 (18-2) | +6.7u | +3.8u | +1.7u | −0.1u | +12.1u on 20u |
+| T-20 | 21 (18-3) | +5.7u | +3.8u | +1.7u | −0.1u | +11.1u on 21u |
+| T-26 | 18 (14-4) | +3.5u | +1.8u | +1.7u | −0.8u | +6.1u on 18u |
 
-**Stamps.** On every five-sport moneyline side. `v8_mlAgreeAction` (PRESS / PASS) · `v8_mlAgreeReason` (`agree`, `below`, `agree_unconfirmed`, `agree_no_stake`, `agree_at_max`, `agree_manual_stake`, `agree_operator_kill`, `agree_stamp_only`) · `v8_mlAgreeScore` · `v8_mlAgreeEntry` · `v8_mlAgreeLate` · `v8_mlAgreeLine` · `v8_mlAgreeEntryMove` · `v8_mlAgreeEntryN` · `v8_mlAgreeLineMove` · `v8_mlAgreeLateFor` · `v8_mlAgreeLateAgainst` · `v8_mlAgreeTier` · `v8_mlAgreeUnits` · `v8_unitsPreMlAgree`. The two moves are as of the last scan that changed a read, the tier, or the action.
+Scans run about 11 minutes apart, so the last one before the freeze lands anywhere from T-15 to T-26. The press is worth less the earlier it lands.
+
+**What is not proven.** The score was built on Oct 31 – Dec 19, so only Dec 20 – 27 is unseen: 5-2, +1.6u. It rests on about 20 cards. The first version of this rule (never merged) pressed every CONFIRMED moneyline with the score to at least 3u; on Dec 20 – 27 that went 5-5, −1.4u, it lifted one-wallet moneylines over the 2u cap, and it had no dog cap. On one-wallet moneylines no read sorted the cards (score +2 or more 7-3, +1 18-16, 0 34-17, −1 or less 9-1). A score against the side did not mark losers (−2 or less 4-3; −1 or less 31-13), so there is no cancel. On two-plus moneylines the line read alone (28-6) is at least as strong as the score and the late read against the side (6-7) is the one weak cell; both are stamped and watched, not used.
+
+**Stamps.** On every five-sport moneyline side. `v8_mlAgreeAction` (PRESS / PASS) · `v8_mlAgreeReason` (`agree`, `below`, `agree_under_two`, `agree_dog_cap`, `agree_no_stake`, `agree_at_max`, `agree_manual_stake`, `agree_operator_kill`, `agree_stamp_only`) · `v8_mlAgreeScore` · `v8_mlAgreeEntry` · `v8_mlAgreeLate` · `v8_mlAgreeLine` · `v8_mlAgreeEntryMove` · `v8_mlAgreeEntryN` · `v8_mlAgreeLineMove` · `v8_mlAgreeLateFor` · `v8_mlAgreeLateAgainst` · `v8_mlAgreeTier` · `v8_mlAgreeFor` (trusted wallets on the side that count in the sport) · `v8_mlAgreeUnits` · `v8_unitsPreMlAgree`. The two moves are as of the last scan that changed a read, the tier, or the action.
 
 **Rollback.** Set env `ML_AGREE_STAKES=0` on the sync workflows, or `ML_AGREE_STAKES_DEFAULT = false`. The reads keep stamping and no stake moves.
+
+---
+
+## MONEYLINE WALLET COUNT — NBA / NFL / CFB / NHL moneylines sized by trusted wallets on the side, from 2026-12-27
+
+_Code: `src/lib/mlWalletCount.js` (rule, stamp) · count in `src/lib/trustedList.js` (`trustedSideCount`, the `v8_trustedListFor` count) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the skill rule, before the V12+ disable and the confirmation) · tests `src/lib/mlWalletCount.test.js` · research `research/skill/319k_cap_replay.py` … `319r_one_wallet_sweep.py`_
+
+**The count.** Wallets trusted on this morning's moneyline list, with 10 or more bets in the sport and up in units there, on this side of the live moneyline positions. A wallet on both sides counts on its larger ticket. It is the count every card already carries as `v8_trustedListFor`.
+
+**The rule.** NBA, NFL, CFB, and NHL moneylines that are staked:
+
+| Trusted wallets on the side | Stake |
+| --- | --- |
+| Two or more | at least 3u, held under the dog cap (`oddsCap.js`: +121 to +150 → 2.5u, +151 to +199 → 1.5u, +200 → 1u) |
+| One or none | at most 2u |
+
+It does not open a side, rescue a 0, or take a stake to 0. Spreads and totals are not read. CBB, tennis, CS2, soccer, and every other sport are read, stamped, and left.
+
+**Shipped with it: the skill rule's stakes are off.** `ML_SKILL_STAKES_DEFAULT = false` in `mlSkillRung.js`, every sport. The skill count keeps stamping, and the confirmation below still reads the skilled wallets. On the staked book the skill rule's moves were worth +2.6u Dec 19 – 24 and −6.2u Dec 25 – 26.
+
+**Order.** After the skill rule, on the stake the V12+ disable leaves, and a stake this rule changed is not touched by that step. The confirmation runs after it and still reads the ladder stake from before this rule, so what it cancels does not change.
+
+**What always wins.** Manual stake, operator kill, and the T-15 freeze. A morning the list did not build moves nothing (`EXEMPT`, no stamp). The count moves during the day, so a card can be capped on one scan and floored on the next until T-15.
+
+**Where it came from (staked cards, Nov 20 – Dec 26, as staked at the lock price).**
+
+| | Record |
+| --- | --- |
+| Two or more for, every market | 134-80, +76.2u on 522u (32% of the stake, 61% of the profit) |
+| One or none for, every market | 333-236, +48.0u on 1,108u |
+| These four sports, moneylines, two or more for | 67-31, +58.1u on 263u |
+| These four sports, moneylines, one or none, staked over 2u | 22-19, −12.7u on 138u |
+
+Replayed on the book as it ran (skill rule off, cap 2u, floor 3u under the dog cap), change against what was staked:
+
+| Nov 20 – Dec 12 | Dec 13 – 18 | Dec 19 – 24 | Dec 25 – 26 | Era | Worst day |
+| --- | --- | --- | --- | --- | --- |
+| +6.7u | +1.4u | +2.3u | +5.2u | +15.6u, on 33u less staked (108 cards moved) | −14.0u against −16.7u |
+
+A floor that ignored the dog cap replayed at +22.6u over the era and +4.8u from Dec 13; under the cap it is +15.6u and +8.9u. It was shipped under the cap so a long underdog does not carry 3u.
+
+**What is not proven.** Two or more against one is about 1.5 luck swings on moneylines, under the usual bar. The four sports were chosen on the same cards (the cap acts on 41 of them). The floor's gain is from before Dec 13: since then two-or-more moneylines in these sports are 23-19, +1.0u on 124u. In CBB and tennis a large one-wallet moneyline held up, which is why those sports are left; CBB's record leaned on one wallet that stopped betting Dec 16. No single stamp sorted the one-wallet moneylines (260 tested, `319r`); the count of older-system trust-ON wallets on the side (`v8_trustCounts.forOn` ≥ 2) is the one lead and is being watched, not used. This is Dale's call as a risk rule: the top sizes are for plays more than one trusted wallet is on.
+
+**Stamps.** `v8_mlWalletCountAction` (FLOOR / CAP / PASS) · `v8_mlWalletCountReason` (`two_plus`, `under_two`, `two_plus_at_floor`, `under_two_at_cap`, and `two_plus_` / `under_two_` + `sport_left`, `manual_stake`, `operator_kill`, `no_stake`, `stamp_only`) · `v8_mlWalletCountFor` · `v8_mlWalletCountUnits` · `v8_unitsPreMlWalletCount`.
+
+**Rollback.** Set env `ML_WALLET_COUNT_STAKES=0` on the sync workflows, or `ML_WALLET_COUNT_STAKES_DEFAULT = false`. The count keeps stamping and no stake moves. The skill rule's stakes come back with `ML_SKILL_STAKES=1` or `ML_SKILL_STAKES_DEFAULT = true`.
 
 ---
 

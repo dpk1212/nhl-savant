@@ -1,5 +1,5 @@
 /**
- * Moneyline agreement press. From 2026-12-23 (Dale's call).
+ * Moneyline agreement press. From 2026-12-28 (Dale's call).
  *
  * Three reads of whether sharp money agreed with the side after our
  * trusted wallets got on it. Each is +1 (agrees), −1 (disagrees), or
@@ -16,13 +16,15 @@
  *   LINE    The same tape from 3h15 before the start to now. +1.0 point
  *           or more toward the side is +1, −1.0 or lower is −1.
  *
- * The trusted wallets are the ones the moneyline confirmation counts
- * (trustedList.js, mlConfirmSideCount): trusted on this morning's
- * moneyline list, holding one side only.
+ * The trusted wallets the reads follow are the ones the moneyline
+ * confirmation counts (trustedList.js, mlConfirmSideCount): trusted on
+ * this morning's moneyline list, holding one side only.
  *
- * The rule. A staked moneyline that is CONFIRMED (mlConfirm.js) with a
- * score of +2 or more gets 1u more, is at least 3u, and is at most 5u.
- * Everything else stays.
+ * The rule. A staked moneyline with two or more trusted wallets on the
+ * side and a score of +2 or more gets 1u more, to at most 5u, held
+ * under the dog cap (oddsCap.js). "Two or more" is the count the
+ * wallet-count rule uses and the card carries as v8_trustedListFor
+ * (trustedSideCount). Everything else stays.
  *
  * Last of every size step on a moneyline, after the confirmation. It
  * does not open a side, rescue a 0, or lower a stake. Manual stake, an
@@ -32,24 +34,24 @@
  * nothing. The reads move until T-15, so a press can arrive on one scan
  * and leave on the next; most arrive inside the last hour.
  *
- * Where it came from (research step 316, Oct 31 – Dec 19, five-sport
- * moneylines, stakes as the book runs with the skill rule and the
- * confirmation). It was found and measured on the same days.
- *   Staked, CONFIRMED, score +2 or more     29-7, +61.4u on 113u
- *   Staked, every other score               159-77, +125.4u on 677u
- *   The press on the book, reads at T-15    Nov 20 – Dec 19 +16.3u on
- *                                           24u added; Oct 31 – Nov 19
- *                                           +1.4u on 8u added
- * The live read is the fair-book tape only (the research averaged
- * Novig in on LINE) and stops at the last scan before T-15. This
- * function run on the research cards (steps 316h to 316j) presses 33
- * cards, 29-4, with the last scan at T-15, and is worth less the
- * earlier that scan lands. Units the press adds, Nov 20 – Dec 19:
- * +17.4u at T-15, +12.9u at T-20, +6.0u at T-26. Scans run about 11
- * minutes apart; averaged over a last scan from T-15 to T-26 it is
- * +11.8u on 23u added, and +1.7u on 8u added for Oct 31 – Nov 19.
- * Reserving 4u and up for these cards, a rescue at 0u, and a floor on
- * a score of +1 were replayed and left out.
+ * Where it came from (research steps 321 and 322, five-sport staked
+ * moneylines, Nov 20 – Dec 27, sized as the wallet-count rule sizes
+ * them, score read at the last scan before T-15).
+ *   Two or more for, score +2 or more    22-4, +48.7u on 76u
+ *   Two or more for, score under +2      51-24, +44.3u on 220u
+ *   One or none for, score +2 or more    8-4, +0.7u on 21u
+ * The press on that book: 20 cards, 18-2, +12.1u with the last scan at
+ * T-15, +11.1u at T-20, +6.1u at T-26. By period: +6.7u Nov 20 –
+ * Dec 12, +3.8u Dec 13 – 18, +1.7u Dec 19 – 24, −0.1u Dec 25 – 27.
+ *
+ * What is not proven. The score was built on Oct 31 – Dec 19, so only
+ * Dec 20 – 27 is unseen: 5-2, +1.6u. The gain halves when the last scan
+ * lands at T-26, because the late read is only there inside the last
+ * hour. The first version of this rule (never merged) pressed every
+ * CONFIRMED moneyline to at least 3u; on Dec 20 – 27 that went 5-5,
+ * −1.4u, and it lifted one-wallet moneylines over the 2u cap. No part
+ * of the score sorted one-wallet moneylines, and a score against the
+ * side did not mark losers (−2 or less: 4-3), so there is no cancel.
  *
  * Rollback: ML_AGREE_STAKES_DEFAULT = false, or env ML_AGREE_STAKES=0.
  * The reads keep stamping and no stake moves.
@@ -62,11 +64,13 @@ import {
   normTrustedMarket,
   normTrustedSport,
   trustedListReady,
+  trustedSideCount,
   trustedWalletId,
 } from './trustedList.js';
 import { mlConfirmTier } from './mlConfirm.js';
+import { oddsCap } from './oddsCap.js';
 
-export const ML_AGREE_FROM = '2026-12-23';
+export const ML_AGREE_FROM = '2026-12-28';
 export const ML_AGREE_SPORTS = Object.freeze(['NBA', 'NHL', 'CBB', 'CFB', 'NFL']);
 /** How long after a trusted entry the tape is read. */
 export const ML_AGREE_ENTRY_MS = 30 * 60 * 1000;
@@ -81,8 +85,9 @@ export const ML_AGREE_LINE_MS = 3 * 60 * 60 * 1000;
 export const ML_AGREE_LINE_PTS = 1;
 /** The score that presses. */
 export const ML_AGREE_SCORE = 2;
+/** This many trusted wallets on the side (the v8_trustedListFor count) can be pressed. */
+export const ML_AGREE_MIN_WALLETS = 2;
 export const ML_AGREE_ADD_UNITS = 1;
-export const ML_AGREE_FLOOR_UNITS = 3;
 export const ML_AGREE_MAX_UNITS = 5;
 export const ML_AGREE_STAKES_DEFAULT = true;
 export const ML_AGREE_REASON = 'ml_agree';
@@ -260,13 +265,22 @@ export function mlAgreeRead({
   };
 }
 
+/** The pressed stake for a price: 1u more, at most 5u, or what the dog cap allows when that is less. Never under `units`. */
+export function mlAgreePressUnits(units, odds = null) {
+  const pre = Number.isFinite(Number(units)) ? Math.max(0, Number(units)) : 0;
+  if (!(pre > 0) || pre >= ML_AGREE_MAX_UNITS) return pre;
+  const american = odds == null || odds === '' ? NaN : Number(odds);
+  return Math.max(pre, oddsCap(Math.min(ML_AGREE_MAX_UNITS, pre + ML_AGREE_ADD_UNITS), american));
+}
+
 /**
- * `units` is the stake as the confirmation left it.
+ * `units` is the stake as the confirmation left it. `odds` is the price
+ * the stake is sized at, for the dog cap.
  *
  * @returns {{
  *   action: 'PRESS'|'PASS'|'EXEMPT', applied: boolean, reason: string,
  *   units: number, unitsPre: number, unitsRule: number, shadow: boolean,
- *   tier: 'CONFIRMED'|'OPPOSED'|'PLAIN'|null,
+ *   tier: 'CONFIRMED'|'OPPOSED'|'PLAIN'|null, count: number,
  *   score: number, entry: number, late: number, line: number,
  *   entryMove: number|null, entryN: number, lineMove: number|null,
  *   lateFor: string[], lateAgainst: string[],
@@ -279,6 +293,7 @@ export function applyMlAgree({
   market = null,
   side = null,
   positions = null,
+  odds = null,
   pinnGame = null,
   commenceMs = null,
   nowMs = Date.now(),
@@ -294,6 +309,7 @@ export function applyMlAgree({
     unitsRule: pre,
     shadow: false,
     tier: null,
+    count: 0,
     score: 0,
     entry: 0,
     late: 0,
@@ -325,17 +341,20 @@ export function applyMlAgree({
     commenceMs: start,
     nowMs: now,
   });
-  const read = { ...base, tier, ...got };
+  const tally = trustedSideCount({
+    market: ML_SKILL_MARKET, side: mySide, positions, sport: sp, list,
+  });
+  const read = { ...base, tier, count: tally.for.length, ...got };
   if (got.score < ML_AGREE_SCORE) return { ...read, action: 'PASS', reason: 'below' };
-  if (tier !== 'CONFIRMED') return { ...read, action: 'PASS', reason: 'agree_unconfirmed' };
-  const want = pre > 0 && pre < ML_AGREE_MAX_UNITS
-    ? Math.min(ML_AGREE_MAX_UNITS, Math.max(pre + ML_AGREE_ADD_UNITS, ML_AGREE_FLOOR_UNITS))
-    : pre;
+  if (read.count < ML_AGREE_MIN_WALLETS) return { ...read, action: 'PASS', reason: 'agree_under_two' };
+  const want = mlAgreePressUnits(pre, odds);
   const rule = { ...read, unitsRule: want };
   if (manual === true) return { ...rule, action: 'PASS', reason: 'agree_manual_stake' };
   if (killed === true) return { ...rule, action: 'PASS', reason: 'agree_operator_kill' };
   if (!(pre > 0)) return { ...rule, action: 'PASS', reason: 'agree_no_stake' };
-  if (want === pre) return { ...rule, action: 'PASS', reason: 'agree_at_max' };
+  if (want === pre) {
+    return { ...rule, action: 'PASS', reason: pre >= ML_AGREE_MAX_UNITS ? 'agree_at_max' : 'agree_dog_cap' };
+  }
   if (!mlAgreeStakes()) return { ...rule, action: 'PASS', reason: 'agree_stamp_only', shadow: true };
   return {
     ...rule,
@@ -363,6 +382,7 @@ export const ML_AGREE_STAMP_FIELDS = Object.freeze([
   'v8_mlAgreeLateFor',
   'v8_mlAgreeLateAgainst',
   'v8_mlAgreeTier',
+  'v8_mlAgreeFor',
   'v8_mlAgreeUnits',
   'v8_unitsPreMlAgree',
 ]);
@@ -385,6 +405,7 @@ export function mlAgreeStamp(policy) {
     v8_mlAgreeLateFor: Array.isArray(policy.lateFor) ? policy.lateFor : [],
     v8_mlAgreeLateAgainst: Array.isArray(policy.lateAgainst) ? policy.lateAgainst : [],
     v8_mlAgreeTier: policy.tier ?? null,
+    v8_mlAgreeFor: Number.isFinite(Number(policy.count)) ? Number(policy.count) : 0,
     v8_mlAgreeUnits: policy.units,
     v8_unitsPreMlAgree: policy.unitsPre,
   };

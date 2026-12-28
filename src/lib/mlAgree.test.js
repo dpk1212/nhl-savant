@@ -7,6 +7,7 @@ import {
   isMlAgreeLive,
   mlAgreeFirstSeen,
   mlAgreeMs,
+  mlAgreePressUnits,
   mlAgreePressed,
   mlAgreeRead,
   mlAgreeStamp,
@@ -18,17 +19,31 @@ const DAY = ML_AGREE_FROM;
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
 /** The start of the game. Every time below is written as minutes before it. */
-const START = Date.parse('2026-12-23T23:00:00Z');
+const START = Date.parse('2026-12-28T23:00:00Z');
 const before = (mins) => START - mins * MIN;
 
-/** `trusted`: wallet ids on the moneyline list. `skilled`: `{ id: ['NHL', ...] }`. */
-function listOf({ trusted = [], skilled = {} } = {}) {
+/**
+ * `trusted`: wallet ids on the moneyline list, up in the NHL there, so
+ * they count toward "two or more". `elsewhere`: trusted on the list but
+ * with no NHL record, so the confirmation counts them and the wallet
+ * count does not. `skilled`: `{ id: ['NHL', ...] }`.
+ */
+function listOf({ trusted = [], elsewhere = [], skilled = {} } = {}) {
   const index = new Map();
   const blank = () => ({
     trusted: false, standing: null, score: null, n: 20, sports: [], played: [], record: null, bySport: {},
     skill: [], skillReads: {},
   });
-  for (const id of trusted) index.set(`ML|${id}`, { ...blank(), trusted: true, standing: 0.9 });
+  for (const id of trusted) {
+    index.set(`ML|${id}`, {
+      ...blank(), trusted: true, standing: 0.9, sports: ['NHL'], played: ['NHL'],
+    });
+  }
+  for (const id of elsewhere) {
+    index.set(`ML|${id}`, {
+      ...blank(), trusted: true, standing: 0.9, sports: ['NBA'], played: ['NBA'],
+    });
+  }
   for (const [id, sports] of Object.entries(skilled)) {
     const info = index.get(`ML|${id}`) || blank();
     info.skill = sports;
@@ -37,8 +52,12 @@ function listOf({ trusted = [], skilled = {} } = {}) {
   return index;
 }
 
-/** A list that is ready, with three trusted wallets to put on cards. */
-const LIST = listOf({ trusted: ['zzzzzz', 'aaaaaa', 'bbbbbb', 'cccccc'], skilled: { yyyyyy: ['NFL'] } });
+/** A list that is ready, with three trusted wallets to put on cards and two trusted in another sport only. */
+const LIST = listOf({
+  trusted: ['zzzzzz', 'aaaaaa', 'bbbbbb', 'cccccc'],
+  elsewhere: ['dddddd', 'eeeeee'],
+  skilled: { yyyyyy: ['NFL'] },
+});
 
 function pos(id, side, seenMinsBefore, marketType = 'ML') {
   return {
@@ -71,7 +90,7 @@ function run(over = {}) {
   });
 }
 
-/** Two trusted wallets on the home side: CONFIRMED. */
+/** Two trusted wallets on the home side: two or more, and CONFIRMED. */
 const TWO_EARLY = [pos('aaaaaa', 'home', 300), pos('bbbbbb', 'home', 300)];
 /** Home up 1 point in the 30 minutes after the entry at 300, flat after. */
 const ENTRY_UP = [[400, 55], [290, 56]];
@@ -81,7 +100,7 @@ const LINE_UP = [[400, 55], [100, 56.5]];
 test('live on five-sport moneylines from the first date', () => {
   assert.equal(isMlAgreeLive(DAY, 'ML', 'NBA'), true);
   assert.equal(isMlAgreeLive(DAY, 'ML', 'NCAAB'), true);
-  assert.equal(isMlAgreeLive('2026-12-22', 'ML', 'NBA'), false);
+  assert.equal(isMlAgreeLive('2026-12-27', 'ML', 'NBA'), false);
   assert.equal(isMlAgreeLive(DAY, 'SPREAD', 'NBA'), false);
   assert.equal(isMlAgreeLive(DAY, 'TOTAL', 'NBA'), false);
   assert.equal(isMlAgreeLive(DAY, 'ML', 'ATP'), false);
@@ -118,9 +137,10 @@ test('the tape is no-vig points in time order and skips a print with a missing p
   assert.deepEqual(mlAgreeTape(null), []);
 });
 
-test('entry and line together press a confirmed moneyline 1u', () => {
+test('entry and line together press a two-plus moneyline 1u', () => {
   const out = run({ positions: TWO_EARLY, pinnGame: tapeOf([[400, 55], [290, 56], [100, 57.5]]) });
   assert.equal(out.tier, 'CONFIRMED');
+  assert.equal(out.count, 2);
   assert.equal(out.entry, 1);
   assert.equal(out.late, 0);
   assert.equal(out.line, 1);
@@ -235,22 +255,46 @@ test('the away side reads the same tape the other way', () => {
   assert.equal(out.action, 'PRESS');
 });
 
-test('a score of +2 on a moneyline that is not confirmed stays', () => {
+test('a score of +2 with one trusted wallet on the side stays', () => {
   const out = run({
     positions: [pos('aaaaaa', 'home', 300)],
     pinnGame: tapeOf([[400, 55], [290, 56], [100, 57.5]]),
   });
-  assert.equal(out.tier, 'PLAIN');
+  assert.equal(out.count, 1);
   assert.equal(out.score, 2);
   assert.equal(out.action, 'PASS');
-  assert.equal(out.reason, 'agree_unconfirmed');
+  assert.equal(out.reason, 'agree_under_two');
+  assert.equal(out.units, 2);
+  assert.equal(out.unitsRule, 2);
+});
+
+test('a confirmed moneyline whose trusted wallets do not count in the sport stays', () => {
+  // Trusted on the list, so the confirmation and the reads follow them, but
+  // with no record in this sport the wallet count is 0.
+  const out = run({
+    positions: [pos('dddddd', 'home', 300), pos('eeeeee', 'home', 300)],
+    pinnGame: tapeOf([[400, 55], [290, 56], [100, 57.5]]),
+  });
+  assert.equal(out.tier, 'CONFIRMED');
+  assert.equal(out.count, 0);
+  assert.equal(out.score, 2);
+  assert.equal(out.action, 'PASS');
+  assert.equal(out.reason, 'agree_under_two');
   assert.equal(out.units, 2);
 });
 
-test('the press is 1u more, at least 3u, at most 5u', () => {
+test('a score of +1 on a two-plus moneyline stays', () => {
+  const out = run({ positions: TWO_EARLY, pinnGame: tapeOf(LINE_UP) });
+  assert.equal(out.count, 2);
+  assert.equal(out.score, 1);
+  assert.equal(out.action, 'PASS');
+  assert.equal(out.reason, 'below');
+});
+
+test('the press is 1u more, at most 5u', () => {
   const at = (units) => run({ units, positions: TWO_EARLY, pinnGame: tapeOf([[400, 55], [290, 56], [100, 57.5]]) });
-  assert.equal(at(1).units, 3);
-  assert.equal(at(1.5).units, 3);
+  assert.equal(at(1).units, 2);
+  assert.equal(at(1.5).units, 2.5);
   assert.equal(at(2).units, 3);
   assert.equal(at(2.5).units, 3.5);
   assert.equal(at(3).units, 4);
@@ -260,6 +304,34 @@ test('the press is 1u more, at least 3u, at most 5u', () => {
   assert.equal(max.units, 5);
   assert.equal(max.action, 'PASS');
   assert.equal(max.reason, 'agree_at_max');
+});
+
+test('the press is held under the dog cap and never lowers a stake', () => {
+  const at = (units, odds) => run({
+    units, odds, positions: TWO_EARLY, pinnGame: tapeOf([[400, 55], [290, 56], [100, 57.5]]),
+  });
+  // Favorites and dogs through +120 are not capped.
+  assert.equal(at(3, -150).units, 4);
+  assert.equal(at(3, 120).units, 4);
+  assert.equal(at(3, null).units, 4);
+  // +121 to +150: 2.5u at most.
+  assert.equal(at(2, 130).units, 2.5);
+  const held = at(2.5, 143);
+  assert.equal(held.units, 2.5);
+  assert.equal(held.action, 'PASS');
+  assert.equal(held.reason, 'agree_dog_cap');
+  assert.equal(held.unitsRule, 2.5);
+  // +151 to +199: 1.5u at most. A stake already over the cap stays.
+  assert.equal(at(1, 160).units, 1.5);
+  const over = at(3, 160);
+  assert.equal(over.units, 3);
+  assert.equal(over.reason, 'agree_dog_cap');
+  // +200: 1u at most. Longer does not press.
+  assert.equal(at(1, 200).units, 1);
+  assert.equal(at(1, 250).units, 1);
+  assert.equal(mlAgreePressUnits(0, -150), 0);
+  assert.equal(mlAgreePressUnits(5, -150), 5);
+  assert.equal(mlAgreePressUnits(4.5, -150), 5);
 });
 
 test('it does not open a side: a 0 stays 0', () => {
@@ -352,6 +424,7 @@ test('the stamp carries the reads, and moves only when a read, the tier, or the 
   // The line is read from 3h15 out, when the tape was already at 56.
   assert.ok(Math.abs(stamp.v8_mlAgreeLineMove - 1.5) < 0.05);
   assert.equal(stamp.v8_mlAgreeEntryMove, Math.round(stamp.v8_mlAgreeEntryMove * 100) / 100);
+  assert.equal(stamp.v8_mlAgreeFor, 2);
   assert.equal(stamp.v8_mlAgreeUnits, 3);
   assert.equal(stamp.v8_unitsPreMlAgree, 2);
   assert.equal(mlAgreeStampMoved(stamp, out), false);
