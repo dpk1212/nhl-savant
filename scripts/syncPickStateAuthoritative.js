@@ -543,6 +543,23 @@ import {
   mlAgreeStampMoved,
 } from '../src/lib/mlAgree.js';
 import {
+  ML_STAR_HOLD_MUTED_BY,
+  ML_STAR_MUTED_BY,
+  ML_STAR_REASON,
+  ML_STAR_RESCUED_BY,
+  ML_STAR_STAKE_TIER,
+  ML_STAR_STAMP_FIELDS,
+  applyMlStar,
+  isMlStarLive,
+  mlStarBoosted,
+  mlStarCancelled,
+  mlStarFrom,
+  mlStarRescued,
+  mlStarStakes,
+  mlStarStamp,
+  mlStarStampMoved,
+} from '../src/lib/mlStar.js';
+import {
   ML_WALLET_COUNT_STAMP_FIELDS,
   applyMlWalletCount,
   isMlWalletCountLive,
@@ -2846,6 +2863,18 @@ function boardScanCard(sport, gameKey, market, side) {
   const fresh = scanBoardCards.get(`${sport}|${gameKey}|${market}|${side}`);
   if (fresh) return { ...fresh, fresh: true };
   return boardStoredCard(boardScanSide(sport, gameKey, market, side));
+}
+
+/**
+ * The stake against one moneyline side, for the star rescue: the other
+ * side of its own market as the doc holds it now, and the spread card on
+ * the other team as it stands this scan.
+ */
+function mlStarOpponentUnits(sport, gameKey, side, sides) {
+  const own = oppositeStakeUnits(side, sides);
+  const oppKey = boardOppositeSide(side);
+  const spread = oppKey ? Number(boardScanCard(sport, gameKey, 'SPREAD', oppKey)?.units) : 0;
+  return Math.max(own, spread > 0 ? spread : 0);
 }
 
 /**
@@ -6388,6 +6417,52 @@ async function createMissingLockedPicks({
             );
           }
           if (mlAgreeCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlAgreeStamp(mlAgreeCreate));
+          // Moneyline star sort, last on a new moneyline. A new staked
+          // moneyline whose one trusted wallet is a star in the sport is
+          // written 1u up, at most 3u, under the dog cap; one whose one
+          // trusted wallet is below its own prices there is written at 0
+          // and keeps grading. The rescue of a 0u card comes from the
+          // reconcile on the next scan. An operator kill stays.
+          const mlStarCreate = applyMlStar({
+            units: peakUnitsApplied,
+            pickDate: TARGET_DATE,
+            sport,
+            market: marketType,
+            side,
+            positions,
+            odds: stakeOdds ?? odds ?? null,
+            created: true,
+            killed: isOperatorKilled({ _id: docId }, side, null),
+          });
+          if (mlStarBoosted(mlStarCreate)) {
+            peakUnitsApplied = mlStarCreate.units;
+            peakSnapshot.units = peakUnitsApplied;
+            peakSnapshot.unitTier = unitTierLabel(peakUnitsApplied);
+            if (v8Stamps.v8_agsUnitsApplied != null) v8Stamps.v8_agsUnitsApplied = peakUnitsApplied;
+            if (v8Stamps.v8_agsV12UnitsApplied != null) v8Stamps.v8_agsV12UnitsApplied = peakUnitsApplied;
+            console.log(
+              `  ML-STAR: ${docId} ${side} STRONG lone level ${mlStarCreate.lone}`
+              + ` ${mlStarCreate.unitsPre}u → ${mlStarCreate.units}u`,
+            );
+          } else if (mlStarCancelled(mlStarCreate)) {
+            peakUnitsApplied = 0;
+            peakSnapshot.units = 0;
+            peakSnapshot.unitTier = unitTierLabel(0);
+            if (v8Stamps.v8_agsUnitsApplied != null) v8Stamps.v8_agsUnitsApplied = 0;
+            if (v8Stamps.v8_agsV12UnitsApplied != null) v8Stamps.v8_agsV12UnitsApplied = 0;
+            v8Stamps.mutedBy = ML_STAR_MUTED_BY;
+            if (v8Stamps.v8_rescuedBy != null) delete v8Stamps.v8_rescuedBy;
+            healthStamp.status = 'MUTED';
+            healthStamp.reasons = [
+              `${ML_STAR_REASON}:${mlStarCreate.reason}`,
+              ...(healthStamp.reasons || []),
+            ];
+            console.log(
+              `  ML-STAR: ${docId} ${side} WEAK lone level ${mlStarCreate.lone}`
+              + ` ${mlStarCreate.unitsPre}u → 0u`,
+            );
+          }
+          if (mlStarCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlStarStamp(mlStarCreate));
         }
         // The cards built later in this pass read this one.
         const boardScanKey = `${sport}|${gameKey}|${marketType}`;
@@ -11472,6 +11547,144 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     for (const field of ML_AGREE_STAMP_FIELDS) patch[field] = admin.firestore.FieldValue.delete();
   }
 
+  // Moneyline star sort — the last moneyline step, from ML_STAR_FROM
+  // (mlStar.js). It sorts the moneylines with at most one trusted wallet
+  // on the side by that wallet's level in the sport: its graded
+  // moneyline results there against the prices it paid, in luck swings,
+  // on 30 or more bets.
+  //   A card on the board at 0u with a star on the side (level 2 or
+  //   more, trusted or not) and no star against is 3u under the dog cap,
+  //   at -425 through +200, when nothing is staked against it: not the
+  //   other side of the moneyline and not the spread on the other team.
+  //   A staked card whose one trusted wallet is a star, with no star
+  //   against, gets 1u more, to at most 3u, under the dog cap.
+  //   A staked card whose one trusted wallet is below its own prices in
+  //   the sport is 0 and keeps grading.
+  // It is last because the rescue acts on what the steps above took to
+  // 0: the V12+ disable, the v13 mute, the board score, the confirmation.
+  // It does not open a side the board does not show: the lock stage
+  // stays as computed, and a SHADOW or superseded side is not rescued.
+  // Manual stake and an operator kill stay. The T-15 freeze already
+  // returned. Always evaluated so the stamp is current: a rescue or a
+  // boost the positions no longer back falls away on the next scan, and
+  // the lock follows the bet.
+  let mlStarPolicy = null;
+  if (mkt === 'ML') {
+    const sideOffBoard = patch.superseded === true
+      || (sd.superseded === true && patch.superseded !== false);
+    mlStarPolicy = applyMlStar({
+      units: finalUnitsApplied,
+      pickDate,
+      sport: pick.sport,
+      market: mkt,
+      side,
+      positions: group,
+      odds: stakeOdds,
+      opponentUnits: mlStarOpponentUnits(pick.sport, pick.gameKey, side, pick.sides),
+      shipping: appliedLockStage === 'LOCKED' && !sideOffBoard,
+      manual: skipManualFlinch,
+      killed: operatorKilled,
+    });
+  }
+  const mlStarRescue = mlStarRescued(mlStarPolicy);
+  const mlStarBoost = mlStarBoosted(mlStarPolicy);
+  const mlStarCancel = mlStarCancelled(mlStarPolicy);
+  if (mlStarRescue || mlStarBoost) {
+    finalUnitsApplied = mlStarPolicy.units;
+    patch.finalUnits = finalUnitsApplied;
+    patch.v8_agsUnitsApplied = finalUnitsApplied;
+    patch.v8_agsV12UnitsApplied = finalUnitsApplied;
+  }
+  if (mlStarRescue) {
+    // The card is a play again: the mute marker of the step that took it
+    // to 0 comes off, the health reads ACTIVE, and it shows as every
+    // other staked moneyline does.
+    appliedStatus = 'ACTIVE';
+    hcStakeTier = ML_STAR_STAKE_TIER;
+    patch.v8_hcStakeTier = ML_STAR_STAKE_TIER;
+    patch.mutedBy = admin.firestore.FieldValue.delete();
+    patch.v8_rescuedBy = ML_STAR_RESCUED_BY;
+    const starReason = `${ML_STAR_REASON}:rescue`;
+    patch.health = {
+      ...(patch.health || {}),
+      status: 'ACTIVE',
+      reasons: [
+        starReason,
+        ...((patch.health?.reasons || []).filter((r) => r !== starReason
+          && r !== V12PLUS_ML_DISABLED_REASON
+          && !String(r).startsWith(`${ML_CONFIRM_REASON}:`))),
+      ],
+    };
+    if (patch[V12PLUS_ML_STAKE_DISABLED_FIELD] === true || sd[V12PLUS_ML_STAKE_DISABLED_FIELD] === true) {
+      patch[V12PLUS_ML_STAKE_DISABLED_FIELD] = admin.firestore.FieldValue.delete();
+      patch[V12PLUS_ML_STAKE_DISABLED_REASON_FIELD] = admin.firestore.FieldValue.delete();
+      patch[V12PLUS_ML_UNITS_PRE_FIELD] = admin.firestore.FieldValue.delete();
+    }
+  } else if (mlStarCancel) {
+    finalUnitsApplied = 0;
+    patch.finalUnits = 0;
+    patch.v8_agsUnitsApplied = 0;
+    patch.v8_agsV12UnitsApplied = 0;
+    patch.mutedBy = ML_STAR_MUTED_BY;
+    if (sd.v8_rescuedBy != null || typeof patch.v8_rescuedBy === 'string') {
+      patch.v8_rescuedBy = admin.firestore.FieldValue.delete();
+    }
+    const starReason = `${ML_STAR_REASON}:${mlStarPolicy.reason}`;
+    patch.health = {
+      ...(patch.health || {}),
+      status: 'MUTED',
+      reasons: [
+        starReason,
+        ...((patch.health?.reasons || []).filter((r) => r !== starReason)),
+      ],
+    };
+    patch.peak = {
+      ...(sd.peak || {}),
+      ...(patch.peak || {}),
+      units: 0,
+      unitTier: unitTierLabel(0),
+    };
+    patch.lock = {
+      ...(sd.lock || {}),
+      ...(patch.lock || {}),
+      units: 0,
+      unitTier: unitTierLabel(0),
+    };
+  }
+  if (!mlStarRescue && sd.v8_rescuedBy === ML_STAR_RESCUED_BY && typeof patch.v8_rescuedBy !== 'string') {
+    // A rescue from an earlier scan that no longer holds: its marker goes.
+    patch.v8_rescuedBy = admin.firestore.FieldValue.delete();
+  }
+  if (!mlStarCancel && (sd.mutedBy === ML_STAR_MUTED_BY || sd.mutedBy === ML_STAR_HOLD_MUTED_BY)
+      && typeof patch.mutedBy !== 'string') {
+    // The same for a cancel, or a rescue held at the write, from an earlier scan.
+    patch.mutedBy = admin.firestore.FieldValue.delete();
+  }
+  // Moneyline star stamp: the class and the levels on every moneyline
+  // side from the first live date. A change line is logged when the rule
+  // moved the stake, or the action, the reason, or the class moved.
+  if (mlStarPolicy && mlStarPolicy.action !== 'EXEMPT') {
+    Object.assign(patch, mlStarStamp(mlStarPolicy));
+    const starTxt = `${mlStarPolicy.cls ?? 'no class'}`
+      + ` trusted ${mlStarPolicy.trusted}`
+      + ` stars ${mlStarPolicy.for.length}-${mlStarPolicy.against.length}`
+      + ` (best ${mlStarPolicy.best ?? '∅'}, lone ${mlStarPolicy.lone ?? '∅'})`;
+    if (mlStarPolicy.applied) {
+      if (sd.v8_mlStarAction !== mlStarPolicy.action
+          || Number(sd.v8_mlStarUnits) !== mlStarPolicy.units
+          || Number(sd.v8_unitsPreMlStar) !== mlStarPolicy.unitsPre) {
+        changes.push(`ML-STAR: ${mlStarPolicy.action} ${starTxt} ${mlStarPolicy.unitsPre}u → ${mlStarPolicy.units}u`);
+      }
+    } else if (mlStarStampMoved(sd, mlStarPolicy)) {
+      changes.push(
+        `ML-STAR: ${sd.v8_mlStarAction ?? '∅'}/${sd.v8_mlStarReason ?? '∅'} → ${mlStarPolicy.action}/${mlStarPolicy.reason} ${starTxt}`
+        + `${mlStarPolicy.shadow ? ` (stamp only: ${mlStarPolicy.unitsPre}u would be ${mlStarPolicy.unitsRule}u)` : ' (stamp)'}`,
+      );
+    }
+  } else if (sd.v8_mlStarAction != null) {
+    for (const field of ML_STAR_STAMP_FIELDS) patch[field] = admin.firestore.FieldValue.delete();
+  }
+
   // The bet size is finalUnits. A v13 or trusted spread stake or mute
   // rewrites the lock and peak units to that number so the review snapshot
   // matches the bet.
@@ -11494,7 +11707,13 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
         // A moneyline the agreement press raised, or raised on an earlier
         // scan and no longer does: the lock follows the bet.
         || mlAgreeApplied
-        || sd.v8_mlAgreeAction === 'PRESS')) {
+        || sd.v8_mlAgreeAction === 'PRESS'
+        // A moneyline the star sort rescued, raised, or cancelled, or
+        // did on an earlier scan and no longer does: the lock follows
+        // the bet.
+        || mlStarRescue || mlStarBoost || mlStarCancel
+        || sd.v8_mlStarAction === 'RESCUE' || sd.v8_mlStarAction === 'BOOST'
+        || sd.v8_mlStarAction === 'CANCEL')) {
     const lockNow = Number(patch.lock?.units ?? sd.lock?.units);
     const peakNow = Number(patch.peak?.units ?? sd.peak?.units);
     if (lockNow !== finalUnitsApplied || peakNow !== finalUnitsApplied) {
@@ -12299,6 +12518,15 @@ async function main() {
   console.log(`ML AGREE: ${isMlAgreeLive(TARGET_DATE, 'ML', 'NBA')
     ? `stakes ${mlAgreeStakes() ? 'ON' : 'OFF (stamp only)'}`
     : 'not live'} from ${mlAgreeFrom()}`);
+  if (isMlStarLive(TARGET_DATE, 'ML')) {
+    console.log(`ML STAR: ${morning.mlStarWallets ?? 0} wallets with a level, ${morning.mlStarOver ?? 0} wallet-sports at a star`
+      + ` · stakes ${mlStarStakes() ? 'ON' : 'OFF (stamp only)'} from ${mlStarFrom()}`);
+    if (!(morning.mlStarWallets > 0)) {
+      console.warn('ML STAR: the list carries no star level. The rule moves no moneyline stake this scan.');
+    }
+  } else {
+    console.log(`ML STAR: not live from ${mlStarFrom()}`);
+  }
   if (isBoardScoreLive(TARGET_DATE)) {
     console.log(`BOARD SCORE book: ${morning.boardSource}, ${morning.boardWallets ?? 0} wallets on ${morning.boardSides ?? '—'} board sides`
       + ` · stakes ${boardScoreStakes() ? 'ON' : 'OFF (stamp only)'} from ${boardScoreFrom()}`);
@@ -12933,14 +13161,17 @@ async function main() {
           ? Number(patch.finalUnits)
           : loaded.units;
         const board = rescuedBy === BOARD_SCORE_RESCUED_BY;
-        const pure = board || (rescuedBy !== TRUSTED_TOTAL_RESCUED_BY && (patch?.v8_t5EdgeBand === true || (!(press > 0) && (
+        // A star rescue is a rung too, whatever press the ladder stamped
+        // on the card before the step that took it to 0.
+        const star = rescuedBy === ML_STAR_RESCUED_BY;
+        const pure = board || star || (rescuedBy !== TRUSTED_TOTAL_RESCUED_BY && (patch?.v8_t5EdgeBand === true || (!(press > 0) && (
           rungRescue.has(rescuedBy)
           || patch?.v8_mlDoorAction === 'rescue'
           || patch?.v8_gapLeadAction === 'rescue'
           || patch?.v8_gapLeadAction === 'boost'
           || patch?.v8_top3Pick === true
         ))));
-        return { units, pure, board };
+        return { units, pure, board, star };
       };
       for (const [docId, payload] of merged) {
         const present = new Set(Object.keys(payload.sides || {}));
@@ -12977,6 +13208,17 @@ async function main() {
             if (patch.health) patch.health = { ...patch.health, status: 'MUTED' };
             if (patch.lock) patch.lock = { ...patch.lock, units: 0, unitTier: unitTierLabel(0) };
             if (patch.peak) patch.peak = { ...patch.peak, units: 0, unitTier: unitTierLabel(0) };
+          }
+          if (described.star) {
+            // A star rescue sized before the other side took a ladder
+            // stake this scan. The stamp and the card follow the bet to 0.
+            patch.v8_mlStarAction = 'PASS';
+            patch.v8_mlStarReason = 'strong_pick_against';
+            patch.v8_mlStarUnits = 0;
+            patch.mutedBy = ML_STAR_HOLD_MUTED_BY;
+            patch.health = { ...(patch.health || {}), status: 'MUTED' };
+            patch.lock = { ...(patch.lock || {}), units: 0, unitTier: unitTierLabel(0) };
+            patch.peak = { ...(patch.peak || {}), units: 0, unitTier: unitTierLabel(0) };
           }
           const opp = oppOf[side];
           console.log(`  OPP hold: ${col}/${docId} ${side} (pick on ${opp})`);

@@ -82,10 +82,18 @@
  * moneylines, trusted or not. The list stores those wallets and
  * mlSkillRung.js counts them on a side. Nothing else reads them. A sport
  * with no sharp-book tape gives no read.
+ *
+ * Star level. From 2026-12-28, moneylines. A wallet's level in a sport is
+ * how far its graded moneyline results there sit above the prices it
+ * paid, in luck swings: the sum of won minus price over the root of the
+ * summed price variance, on 30 or more bets dated before the morning.
+ * Every wallet with a level is stored, trusted or not, one row a wallet.
+ * mlStar.js reads it to sort the moneylines with at most one trusted
+ * wallet on the side. Nothing else reads it.
  */
 
 export const TRUSTED_LIST_FROM = '2026-11-20';
-export const TRUSTED_LIST_VERSION = 7;
+export const TRUSTED_LIST_VERSION = 8;
 export const TRUSTED_LIST_BAR = 0.8;
 export const TRUSTED_LIST_MIN_PRIOR = 300;
 /** Graded bets in the sport and market before a trusted wallet counts there. */
@@ -128,6 +136,13 @@ export const ML_SKILL_MARKET = 'ML';
  * 2026-11-20 (research step 294).
  */
 export const ML_SKILL_BAR = 0.00296;
+
+/** First morning the list carries the moneyline star level. */
+export const ML_STAR_LIST_FROM = '2026-12-28';
+/** The only market the star level is kept on. */
+export const ML_STAR_MARKET = 'ML';
+/** A level is kept from this many graded moneyline bets in one sport. */
+export const ML_STAR_MIN_BETS = 30;
 const SPORT_DOOR_CLIP = 0.1;
 /** A later ticket has to be this many seconds after the wallet's own. */
 const SPORT_DOOR_GAP_SECONDS = 60;
@@ -146,6 +161,10 @@ export function isSportDoorLive(pickDate) {
 
 export function isMlSkillListLive(pickDate) {
   return typeof pickDate === 'string' && pickDate >= ML_SKILL_LIST_FROM;
+}
+
+export function isMlStarListLive(pickDate) {
+  return typeof pickDate === 'string' && pickDate >= ML_STAR_LIST_FROM;
 }
 
 export function setTrustedList(index) {
@@ -565,6 +584,23 @@ function sportRecords(state, wallet, market) {
 }
 
 /** The sports where this wallet has 10 or more bets in this market, up or down, sorted. */
+/**
+ * The star level: how far a wallet's moneyline results in one sport sit
+ * above the prices it paid there, in luck swings (the sum of won minus
+ * price, over the root of the summed price variance). Every wallet, on
+ * the list or not, one level a sport, from ML_STAR_MIN_BETS graded bets
+ * dated before the morning.
+ */
+function starLevels(state, wallet) {
+  const out = {};
+  for (const [key, r] of state.sport.get(wallet) || []) {
+    const [m, sport] = key.split('|');
+    if (m !== ML_STAR_MARKET || !sport || r.n < ML_STAR_MIN_BETS || !(r.V > 0)) continue;
+    out[sport] = { z: r.S / Math.sqrt(r.V), n: r.n };
+  }
+  return out;
+}
+
 function playedSports(state, wallet, market) {
   const out = [];
   for (const [key, r] of state.sport.get(wallet) || []) {
@@ -867,6 +903,33 @@ export function buildTrustedList(rows, asOf) {
       info.skill = Object.keys(had).sort();
     }
   }
+  if (isMlStarListLive(asOf)) {
+    for (const wallet of state.sport.keys()) {
+      const levels = starLevels(state, wallet);
+      if (!Object.keys(levels).length) continue;
+      const id = state.ids.get(wallet) || wallet.slice(-6);
+      const key = listKey(ML_STAR_MARKET, id);
+      if (!index.has(key)) {
+        index.set(key, {
+          trusted: false,
+          standing: null,
+          score: null,
+          n: state.rec[ML_STAR_MARKET].get(wallet)?.n ?? 0,
+          sports: profitableSports(state, wallet, ML_STAR_MARKET),
+          played: playedSports(state, wallet, ML_STAR_MARKET),
+          record: null,
+          bySport: {},
+        });
+      }
+      const info = index.get(key);
+      // Two wallets can share the last six. The level on more bets is kept.
+      const had = info.star || {};
+      for (const [sport, r] of Object.entries(levels)) {
+        if (!had[sport] || r.n > had[sport].n) had[sport] = r;
+      }
+      info.star = had;
+    }
+  }
   return index;
 }
 
@@ -879,8 +942,9 @@ function round(v, places) {
 /**
  * `rows` are the trusted wallets. `records` are every wallet with a
  * spread record, trusted or not. `sportRecords` are every wallet with a
- * totals record in one sport, trusted or not, one row a sport. The stored
- * morning carries nothing else.
+ * totals record in one sport, trusted or not, one row a sport. `stars`
+ * are every wallet with a moneyline star level, trusted or not, one row
+ * a wallet. The stored morning carries nothing else.
  */
 export function serializeTrustedList(index, asOf) {
   const rows = [];
@@ -888,8 +952,17 @@ export function serializeTrustedList(index, asOf) {
   const sportRecords = [];
   const doors = [];
   const skills = [];
+  const stars = [];
   for (const [key, info] of index?.entries?.() || []) {
     const [market, wallet] = String(key).split('|');
+    if (market === ML_STAR_MARKET && info?.star && typeof info.star === 'object') {
+      const levels = {};
+      for (const [sport, r] of Object.entries(info.star)) {
+        if (!Number.isFinite(r?.z)) continue;
+        levels[sport] = { z: round(r.z, 3), n: r.n ?? 0 };
+      }
+      if (Object.keys(levels).length) stars.push({ market, wallet, levels });
+    }
     if (market === ML_SKILL_MARKET && Array.isArray(info?.skill) && info.skill.length > 0) {
       const reads = {};
       for (const sport of info.skill) {
@@ -952,7 +1025,8 @@ export function serializeTrustedList(index, asOf) {
   sportRecords.sort((a, b) => order(a, b) || a.sport.localeCompare(b.sport));
   doors.sort(order);
   skills.sort(order);
-  return { asOf, listVersion: TRUSTED_LIST_VERSION, rows, records, sportRecords, doors, skills };
+  stars.sort(order);
+  return { asOf, listVersion: TRUSTED_LIST_VERSION, rows, records, sportRecords, doors, skills, stars };
 }
 
 export function hydrateTrustedList(payload) {
@@ -1053,6 +1127,24 @@ export function hydrateTrustedList(payload) {
         n: Number(r?.n) || 0,
       };
     }
+  }
+  for (const row of payload?.stars || []) {
+    if (row?.market !== ML_STAR_MARKET || !row?.wallet || !row.levels || typeof row.levels !== 'object') continue;
+    const star = {};
+    for (const [sport, r] of Object.entries(row.levels)) {
+      const sp = normTrustedSport(sport);
+      const z = Number(r?.z);
+      if (!sp || r?.z == null || !Number.isFinite(z)) continue;
+      star[sp] = { z, n: Number(r?.n) || 0 };
+    }
+    if (!Object.keys(star).length) continue;
+    const key = listKey(row.market, row.wallet);
+    if (!index.has(key)) {
+      index.set(key, {
+        trusted: false, standing: null, score: null, n: 0, sports: [], played: [], record: null, bySport: {},
+      });
+    }
+    index.get(key).star = star;
   }
   return index;
 }
@@ -1203,6 +1295,96 @@ export function mlSkillSideCount({
   out.for.sort();
   out.against.sort();
   out.net = out.for.length - out.against.length;
+  return out;
+}
+
+/** True when the list carries at least one wallet with a moneyline star level. */
+export function mlStarReady(list = null) {
+  const index = list instanceof Map ? list : listIndex;
+  for (const info of index.values()) {
+    if (info?.star && Object.keys(info.star).length > 0) return true;
+  }
+  return false;
+}
+
+/** Wallets with a star level, and how many wallet-sport levels sit at or over `bar`. */
+export function mlStarSizes(list = null, bar = 2) {
+  const index = list instanceof Map ? list : listIndex;
+  const out = { wallets: 0, levels: 0, over: 0 };
+  for (const info of index.values()) {
+    const levels = Object.values(info?.star || {});
+    if (!levels.length) continue;
+    out.wallets += 1;
+    out.levels += levels.length;
+    out.over += levels.filter((r) => r.z >= bar).length;
+  }
+  return out;
+}
+
+/**
+ * One wallet's moneyline star level in one sport, or null when it has
+ * fewer than ML_STAR_MIN_BETS graded moneyline bets there.
+ *
+ * @returns {{ z: number, n: number } | null}
+ */
+export function mlStarLevel(wallet, sport, list = null) {
+  const index = list instanceof Map ? list : listIndex;
+  const sp = normTrustedSport(sport);
+  const id = String(wallet || '').slice(-6).toLowerCase();
+  if (!sp || !id) return null;
+  const r = index.get(listKey(ML_STAR_MARKET, id))?.star?.[sp];
+  return r && Number.isFinite(r.z) ? { z: r.z, n: r.n ?? 0 } : null;
+}
+
+/**
+ * Every wallet with a star level on this side and on the other side of
+ * one game, from the live moneyline positions on it: the level in the
+ * row's sport, or `sport` when the row carries none. Home and away rows
+ * only. A row with a market that is not a moneyline is skipped. A wallet
+ * holding both sides counts on neither, which is how the research
+ * counted them (step 326d).
+ *
+ * @returns {{
+ *   for: { wallet: string, z: number, n: number }[],
+ *   against: { wallet: string, z: number, n: number }[],
+ *   both: string[],
+ * }}
+ */
+export function mlStarSideLevels({
+  side, positions, sport = null, list = null,
+} = {}) {
+  const index = list instanceof Map ? list : listIndex;
+  const mySide = String(side || '').toLowerCase();
+  const out = { for: [], against: [], both: [] };
+  if (mySide !== 'home' && mySide !== 'away') return out;
+  const held = new Map();
+  for (const raw of positions || []) {
+    const rowMarket = normTrustedMarket(raw?.marketType || raw?.market);
+    if (rowMarket && rowMarket !== ML_STAR_MARKET) continue;
+    const wallet = trustedWalletId(raw);
+    const rowSide = String(raw?.side || '').toLowerCase();
+    if (!wallet || (rowSide !== 'home' && rowSide !== 'away')) continue;
+    const level = mlStarLevel(wallet, raw?.sport || sport, index);
+    if (!level) continue;
+    if (!held.has(wallet)) held.set(wallet, { sides: new Set(), level });
+    const h = held.get(wallet);
+    h.sides.add(rowSide);
+    // A row without a sport reads the card's sport. The higher level is kept.
+    if (level.z > h.level.z) h.level = level;
+  }
+  for (const [wallet, h] of held) {
+    if (h.sides.size > 1) {
+      out.both.push(wallet);
+      continue;
+    }
+    const row = { wallet, z: h.level.z, n: h.level.n };
+    if (h.sides.has(mySide)) out.for.push(row);
+    else out.against.push(row);
+  }
+  const order = (a, b) => b.z - a.z || a.wallet.localeCompare(b.wallet);
+  out.for.sort(order);
+  out.against.sort(order);
+  out.both.sort();
   return out;
 }
 
