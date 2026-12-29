@@ -560,6 +560,21 @@ import {
   mlStarStampMoved,
 } from '../src/lib/mlStar.js';
 import {
+  ML_SORT_MUTED_BY,
+  ML_SORT_REASON,
+  ML_SORT_STAMP_FIELDS,
+  applyMlSort,
+  isMlSortLive,
+  mlSortBoostOn,
+  mlSortBoosted,
+  mlSortCancelOn,
+  mlSortCancelled,
+  mlSortFrom,
+  mlSortStakes,
+  mlSortStamp,
+  mlSortStampMoved,
+} from '../src/lib/mlSort.js';
+import {
   ML_WALLET_COUNT_STAMP_FIELDS,
   applyMlWalletCount,
   isMlWalletCountLive,
@@ -6417,7 +6432,7 @@ async function createMissingLockedPicks({
             );
           }
           if (mlAgreeCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlAgreeStamp(mlAgreeCreate));
-          // Moneyline star sort, last on a new moneyline. A new staked
+          // Moneyline star sort, after the agreement press. A new staked
           // moneyline whose one trusted wallet is a star in the sport is
           // written 1u up, at most 3u, under the dog cap; one with two or
           // more trusted wallets and a star on the side is written 1u up,
@@ -6465,6 +6480,53 @@ async function createMissingLockedPicks({
             );
           }
           if (mlStarCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlStarStamp(mlStarCreate));
+          // Moneyline pile sort, after the star sort. A new moneyline at
+          // 1u to 3u with at most one trusted wallet on the side, not a
+          // heavy favorite: with a star on the side that is not the
+          // trusted wallet it is written 1u up, at most 4u, under the dog
+          // cap; with no star on the side, at exactly 1u or in CS2, it is
+          // written at 0 and keeps grading. An operator kill stays.
+          const mlSortCreate = applyMlSort({
+            units: peakUnitsApplied,
+            pickDate: TARGET_DATE,
+            sport,
+            market: marketType,
+            side,
+            positions,
+            odds: stakeOdds ?? odds ?? null,
+            killed: isOperatorKilled({ _id: docId }, side, null),
+          });
+          if (mlSortBoosted(mlSortCreate)) {
+            peakUnitsApplied = mlSortCreate.units;
+            peakSnapshot.units = peakUnitsApplied;
+            peakSnapshot.unitTier = unitTierLabel(peakUnitsApplied);
+            if (v8Stamps.v8_agsUnitsApplied != null) v8Stamps.v8_agsUnitsApplied = peakUnitsApplied;
+            if (v8Stamps.v8_agsV12UnitsApplied != null) v8Stamps.v8_agsV12UnitsApplied = peakUnitsApplied;
+            console.log(
+              `  ML-SORT: ${docId} ${side} BOOST ${mlSortCreate.reason}`
+              + ` (trusted ${mlSortCreate.trusted}, second-wallet stars ${mlSortCreate.second.length})`
+              + ` ${mlSortCreate.unitsPre}u → ${mlSortCreate.units}u`,
+            );
+          } else if (mlSortCancelled(mlSortCreate)) {
+            peakUnitsApplied = 0;
+            peakSnapshot.units = 0;
+            peakSnapshot.unitTier = unitTierLabel(0);
+            if (v8Stamps.v8_agsUnitsApplied != null) v8Stamps.v8_agsUnitsApplied = 0;
+            if (v8Stamps.v8_agsV12UnitsApplied != null) v8Stamps.v8_agsV12UnitsApplied = 0;
+            v8Stamps.mutedBy = ML_SORT_MUTED_BY;
+            if (v8Stamps.v8_rescuedBy != null) delete v8Stamps.v8_rescuedBy;
+            healthStamp.status = 'MUTED';
+            healthStamp.reasons = [
+              `${ML_SORT_REASON}:${mlSortCreate.reason}`,
+              ...(healthStamp.reasons || []),
+            ];
+            console.log(
+              `  ML-SORT: ${docId} ${side} CANCEL ${mlSortCreate.reason}`
+              + ` (trusted ${mlSortCreate.trusted}, no star)`
+              + ` ${mlSortCreate.unitsPre}u → 0u`,
+            );
+          }
+          if (mlSortCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlSortStamp(mlSortCreate));
         }
         // The cards built later in this pass read this one.
         const boardScanKey = `${sport}|${gameKey}|${marketType}`;
@@ -11549,7 +11611,7 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     for (const field of ML_AGREE_STAMP_FIELDS) patch[field] = admin.firestore.FieldValue.delete();
   }
 
-  // Moneyline star sort — the last moneyline step, from ML_STAR_FROM
+  // Moneyline star sort — after the agreement press, from ML_STAR_FROM
   // (mlStar.js). It sorts the moneylines with at most one trusted wallet
   // on the side by that wallet's level in the sport: its graded
   // moneyline results there against the prices it paid, in luck swings,
@@ -11565,8 +11627,8 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   //   agreement press.
   //   A staked card whose one trusted wallet is below its own prices in
   //   the sport is 0 and keeps grading.
-  // It is last because the rescue acts on what the steps above took to
-  // 0: the V12+ disable, the v13 mute, the board score, the confirmation.
+  // It comes after them because the rescue acts on what the steps above
+  // took to 0: the V12+ disable, the v13 mute, the board score, the confirmation.
   // It does not open a side the board does not show: the lock stage
   // stays as computed, and a SHADOW or superseded side is not rescued.
   // Manual stake and an operator kill stay. The T-15 freeze already
@@ -11690,6 +11752,100 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     for (const field of ML_STAR_STAMP_FIELDS) patch[field] = admin.firestore.FieldValue.delete();
   }
 
+  // Moneyline pile sort — after the star sort, from ML_SORT_FROM
+  // (mlSort.js). It reads the stake the star sort leaves. The pile is a
+  // moneyline at 1u through 3u with at most one trusted wallet on the
+  // side that is not a heavy favorite (-201 or heavier).
+  //   A star on the side that is not the one trusted wallet, and no star
+  //   against: 1u more, to at most 4u, under the dog cap. A star rescue
+  //   at 3u is one of these.
+  //   No star on the side, and the stake is exactly 1u or the sport is
+  //   CS2: 0, and the card keeps grading.
+  // Everything else is left. Manual stake and an operator kill stay. The
+  // T-15 freeze already returned. Always evaluated so the stamp is
+  // current: a boost or a cancel the positions no longer back falls away
+  // on the next scan, and the lock follows the bet.
+  let mlSortPolicy = null;
+  if (mkt === 'ML') {
+    mlSortPolicy = applyMlSort({
+      units: finalUnitsApplied,
+      pickDate,
+      sport: pick.sport,
+      market: mkt,
+      side,
+      positions: group,
+      odds: stakeOdds,
+      manual: skipManualFlinch,
+      killed: operatorKilled,
+    });
+  }
+  const mlSortBoost = mlSortBoosted(mlSortPolicy);
+  const mlSortCancel = mlSortCancelled(mlSortPolicy);
+  if (mlSortBoost) {
+    finalUnitsApplied = mlSortPolicy.units;
+    patch.finalUnits = finalUnitsApplied;
+    patch.v8_agsUnitsApplied = finalUnitsApplied;
+    patch.v8_agsV12UnitsApplied = finalUnitsApplied;
+  } else if (mlSortCancel) {
+    finalUnitsApplied = 0;
+    patch.finalUnits = 0;
+    patch.v8_agsUnitsApplied = 0;
+    patch.v8_agsV12UnitsApplied = 0;
+    patch.mutedBy = ML_SORT_MUTED_BY;
+    if (sd.v8_rescuedBy != null || typeof patch.v8_rescuedBy === 'string') {
+      patch.v8_rescuedBy = admin.firestore.FieldValue.delete();
+    }
+    const sortReason = `${ML_SORT_REASON}:${mlSortPolicy.reason}`;
+    patch.health = {
+      ...(patch.health || {}),
+      status: 'MUTED',
+      reasons: [
+        sortReason,
+        ...((patch.health?.reasons || []).filter((r) => r !== sortReason)),
+      ],
+    };
+    patch.peak = {
+      ...(sd.peak || {}),
+      ...(patch.peak || {}),
+      units: 0,
+      unitTier: unitTierLabel(0),
+    };
+    patch.lock = {
+      ...(sd.lock || {}),
+      ...(patch.lock || {}),
+      units: 0,
+      unitTier: unitTierLabel(0),
+    };
+  }
+  if (!mlSortCancel && sd.mutedBy === ML_SORT_MUTED_BY && typeof patch.mutedBy !== 'string') {
+    // A cancel from an earlier scan that no longer holds: its marker goes.
+    patch.mutedBy = admin.firestore.FieldValue.delete();
+  }
+  // Moneyline pile sort stamp: the group and what the rule did on every
+  // moneyline side from the first live date. A change line is logged when
+  // the rule moved the stake, or the action, the reason, or the group moved.
+  if (mlSortPolicy && mlSortPolicy.action !== 'EXEMPT') {
+    Object.assign(patch, mlSortStamp(mlSortPolicy));
+    const sortTxt = `${mlSortPolicy.group ?? 'no group'}`
+      + ` trusted ${mlSortPolicy.trusted}`
+      + ` stars ${mlSortPolicy.stars.length}-${mlSortPolicy.against.length}`
+      + ` (second-wallet ${mlSortPolicy.second.length})`;
+    if (mlSortPolicy.applied) {
+      if (sd.v8_mlSortAction !== mlSortPolicy.action
+          || Number(sd.v8_mlSortUnits) !== mlSortPolicy.units
+          || Number(sd.v8_unitsPreMlSort) !== mlSortPolicy.unitsPre) {
+        changes.push(`ML-SORT: ${mlSortPolicy.action}/${mlSortPolicy.reason} ${sortTxt} ${mlSortPolicy.unitsPre}u → ${mlSortPolicy.units}u`);
+      }
+    } else if (mlSortStampMoved(sd, mlSortPolicy)) {
+      changes.push(
+        `ML-SORT: ${sd.v8_mlSortAction ?? '∅'}/${sd.v8_mlSortReason ?? '∅'} → ${mlSortPolicy.action}/${mlSortPolicy.reason} ${sortTxt}`
+        + `${mlSortPolicy.shadow ? ` (stamp only: ${mlSortPolicy.unitsPre}u would be ${mlSortPolicy.unitsRule}u)` : ' (stamp)'}`,
+      );
+    }
+  } else if (sd.v8_mlSortAction != null) {
+    for (const field of ML_SORT_STAMP_FIELDS) patch[field] = admin.firestore.FieldValue.delete();
+  }
+
   // The bet size is finalUnits. A v13 or trusted spread stake or mute
   // rewrites the lock and peak units to that number so the review snapshot
   // matches the bet.
@@ -11718,7 +11874,10 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
         // the bet.
         || mlStarRescue || mlStarBoost || mlStarCancel
         || sd.v8_mlStarAction === 'RESCUE' || sd.v8_mlStarAction === 'BOOST'
-        || sd.v8_mlStarAction === 'CANCEL')) {
+        || sd.v8_mlStarAction === 'CANCEL'
+        // The same for the pile sort's boost and cancel.
+        || mlSortBoost || mlSortCancel
+        || sd.v8_mlSortAction === 'BOOST' || sd.v8_mlSortAction === 'CANCEL')) {
     const lockNow = Number(patch.lock?.units ?? sd.lock?.units);
     const peakNow = Number(patch.peak?.units ?? sd.peak?.units);
     if (lockNow !== finalUnitsApplied || peakNow !== finalUnitsApplied) {
@@ -12532,6 +12691,11 @@ async function main() {
   } else {
     console.log(`ML STAR: not live from ${mlStarFrom()}`);
   }
+  console.log(`ML SORT: ${isMlSortLive(TARGET_DATE, 'ML')
+    ? `stakes ${mlSortStakes()
+      ? `ON (boost ${mlSortBoostOn() ? 'on' : 'off'}, cancel ${mlSortCancelOn() ? 'on' : 'off'})`
+      : 'OFF (stamp only)'}`
+    : 'not live'} from ${mlSortFrom()}`);
   if (isBoardScoreLive(TARGET_DATE)) {
     console.log(`BOARD SCORE book: ${morning.boardSource}, ${morning.boardWallets ?? 0} wallets on ${morning.boardSides ?? '—'} board sides`
       + ` · stakes ${boardScoreStakes() ? 'ON' : 'OFF (stamp only)'} from ${boardScoreFrom()}`);
@@ -13224,6 +13388,13 @@ async function main() {
             patch.health = { ...(patch.health || {}), status: 'MUTED' };
             patch.lock = { ...(patch.lock || {}), units: 0, unitTier: unitTierLabel(0) };
             patch.peak = { ...(patch.peak || {}), units: 0, unitTier: unitTierLabel(0) };
+            if (patch.v8_mlSortAction === 'BOOST') {
+              // The pile sort's boost of that rescue goes with it.
+              patch.v8_mlSortAction = 'PASS';
+              patch.v8_mlSortReason = 'no_stake';
+              patch.v8_mlSortUnits = 0;
+              patch.v8_unitsPreMlSort = 0;
+            }
           }
           const opp = oppOf[side];
           console.log(`  OPP hold: ${col}/${docId} ${side} (pick on ${opp})`);
