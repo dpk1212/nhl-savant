@@ -575,6 +575,21 @@ import {
   mlSortStampMoved,
 } from '../src/lib/mlSort.js';
 import {
+  ST_SORT_MUTED_BY,
+  ST_SORT_REASON,
+  ST_SORT_STAMP_FIELDS,
+  applyStSort,
+  isStSortLive,
+  stSortBoostOn,
+  stSortBoosted,
+  stSortCancelOn,
+  stSortCancelled,
+  stSortFrom,
+  stSortStakes,
+  stSortStamp,
+  stSortStampMoved,
+} from '../src/lib/stSort.js';
+import {
   ML_WALLET_COUNT_STAMP_FIELDS,
   applyMlWalletCount,
   isMlWalletCountLive,
@@ -6223,6 +6238,7 @@ async function createMissingLockedPicks({
       // above left. An operator kill stays.
       let boardCreate = null;
       let earlyMoveCreate = null;
+      let stSortCreate = null;
       let mlSkillCreate = null;
       {
         const boardCtxCreate = boardScoreContext({
@@ -6528,6 +6544,58 @@ async function createMissingLockedPicks({
           }
           if (mlSortCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlSortStamp(mlSortCreate));
         }
+        // Spread and total star sort, last on a new spread or total. A
+        // staked card with a moneyline star in the sport on the side and
+        // none against is written 1u up, at most 4u, under the dog cap
+        // and the 6u team cap. A staked card that did not come from the
+        // trusted list path and has no star on the side is written at 0
+        // and keeps grading. An operator kill stays.
+        if (marketType === 'SPREAD' || marketType === 'TOTAL') {
+          stSortCreate = applyStSort({
+            units: peakUnitsApplied,
+            pickDate: TARGET_DATE,
+            sport,
+            market: marketType,
+            side,
+            positions: marketType === 'TOTAL' ? totalLadderPositions(sport, gameKey, positions) : positions,
+            odds: stakeOdds ?? odds ?? null,
+            tier: hcStakeTierCreate,
+            listStaked: trustedSpreadCreate?.action === 'STAKE' || trustedTotalCreate?.action === 'STAKE',
+            sisterUnits: marketType === 'SPREAD' ? boardScanCard(sport, gameKey, 'ML', side)?.units ?? null : null,
+            killed: isOperatorKilled({ _id: docId }, side, null),
+          });
+          if (stSortBoosted(stSortCreate)) {
+            peakUnitsApplied = stSortCreate.units;
+            peakSnapshot.units = peakUnitsApplied;
+            peakSnapshot.unitTier = unitTierLabel(peakUnitsApplied);
+            if (v8Stamps.v8_agsUnitsApplied != null) v8Stamps.v8_agsUnitsApplied = peakUnitsApplied;
+            if (v8Stamps.v8_agsV12UnitsApplied != null) v8Stamps.v8_agsV12UnitsApplied = peakUnitsApplied;
+            console.log(
+              `  ST-SORT: ${docId} ${side} BOOST ${stSortCreate.reason}`
+              + ` (stars ${stSortCreate.stars.length}-${stSortCreate.against.length})`
+              + ` ${stSortCreate.unitsPre}u → ${stSortCreate.units}u`,
+            );
+          } else if (stSortCancelled(stSortCreate)) {
+            peakUnitsApplied = 0;
+            peakSnapshot.units = 0;
+            peakSnapshot.unitTier = unitTierLabel(0);
+            if (v8Stamps.v8_agsUnitsApplied != null) v8Stamps.v8_agsUnitsApplied = 0;
+            if (v8Stamps.v8_agsV12UnitsApplied != null) v8Stamps.v8_agsV12UnitsApplied = 0;
+            v8Stamps.mutedBy = ST_SORT_MUTED_BY;
+            if (v8Stamps.v8_rescuedBy != null) delete v8Stamps.v8_rescuedBy;
+            healthStamp.status = 'MUTED';
+            healthStamp.reasons = [
+              `${ST_SORT_REASON}:${stSortCreate.reason}`,
+              ...(healthStamp.reasons || []),
+            ];
+            console.log(
+              `  ST-SORT: ${docId} ${side} CANCEL ${stSortCreate.reason}`
+              + ` (tier ${hcStakeTierCreate ?? '∅'}, no star)`
+              + ` ${stSortCreate.unitsPre}u → 0u`,
+            );
+          }
+          if (stSortCreate.action !== 'EXEMPT') Object.assign(v8Stamps, stSortStamp(stSortCreate));
+        }
         // The cards built later in this pass read this one.
         const boardScanKey = `${sport}|${gameKey}|${marketType}`;
         scanCreatedSides.set(boardScanKey, {
@@ -6537,7 +6605,9 @@ async function createMissingLockedPicks({
         scanBoardCards.set(`${boardScanKey}|${side}`, {
           units: peakUnitsApplied,
           unitsPre: boardCreate.action === 'EXEMPT' ? peakUnitsApplied : boardCreate.unitsPre,
-          unitsRule: earlyMoveMuted(earlyMoveCreate)
+          // A stake the early move or the star sort took to 0 does not
+          // hold the other team's card off the board.
+          unitsRule: earlyMoveMuted(earlyMoveCreate) || stSortCancelled(stSortCreate)
             ? 0
             : boardCreate.action === 'EXEMPT' ? peakUnitsApplied : boardCreate.unitsRule,
           rescue: false,
@@ -11846,6 +11916,105 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     for (const field of ML_SORT_STAMP_FIELDS) patch[field] = admin.firestore.FieldValue.delete();
   }
 
+  // Spread and total star sort — last on every spread and total, from
+  // ST_SORT_FROM (stSort.js). It reads the stake the steps before leave
+  // and the moneyline star levels of the wallets holding this market.
+  //   A star on the side and none against, on a staked card: 1u more, to
+  //   at most 4u, under the dog cap. A spread and the moneyline on the
+  //   same team stay at or under the 6u team cap.
+  //   No star on the side, and the stake did not come from the trusted
+  //   list path (today: a board score rescue): 0, and the card keeps
+  //   grading.
+  // Everything else is left. A star never opens a card at 0. Manual stake
+  // and an operator kill stay. The T-15 freeze already returned. Always
+  // evaluated so the stamp is current: a boost or a cancel the positions
+  // no longer back falls away on the next scan, and the lock follows the
+  // bet.
+  let stSortPolicy = null;
+  if (mkt === 'SPREAD' || mkt === 'TOTAL') {
+    stSortPolicy = applyStSort({
+      units: finalUnitsApplied,
+      pickDate,
+      sport: pick.sport,
+      market: mkt,
+      side,
+      // A total reads every line a wallet holds on the full game, as its path does.
+      positions: mkt === 'TOTAL' ? totalLadderPositions(pick.sport, pick.gameKey, group) : group,
+      odds: stakeOdds,
+      tier: hcStakeTier,
+      listStaked: trustedSpreadPolicy?.action === 'STAKE' || trustedTotalPolicy?.action === 'STAKE',
+      sisterUnits: mkt === 'SPREAD' ? boardScanCard(pick.sport, pick.gameKey, 'ML', side)?.units ?? null : null,
+      manual: skipManualFlinch,
+      killed: operatorKilled,
+    });
+  }
+  const stSortBoost = stSortBoosted(stSortPolicy);
+  const stSortCancel = stSortCancelled(stSortPolicy);
+  if (stSortBoost) {
+    finalUnitsApplied = stSortPolicy.units;
+    patch.finalUnits = finalUnitsApplied;
+    patch.v8_agsUnitsApplied = finalUnitsApplied;
+    patch.v8_agsV12UnitsApplied = finalUnitsApplied;
+  } else if (stSortCancel) {
+    finalUnitsApplied = 0;
+    patch.finalUnits = 0;
+    patch.v8_agsUnitsApplied = 0;
+    patch.v8_agsV12UnitsApplied = 0;
+    patch.mutedBy = ST_SORT_MUTED_BY;
+    if (sd.v8_rescuedBy != null || typeof patch.v8_rescuedBy === 'string') {
+      patch.v8_rescuedBy = admin.firestore.FieldValue.delete();
+    }
+    const stReason = `${ST_SORT_REASON}:${stSortPolicy.reason}`;
+    patch.health = {
+      ...(patch.health || {}),
+      status: 'MUTED',
+      reasons: [
+        stReason,
+        ...((patch.health?.reasons || []).filter((r) => r !== stReason)),
+      ],
+    };
+    patch.peak = {
+      ...(sd.peak || {}),
+      ...(patch.peak || {}),
+      units: 0,
+      unitTier: unitTierLabel(0),
+    };
+    patch.lock = {
+      ...(sd.lock || {}),
+      ...(patch.lock || {}),
+      units: 0,
+      unitTier: unitTierLabel(0),
+    };
+  }
+  if (!stSortCancel && sd.mutedBy === ST_SORT_MUTED_BY && typeof patch.mutedBy !== 'string') {
+    // A cancel from an earlier scan that no longer holds: its marker goes.
+    patch.mutedBy = admin.firestore.FieldValue.delete();
+  }
+  // Spread and total star sort stamp: the group and what the rule did on
+  // every spread and total side from the first live date. A change line
+  // is logged when the rule moved the stake, or the action, the reason,
+  // or the group moved.
+  if (stSortPolicy && stSortPolicy.action !== 'EXEMPT') {
+    Object.assign(patch, stSortStamp(stSortPolicy));
+    const stTxt = `${stSortPolicy.group ?? 'no group'}`
+      + ` stars ${stSortPolicy.stars.length}-${stSortPolicy.against.length}`
+      + ` ${stSortPolicy.listPath ? 'list path' : `tier ${hcStakeTier ?? '∅'}`}`;
+    if (stSortPolicy.applied) {
+      if (sd.v8_stSortAction !== stSortPolicy.action
+          || Number(sd.v8_stSortUnits) !== stSortPolicy.units
+          || Number(sd.v8_unitsPreStSort) !== stSortPolicy.unitsPre) {
+        changes.push(`ST-SORT: ${stSortPolicy.action}/${stSortPolicy.reason} ${stTxt} ${stSortPolicy.unitsPre}u → ${stSortPolicy.units}u`);
+      }
+    } else if (stSortStampMoved(sd, stSortPolicy)) {
+      changes.push(
+        `ST-SORT: ${sd.v8_stSortAction ?? '∅'}/${sd.v8_stSortReason ?? '∅'} → ${stSortPolicy.action}/${stSortPolicy.reason} ${stTxt}`
+        + `${stSortPolicy.shadow ? ` (stamp only: ${stSortPolicy.unitsPre}u would be ${stSortPolicy.unitsRule}u)` : ' (stamp)'}`,
+      );
+    }
+  } else if (sd.v8_stSortAction != null) {
+    for (const field of ST_SORT_STAMP_FIELDS) patch[field] = admin.firestore.FieldValue.delete();
+  }
+
   // The bet size is finalUnits. A v13 or trusted spread stake or mute
   // rewrites the lock and peak units to that number so the review snapshot
   // matches the bet.
@@ -11877,7 +12046,10 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
         || sd.v8_mlStarAction === 'CANCEL'
         // The same for the pile sort's boost and cancel.
         || mlSortBoost || mlSortCancel
-        || sd.v8_mlSortAction === 'BOOST' || sd.v8_mlSortAction === 'CANCEL')) {
+        || sd.v8_mlSortAction === 'BOOST' || sd.v8_mlSortAction === 'CANCEL'
+        // The same for the spread and total star sort.
+        || stSortBoost || stSortCancel
+        || sd.v8_stSortAction === 'BOOST' || sd.v8_stSortAction === 'CANCEL')) {
     const lockNow = Number(patch.lock?.units ?? sd.lock?.units);
     const peakNow = Number(patch.peak?.units ?? sd.peak?.units);
     if (lockNow !== finalUnitsApplied || peakNow !== finalUnitsApplied) {
@@ -12013,12 +12185,12 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
       : {
         units: appliedLockStage === 'SHADOW' ? 0 : finalUnitsApplied,
         unitsPre: boardPolicy?.action === 'EXEMPT' ? finalUnitsApplied : (boardPolicy?.unitsPre ?? finalUnitsApplied),
-        // A stake the early move took to 0 does not hold the other team's
-        // card off the board.
-        unitsRule: earlyMuted
+        // A stake the early move or the spread and total star sort took to
+        // 0 does not hold the other team's card off the board.
+        unitsRule: earlyMuted || stSortCancel
           ? 0
           : boardPolicy?.action === 'EXEMPT' ? finalUnitsApplied : (boardPolicy?.unitsRule ?? finalUnitsApplied),
-        rescue: !earlyMuted && boardPolicy?.rescue === true,
+        rescue: !earlyMuted && !stSortCancel && boardPolicy?.rescue === true,
         manual: skipManualFlinch,
         team: boardPolicy?.read?.teamScore ?? null,
       },
@@ -12696,6 +12868,11 @@ async function main() {
       ? `ON (boost ${mlSortBoostOn() ? 'on' : 'off'}, cancel ${mlSortCancelOn() ? 'on' : 'off'})`
       : 'OFF (stamp only)'}`
     : 'not live'} from ${mlSortFrom()}`);
+  console.log(`ST SORT: ${isStSortLive(TARGET_DATE, 'SPREAD')
+    ? `stakes ${stSortStakes()
+      ? `ON (boost ${stSortBoostOn() ? 'on' : 'off'}, cancel ${stSortCancelOn() ? 'on' : 'off'})`
+      : 'OFF (stamp only)'}`
+    : 'not live'} from ${stSortFrom()}`);
   if (isBoardScoreLive(TARGET_DATE)) {
     console.log(`BOARD SCORE book: ${morning.boardSource}, ${morning.boardWallets ?? 0} wallets on ${morning.boardSides ?? '—'} board sides`
       + ` · stakes ${boardScoreStakes() ? 'ON' : 'OFF (stamp only)'} from ${boardScoreFrom()}`);
@@ -13377,6 +13554,13 @@ async function main() {
             if (patch.health) patch.health = { ...patch.health, status: 'MUTED' };
             if (patch.lock) patch.lock = { ...patch.lock, units: 0, unitTier: unitTierLabel(0) };
             if (patch.peak) patch.peak = { ...patch.peak, units: 0, unitTier: unitTierLabel(0) };
+            if (patch.v8_stSortAction === 'BOOST') {
+              // The star sort's boost of that rescue goes with it.
+              patch.v8_stSortAction = 'PASS';
+              patch.v8_stSortReason = 'no_stake';
+              patch.v8_stSortUnits = 0;
+              patch.v8_unitsPreStSort = 0;
+            }
           }
           if (described.star) {
             // A star rescue sized before the other side took a ladder

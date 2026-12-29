@@ -6,6 +6,54 @@ _Related: [`TAPE_SIZING.md`](./TAPE_SIZING.md) · [`SKILL_FEATURES.md`](./SKILL_
 
 ---
 
+## SPREAD AND TOTAL STAR SORT — staked spreads and totals sorted by the moneyline star on the side, last step, from 2026-12-29
+
+_Code: `src/lib/stSort.js` (rule, star read, stamp) · the star level in `src/lib/trustedList.js` (`mlStarLevel`) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, last on a spread or a total; the write guard that drops a board rescue drops its boost with it) · `src/lib/boardScore.js` (`boardStoredCard`: a rescue this rule cancelled does not hold the other team's card) · tests `src/lib/stSort.test.js` · research `research/skill/344a_st_levels.py`, `344b_st_gates.py`, `344d_earlier.py`, `344e_sport.py` · live-function replay `research/skill/345b_parity.mjs`_
+
+**Why.** Staked spreads and totals as they ran, Nov 20 – Dec 27: 121-103, +18.0u on 487.5u (spreads 70-59, +12.7u on 264u; totals 51-44, +5.2u on 223u). Dale's call on Dec 29: lean into the star on spreads and totals the way the moneyline pile sort does.
+
+**The rule.** A star is a wallet holding the card's own market (this spread, or this total on any line of the full game) whose **moneyline** level in the sport is 2 or more on the morning list, trusted or not. A wallet holding both sides counts on neither. Every sport a spread or total card is written in.
+
+| Group | Card | What happens |
+| --- | --- | --- |
+| STAR | Staked, a star on the side, no star against | **+1u**, to at most 4u, under the dog cap. On a spread, the moneyline on the same team plus the spread stay at or under the 6u team cap. Never lowers a stake |
+| NO_STAR | Staked, no star on the side, and the stake did not come from the trusted list path (stake tier `LIST-SPREAD` / `LIST-TOTAL`). Today that is a board score rescue | **0**, and the card keeps grading |
+| NO_STAR | Staked by the trusted list path, no star on the side | Left |
+| BOTH | A star on the side and a star against | Left |
+| — | A card at 0 | Left. A star never opens a card |
+
+**Order.** Last on a spread and on a total, after the trusted list path, the board score, and the early move mute, because it reads the stake they leave. A new card is written with the boost or the cancel. When the write guard drops a board rescue because the other side took a ladder stake in the same scan, the boost goes with it. A rescue this rule cancelled reads as no stake to the board score's split guard, so it does not take the other team's moneyline down with it.
+
+**What always wins.** Manual stake, operator kill, and the T-15 freeze. A morning the list did not build, or carries no level, moves nothing (`EXEMPT`, no stamp). Moneylines are not read.
+
+**Where it came from (staked spreads and totals as they ran, Nov 20 – Dec 12 | Dec 13 – 18 | Dec 19 – 24 | Dec 25 – 27).**
+
+| Pile | Cards | Record | Units | By period |
+| --- | --- | --- | --- | --- |
+| A moneyline star on the side, none against | 30 | 24-6 | +29.5u on 62u | +23.4 / +6.1 / 0.0 / 0.0 |
+| List path, no star: spreads | 71 | 40-31 | +14.3u on 181u | +17.1 / +2.7 / −3.1 / −2.5 |
+| List path, no star: totals | 52 | 27-25 | −1.7u on 133u | −2.9 / +5.0 / −1.8 / −2.0 |
+| Other paths, no star | 71 | 30-41 | −24.1u on 111.5u | −6.7 / −3.3 / −4.2 / −10.0 |
+| — of those, board score rescues | 59 | 24-35 | −18.6u on 84u | −1.2 / −3.3 / −4.2 / −10.0 |
+
+The star cards: spreads 11-3, totals 13-3; NBA 7-1, CBB 6-2, CFB 3-1, NFL 5-1, NHL 3-1; 13 on the spread list path, 7 on the total list path, 10 board rescues (8-2). The live function on the 1,199 graded spread and total sides gives the replay's answer on every card (`345b_parity.mjs`):
+
+| | Cards | Nov 20 – Dec 12 | Dec 13 – 18 | Dec 19 – 24 | Dec 25 – 27 | Era |
+| --- | --- | --- | --- | --- | --- | --- |
+| Boost +1u, 4u at most | 28 (22-6) | +10.4u | +3.3u | 0.0u | +1.1u | +14.7u on 28u more |
+| Cancel | 71 (30-41) | +6.7u | +3.3u | +4.2u | +10.0u | +24.1u on 111.5u less |
+| Both | 99 | +17.0u | +6.5u | +4.2u | +11.1u | +38.8u on 83.5u less staked |
+
++18.0u on 487.5u becomes +56.8u on 404u. Better on 20 days, worse on 10; the change's worst day −1.8u. By market: spread boost 12 cards (9-3) +5.3u, spread cancel 44 (19-25) +12.2u on 55.5u less; total boost 16 (13-3) +9.5u, total cancel 27 (11-16) +11.9u on 56u less. 18 boosts end at 3u, 6 at 2u, 4 at 4u.
+
+**What is not proven.** The piles were read on the same cards the rule was replayed on: 30 star cards and 71 cancel cards over 38 days. Twelve of the 71 came from paths that last staked a spread or a total on Nov 21 (SPREAD-STEAM, TRUST-S, STEAM-C, PRESS, TOTAL-MINI); the 59 board score rescues (from Dec 1) were level through Dec 12 (12-12) and are 12-23 since, so the cancel that still fires is a Dec 13 – 27 result. The earlier book (Oct 6 – Nov 19) had two star cards and says nothing. The replay's levels were rebuilt from the wallets' own tickets with the same 30-bet, level-2 bar, not read from each morning's list, and the live level still carries the tickets stored at 50 cents. The replay did not apply the 6u team cap, so a live spread boost can be smaller. What was tested and did not carry, and is not in the rule: a star built on spread bets (next spread bets 59-66) or on total bets (181-161, all of it baseball; 37-43 since Nov 20); two or more trusted wallets on the side (spread sides 90-79 against 80-87 with one and 118-99 with none); the star as a rescue of a card at 0 (67-79 on the sides we did not stake). The scan script wiring was checked statically and by tests of the rule; it was not run end to end against the live database.
+
+**Stamps.** On every spread and total side the rule reads. `v8_stSortAction` (BOOST / CANCEL / PASS) · `v8_stSortReason` (`star`, `no_star`, `list_path_left`, `star_both_sides`, `no_stake`, `boost_at_cap`, `boost_*` / `cancel_*` + `manual_stake`, `operator_kill`, `stamp_only`) · `v8_stSortGroup` (STAR / BOTH / NO_STAR) · `v8_stSortStars` (the stars on the side) · `v8_stSortUnits` · `v8_unitsPreStSort`. A cancelled card carries `mutedBy: st-sort` and the health reason `st_sort:no_star`.
+
+**Rollback.** Set env `ST_SORT_STAKES=0` on the sync workflows, or `ST_SORT_STAKES_DEFAULT = false`. The group keeps stamping and no stake moves. One half alone: `ST_SORT_BOOST=0` or `ST_SORT_CANCEL=0` (or the `_DEFAULT` constants).
+
+---
+
 ## MONEYLINE PILE SORT — the 1u to 3u single-wallet moneylines sorted by the star on the side, last step, from 2026-12-29
 
 _Code: `src/lib/mlSort.js` (rule, stamp) · the star level and the trusted count in `src/lib/trustedList.js` (`mlStarSideLevels`, `mlStarLevel`, `trustedSideCount`) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the star sort; the write guard that drops a star rescue drops its boost with it) · tests `src/lib/mlSort.test.js` · research `research/skill/341a_pile.py`, `341b_pile2.py`, `342a_reprice.py`, `343a_sort_live.py` · live-function replay `research/skill/343b_parity.mjs`_
@@ -281,7 +329,7 @@ _Code: `src/lib/boardScore.js` (score, read, rule) · book built in `scripts/lib
 
 **The read on a card.** Best score among our wallets (0 when none is scored) minus the best score among theirs. Neither side scored → no read, no change. **Behind** is under −0.50. **Level** is −0.50 up to +3.19. **Ahead** is +3.19 or more. Moneylines and totals use the card's own read. Spreads use the **team read**: our wallets on the spread plus the same team's moneyline, plus the wallets against the other team's moneyline, set against the reverse. A sister card counts only when it is on our board and not superseded.
 
-**The rule.** It runs after every ladder, cap, mute, and the V12+ ML disable, on NHL, NBA, NFL, and CFB only.
+**The rule.** It runs after every ladder, cap, mute, and the V12+ ML disable, on NHL, NBA, NFL, and CFB only. From 2026-12-29 a spread or total rescue with no moneyline star on the side is taken back to 0 by the spread and total star sort (`stSort.js`, top of this file).
 
 | Market | Ahead | Level | Behind |
 | --- | --- | --- | --- |
