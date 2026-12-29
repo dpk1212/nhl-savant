@@ -60,20 +60,20 @@ Game
 
 TodayYesterday
 
-[![An injured football player in Detroit blue, his leg in a brace, sits on a medical cart as lightning strikes, for OddsTrader’s December 28, 2026 update.](https://www.oddstrader.com/wp-content/uploads/2026/12/ot-monday-critical-betting-update-2026-12-28-768x432.webp)](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-28-2026/)
+[![An injured football player in Houston red stands on crutches in a walking boot as lightning strikes, for OddsTrader’s December 29, 2026 update.](https://www.oddstrader.com/wp-content/uploads/2026/12/ot-tuesday-critical-betting-update-2026-12-29-768x432.webp)](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-29-2026/)
 
 $
 
-### [Monday’s Critical Betting Update: Lions Injuries, Curry Out & Military Bowl Wind](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-28-2026/)
+### [Tuesday’s Critical Betting Update: Alamo Bowl QB Out, Wembanyama & Maple Leafs](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-29-2026/)
 
 [Frank Ammirante](https://www.oddstrader.com/betting/author/frankammirante/)
-December 28, 2026
+December 29, 2026
 
-[Load More](https://www.oddstrader.com/nhl/?eid&g=game&m=money&_=1798503679695#)
+[Load More](https://www.oddstrader.com/nhl/?eid&g=game&m=money&_=1798581481508#)
 
 ![logo-NHL](https://otcdn.virginia.us-east-1.oddstrader.com/leagues/NHL.svg)
 
-NHLMon 12/28
+NHLTue 12/29
 
 Opener
 
@@ -94,59 +94,53 @@ Opener
 |     |     |     |     |     |     |     |     |     |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
-| LIVE1st 11:30<br>![](https://logos.oddstrader.com/logos-original/5e8d35d8-0bed-4ae7-a56f-519fdfc050f0-original.PNG?d=100x100)<br>Nashville<br>20-18<br>0<br>+148Bet105 | +145 | +140 | +144 | +140 | +145 | +147 | +144 | +147 |
-| ![](https://logos.oddstrader.com/logos-original/9efd6fc1-bc83-444a-95e0-3482b7f33dab-original.PNG?d=100x100)<br>Florida<br>22-16<br>0<br>-163Heritage | -165 | -166 | -170 | -170 | -165 | -172 | -166 | -163 |
+| TUE 12/297:00 PM<br>![](https://logos.oddstrader.com/logos-original/52534474-761e-4a71-bdd4-999393f47c56-original.PNG?d=100x100)<br>Detroit<br>15-24<br>+135BetAnything | +136 | +130 | +130 | +130 | +133 | +133 | +128 | +133 |
+| ![](https://logos.oddstrader.com/logos-original/2b914c97-fab4-4d52-820e-a63fc28f1fe6-original.png?d=100x100)<br>N.Y. Rangers<br>20-19<br>-147Heritage | -155 | -155 | -154 | -156 | -151 | -155 | -148 | -147 |
 
-| LIVE1st 11:52<br>![](https://logos.oddstrader.com/logos-original/c8d52a39-5aa1-4997-8c81-7618dfbd5e22-original.PNG?d=100x100)<br>Tampa Bay<br>20-18<br>0<br>+215Bookmaker | +171 | +195 | +200 | +198 | +204 | +210 | +215 | +206 |
-| ![](https://logos.oddstrader.com/logos-original/2f371caa-925a-4a48-a5ed-7cc4c841cb4a-original.png?d=100x100)<br>Carolina<br>28-9<br>1<br>-230Heritage | -195 | -238 | -240 | -245 | -235 | -250 | -260 | -230 |
+| TUE 12/297:00 PM<br>![](https://logos.oddstrader.com/logos-original/7002789a-9611-4dc1-8830-0dccd209c9ee-original.png?d=100x100)<br>Dallas<br>22-15<br>+135Bookmaker | +125 | +130 | +131 | +134 | +133 | +130 | +135 | +135 |
+| ![](https://logos.oddstrader.com/logos-original/2c3e122c-e355-4a23-a013-3003db82fbdd-original.png?d=100x100)<br>Ottawa<br>23-16<br>-149Heritage | -142 | -155 | -154 | -162 | -151 | -150 | -155 | -149 |
 
-| LIVE1st 13:38<br>![](https://logos.oddstrader.com/logos-original/048d93e0-fc31-4098-9870-b2bc9ab4ed16-original.png?d=100x100)<br>Edmonton<br>28-12<br>1<br>+145BetAnything | +133 | +142 | +135 | +140 | +142 | +133 | +143 | +141 |
-| ![](https://logos.oddstrader.com/logos-original/e83b8824-4198-4a1c-8edb-ff6a63acaeb1-original.PNG?d=100x100)<br>Washington<br>20-15<br>1<br>-155Bovada | -151 | -170 | -165 | -170 | -161 | -155 | -163 | -157 |
+| TUE 12/297:00 PM<br>![](https://logos.oddstrader.com/logos-original/5e8d35d8-0bed-4ae7-a56f-519fdfc050f0-original.PNG?d=100x100)<br>Nashville<br>20-19<br>+107Heritage | +141 | +105 | +106 | +102 | -102 | +102 | +102 | +107 |
+| ![](https://logos.oddstrader.com/logos-original/c8d52a39-5aa1-4997-8c81-7618dfbd5e22-original.PNG?d=100x100)<br>Tampa Bay<br>20-19<br>-112BetOnline | -160 | -125 | -125 | -122 | -112 | -122 | -121 | -117 |
 
-| LIVE1st 11:43<br>![](https://logos.oddstrader.com/logos-original/52534474-761e-4a71-bdd4-999393f47c56-original.PNG?d=100x100)<br>Detroit<br>14-24<br>0<br>+110BetOnline | +123 | +105 | +106 | +106 | +110 | +107 | +100 | +108 |
-| ![](https://logos.oddstrader.com/logos-original/123032e4-9790-4cf7-a998-d0823baa9c08-original.PNG?d=100x100)<br>Buffalo<br>20-18<br>0<br>-120Bookmaker | -140 | -125 | -125 | -128 | -125 | -128 | -120 | -120 |
+| TUE 12/297:00 PM<br>![](https://logos.oddstrader.com/logos-original/1690b138-a2a2-4ea9-9d8b-284c29f6370f-original.PNG?d=100x100)<br>Columbus<br>18-20<br>+116Caesars | +120 | +114 | +116 | +108 | +111 | +112 | +116 | +116 |
+| ![](https://logos.oddstrader.com/logos-original/6432ba21-81ac-41aa-b925-7c3894f313ff-original.png?d=100x100)<br>Montreal<br>20-20<br>-126BetOnline | -136 | -135 | -137 | -130 | -126 | -133 | -136 | -128 |
 
-| LIVE1st 14:25<br>![](https://logos.oddstrader.com/logos-original/55aefa80-000e-4366-838e-823121bb29d3-original.PNG?d=100x100)<br>San Jose<br>20-21<br>1<br>+124Heritage | +128 | +120 | +121 | +118 | +122 | +117 | +122 | +124 |
-| ![](https://logos.oddstrader.com/logos-original/0802704d-17c8-448b-8814-6d45002867a7-original.png?d=100x100)<br>Winnipeg<br>20-20<br>0<br>-135Bet105 | -145 | -142 | -143 | -142 | -138 | -137 | -142 | -136 |
+| TUE 12/297:00 PM<br>![](https://logos.oddstrader.com/logos-original/2f371caa-925a-4a48-a5ed-7cc4c841cb4a-original.png?d=100x100)<br>Carolina<br>29-9<br>-215Heritage | -200 | -225 | -225 | -230 | -225 | -230 | -228 | -215 |
+| ![](https://logos.oddstrader.com/logos-original/06d6dbf2-55cf-4e61-b546-d45f94f9b911-original.PNG?d=100x100)<br>Pittsburgh<br>15-23<br>+195BetOnline | +175 | +185 | +185 | +188 | +195 | +190 | +191 | +193 |
 
-| MON 12/289:30 PM<br>![](https://logos.oddstrader.com/logos-original/fffe6c81-1c3c-4c56-8f29-11b3bf0ca336-original.png?d=100x100)<br>Los Angeles<br>16-20<br>-224Heritage | -230 | -238 | -235 | -240 | -230 | -235 | -230 | -224 |
-| ![](https://logos.oddstrader.com/logos-original/1772417e-ab44-4577-9fba-8607bceb834b-original.PNG?d=100x100)<br>Vancouver<br>8-32<br>+200BetOnline | +200 | +195 | +195 | +195 | +200 | +195 | +192 | +200 |
+| TUE 12/298:00 PM<br>![](https://logos.oddstrader.com/logos-original/55aefa80-000e-4366-838e-823121bb29d3-original.PNG?d=100x100)<br>San Jose<br>21-21<br>+115BetOnline | +101 | +105 | +106 | +105 | +115 | +107 | +105 | +110 |
+| ![](https://logos.oddstrader.com/logos-original/3e689bd8-9b9d-4d02-ac49-cd5942e18007-original.png?d=100x100)<br>Calgary<br>15-24<br>-122Heritage | -115 | -125 | -124 | -126 | -130 | -128 | -126 | -122 |
 
-| TUE 12/297:00 PM<br>![](https://logos.oddstrader.com/logos-original/52534474-761e-4a71-bdd4-999393f47c56-original.PNG?d=100x100)<br>Detroit<br>14-24<br>+136BetOnline | +136 | +130 | +130 | +130 | +136 | +133 | - | +133 |
-| ![](https://logos.oddstrader.com/logos-original/2b914c97-fab4-4d52-820e-a63fc28f1fe6-original.png?d=100x100)<br>N.Y. Rangers<br>20-19<br>-147Heritage | -155 | -155 | -154 | -156 | -155 | -155 | - | -147 |
+| TUE 12/298:00 PM<br>![](https://logos.oddstrader.com/logos-original/e3199119-49e3-4bf8-9f6f-bcf997eb1105-original.PNG?d=100x100)<br>Vegas<br>20-20<br>-160Bookmaker | -180 | -166 | -173 | -172 | -167 | -170 | -160 | -161 |
+| ![](https://logos.oddstrader.com/logos-original/57746aad-944c-4746-a88e-276959c6ed99-original.PNG?d=100x100)<br>Chicago<br>14-23<br>+147BetOnline | +158 | +140 | +145 | +142 | +147 | +145 | +140 | +145 |
 
-| TUE 12/297:00 PM<br>![](https://logos.oddstrader.com/logos-original/7002789a-9611-4dc1-8830-0dccd209c9ee-original.png?d=100x100)<br>Dallas<br>22-15<br>+121Heritage | +125 | +120 | +119 | +118 | +119 | +117 | +118 | +121 |
-| ![](https://logos.oddstrader.com/logos-original/2c3e122c-e355-4a23-a013-3003db82fbdd-original.png?d=100x100)<br>Ottawa<br>23-16<br>-135BetOnline | -142 | -142 | -141 | -142 | -135 | -137 | -138 | -135 |
+| TUE 12/299:00 PM<br>![](https://logos.oddstrader.com/logos-original/4a8be655-2cf4-4eb4-b4ab-9e303e29b09e-original.png?d=100x100)<br>New Jersey<br>27-13<br>+106BetOnline | -113 | -102 | -102 | +100 | +106 | +100 | -105 | +102 |
+| ![](https://logos.oddstrader.com/logos-original/19ec02c9-dff7-443a-8718-e331870b55ef-original.png?d=100x100)<br>Utah<br>20-20<br>-112Heritage | -101 | -118 | -118 | -120 | -120 | -120 | -115 | -112 |
 
-| TUE 12/297:00 PM<br>![](https://logos.oddstrader.com/logos-original/5e8d35d8-0bed-4ae7-a56f-519fdfc050f0-original.PNG?d=100x100)<br>Nashville<br>20-18<br>+153Bovada | - | +136 | +144 | +146 | - | +153 | - | +146 |
-| ![](https://logos.oddstrader.com/logos-original/c8d52a39-5aa1-4997-8c81-7618dfbd5e22-original.PNG?d=100x100)<br>Tampa Bay<br>20-18<br>-162DraftKings | - | -162 | -170 | -178 | - | -177 | - | -162 |
+| TUE 12/299:00 PM<br>![](https://logos.oddstrader.com/logos-original/c1442ea3-f57e-4147-87c3-d0b03c05f2dc-original.PNG?d=100x100)<br>St. Louis<br>21-19<br>+180Bovada | +171 | +170 | +171 | +176 | +171 | +180 | +170 | +176 |
+| ![](https://logos.oddstrader.com/logos-original/8181bcbe-a16c-485a-9be0-bd09a24cff6b-original.PNG?d=100x100)<br>Colorado<br>22-15<br>-196BetOnline | -195 | -205 | -205 | -215 | -196 | -220 | -200 | -196 |
 
-| TUE 12/297:00 PM<br>![](https://logos.oddstrader.com/logos-original/1690b138-a2a2-4ea9-9d8b-284c29f6370f-original.PNG?d=100x100)<br>Columbus<br>18-20<br>+134Bookmaker | +120 | +130 | +126 | +122 | +130 | +130 | +134 | +132 |
-| ![](https://logos.oddstrader.com/logos-original/6432ba21-81ac-41aa-b925-7c3894f313ff-original.png?d=100x100)<br>Montreal<br>20-20<br>-146FanDuel | -136 | -155 | -150 | -146 | -148 | -150 | -153 | -146 |
+| TUE 12/299:40 PM<br>![](https://logos.oddstrader.com/logos-original/bc9d04d7-beb9-424c-afb4-18c0ca618b1b-original.png?d=100x100)<br>Philadelphia<br>15-25<br>-127Heritage | -119 | -135 | -132 | -137 | -133 | -137 | -137 | -127 |
+| ![](https://logos.oddstrader.com/logos-original/93549a45-665b-4fd3-b583-19cdf9d7816b-original.PNG?d=100x100)<br>Seattle<br>15-21<br>+117BetOnline | +105 | +114 | +112 | +114 | +117 | +117 | +116 | +115 |
 
-| TUE 12/297:00 PM<br>![](https://logos.oddstrader.com/logos-original/2f371caa-925a-4a48-a5ed-7cc4c841cb4a-original.png?d=100x100)<br>Carolina<br>28-9<br>-196Heritage | - | -205 | -205 | -220 | - | -205 | - | -196 |
-| ![](https://logos.oddstrader.com/logos-original/06d6dbf2-55cf-4e61-b546-d45f94f9b911-original.PNG?d=100x100)<br>Pittsburgh<br>15-23<br>+180FanDuel | - | +170 | +172 | +180 | - | +173 | - | +176 |
+| TUE 12/2910:00 PM<br>![](https://logos.oddstrader.com/logos-original/2cbcbc4e-a9fb-4c96-98a9-dff8d147a66c-original.PNG?d=100x100)<br>Toronto<br>12-28<br>-102Heritage | +109 | -108 | -108 | -110 | -108 | -105 | -106 | -102 |
+| ![](https://logos.oddstrader.com/logos-original/f36fb8a1-4957-4a00-8c46-1020504965c6-original.png?d=100x100)<br>Anaheim<br>19-21<br>-106BetOnline | -123 | -112 | -112 | -110 | -106 | -115 | -114 | -110 |
 
-| TUE 12/298:00 PM<br>![](https://logos.oddstrader.com/logos-original/55aefa80-000e-4366-838e-823121bb29d3-original.PNG?d=100x100)<br>San Jose<br>20-21<br>+115BetOnline | +101 | +105 | +101 | +105 | +115 | +100 | - | +106 |
-| ![](https://logos.oddstrader.com/logos-original/3e689bd8-9b9d-4d02-ac49-cd5942e18007-original.png?d=100x100)<br>Calgary<br>15-24<br>-118Heritage | -115 | -125 | -120 | -126 | -130 | -120 | - | -118 |
+| WED 12/304:00 PM<br>![](https://logos.oddstrader.com/logos-original/e83b8824-4198-4a1c-8edb-ff6a63acaeb1-original.PNG?d=100x100)<br>Washington<br>21-15<br>-132Heritage | -130 | -135 | -136 | -146 | -137 | -140 | -135 | -132 |
+| ![](https://logos.oddstrader.com/logos-original/c30f689c-1201-478a-8d34-f52feba31072-original.PNG?d=100x100)<br>N.Y. Islanders<br>19-20<br>+122FanDuel | +115 | +114 | +115 | +122 | +121 | +120 | +115 | +120 |
 
-| TUE 12/298:00 PM<br>![](https://logos.oddstrader.com/logos-original/e3199119-49e3-4bf8-9f6f-bcf997eb1105-original.PNG?d=100x100)<br>Vegas<br>20-20<br>-172Heritage | -180 | -185 | -190 | -176 | -180 | -185 | - | -172 |
-| ![](https://logos.oddstrader.com/logos-original/57746aad-944c-4746-a88e-276959c6ed99-original.PNG?d=100x100)<br>Chicago<br>14-23<br>+160Bovada | +158 | +154 | +155 | +146 | +158 | +160 | - | +154 |
+| WED 12/307:00 PM<br>![](https://logos.oddstrader.com/logos-original/123032e4-9790-4cf7-a998-d0823baa9c08-original.PNG?d=100x100)<br>Buffalo<br>20-19<br>+151Bet105 | +145 | +142 | +143 | +146 | +145 | +145 | +140 | +147 |
+| ![](https://logos.oddstrader.com/logos-original/9efd6fc1-bc83-444a-95e0-3482b7f33dab-original.PNG?d=100x100)<br>Florida<br>23-16<br>-160Bookmaker | -165 | -170 | -170 | -176 | -165 | -170 | -160 | -163 |
 
-| TUE 12/299:00 PM<br>![](https://logos.oddstrader.com/logos-original/4a8be655-2cf4-4eb4-b4ab-9e303e29b09e-original.png?d=100x100)<br>New Jersey<br>27-13<br>-109Heritage | -113 | -115 | -112 | -114 | -113 | -112 | -116 | -109 |
-| ![](https://logos.oddstrader.com/logos-original/19ec02c9-dff7-443a-8718-e331870b55ef-original.png?d=100x100)<br>Utah<br>20-20<br>-101BetOnline | -101 | -105 | -106 | -105 | -101 | -108 | -105 | -101 |
+| WED 12/307:30 PM<br>![](https://logos.oddstrader.com/logos-original/048d93e0-fc31-4098-9870-b2bc9ab4ed16-original.png?d=100x100)<br>Edmonton<br>28-13<br>-128Bet105 | -142 | -135 | -132 | -134 | -133 | -133 | -130 | -129 |
+| ![](https://logos.oddstrader.com/logos-original/b43cb96f-6406-45ff-9f63-bbc3399c442a-original.png?d=100x100)<br>Boston<br>21-18<br>+117BetOnline | +125 | +114 | +112 | +112 | +117 | +112 | +110 | +117 |
 
-| TUE 12/299:00 PM<br>![](https://logos.oddstrader.com/logos-original/c1442ea3-f57e-4147-87c3-d0b03c05f2dc-original.PNG?d=100x100)<br>St. Louis<br>21-19<br>+179BetOnline | +171 | +170 | +171 | +176 | +179 | +175 | +166 | +176 |
-| ![](https://logos.oddstrader.com/logos-original/8181bcbe-a16c-485a-9be0-bd09a24cff6b-original.PNG?d=100x100)<br>Colorado<br>22-15<br>-195Bookmaker | -195 | -205 | -205 | -215 | -205 | -210 | -195 | -196 |
+| WED 12/309:30 PM<br>![](https://logos.oddstrader.com/logos-original/93549a45-665b-4fd3-b583-19cdf9d7816b-original.PNG?d=100x100)<br>Seattle<br>15-21<br>-106Heritage | -110 | -112 | -110 | -114 | -107 | -110 | - | -106 |
+| ![](https://logos.oddstrader.com/logos-original/1772417e-ab44-4577-9fba-8607bceb834b-original.PNG?d=100x100)<br>Vancouver<br>8-33<br>-104Heritage | -104 | -108 | -107 | -105 | -107 | -110 | - | -104 |
 
-| TUE 12/299:40 PM<br>![](https://logos.oddstrader.com/logos-original/bc9d04d7-beb9-424c-afb4-18c0ca618b1b-original.png?d=100x100)<br>Philadelphia<br>15-25<br>-120Heritage | -119 | -125 | -122 | -130 | -125 | -128 | -121 | -120 |
-| ![](https://logos.oddstrader.com/logos-original/93549a45-665b-4fd3-b583-19cdf9d7816b-original.PNG?d=100x100)<br>Seattle<br>15-21<br>+111Bet105 | +105 | +105 | +105 | +108 | +110 | +107 | +100 | +108 |
-
-| TUE 12/2910:00 PM<br>![](https://logos.oddstrader.com/logos-original/2cbcbc4e-a9fb-4c96-98a9-dff8d147a66c-original.PNG?d=100x100)<br>Toronto<br>12-28<br>+106Bet105 | +109 | +102 | +100 | -102 | +104 | +102 | +105 | +104 |
-| ![](https://logos.oddstrader.com/logos-original/f36fb8a1-4957-4a00-8c46-1020504965c6-original.png?d=100x100)<br>Anaheim<br>19-21<br>-116Heritage | -123 | -122 | -121 | -118 | -118 | -122 | -125 | -116 |
-
-| FINAL OT<br>![](https://logos.oddstrader.com/logos-original/e3199119-49e3-4bf8-9f6f-bcf997eb1105-original.PNG?d=100x100)<br>Vegas<br>20-20<br>3<br>+136Bookmaker | +123 | +130 | +130 | +132 | +135 | +135 | +136 | +133 |
-| ![](https://logos.oddstrader.com/logos-original/a5a350db-3367-47d7-b9de-7d1d358eab99-original.PNG?d=100x100)<br>Minnesota<br>25-16<br>4<br>-145BetAnything | -140 | -155 | -160 | -160 | -153 | -160 | -156 | -147 |
+| WED 12/3010:00 PM<br>![](https://logos.oddstrader.com/logos-original/2cbcbc4e-a9fb-4c96-98a9-dff8d147a66c-original.PNG?d=100x100)<br>Toronto<br>12-28<br>+166Heritage | - | +160 | +159 | +158 | - | +163 | - | +166 |
+| ![](https://logos.oddstrader.com/logos-original/fffe6c81-1c3c-4c56-8f29-11b3bf0ca336-original.png?d=100x100)<br>Los Angeles<br>17-20<br>-184Heritage | - | -192 | -190 | -192 | - | -190 | - | -184 |
 
 OT Writers
 
@@ -171,6 +165,15 @@ Sports Betting & Fantasy Analyst
 Sports Betting Writer
 
 ## Latest from OddsTrader
+
+[![An injured football player in Detroit blue, his leg in a brace, sits on a medical cart as lightning strikes, for OddsTrader’s December 28, 2026 update.](https://www.oddstrader.com/wp-content/uploads/2026/12/ot-monday-critical-betting-update-2026-12-28-768x432.webp)](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-28-2026/)
+
+$
+
+### [Monday’s Critical Betting Update: Lions Injuries, Curry Out & Military Bowl Wind](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-28-2026/)
+
+[Frank Ammirante](https://www.oddstrader.com/betting/author/frankammirante/)
+December 28, 2026
 
 [![OddsTrader's AI picks record dec 2026](https://www.oddstrader.com/wp-content/uploads/2026/12/Santas-AI-Sports-Betting-Report-768x432.png)](https://www.oddstrader.com/betting/oddstrader-ai-picks-performance-december-2026/)
 
@@ -234,15 +237,6 @@ $
 
 [Frank Ammirante](https://www.oddstrader.com/betting/author/frankammirante/)
 December 20, 2026
-
-[![An injured football player in a navy Chicago Bears jersey stands on crutches in a walking boot as lightning strikes, for OddsTrader’s December 19, 2026 update.](https://www.oddstrader.com/wp-content/uploads/2026/12/ot-saturday-critical-betting-update-2026-12-19-768x432.webp)](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-19-2026/)
-
-$
-
-### [Saturday’s Critical Betting Update: Bears–Bills, CFP First Round & Kyrie Out](https://www.oddstrader.com/betting/daily-sports-betting-briefing-dec-19-2026/)
-
-[Frank Ammirante](https://www.oddstrader.com/betting/author/frankammirante/)
-December 19, 2026
 
 ## Best NHL Betting Odds and Spreads for Tonight’s Games
 
