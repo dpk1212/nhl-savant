@@ -394,7 +394,8 @@ export function boardStoredCard(sd) {
   const team = num(sd.v8_boardTeamScore);
   // A stake the early move mute took to 0 after this rule (earlyMoveMute.js)
   // is not a stake this rule wants: it does not hold the other team's card.
-  const earlyCut = sd.v8_earlyMoveAction === 'MUTE';
+  // The same for a spread or total the star sort cancelled (stSort.js).
+  const earlyCut = sd.v8_earlyMoveAction === 'MUTE' || sd.v8_stSortAction === 'CANCEL';
   return {
     units,
     unitsPre: stamped && Number.isFinite(preUnits) ? Math.max(0, preUnits) : units,
