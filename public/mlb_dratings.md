@@ -2,23 +2,23 @@
 
 Updated 61 days ago
 
-- [Completed](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798502867038#scroll-completed)
-- [Season](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798502867038#scroll-season)
-- [Simulation](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798502867038#scroll-simulation)
-- [Methodology](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798502867038#scroll-methodology)
-- [Related](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798502867038#scroll-related)
+- [Completed](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798580779987#scroll-completed)
+- [Season](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798580779987#scroll-season)
+- [Simulation](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798580779987#scroll-simulation)
+- [Methodology](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798580779987#scroll-methodology)
+- [Related](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798580779987#scroll-related)
 
-## Upcoming Games for December 28, 2026
+## Upcoming Games for December 29, 2026
 
 There are no games on the schedule today.
 
-Games for Dec 27, 2026
+Games for Dec 28, 2026
 
-Games for Dec 29, 2026
+Games for Dec 30, 2026
 
 ## Completed Games
 
-[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798502867038#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798502867038#)
+[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798580779987#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798580779987#)
 
 | Time | Teams | Win | Best<br>ML | Best<br>Spread | Final<br>Runs | Sportsbook<br>Log Loss | DRatings<br>Log Loss |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ Games for Dec 29, 2026
 
 Time Period
 
-[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798502867038#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798502867038#)
+[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798580779987#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798580779987#)
 
 |  | Games | Record (Pct) | No Pick |  | +/- |
 | --- | --- | --- | --- | --- | --- |
