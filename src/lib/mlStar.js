@@ -35,8 +35,9 @@
  * more trusted wallets on the side and no star is not read: the wallet
  * count and the agreement press size those.
  *
- * It runs last on a moneyline, after the agreement press, because the
- * rescue acts on cards the steps before it took to 0. The rescue only
+ * It runs after the agreement press, because the rescue acts on cards
+ * the steps before it took to 0. Only the pile sort (mlSort.js) runs
+ * after it, on the stake this step leaves. The rescue only
  * reads a card that is on the board (lock stage LOCKED, not superseded):
  * it does not open a side the board never showed. A new card is written
  * with the boost or the cancel, and the rescue comes from the reconcile

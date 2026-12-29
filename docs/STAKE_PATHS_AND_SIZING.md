@@ -6,7 +6,59 @@ _Related: [`TAPE_SIZING.md`](./TAPE_SIZING.md) · [`SKILL_FEATURES.md`](./SKILL_
 
 ---
 
-## MONEYLINE STAR SORT — single-wallet moneylines sorted by the wallet's level in the sport, last step, from 2026-12-28
+## MONEYLINE PILE SORT — the 1u to 3u single-wallet moneylines sorted by the star on the side, last step, from 2026-12-29
+
+_Code: `src/lib/mlSort.js` (rule, stamp) · the star level and the trusted count in `src/lib/trustedList.js` (`mlStarSideLevels`, `mlStarLevel`, `trustedSideCount`) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the star sort; the write guard that drops a star rescue drops its boost with it) · tests `src/lib/mlSort.test.js` · research `research/skill/341a_pile.py`, `341b_pile2.py`, `342a_reprice.py`, `343a_sort_live.py` · live-function replay `research/skill/343b_parity.mjs`_
+
+**Why.** Staked moneylines Nov 20 – Dec 27 under today's rules (press, star sort, two-plus boost): 282-160, +223.4u on 1,102u (20.3%). The cards at 1u to 3u are 355 of the 442 and 69% of the stake: 214-141, +110.1u on 764u (14.4%). The cards over 3u: 62-19, +111.0u on 335u (33.1%). Dale's call on Dec 29: sort that pile, boost some, leave some, cancel some.
+
+**The rule.** The pile is a moneyline staked 1u through 3u after the star sort, with at most one trusted wallet on the side (`v8_trustedListFor`), that is not a heavy favorite (−201 or heavier). A star is a level of 2 or more in the sport on the morning list, trusted or not; a star on both sides of a game counts on neither. Every sport a moneyline card is written in.
+
+| Group | Card | What happens |
+| --- | --- | --- |
+| SECOND_STAR | A star on the side that is not the one trusted wallet, and no star against | **+1u**, to at most 4u, under the dog cap. Never lowers a stake. A star rescue at 3u is one of these, so it becomes 4u |
+| NO_STAR | No star on the side, and the stake is exactly 1u | **0**, and the card keeps grading |
+| NO_STAR | No star on the side, and the sport is CS2 | **0** at any pile stake, and the card keeps grading |
+| NO_STAR | No star on the side, 1.5u to 3u, not CS2 | Left |
+| LONE_STAR | The one trusted wallet on the side is the star and no other star is on it | Left |
+| — | Two or more trusted wallets, a heavy favorite, a stake under 1u or over 3u, no price | Left |
+
+**Order.** Last on a moneyline, after the star sort, because it reads the stake that step leaves, the rescue included. A new card is written with the boost or the cancel. When the write guard drops a star rescue because the other side took a ladder stake in the same scan, the boost goes with it.
+
+**What always wins.** Manual stake, operator kill, and the T-15 freeze. A morning the list did not build, or carries no level, moves nothing (`EXEMPT`, no stamp). Spreads and totals are not read.
+
+**Where it came from (the pile by what is behind the card, today's units, Nov 20 – Dec 12 | Dec 13 – 18 | Dec 19 – 24 | Dec 25 – 27).**
+
+| Pile group | Cards | Record | Units | By period |
+| --- | --- | --- | --- | --- |
+| Single wallet + a second-wallet star | 61 | 40-21 | +64.5u on 151u | +68.6 / −6.0 / +2.6 / −0.6 |
+| Two-plus, no agreement | 44 | 25-19 | +22.4u on 112u | +25.1 / −7.3 / +7.1 / −2.5 |
+| Two-plus + agreement (all dogs at the cap) | 5 | 3-2 | +6.0u on 11u | |
+| Single wallet, itself the star | 52 | 27-25 | +10.0u on 129u | +7.4 / +4.7 / −2.1 / 0.0 |
+| Single wallet, no star | 96 | 50-46 | +17.0u on 166u | −4.9 / +7.0 / +12.9 / +2.1 |
+| — of those, at 1u or CS2 | 37 | 13-24 | −16.7u on 44.5u | −11.4 / −3.0 / −1.4 / −1.0 |
+| — the rest | 59 | 37-22 | +33.7u on 121u | +6.4 / +10.0 / +14.2 / +3.1 |
+| Heavy favorite | 97 | 69-28 | −9.8u on 196u | −8.2 / +3.8 / −4.8 / −0.6 |
+
+Those groups took a star on either price basis (step 341). The live function reads the level the morning list carries; on the 1,709 graded moneyline cards it gives the live-definition replay's answer on every card (`343b_parity.mjs`), and differs from the step 341 groups on one card:
+
+| | Cards | Nov 20 – Dec 12 | Dec 13 – 18 | Dec 19 – 24 | Dec 25 – 27 | Era |
+| --- | --- | --- | --- | --- | --- | --- |
+| Boost +1u, 4u at most | 43 (28-15) | +12.4u | −2.0u | +0.8u | −0.2u | +11.0u on 42u more |
+| Cancel | 37 (13-24) | +11.4u | +3.0u | +1.4u | +1.0u | +16.7u on 44.5u less |
+| Both | 80 | +23.7u | +1.0u | +2.2u | +0.8u | +27.7u on 2.5u less staked |
+
+Moneyline return 20.3% → 22.8%. Better on 18 days, worse on 8. The book's worst day −14.4u → −13.4u. 35 boosts end at 4u, 6 at 3u, and 2 under the dog cap.
+
+**What is not proven.** The groups were read on the same cards the rule was replayed on. The boost is a Nov 20 – Dec 12 result: its cards are 3-5 since Dec 13; 35 of the 43 are 3u rescues (26-9) and the 2u ones are 2-5. Most of those stars have levels built on tickets stored at 50 cents. With those tickets repriced at the book's fair price on file (step 342, not shipped) the star rule stakes 47 rescues instead of 111, the boost is 22 cards, 12-10, +0.8u on 21u, and the cancel is 41 cards, 17-24, +12.5u on 48.5u less. The top of the pile has not led since Dec 13 (the three upper groups 11-17, −11.7u on 72u; the lower ones 52-32, +22.9u on 158u), which is why only the one losing pocket is cancelled: cancelling the whole no-star group would have cost 17.0u and the whole lone-star group 10.0u. On the earlier book (Oct 6 – Nov 19, research trusted counts, no star level there) single-wallet CS2 was 2-10, −17.1u on 23u; single-wallet 1u cards outside heavy favorites were 23-24, +0.1u on 47u, so the 1u cancel rests on the current book only. A cancel of no-star pick'em prices failed there (19-18, +6.7u) and is not in the rule. A 1u cap on heavy favorites failed there too (75-18, +16.6u on 232u) and is not in the rule. The scan script wiring was checked statically and by tests of the rule; it was not run end to end against the live database.
+
+**Stamps.** On every moneyline side the rule reads. `v8_mlSortAction` (BOOST / CANCEL / PASS) · `v8_mlSortReason` (`second_star`, `one_unit`, `sport`, `no_star_left`, `lone_star`, `two_plus`, `heavy_favorite`, `under_pile`, `over_pile`, `no_stake`, `no_price`, `boost_star_against`, `boost_at_cap`, `boost_*` / `cancel_*` + `manual_stake`, `operator_kill`, `stamp_only`) · `v8_mlSortGroup` (SECOND_STAR / LONE_STAR / NO_STAR) · `v8_mlSortSecond` (the stars that are not the trusted wallet) · `v8_mlSortUnits` · `v8_unitsPreMlSort`. A cancelled card carries `mutedBy: ml-sort` and the health reason `ml_sort:one_unit` or `ml_sort:sport`.
+
+**Rollback.** Set env `ML_SORT_STAKES=0` on the sync workflows, or `ML_SORT_STAKES_DEFAULT = false`. The group keeps stamping and no stake moves. One half alone: `ML_SORT_BOOST=0` or `ML_SORT_CANCEL=0` (or the `_DEFAULT` constants).
+
+---
+
+## MONEYLINE STAR SORT — single-wallet moneylines sorted by the wallet's level in the sport, from 2026-12-28
 
 _Code: `src/lib/mlStar.js` (rule, stamp) · the level in `src/lib/trustedList.js` (`starLevels`, `mlStarLevel`, `mlStarSideLevels`, stored on the morning list as `stars`, list version 8) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, after the agreement press; the write guard that keeps a rung off a game with a ladder stake on the other side) · tests `src/lib/mlStar.test.js` · research `research/skill/326a_stars.py` … `326g_peer.py` · live-function replay `research/skill/326h_parity.py`, `326h_parity.mjs`_
 
@@ -24,7 +76,7 @@ _Code: `src/lib/mlStar.js` (rule, stamp) · the level in `src/lib/trustedList.js
 
 A star on both sides of a game counts on neither. On a moneyline with two or more trusted wallets the only thing read is the star boost: a star against does not hold it, a weak wallet among the trusted does not cancel it, and a two-plus card at 0 is not rescued. A two-plus card with no star is left to the wallet count and the agreement press.
 
-**Order.** Last on a moneyline, after the agreement press, because the rescue acts on cards the steps before it took to 0 (the V12+ disable, the v13 mute, the board score, the confirmation). The rescue reads a card that is already on the board: lock stage LOCKED and not superseded. It does not open a side the board never showed, and the lock stage stays as computed. "Nothing staked against it" is the other side of the moneyline and the spread card on the other team; when the other side takes a ladder stake in the same scan, the write guard drops the rescue. A new card is written with the boost or the cancel, and its rescue comes from the reconcile on the next scan. A rescued card carries `v8_rescuedBy: ml-star` and the `V13-ML` stake tier, so it shows and alerts at T-15 as every other staked moneyline does. The positions move until T-15, so a rescue or a boost can arrive on one scan and leave on the next, and the lock units follow the bet both ways.
+**Order.** After the agreement press (only the pile sort runs after it, on the stake this step leaves), because the rescue acts on cards the steps before it took to 0 (the V12+ disable, the v13 mute, the board score, the confirmation). The rescue reads a card that is already on the board: lock stage LOCKED and not superseded. It does not open a side the board never showed, and the lock stage stays as computed. "Nothing staked against it" is the other side of the moneyline and the spread card on the other team; when the other side takes a ladder stake in the same scan, the write guard drops the rescue. A new card is written with the boost or the cancel, and its rescue comes from the reconcile on the next scan. A rescued card carries `v8_rescuedBy: ml-star` and the `V13-ML` stake tier, so it shows and alerts at T-15 as every other staked moneyline does. The positions move until T-15, so a rescue or a boost can arrive on one scan and leave on the next, and the lock units follow the bet both ways.
 
 **What always wins.** Manual stake, operator kill, and the T-15 freeze. A morning the list did not build, or carries no level, moves nothing (`EXEMPT`, no stamp). The first scan after the merge rebuilds the morning list once, because the list version moved to 8.
 
