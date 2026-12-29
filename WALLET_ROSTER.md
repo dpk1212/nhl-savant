@@ -1,6 +1,6 @@
 # Sharp Wallet Roster
 
-Generated: 12/29/2026, 3:12:13 AM ET · V8 cutover: 2026-04-18 · whitelistVersion: 5
+Generated: 12/29/2026, 12:02:59 PM ET · V8 cutover: 2026-04-18 · whitelistVersion: 5
 
 Every sharp wallet we have V8-era data on, sorted by combined conviction score. This is the **full roster** (no minimum-bets filter) — noisy at the tail, but that's the point for a tracking dataset. Verdict column reflects the ≥3-bet threshold.
 
@@ -551,7 +551,7 @@ Every sharp wallet we have V8-era data on, sorted by combined conviction score. 
 | 718cd6 | MIXED_PICKS_GOOD_$_BAD | ELITE | 960 | 54 | 61.1% | +24.1% | +13.02 | 68 | 50% | -4.1% | -10939 | 20.8 | 3.6 | 0.6% |
 | e1143c | MIXED_PICKS_GOOD_$_BAD | SHARP | 13451 | 52 | 63.5% | +22.8% | +11.83 | 61 | 65.6% | -2.6% | -395 | 27.4 | 26.7 | 2.2% |
 | 041aea | MIXED_PICKS_GOOD_$_BAD | SHARP | 16200 | 109 | 58.7% | +10.7% | +11.70 | 235 | 54.9% | -1.2% | -1255 | 4.4 | 0 | -0.7% |
-| 1d5a4f | MIXED_PICKS_GOOD_$_BAD | ELITE | 872 | 50 | 64% | +25.3% | +12.64 | 116 | 63.8% | -9% | -11611 | 86.9 | 99.2 | 136.5% |
+| 1d5a4f | MIXED_PICKS_GOOD_$_BAD | ELITE | 703 | 51 | 64.7% | +24.9% | +12.70 | 118 | 64.4% | -8.8% | -11420 | 86.9 | 99.2 | 143.1% |
 | 353a6c | MIXED_PICKS_GOOD_$_BAD | SHARP | 7896 | 97 | 72.2% | +12.4% | +11.98 | 124 | 72.6% | -5.1% | -6410 | 8.6 | 0 | 0% |
 | 44724f | MIXED_PICKS_GOOD_$_BAD | SHARP | 2762 | 17 | 52.9% | +67% | +11.39 | 32 | 53.1% | -12.6% | -5210 | 59.5 | 67.9 | 6.9% |
 | cf55b8 | MIXED_PICKS_GOOD_$_BAD | SHARP | 441 | 55 | 74.5% | +24.7% | +13.58 | 70 | 68.6% | -15.1% | -33060 | 16.4 | 0 | -3.8% |
@@ -582,8 +582,8 @@ Every sharp wallet we have V8-era data on, sorted by combined conviction score. 
 | c457b5 | MIXED_PICKS_GOOD_$_BAD | SHARP | 4447 | 35 | 62.9% | +24.7% | +8.65 | 81 | 61.7% | -12.5% | -24645 | 43.5 | 47.5 | 3.5% |
 | 655cc8 | MIXED_PICKS_GOOD_$_BAD | ELITE | 1225 | 51 | 54.9% | +12.7% | +6.46 | 73 | 53.4% | -2.1% | -3762 | 30 | 12.4 | 1.2% |
 | 452618 | MIXED_PICKS_GOOD_$_BAD | SHARP | 1483 | 61 | 55.7% | +12% | +7.30 | 118 | 49.2% | -8.6% | -15077 | 22.4 | 2.2 | 0.4% |
+| a1d40d | MIXED_PICKS_GOOD_$_BAD | SHARP | 13542 | 12 | 75% | +47.4% | +5.68 | 21 | 52.4% | -57.2% | -4086 | 24.3 | 23.5 | 1.9% |
 | 1e8f33 | MIXED_PICKS_GOOD_$_BAD | ELITE | 264 | 201 | 54.2% | +5.5% | +11.06 | 335 | 51% | -2.3% | -57956 | 51.3 | 56.5 | 4.7% |
-| a1d40d | MIXED_PICKS_GOOD_$_BAD | SHARP | 13542 | 12 | 75% | +47.4% | +5.68 | 20 | 50% | -64.3% | -4245 | 24.3 | 23.5 | 1.9% |
 | b28d26 | MIXED_PICKS_GOOD_$_BAD | ELITE | 261 | 30 | 63.3% | +18.2% | +5.47 | 60 | 55% | -0.6% | -4219 | 38.9 | 9.9 | 1.2% |
 | 4edc5b | MIXED_PICKS_GOOD_$_BAD | ELITE | 115 | 50 | 60% | +13.2% | +6.62 | 73 | 64.4% | -2.4% | -16031 | 50 | 0 | -2.5% |
 | 8348e9 | MIXED_PICKS_GOOD_$_BAD | SHARP | 43117 | 4 | 75% | +121.7% | +4.87 | 6 | 83.3% | -0.4% | -28 | 1.7 | 0 | -0.2% |
@@ -661,7 +661,7 @@ Every sharp wallet we have V8-era data on, sorted by combined conviction score. 
 | bb6f95 | MIXED_PICKS_GOOD_$_BAD | SHARP | 8203 | 7 | 85.7% | +11.5% | +0.80 | 8 | 87.5% | -7% | -835 | 44 | 53.4 | 5.5% |
 | 20bb2d | MIXED_PICKS_GOOD_$_BAD | ELITE | 1455 | 3 | 66.7% | +41.7% | +1.25 | 6 | 33.3% | -57.9% | -5363 | 78.9 | 91.7 | 21.7% |
 | a94ac3 | MIXED_PICKS_GOOD_$_BAD | SHARP | 6343 | 18 | 66.7% | +22% | +3.96 | 36 | 61.1% | -14.8% | -32566 | 9.8 | 0 | -0.3% |
-| 309090 | MIXED_PICKS_GOOD_$_BAD | SHARP | 39744 | 3 | 66.7% | +33.6% | +1.01 | 26 | 42.3% | -52.2% | -3976 | 28.4 | 41.3 | 3.2% |
+| 309090 | MIXED_PICKS_GOOD_$_BAD | SHARP | 39744 | 3 | 66.7% | +33.6% | +1.01 | 27 | 44.4% | -38.9% | -3543 | 28.4 | 41.3 | 3.2% |
 | 0f9d74 | MIXED_PICKS_GOOD_$_BAD | ELITE | — | 1111 | 49.8% | +1.3% | +14.87 | 2230 | 47.4% | -3.9% | -142913 | 50 | 0 | -0.2% |
 | 9e01fc | MIXED_PICKS_GOOD_$_BAD | SHARP | 5640 | 63 | 52.4% | +0.9% | +0.60 | 79 | 53.2% | -0.9% | -498 | 23.4 | 14.1 | 1.9% |
 | bb1ee8 | MIXED_PICKS_GOOD_$_BAD | SHARP | 16273 | 9 | 55.6% | +9.7% | +0.88 | 15 | 46.7% | -18.3% | -3573 | 8.6 | 4.7 | 0.7% |
@@ -1494,6 +1494,7 @@ Every sharp wallet we have V8-era data on, sorted by combined conviction score. 
 | a3b432 | POSITIONS_ONLY_NEGATIVE | SHARP | 12158 | 2 | 50% | -2.8% | -0.06 | 3 | 33.3% | -63.3% | -7210 | 6 | 0 | -2.4% |
 | 43293d | POSITIONS_ONLY_NEGATIVE | SHARP | 205 | 0 | — | — | +0.00 | 5 | 20% | -58.7% | -9147 | — | — | — |
 | ac101d | POSITIONS_ONLY_NEGATIVE | SHARP | 304 | 1 | 0% | -100% | -1.00 | 3 | 33.3% | -2.7% | -257 | 53.4 | 49 | 3.8% |
+| 6bbdc8 | POSITIONS_ONLY_NEGATIVE | SHARP | 8574 | 2 | 50% | -46.8% | -0.94 | 8 | 87.5% | -4.5% | -933 | 8.3 | 0 | -0.1% |
 | 92a3c4 | POSITIONS_ONLY_NEGATIVE | SHARP | 1647 | 1 | 0% | -100% | -1.00 | 3 | 33.3% | -43.4% | -333 | 64 | 69.3 | 6.9% |
 | 1ae2e0 | POSITIONS_ONLY_NEGATIVE | SHARP | 238 | 2 | 50% | -15.3% | -0.31 | 7 | 71.4% | -7.1% | -7254 | 28.8 | 4.1 | 0.7% |
 | 9af3fd | POSITIONS_ONLY_NEGATIVE | SHARP | 4402 | 1 | 0% | -100% | -1.00 | 3 | 33.3% | -7% | -460 | 43.2 | 44 | 3.1% |
@@ -1501,7 +1502,6 @@ Every sharp wallet we have V8-era data on, sorted by combined conviction score. 
 | 2b325c | POSITIONS_ONLY_NEGATIVE | SHARP | 23809 | 0 | — | — | +0.00 | 7 | 14.3% | -82.1% | -10599 | — | — | — |
 | 842f5b | POSITIONS_ONLY_NEGATIVE | SHARP | 26296 | 1 | 0% | -100% | -1.00 | 3 | 33.3% | -25% | -726 | 41.6 | 59.7 | 5.5% |
 | 281d32 | POSITIONS_ONLY_NEGATIVE | ELITE | 146 | 1 | 0% | -100% | -1.00 | 5 | 80% | -15.1% | -859 | 27.7 | 41.1 | 2.9% |
-| 6bbdc8 | POSITIONS_ONLY_NEGATIVE | SHARP | 8574 | 1 | 0% | -100% | -1.00 | 7 | 85.7% | -5.5% | -1040 | 11.9 | 5.9 | 0.8% |
 | 9ac638 | POSITIONS_ONLY_NEGATIVE | SHARP | 48087 | 1 | 0% | -100% | -1.00 | 3 | 0% | -100% | -1341 | 47.5 | 76.4 | 8.4% |
 | fea618 | POSITIONS_ONLY_NEGATIVE | ELITE | 1172 | 1 | 0% | -100% | -1.00 | 3 | 0% | -11.9% | -1656 | 26 | 5.2 | 1.2% |
 | 483aae | POSITIONS_ONLY_NEGATIVE | SHARP | 348 | 2 | 50% | -33.3% | -0.67 | 4 | 50% | -62.2% | -5896 | 61.1 | 56.8 | 4.6% |
@@ -1769,7 +1769,7 @@ Every sharp wallet we have V8-era data on, sorted by combined conviction score. 
 | bca7e4 | CONFIRMED_BLEEDER | SHARP | 1395 | 19 | 52.6% | -12.7% | -2.41 | 33 | 54.5% | -12.7% | -21214 | 13.8 | 0 | -0.8% |
 | 4f6424 | CONFIRMED_BLEEDER | ELITE | 1093 | 21 | 38.1% | -13.1% | -2.75 | 36 | 44.4% | -20.2% | -18208 | 25.5 | 7.5 | 1.1% |
 | f7db90 | CONFIRMED_BLEEDER | SHARP | 41625 | 27 | 48.1% | -13.1% | -3.55 | 44 | 45.5% | -23.8% | -10283 | 1.6 | 0 | -0.7% |
-| 624b1d | CONFIRMED_BLEEDER | SHARP | 17502 | 6 | 16.7% | -70.4% | -4.22 | 14 | 35.7% | -82.7% | -3923 | 48.2 | 69.3 | 6.4% |
+| 624b1d | CONFIRMED_BLEEDER | SHARP | 17502 | 6 | 16.7% | -70.4% | -4.22 | 15 | 40% | -79.8% | -3842 | 48.2 | 69.3 | 6.4% |
 | 044af1 | CONFIRMED_BLEEDER | SHARP | 2444 | 5 | 20% | -70.8% | -3.54 | 7 | 28.6% | -70.7% | -11194 | 65.8 | 78.5 | 9.5% |
 | 8fdfa2 | CONFIRMED_BLEEDER | SHARP | 4542 | 8 | 25% | -55.7% | -4.46 | 23 | 56.5% | -7.7% | -2019 | 10.4 | 0 | -3.6% |
 | c4bdb0 | CONFIRMED_BLEEDER | SHARP | 282 | 3 | 0% | -100% | -3.00 | 14 | 28.6% | -64.2% | -16921 | 62.2 | 61.9 | 5.2% |
@@ -1945,9 +1945,9 @@ Every sharp wallet we have V8-era data on, sorted by combined conviction score. 
 | 8e06f6 | CONFIRMED_BLEEDER | ELITE | 208 | 16 | 43.8% | -12.5% | -1.99 | 27 | 40.7% | -12.7% | -307700 | 54.4 | 36.1 | 2.6% |
 | 0f9786 | CONFIRMED_BLEEDER | ELITE | — | 32 | 0% | -100% | -32.00 | 110 | 12.7% | -6.5% | -17193 | 50 | 0 | -0.2% |
 | ba234f | CONFIRMED_BLEEDER | ELITE | 33 | 198 | 48.5% | -3.2% | -6.39 | 290 | 48.6% | -6.6% | -274826 | 50 | 0 | -0.1% |
-| ca4059 | CONFIRMED_BLEEDER | SHARP | 4150 | 104 | 41.3% | -18.3% | -19.05 | 153 | 47.1% | -18.3% | -151622 | 11.3 | 0 | -2% |
 | de1201 | CONFIRMED_BLEEDER | ELITE | 16 | 15 | 40% | -32.3% | -4.84 | 26 | 46.2% | -31.2% | -293857 | 24.5 | 0 | -18.6% |
 | 0336b0 | CONFIRMED_BLEEDER | ELITE | 314 | 16 | 43.8% | -33.1% | -5.30 | 35 | 51.4% | -55.2% | -289596 | 47 | 59 | 5.2% |
+| ca4059 | CONFIRMED_BLEEDER | SHARP | 4150 | 104 | 41.3% | -18.3% | -19.05 | 154 | 46.8% | -18.5% | -153316 | 11.3 | 0 | -2% |
 | 6b0288 | CONFIRMED_BLEEDER | ELITE | 302 | 11 | 45.5% | -10% | -1.10 | 19 | 31.6% | -50.1% | -343764 | 50 | 0 | -1.1% |
 | 7381c0 | CONFIRMED_BLEEDER | SHARP | — | 233 | 50.2% | -9% | -20.91 | 348 | 55.2% | -2.7% | -159490 | 4.8 | 0 | 0% |
 | 676fac | CONFIRMED_BLEEDER | ELITE | — | 14 | 0% | -100% | -14.00 | 94 | 34% | -48.9% | -236937 | 86.3 | 96.9 | 48.5% |
@@ -2563,7 +2563,7 @@ Every sharp wallet we have V8-era data on, sorted by combined conviction score. 
 | bca7e4 | 19 | -12.7% | 33 | -12.7% | -21214 | 13.8 | -0.8% |
 | 4f6424 | 21 | -13.1% | 36 | -20.2% | -18208 | 25.5 | 1.1% |
 | f7db90 | 27 | -13.1% | 44 | -23.8% | -10283 | 1.6 | -0.7% |
-| 624b1d | 6 | -70.4% | 14 | -82.7% | -3923 | 48.2 | 6.4% |
+| 624b1d | 6 | -70.4% | 15 | -79.8% | -3842 | 48.2 | 6.4% |
 | 044af1 | 5 | -70.8% | 7 | -70.7% | -11194 | 65.8 | 9.5% |
 | 8fdfa2 | 8 | -55.7% | 23 | -7.7% | -2019 | 10.4 | -3.6% |
 | c4bdb0 | 3 | -100% | 14 | -64.2% | -16921 | 62.2 | 5.2% |
@@ -2739,9 +2739,9 @@ Every sharp wallet we have V8-era data on, sorted by combined conviction score. 
 | 8e06f6 | 16 | -12.5% | 27 | -12.7% | -307700 | 54.4 | 2.6% |
 | 0f9786 | 32 | -100% | 110 | -6.5% | -17193 | 50 | -0.2% |
 | ba234f | 198 | -3.2% | 290 | -6.6% | -274826 | 50 | -0.1% |
-| ca4059 | 104 | -18.3% | 153 | -18.3% | -151622 | 11.3 | -2% |
 | de1201 | 15 | -32.3% | 26 | -31.2% | -293857 | 24.5 | -18.6% |
 | 0336b0 | 16 | -33.1% | 35 | -55.2% | -289596 | 47 | 5.2% |
+| ca4059 | 104 | -18.3% | 154 | -18.5% | -153316 | 11.3 | -2% |
 | 6b0288 | 11 | -10% | 19 | -50.1% | -343764 | 50 | -1.1% |
 | 7381c0 | 233 | -9% | 348 | -2.7% | -159490 | 4.8 | 0% |
 | 676fac | 14 | -100% | 94 | -48.9% | -236937 | 86.3 | 48.5% |
