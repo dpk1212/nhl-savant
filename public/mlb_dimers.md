@@ -86,7 +86,7 @@ T&Cs apply.
 
 RECOMMENDED
 
-Deposit $10, Earn up to $70
+Deposit $10, Get $25 Bonus
 
 T&Cs apply.
 
