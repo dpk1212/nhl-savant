@@ -210,7 +210,7 @@ export default function SignalsBoard({
   const s = plan.summary;
   const dayWord = day === 'today' ? 'today' : day === 'live' ? 'live now' : day === 'tomorrow' ? 'tomorrow' : 'coming up';
   const card = chosen ? (
-    <SignalCard row={chosen} market={market} onMarket={setMarket} at={at} linesAt={linesAt} now={now} />
+    <SignalCard row={chosen} market={market} onMarket={setMarket} at={at} linesAt={linesAt} now={now} live={active && liveOn} />
   ) : null;
 
   if (!wide && chosen) {

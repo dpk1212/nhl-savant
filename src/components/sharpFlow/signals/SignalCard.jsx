@@ -12,6 +12,7 @@ import {
 } from '../../../lib/signalsBoard.js';
 import { useAge } from '../../../lib/signalsLive.js';
 import { Flash, Pips, Spark } from './signalBits.jsx';
+import SignalLiquidity from './SignalLiquidity.jsx';
 
 const BOOKS_KEEP = 6;
 
@@ -110,7 +111,7 @@ function BookRow({ b, a, c }) {
   );
 }
 
-export default function SignalCard({ row, market, onMarket, at, linesAt, now }) {
+export default function SignalCard({ row, market, onMarket, at, linesAt, now, live = true }) {
   const age = useAge(at);
   const read = row.reads[market]?.available ? row.reads[market] : row.reads[SIGNAL_MARKETS.find((m) => row.reads[m].available) || 'ml'];
   const shownMarket = read.market;
@@ -199,6 +200,8 @@ export default function SignalCard({ row, market, onMarket, at, linesAt, now }) 
             <Split read={read} />
           </section>
         ) : null}
+
+        {read.book ? <SignalLiquidity key={`liq_${row.key}_${shownMarket}`} row={row} read={read} live={live} /> : null}
 
         {read.checks.length > 0 ? (
           <section className="sfs-sec">

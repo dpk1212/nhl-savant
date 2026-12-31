@@ -168,6 +168,32 @@ const CSS = `
 .sfs-chart .ends { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: ${FACE.mut}; }
 .sfs-chart .ends b { font-size: 12px; font-weight: 800; color: ${FACE.text}; }
 
+.sfs-liq .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.sfs-liq .pair > div { min-width: 0; padding: 10px 11px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.025); }
+.sfs-liq .pair .k { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: ${FACE.mut}; }
+.sfs-liq .pair .v { margin-top: 5px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; }
+.sfs-liq .pair .s { margin-top: 3px; font-size: 11px; line-height: 1.3; color: ${FACE.sec}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sfs-liq .sub { margin: 14px 0 8px; display: flex; align-items: baseline; gap: 8px; font-size: 12px; font-weight: 700; color: ${FACE.other}; }
+.sfs-liq .sub em { margin-left: auto; font-style: normal; font-size: 11px; font-weight: 600; color: ${FACE.mut}; }
+.sfs-liq .rows { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; font-size: 13px; }
+.sfs-liq .rows .n { font-weight: 700; color: ${FACE.other}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+.sfs-liq .rows .n.lean { color: ${FACE.gold}; }
+.sfs-liq .rows .tr { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.07); overflow: hidden; }
+.sfs-liq .rows .tr i { display: block; height: 100%; border-radius: 4px; background: ${FACE.other}; opacity: 0.55; transition: width 400ms ease; }
+.sfs-liq .rows .tr i.lean { background: ${FACE.gold}; opacity: 1; }
+.sfs-liq .rows b { text-align: right; font-weight: 800; color: ${FACE.text}; white-space: nowrap; }
+.sfs-liq .graph { padding: 10px 11px 9px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.025); }
+.sfs-liq .graph svg { display: block; width: 100%; height: 96px; overflow: visible; }
+.sfs-liq .graph .ax { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10px; color: ${FACE.mut}; }
+.sfs-liq .key { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin-top: 9px; font-size: 12px; color: ${FACE.sec}; }
+.sfs-liq .key > div { display: flex; align-items: center; gap: 7px; min-width: 0; white-space: nowrap; }
+.sfs-liq .key i { flex: none; width: 10px; height: 3px; border-radius: 2px; background: ${FACE.other}; }
+.sfs-liq .key i.gold { background: ${FACE.gold}; }
+.sfs-liq .key span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sfs-liq .key b { margin-left: auto; font-weight: 800; color: ${FACE.text}; }
+.sfs-liq .key b small { margin-left: 6px; font-size: 11px; font-weight: 600; color: ${FACE.mut}; }
+.sfs-liq .note { margin-top: 9px; font-size: 11px; line-height: 1.45; color: ${FACE.mut}; }
+
 .sfs-books { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; font-size: 13px; }
 .sfs-books .hd { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: ${FACE.mut}; padding-bottom: 6px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
 .sfs-books .hd.on { color: ${FACE.gold}; }
@@ -196,6 +222,10 @@ const CSS = `
   .sfs-head { flex-direction: column; gap: 10px; }
   .sfs-seg { max-width: none; }
   .sfs-charts { grid-template-columns: minmax(0, 1fr); }
+  .sfs-liq .pair .v { font-size: 19px; }
+  .sfs-liq .pair .s { white-space: normal; }
+  .sfs-liq .key { grid-template-columns: minmax(0, 1fr); }
+  .sfs-liq .rows .n { max-width: 110px; }
   .sfs-tiles .v { font-size: 17px; }
   .sfs-tiles > div { padding: 9px 9px; }
   .sfs-tiles .k { letter-spacing: 0.08em; }
