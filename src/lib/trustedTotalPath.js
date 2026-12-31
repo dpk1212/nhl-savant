@@ -53,6 +53,55 @@
  *
  * Manual stake, an operator kill, the T-15 freeze, and a graded ticket
  * stay at the caller.
+ *
+ * One size, from 2026-12-31 (Dale's call). The ladder above is replaced
+ * for picks dated TRUSTED_TOTAL_ONE_SIZE_FROM or later:
+ *
+ *   2u  the count ahead by 1 or more and a steam read under 8%
+ *   0   no steam read, steam of 8% or more, behind or level on the count
+ *
+ * The 1% steam floor, the 3u rung, and the records test are gone: a side
+ * whose price did not shorten, or shortened against it, is staked like
+ * one that did, opposed or not. The count gate, the no-read zero, the 8%
+ * rung (stamped, not staked), the price checks, and the manual-against
+ * zero do not change. The board score, the early move mute, and the
+ * spread and total star sort still run after this path.
+ *
+ * Where it came from (research steps 362 to 364). Count ahead by 1 or
+ * more, flat 1u, on the period the ladder was built on (in-season
+ * sports, Sep 1 – Nov 21, fair price plus 2.2 points of vig) and on the
+ * cards since (Nov 23 – Dec 30, lock price):
+ *
+ *                              built on            live
+ *   shortened 1% up to 8%      110-71, +27.1u      68-66, −1.5u
+ *   under 1%                   109-111, −10.7u     74-52, +19.9u
+ *   the two together           219-182, +16.4u     142-118, +18.3u
+ *   no steam read              128-156, −35.5u     46-59, −16.8u
+ *
+ * The 1% split flipped between the two periods and the two together won
+ * 54.6% in both. The ladder cells flipped the same way: unopposed 65-43
+ * then 30-35, opposed with records ahead 82-71 then 75-60, opposed with
+ * records short 72-68 then 37-23.
+ *
+ * Replayed on the live total book with the board score and the early
+ * move mute kept (research/skill/363a_total_gate.py): as it ran 98
+ * cards, 53-45, +7.5u on 231u (+7.3u Nov 23 – Dec 12, +10.3u Dec 13 –
+ * 18, −5.8u Dec 19 – 24, −4.3u Dec 25 – 30), worst day −11.2u. One size:
+ * 181 cards, 100-81, +26.9u on 362u (+16.7u, +7.9u, +1.1u, +1.1u), worst
+ * day −10.0u.
+ *
+ * What is not proven. The one size was read on the same 38 days it was
+ * replayed on, and +14.5u of the +19.3u gain is the NBA. On the period
+ * the ladder was built on, path only, one size is 219-182, +32.7u on
+ * 802u against the ladder's +79.4u on 304u, and that is the period the
+ * ladder was fitted to. The two together are 361-300 over both periods,
+ * about 2.5 luck swings, and 16-19 on Dec 25 – 30. Total stake rises by
+ * about 57%. A moneyline star, a totals star, a skilled wallet, and two
+ * or more wallets ahead did not sort these cards (step 364: a moneyline
+ * star on the side 18-20, none 123-94), so no size is set on them here.
+ *
+ * Rollback: TRUSTED_TOTAL_ONE_SIZE_DEFAULT = false, or env
+ * TRUSTED_TOTAL_ONE_SIZE=0. The ladder above sizes again.
  */
 
 import {
@@ -77,10 +126,40 @@ export const TRUSTED_TOTAL_STAKE_TIER = 'LIST-TOTAL';
 export const TRUSTED_TOTAL_RESCUED_BY = 'list-total';
 export const TRUSTED_TOTAL_MUTED_BY = 'list-total';
 export const TRUSTED_TOTAL_PROMOTED_BY = 'list-total';
+/** First pick date the ladder is one size: no 1% floor, no 3u rung, no records test. */
+export const TRUSTED_TOTAL_ONE_SIZE_FROM = '2026-12-31';
+export const TRUSTED_TOTAL_ONE_SIZE_DEFAULT = true;
+export const TRUSTED_TOTAL_ONE_SIZE_UNITS = 2;
+export const TRUSTED_TOTAL_ONE_SIZE_REASON = 'ahead_read';
 
 /** True from the first pick date the path owns the stake. */
 export function trustedTotalLive(pickDate) {
   return typeof pickDate === 'string' && pickDate >= TRUSTED_TOTAL_FROM;
+}
+
+/** The first one-size pick date. Env TRUSTED_TOTAL_ONE_SIZE_FROM (YYYY-MM-DD) replaces it. */
+export function trustedTotalOneSizeFrom() {
+  const raw = globalThis.process?.env?.TRUSTED_TOTAL_ONE_SIZE_FROM ?? null;
+  return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.trim())
+    ? raw.trim()
+    : TRUSTED_TOTAL_ONE_SIZE_FROM;
+}
+
+/**
+ * True when a pick of this date is sized at one size. A date before
+ * the first one-size date, or no date, is the ladder. Env
+ * TRUSTED_TOTAL_ONE_SIZE=0 puts the ladder back and =1 forces one size.
+ */
+export function trustedTotalOneSize(pickDate) {
+  if (typeof pickDate !== 'string' || pickDate.length < 10) return false;
+  if (pickDate.slice(0, 10) < trustedTotalOneSizeFrom()) return false;
+  const raw = globalThis.process?.env?.TRUSTED_TOTAL_ONE_SIZE ?? null;
+  if (raw != null && raw !== '') {
+    const v = String(raw).trim().toLowerCase();
+    if (v === '0' || v === 'false' || v === 'off' || v === 'no') return false;
+    if (v === '1' || v === 'true' || v === 'on' || v === 'yes') return true;
+  }
+  return TRUSTED_TOTAL_ONE_SIZE_DEFAULT;
 }
 
 function finite(v) {
@@ -176,9 +255,11 @@ export function trustedTotalRead({ side, positions, sport, list = null } = {}) {
 /**
  * The rung a read lands on, before the price. `units` is the stake;
  * `rung` is the ladder size, which is the stake except on the 1u rung
- * while it is stamped only.
+ * while it is stamped only. `pickDate` picks the ladder: one size from
+ * TRUSTED_TOTAL_ONE_SIZE_FROM, the steam ladder before it and with no
+ * date.
  */
-export function trustedTotalRung(read) {
+export function trustedTotalRung(read, pickDate = null) {
   if (read.margin < TRUSTED_TOTAL_GATE_AHEAD) {
     const reason = read.margin < 0
       ? 'behind'
@@ -186,8 +267,17 @@ export function trustedTotalRung(read) {
     return { rung: 0, units: 0, reason };
   }
   if (read.steam == null) return { rung: 0, units: 0, reason: 'no_open_read' };
-  if (read.steam < TRUSTED_TOTAL_STEAM_MIN) return { rung: 0, units: 0, reason: 'not_shortened' };
-  if (read.steam < TRUSTED_TOTAL_STEAM_HEAVY) {
+  if (trustedTotalOneSize(pickDate)) {
+    if (read.steam < TRUSTED_TOTAL_STEAM_HEAVY) {
+      return {
+        rung: TRUSTED_TOTAL_ONE_SIZE_UNITS,
+        units: TRUSTED_TOTAL_ONE_SIZE_UNITS,
+        reason: TRUSTED_TOTAL_ONE_SIZE_REASON,
+      };
+    }
+  } else if (read.steam < TRUSTED_TOTAL_STEAM_MIN) {
+    return { rung: 0, units: 0, reason: 'not_shortened' };
+  } else if (read.steam < TRUSTED_TOTAL_STEAM_HEAVY) {
     if (read.walletsAgainst === 0) {
       return { rung: TRUSTED_TOTAL_TOP_UNITS, units: TRUSTED_TOTAL_TOP_UNITS, reason: 'unopposed' };
     }
@@ -216,7 +306,7 @@ export function trustedTotalOpensSide({
   if (normTrustedMarket(market) !== 'TOTAL') return false;
   if (!normTrustedSport(sport)) return false;
   if (!trustedListReady(list) || !trustedSportRecordsReady('TOTAL', list)) return false;
-  return trustedTotalRung(trustedTotalRead({ side, positions, sport, list })).units > 0;
+  return trustedTotalRung(trustedTotalRead({ side, positions, sport, list }), pickDate).units > 0;
 }
 
 /**
@@ -309,7 +399,7 @@ export function applyTrustedTotalPath({
     steam: read.steam,
     steamReads: read.steamReads,
   };
-  const step = trustedTotalRung(read);
+  const step = trustedTotalRung(read, pickDate);
   out.rung = step.rung;
   if (!(step.units > 0)) return zero(out, pre, step.reason, staked);
   // A manual stake on the other side is the bet on this game.

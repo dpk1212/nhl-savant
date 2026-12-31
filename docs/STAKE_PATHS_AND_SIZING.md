@@ -6,6 +6,73 @@ _Related: [`TAPE_SIZING.md`](./TAPE_SIZING.md) · [`SKILL_FEATURES.md`](./SKILL_
 
 ---
 
+## TRUSTED TOTAL PATH, ONE SIZE — 2u on every count-ahead total with a steam read under 8%, from 2026-12-31
+
+_Code: `src/lib/trustedTotalPath.js` (`trustedTotalOneSize`, `trustedTotalRung`) · wired in `scripts/syncPickStateAuthoritative.js` (startup log line and comments only; the two path calls and the side-opening call already pass the pick date) · tests `src/lib/trustedTotalPath.test.js` · research `research/skill/362a_rule_review.py` (every live rule), `363a_total_gate.py` (the period the ladder was built on against the live days, and the replay), `364a_total_strong.py` (star and skilled-wallet labels) · live-function replay `research/skill/365a_parity.mjs`_
+
+**The change (Dale's call, 2026-12-31).** A total where the list wallets are ahead by 1 or more and the first-sight steam read is under 8% is **2u**. The 1% steam floor, the 3u unopposed rung, and the records test on an opposed side are gone. The stamp reads `v8_trustedTotalAction = STAKE`, `v8_trustedTotalReason = ahead_read`, `v8_trustedTotalRung = 2`.
+
+| Stake | Cell | Reason stamp |
+| --- | --- | --- |
+| 2u | count ahead by 1 or more, steam read under 8% (flat, against, or shortened; opposed or not) | `ahead_read` |
+| 0 | count not ahead | `behind`, `not_ahead`, `no_list_wallet` |
+| 0 | no first-sight steam read | `no_open_read` |
+| 0 (1u rung, stamped only) | steam 8% or more, no list wallet on the other side | `heavy_steam_stamp_only` |
+| 0 | steam 8% or more with a list wallet on the other side | `heavy_steam_opposed` |
+| 0 | no price, juicier than −425, a manual stake on the other side | `no_price`, `juice`, `manual_against` |
+
+**What does not change.** The count gate, the no-read zero, the 8% rung, the price checks, the side-opening rule (the path opens and locks a side it stakes), and the mute of a side the path staked on an earlier scan and no longer stakes. After the path: the board score (NHL / NBA / NFL / CFB totals read level or behind → 0), the early move mute, and the star sort (+1u on a staked total with a moneyline star on the side; a list-path stake with no star is left). Manual stake, operator kill, and the T-15 freeze win as before. A pick dated before 2026-12-31 still reads the steam ladder below.
+
+**Evidence** (research step 363). Count ahead by 1 or more, flat 1u. The period the ladder was built on (`t49_sides.json`, NBA / NFL / CFB / NHL / CBB, Sep 1 → Nov 21, 2,934 sides, fair price plus 2.2 points of vig) against the cards since (Nov 23 → Dec 30, 637 graded total cards, lock price):
+
+| First-sight steam | Built on | Live | Both |
+| --- | --- | --- | --- |
+| 1% up to 8% (the old gate) | 110-71, +27.1u | 68-66, −1.5u | 178-137 |
+| under 1% (the old gate's zero) | 109-111, −10.7u | 74-52, +19.9u | 183-163 |
+| the two together | 219-182, +16.4u (54.6%) | 142-118, +18.3u (54.6%) | 361-300, +2.5 swings |
+| no read (still 0) | 128-156, −35.5u | 46-59, −16.8u | 174-215 |
+| 8% or more (still 0) | 26-17, +4.9u | 12-9, +1.6u | 38-26 |
+
+The old gate by period: 6-1 · 41-27 · 63-43 built on (Sep, Oct, Nov 1–21), then live 38-29 · 12-9 · 13-14 · 5-14 (Nov 23–Dec 12, Dec 13–18, 19–24, 25–30). Under 1%: 6-8 · 43-33 · 60-70, then 39-35 · 7-3 · 17-9 · 11-5. By sport, old gate | under 1%: NBA 35-21 | 45-42 built on, 15-20 | 34-17 live · CFB 41-18 | 32-35, then 4-5 | 2-4 · CBB 10-9 | 14-12, then 30-20 | 30-27 · NHL 17-16 | 6-3, then 13-16 | 3-2 · NFL 7-7 | 12-19, then 6-5 | 5-2.
+
+| Ladder cell, any read under 8% | Built on | Live |
+| --- | --- | --- |
+| No tracked wallet against (the 3u rung) | 65-43 | 30-35 |
+| Opposed, records ahead by 1 or more (the 2u rung) | 82-71 | 75-60 |
+| Opposed, records short (0) | 72-68 | 37-23 |
+
+No steam split and no cell was ahead in both periods. The whole group was, at the same win rate.
+
+**Replay on the live total book** (`363a_total_gate.py`, Nov 23 → Dec 30, the board score applied from Dec 1 and the early move mute from Dec 8; the replay of the ladder as it is matches the book as it ran on 637 of 637 cards):
+
+| Total book | Cards | Record | Units | By period | Worst day |
+| --- | --- | --- | --- | --- | --- |
+| As it ran | 98 (2.6 a day) | 53-45 | +7.5u on 231u | +7.3 · +10.3 · −5.8 · −4.3 | −11.2u |
+| One size, 2u | 181 (4.9 a day) | 100-81 | +26.9u on 362u | +16.7 · +7.9 · +1.1 · +1.1 | −10.0u |
+
+Better on 19 days, worse on 11. By sport the change is NBA +14.5u · CBB +5.8u · CFB +3.8u · NFL −2.1u · NHL −2.6u. Totals the path staked and then pulled when a new wallet took the middle read under 1% went 8-0; those pulls end.
+
+**The shipped function on those cards** (`365a_parity.mjs`). With no date it gives the stamped ladder reason on 637 of 637. With the one-size date it gives the replay's stake on 637 of 637: 260 sides staked before the price check and the cuts, against 111.
+
+**Star and skilled wallets** (research step 364, the 260 group cards, flat 1u). None of them picks the stronger totals, so the path sets one size:
+
+| Label on the side | With it | Without it |
+| --- | --- | --- |
+| A moneyline star in the sport, none against | 18-20, −2.6u | 123-94, +24.1u |
+| A totals star (level 2+ on its totals in the sport) | 9-8, +0.9u | — |
+| A skilled wallet for, none against | 33-39, −8.3u | skilled against, none for: 35-12, +22.3u |
+| Count ahead by 1 · 2 · 3 or more | 72-62 · 33-26 · 37-30 | — |
+
+The star sort's +1u still lands on a staked total with a moneyline star. On the group after the cuts that is 25 cards, 14-11, +2.5u on 25u (NBA 5-1, CBB 6-9).
+
+**What is not proven.** The one size was read on the same 38 days it was replayed on, and three quarters of the gain is the NBA. On the period the ladder was built on, path only, one size is 219-182, +32.7u on 802u (+3.7 · +35.8 · −6.8) against the ladder's 81-42, +79.4u on 304u, and that is the period the ladder was fitted to. The group is about 2.5 luck swings over both periods and was 16-19 on Dec 25–30. Total stake rises by about 57%. The replay applies the board score and the early move mute only from the dates they have stamps, and does not add the star sort's +1u. The skilled-wallet list was read off the moneyline card stamps of Dec 19–30 and applied to the whole window.
+
+**Rollback.** Env `TRUSTED_TOTAL_ONE_SIZE=0` on the sync workflows, or `TRUSTED_TOTAL_ONE_SIZE_DEFAULT = false`. The steam ladder sizes again on the next scan. `TRUSTED_TOTAL_ONE_SIZE_FROM` (constant or env, `YYYY-MM-DD`) moves the first date.
+
+**Merge day.** On the first scan after the merge a pending total the ladder staked at 3u goes to 2u, and a count-ahead total the 1% floor held at 0 is staked at 2u if the board score and the early move leave it, unless it is inside T-15.
+
+---
+
 ## BOARD SCORE, SPREAD RAISE OFF — the board score no longer raises a spread, from 2026-12-31
 
 _Code: `src/lib/boardScore.js` (`boardSpreadRaises`, `applyBoardScore`) · wired in `scripts/syncPickStateAuthoritative.js` (startup log line only; the rule call is unchanged) · tests `src/lib/boardScore.test.js` · research `research/skill/358a_board_scorecard.py` (the designed window against the live days) · live-function replay `research/skill/360a_parity.mjs`_
@@ -450,6 +517,8 @@ Earlier dates read the rule of their day. 2026-11-22, NBA, NFL, and CFB only: th
 Replay (in-sample; Oct 6 → Nov 21, the shipped function on every board side at the lock price and lock line, `research/skill/101_ladder_replay.mjs`; wallets first seen 15 or more minutes before the start). NBA, NFL, CFB board, 595 sides, 45 days: as it ran 78-76, −17.9u on 353.0u; the 2026-11-22 ladder 80-52, +61.6u on 253.0u (+24.3%); **this ladder 74-42, +62.1u on 214.0u (+29.0%)**, halves +26.7 · +35.4, worst day −3.1, deepest dip −4.1. Cells at 1u: short price with records ahead by 4 or more 34-15, +17.0u; short price with records 2 up to 4 23-18, +2.7u (second half +0.2u); plus price on a line of 7 or under 17-9, +8.5u; plus price on a line over 7 6-10, −3.8u. Stakes the path took to 0, at the size that ran: 51-61, −41.3u on 261.8u. Every sport's board, 688 sides: as it ran 85-82, −20.4u on 376.5u; this ladder 75-43, +62.3u on 216.0u. NHL had 2 gate sides on the board (1-1) and CBB had none, so those spreads are nearly all 0 under this rule; the older rungs there ran 5-6, −5.2u on 20.5u (NHL) and 2-0, +2.6u on 3.0u (CBB). Gate sides that never reached the board plus Sep 10 → Oct 5, at the Pinnacle fair price plus 2 cents: the 2026-11-22 ladder 46-39, +2.4u on 145u; this ladder 43-27, +18.9u on 112u, first half −2.1u. The cells were chosen looking at both sets: 217 gate sides in all. A fifth cell, 0 when the price moved against by a cent, was tested and left out: it was measured to the closing price, and the sync's own move number flagged 1 of those 20 sides.
 
 **Trusted total path, every sport, from 2026-11-23 (`TRUSTED_TOTAL_FROM`, Dale's call).** Runs last on a total and owns the stake: what the rungs before it wrote is replaced, so no older rung stakes a total on its own. It does not read the trusted standing (trusted totals bets were 194-209, −20.6u against their own prices; that count is still stamped for the record). It reads four things from this morning's list and the positions on the game. **Count**: a list wallet has 10 or more graded totals bets in this sport before the morning and is up in units on them at its own prices; list wallets on this side minus list wallets on the other side. **Records**: every wallet with 10 or more graded totals bets in this sport has a sport record, its results there against its own prices (wins minus the sum of its prices, over the luck in that many bets); the records on this side added up, minus the other side. **Steam**: how far the price had shortened since the open when each wallet on this side was first seen, in percent (`sinceOpenPct` on the `first` row of the position's ticket tape, written before the start); the middle wallet's number, the lower one of two. **Against**: every tracked wallet on the other side, on the list or not. A wallet on both sides counts once, on its larger ticket.
+
+**From 2026-12-31 the ladder below is replaced by one size (`TRUSTED_TOTAL_ONE_SIZE_FROM`; see TRUSTED TOTAL PATH, ONE SIZE at the top): count ahead by 1 or more and a steam read under 8% is 2u.** A pick dated before that reads this ladder.
 
 **The gate is the count ahead by 1 or more and steam of 1% or more. Outside the gate the side is 0.** Inside it:
 
