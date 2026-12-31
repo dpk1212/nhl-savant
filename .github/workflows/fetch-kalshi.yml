@@ -9,18 +9,18 @@ name: Fetch Kalshi (15 min)
 #
 # GitHub cron is not reliable at 15 min (same reason the scan job self-chains).
 # Inner loop: 4 × 900s target ≈ 60 min/run, then self-dispatch the next run
-# while we are still inside 5am–11pm ET. Overnight the chain stops; morning
+# while we are still inside 4am–11pm ET. Overnight the chain stops; morning
 # starter cron + daytime safety crons restart it if the chain died.
 on:
   schedule:
-    # 6:00 AM ET  (EDT=10:00 UTC · EST=11:00 UTC — pinned to EDT summer)
-    - cron: '0 10 * * *'
-    # Safety restarts if self-chain died. Same grid as fetch-polymarket.
-    - cron: '0 16 * * *'   # 12:00 PM ET
-    - cron: '0 20 * * *'   # 4:00 PM ET
-    - cron: '0 22 * * *'   # 6:00 PM ET
-    - cron: '0 0 * * *'    # 8:00 PM ET
-    - cron: '0 2 * * *'    # 10:00 PM ET
+    # Morning starters, once an hour and off the top of the hour. GitHub runs
+    # top-of-the-hour schedules hours late on this repo. On 2026-12-31 the
+    # 10:00 UTC starter did not fire and this chain was down from just before
+    # 5 AM until 12:40 PM ET. A starter that fires while a run is going waits
+    # in the queue and takes over when that run ends.
+    - cron: '17 9-16 * * *'       # 4:17 AM to 11:17 AM ET in winter, an hour later in summer
+    # Safety restarts for the rest of the day if the self-chain died.
+    - cron: '17 20,22,0,2 * * *'  # 3:17 PM, 5:17 PM, 7:17 PM, 9:17 PM ET in winter
   workflow_dispatch:
 
 concurrency:
@@ -121,9 +121,9 @@ jobs:
           fi
           set -e
 
-      # Self-chain: keep Kalshi refreshing 5am–11pm ET. Must run even if the
+      # Self-chain: keep Kalshi refreshing 4am–11pm ET. Must run even if the
       # loop warned — a failed chain step leaves a multi-hour hole.
-      - name: Chain next Kalshi (5am–11pm ET)
+      - name: Chain next Kalshi (4am–11pm ET)
         # always() — not !cancelled(). Same 2026-10-05 runner-cancel hole
         # as order books: skipped chain left a coverage gap.
         if: ${{ always() }}
@@ -137,8 +137,10 @@ jobs:
           et_now=$(TZ=America/New_York date '+%Y-%m-%d %H:%M:%S %Z')
           echo "### ET now: ${et_now} (hour=${hour})"
 
-          if [ "$hour" -lt 5 ] || [ "$hour" -ge 23 ]; then
-            echo "### Outside 5am–11pm ET window — chain stops until morning starter cron"
+          # A run that ends between 4 and 5 AM chains on. Stopping it there
+          # left the morning to a starter cron that came hours late.
+          if [ "$hour" -lt 4 ] || [ "$hour" -ge 23 ]; then
+            echo "### Outside 4am–11pm ET window — chain stops until morning starter cron"
             exit 0
           fi
 
