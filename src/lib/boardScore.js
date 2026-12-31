@@ -23,12 +23,32 @@
  *              level → as the ladder left it
  *              behind → 0
  *   spread     ahead → at least 3u, and 1u when the ladder left it at 0
+ *                      (to 2026-12-30; from 2026-12-31 as the ladder left it)
  *              level → as the ladder left it
  *              behind → 0
  *   total      ahead → as the ladder left it, and 2u when it left it at 0
  *              level, behind → 0
  * (Sizes from 2026-12-01, Dale's call. The first hours of that day ran
  * every rescue at 1u and a 1u cap where the 0s are now.)
+ *
+ * From 2026-12-31 (Dale's call) the rule no longer raises a spread: an
+ * ahead spread stays as the ladder left it, with no 3u floor and no 1u
+ * rescue. The spread cut (behind → 0), the split guard, and the team cap
+ * are unchanged, and so are moneylines and totals. Research step 358, the
+ * window the rule was designed on against the days it ran live, pool
+ * sports, every graded side the rule read as ahead, flat 1u:
+ *   moneyline  141-92, +44.6u  →  87-58, +15.3u   (60.5% → 60.0%)
+ *   spread      95-64, +26.6u  →  21-34, −15.6u   (59.7% → 38.2%)
+ *   total       92-59, +27.7u  →  31-37,  −7.7u   (60.9% → 45.6%)
+ * Live spread ahead by period: 9-8 | 2-6 | 6-7 | 4-13 (Dec 1–12, 13–18,
+ * 19–24, 25–29), and down in NBA, NHL, NFL, and CFB. Spread rescues as
+ * staked: 65-42, +20.3u on 107u designed → 15-23, −10.9u on 39u live. The
+ * units the spread floor added: 21-13, +8.9u on 46u → 0-4, −7.0u on 7u.
+ * The live window is 29 days and 55 ahead spreads: it shows the designed
+ * result did not carry, not that it will keep losing at that rate.
+ * Rollback: BOARD_SCORE_SPREAD_RAISE_DEFAULT = true, or env
+ * BOARD_SCORE_SPREAD_RAISE=1.
+ *
  * A rescue skips a price juicier than −425, a side with no price, and a
  * side whose other side in the same market the ladders staked (also when
  * this rule then cut that stake).
@@ -97,6 +117,15 @@ export const BOARD_SCORE_MUTED_BY = 'board-score';
 export const BOARD_SCORE_REASON = 'board_score';
 /** Default ON. False stamps the read and sizes nothing. */
 export const BOARD_SCORE_STAKES_DEFAULT = true;
+/** First pick date the rule stops raising a spread (no floor, no rescue). */
+export const BOARD_SCORE_SPREAD_RAISE_OFF_FROM = '2026-12-31';
+/**
+ * False: from BOARD_SCORE_SPREAD_RAISE_OFF_FROM an ahead spread is left as
+ * the ladder sized it. True brings the spread floor and rescue back.
+ */
+export const BOARD_SCORE_SPREAD_RAISE_DEFAULT = false;
+/** Reason stamped on an ahead spread the rule would have raised. */
+export const BOARD_SCORE_SPREAD_NO_RAISE_REASON = 'ahead_no_raise';
 
 const MARKETS = new Set(['ML', 'SPREAD', 'TOTAL']);
 const OPPOSITE = { home: 'away', away: 'home', over: 'under', under: 'over' };
@@ -166,6 +195,33 @@ export function boardScoreStakes() {
     if (v === '1' || v === 'true' || v === 'on' || v === 'yes') return true;
   }
   return BOARD_SCORE_STAKES_DEFAULT;
+}
+
+/**
+ * BOARD_SCORE_SPREAD_RAISE_OFF_FROM, or env BOARD_SCORE_SPREAD_RAISE_OFF_FROM
+ * (YYYY-MM-DD) for a dry run on an earlier slate.
+ */
+export function boardSpreadRaiseOffFrom() {
+  const raw = globalThis.process?.env?.BOARD_SCORE_SPREAD_RAISE_OFF_FROM ?? null;
+  return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.trim()) ? raw.trim() : BOARD_SCORE_SPREAD_RAISE_OFF_FROM;
+}
+
+/**
+ * True when the rule still raises a spread on this pick date: every date
+ * before BOARD_SCORE_SPREAD_RAISE_OFF_FROM, and after it only with the
+ * rollback on (BOARD_SCORE_SPREAD_RAISE_DEFAULT, or env
+ * BOARD_SCORE_SPREAD_RAISE=1). A card with no date is treated as today's.
+ */
+export function boardSpreadRaises(pickDate) {
+  if (typeof pickDate === 'string' && pickDate.length >= 10
+      && pickDate.slice(0, 10) < boardSpreadRaiseOffFrom()) return true;
+  const raw = globalThis.process?.env?.BOARD_SCORE_SPREAD_RAISE ?? null;
+  if (raw != null && raw !== '') {
+    const v = String(raw).trim().toLowerCase();
+    if (v === '0' || v === 'false' || v === 'off' || v === 'no') return false;
+    if (v === '1' || v === 'true' || v === 'on' || v === 'yes') return true;
+  }
+  return BOARD_SCORE_SPREAD_RAISE_DEFAULT;
 }
 
 /** The chance an American price implies, 0 to 1. */
@@ -504,10 +560,14 @@ export function applyBoardScore({
   if (killed === true) return { ...base, reason: 'killed' };
   if (manual === true) return { ...base, reason: 'manual' };
 
+  // A spread is not raised from BOARD_SCORE_SPREAD_RAISE_OFF_FROM.
+  const raises = mkt !== 'SPREAD' || boardSpreadRaises(pickDate);
+
   // No book this scan. Nothing new is sized. What the rule already did to
-  // the card holds: a cut stays a cut and a raise stays a raise.
+  // the card holds: a cut stays a cut and a raise stays a raise. A spread
+  // raise from before the raise went off does not hold.
   if (!read || read.ready !== true) {
-    if (stakes && held && created !== true) {
+    if (stakes && held && created !== true && (raises || held.units < held.unitsPre)) {
       const cut = held.units < held.unitsPre;
       const next = cut ? Math.min(pre, held.units) : Math.max(pre, held.units);
       if (next !== pre) {
@@ -538,7 +598,8 @@ export function applyBoardScore({
       // With the dog cap on, it never shrinks the stake that arrived.
       const floor = Math.max(pre, sized(BOARD_SCORE_FLOOR_UNITS));
       if (floor > pre) {
-        if (created === true) reason = 'ahead_new_card';
+        if (!raises) reason = BOARD_SCORE_SPREAD_NO_RAISE_REASON;
+        else if (created === true) reason = 'ahead_new_card';
         else { rule = 'FLOOR'; reason = 'ahead_floor'; out = floor; }
       }
     } else if (group === 'behind' && mkt === 'ML') {
@@ -550,7 +611,8 @@ export function applyBoardScore({
     }
   } else if (group === 'ahead') {
     const size = sized(BOARD_SCORE_RESCUE_UNITS[mkt] ?? 0);
-    if (created === true) reason = 'ahead_new_card';
+    if (!raises) reason = BOARD_SCORE_SPREAD_NO_RAISE_REASON;
+    else if (created === true) reason = 'ahead_new_card';
     else if (canRescue !== true) reason = 'ahead_no_rescue';
     else if (!Number.isFinite(american)) reason = 'ahead_no_price';
     else if (american < BOARD_SCORE_JUICE_ODDS) reason = 'ahead_juice';
