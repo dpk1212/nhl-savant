@@ -6,15 +6,17 @@ _Related: [`TAPE_SIZING.md`](./TAPE_SIZING.md) · [`SKILL_FEATURES.md`](./SKILL_
 
 ---
 
-## TRUSTED TOTAL PATH, ONE SIZE — 2u on every count-ahead total with a steam read under 8%, from 2026-12-31
+## TRUSTED TOTAL PATH, ONE SIZE AND THE STAR LADDER — 2u on every count-ahead total with a steam read under 8%, 3u with one totals star, 4u with two, from 2026-12-31
 
-_Code: `src/lib/trustedTotalPath.js` (`trustedTotalOneSize`, `trustedTotalRung`) · wired in `scripts/syncPickStateAuthoritative.js` (startup log line and comments only; the two path calls and the side-opening call already pass the pick date) · tests `src/lib/trustedTotalPath.test.js` · research `research/skill/362a_rule_review.py` (every live rule), `363a_total_gate.py` (the period the ladder was built on against the live days, and the replay), `364a_total_strong.py` (star and skilled-wallet labels) · live-function replay `research/skill/365a_parity.mjs`_
+_Code: `src/lib/trustedTotalPath.js` (`trustedTotalOneSize`, `trustedTotalRung`) · wired in `scripts/syncPickStateAuthoritative.js` (startup log line and comments only; the two path calls and the side-opening call already pass the pick date) · tests `src/lib/trustedTotalPath.test.js` · research `research/skill/362a_rule_review.py` (every live rule), `363a_total_gate.py` (the period the ladder was built on against the live days, and the replay), `364a_total_strong.py` (moneyline star and skilled-wallet labels), `366a_total_stars.py` / `366b_earlier.py` / `367a_two_stars.py` (totals stars) · live-function replays `research/skill/365a_parity.mjs`, `369a_parity.mjs`_
 
 **The change (Dale's call, 2026-12-31).** A total where the list wallets are ahead by 1 or more and the first-sight steam read is under 8% is **2u**. The 1% steam floor, the 3u unopposed rung, and the records test on an opposed side are gone. The stamp reads `v8_trustedTotalAction = STAKE`, `v8_trustedTotalReason = ahead_read`, `v8_trustedTotalRung = 2`.
 
 | Stake | Cell | Reason stamp |
 | --- | --- | --- |
 | 2u | count ahead by 1 or more, steam read under 8% (flat, against, or shortened; opposed or not) | `ahead_read` |
+| 3u | the 2u cell with one totals star on the side and none on the other | `ahead_read_star` |
+| 4u | the 2u cell with two or more totals stars on the side and none on the other | `ahead_read_two_stars` |
 | 0 | count not ahead | `behind`, `not_ahead`, `no_list_wallet` |
 | 0 | no first-sight steam read | `no_open_read` |
 | 0 (1u rung, stamped only) | steam 8% or more, no list wallet on the other side | `heavy_steam_stamp_only` |
@@ -54,12 +56,40 @@ Better on 19 days, worse on 11. By sport the change is NBA +14.5u · CBB +5.8u �
 
 **The shipped function on those cards** (`365a_parity.mjs`). With no date it gives the stamped ladder reason on 637 of 637. With the one-size date it gives the replay's stake on 637 of 637: 260 sides staked before the price check and the cuts, against 111.
 
-**Star and skilled wallets** (research step 364, the 260 group cards, flat 1u). None of them picks the stronger totals, so the path sets one size:
+**The star ladder (Dale's call, 2026-12-31).** A totals star is a wallet at level 1.5 or more (`TRUSTED_TOTAL_STAR_LEVEL`) on its own totals in the sport: the sport record the list already carries (`trustedSportRecord('TOTAL', …)`, the sum of won minus price over the root of the summed price variance, 10 or more graded totals in the sport dated before the morning). Trusted or not, up in units or not. On a side the one size stakes, with no totals star on the other side, one star is 3u and two or more is 4u. A star opens nothing: a side with the count level or behind, no read, or 8% steam stays at 0 whatever stars are on it. The stars on both sides are stamped on every total the path looks at (`v8_trustedTotalStars`, `v8_trustedTotalStarsAgainst`). The star sort's +1u for a moneyline star still runs after the path, to its own 4u cap.
+
+Research steps 366 and 367. The count-ahead group with a read under 8%, totals stars on the side and none against, flat 1u; the earlier column is the period before the path with the wallets on each side rebuilt from their tickets:
+
+| Totals stars on the side | Earlier, Sep 1 → Nov 21 | Live, before the cuts | Live, the one-size book after the cuts |
+| --- | --- | --- | --- |
+| None | 147-123, +9.8u | 68-62, +2.5u | 49-47, −1.8u |
+| One | 50-38, +7.6u | 43-43, −1.4u | 28-23, +4.0u |
+| Two or more | 9-5, +2.9u | 12-7, +4.6u | 12-6, +5.6u |
+
+Two or more after the cuts by period: 6-3 · 1-0 · 3-1 · 2-2. By sport: CBB 5-3 · NBA 4-2 · NFL 2-0 · NHL 1-0 · CFB 0-1. At stricter bars two stars still led (level 2 on 10+: 5-2 then 7-2; level 1.5 on 20+: 3-1 then 9-6); at level 1.0 it did not (14-9 then 19-21). A star on the other side is not a cut (9-15 earlier, 8-4 live).
+
+| Total book, Nov 23 → Dec 30, cuts kept | Units | By period | Worst day |
+| --- | --- | --- | --- |
+| As it ran | +7.5u on 231u | +7.3 · +10.3 · −5.8 · −4.3 | −11.2u |
+| One size, 2u | +26.9u on 362u | +16.7 · +7.9 · +1.1 · +1.1 | −10.0u |
+| One size and the star ladder | +42.0u on 443u | +21.9 · +8.5 · +6.9 · +4.7 | −11.0u |
+
+CBB alone: as it ran 38 cards, 24-14, +17.1u on 99u (its 3u cards 12-11, +0.5u on 69u; its 2u cards 12-3, +16.6u on 30u); one size 97 cards, 56-41, +22.9u on 194u.
+
+The wallets themselves: a wallet that reached level 1.5 on 10+ totals in a sport went 1,068-1,023 on its later totals there (CBB 197-176, NHL 97-74, NBA 457-450, NFL 81-80, CFB 236-243). The level does not carry far on a wallet's own tickets; the lift is on our count-ahead cards.
+
+`369a_parity.mjs`: the shipped function gives the replay's stake on 637 of 637 cards with the research star counts (155 sides at 2u, 86 at 3u, 19 at 4u before the price check and the cuts), and the one size on 637 of 637 with the ladder switched off.
+
+**What is not proven about the ladder.** Two stars is 33 cards over both periods. One star did not beat no star on the live cards before the cuts, and is the rung to drop first. Outside the count-ahead group two stars went 3-11. The bar was picked after six versions were read. The research level is built from each wallet's tickets and the live one from the list's graded bets: the sum of levels on a side agrees within 0.5 on 438 of 637 cards (correlation 0.89) and the live sum runs lower (+0.99 against +1.28), so the live ladder will reach 3u and 4u on somewhat fewer cards than the replay.
+
+**Ladder rollback.** Env `TRUSTED_TOTAL_STAR_LADDER=0`, or `TRUSTED_TOTAL_STAR_LADDER_DEFAULT = false`. Every staked total is 2u on the next scan.
+
+**Moneyline star and skilled wallets** (research step 364, the 260 group cards, flat 1u). These do not pick the stronger totals, and the path does not size on them:
 
 | Label on the side | With it | Without it |
 | --- | --- | --- |
 | A moneyline star in the sport, none against | 18-20, −2.6u | 123-94, +24.1u |
-| A totals star (level 2+ on its totals in the sport) | 9-8, +0.9u | — |
+| A totals star at the moneyline bar (level 2+ on 30+ of its totals in the sport) | 9-8, +0.9u | — |
 | A skilled wallet for, none against | 33-39, −8.3u | skilled against, none for: 35-12, +22.3u |
 | Count ahead by 1 · 2 · 3 or more | 72-62 · 33-26 · 37-30 | — |
 
@@ -69,7 +99,7 @@ The star sort's +1u still lands on a staked total with a moneyline star. On the 
 
 **Rollback.** Env `TRUSTED_TOTAL_ONE_SIZE=0` on the sync workflows, or `TRUSTED_TOTAL_ONE_SIZE_DEFAULT = false`. The steam ladder sizes again on the next scan. `TRUSTED_TOTAL_ONE_SIZE_FROM` (constant or env, `YYYY-MM-DD`) moves the first date.
 
-**Merge day.** On the first scan after the merge a pending total the ladder staked at 3u goes to 2u, and a count-ahead total the 1% floor held at 0 is staked at 2u if the board score and the early move leave it, unless it is inside T-15.
+**Merge day.** On the first scan after the merge a pending total the steam ladder staked at 3u goes to 2u unless it carries a totals star, a count-ahead total the 1% floor held at 0 is staked at 2u to 4u if the board score and the early move leave it, and a staked total with stars goes to 3u or 4u, unless it is inside T-15.
 
 ---
 

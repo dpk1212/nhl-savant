@@ -7,6 +7,8 @@ import {
   TRUSTED_TOTAL_ONE_SIZE_FROM,
   TRUSTED_TOTAL_ONE_SIZE_REASON,
   TRUSTED_TOTAL_ONE_SIZE_UNITS,
+  TRUSTED_TOTAL_STAR_LADDER_DEFAULT,
+  TRUSTED_TOTAL_STAR_LEVEL,
   TRUSTED_TOTAL_STAMP_FIELDS,
   applyTrustedTotalPath,
   firstSightSteam,
@@ -17,6 +19,7 @@ import {
   trustedTotalRead,
   trustedTotalRung,
   trustedTotalStamp,
+  trustedTotalStarLadder,
 } from './trustedTotalPath.js';
 import { splitFullGameTotalPositions } from '../../scripts/lib/totalMarketFilter.js';
 
@@ -475,7 +478,7 @@ test('every line: a first-half or team total never reaches the path, near or far
 // ─── One size, from TRUSTED_TOTAL_ONE_SIZE_FROM ────────────────────────────
 
 const ONE = TRUSTED_TOTAL_ONE_SIZE_FROM;
-const ONE_ENV = ['TRUSTED_TOTAL_ONE_SIZE', 'TRUSTED_TOTAL_ONE_SIZE_FROM'];
+const ONE_ENV = ['TRUSTED_TOTAL_ONE_SIZE', 'TRUSTED_TOTAL_ONE_SIZE_FROM', 'TRUSTED_TOTAL_STAR_LADDER'];
 const withEnv = (vars, fn) => {
   const saved = {};
   for (const k of ONE_ENV) { saved[k] = process.env[k]; delete process.env[k]; }
@@ -617,4 +620,144 @@ test('one size: the rollback switch and the date override', () => {
     assert.equal(one().units, 3);
   });
   withEnv({ TRUSTED_TOTAL_ONE_SIZE_FROM: 'soon' }, () => assert.equal(trustedTotalOneSizeFrom(), '2026-12-31'));
+});
+
+// ─── The star ladder on top of the one size ────────────────────────────────
+
+// aaaaa1 and aaaaa2 are totals stars and on the list; bbbbb1 is on the list
+// and ordinary; sssss1 is a star that is down in units (not on the list);
+// ccccc1 is down and ordinary.
+const STARS = listOf({
+  up: ['aaaaa1', 'aaaaa2', 'bbbbb1'], down: ['ccccc1', 'sssss1'],
+  z: { aaaaa1: 1.5, aaaaa2: 2.4, bbbbb1: 1.49, sssss1: 1.8, ccccc1: -0.8 },
+});
+const star = (over = {}) => run({ pickDate: ONE, list: STARS, ...over });
+
+test('star ladder: the level, the default, and where it runs', () => withEnv({}, () => {
+  assert.equal(TRUSTED_TOTAL_STAR_LEVEL, 1.5);
+  assert.equal(TRUSTED_TOTAL_STAR_LADDER_DEFAULT, true);
+  assert.equal(trustedTotalStarLadder(ONE), true);
+  assert.equal(trustedTotalStarLadder('2026-12-30'), false);
+  assert.equal(trustedTotalStarLadder(null), false);
+}));
+
+test('star ladder: 3u with one totals star, 4u with two or more, 2u with none', () => withEnv({}, () => {
+  // Exactly 1.5 is a star.
+  const one1 = star({ positions: [pos('aaaaa1', 'over')] });
+  assert.equal(one1.action, 'STAKE');
+  assert.equal(one1.units, 3);
+  assert.equal(one1.rung, 3);
+  assert.equal(one1.reason, 'ahead_read_star');
+  assert.deepEqual(one1.stars, ['aaaaa1']);
+  // 1.49 is not.
+  const none = star({ positions: [pos('bbbbb1', 'over')] });
+  assert.equal(none.units, 2);
+  assert.equal(none.reason, 'ahead_read');
+  assert.deepEqual(none.stars, []);
+  // Two stars.
+  const two = star({ positions: [pos('aaaaa1', 'over'), pos('aaaaa2', 'over')] });
+  assert.equal(two.units, 4);
+  assert.equal(two.rung, 4);
+  assert.equal(two.reason, 'ahead_read_two_stars');
+  assert.deepEqual(two.stars, ['aaaaa1', 'aaaaa2']);
+  // A star that is not up in units counts as a star, not as a list wallet.
+  const mixed = star({ positions: [pos('bbbbb1', 'over'), pos('sssss1', 'over')] });
+  assert.equal(mixed.margin, 1);
+  assert.deepEqual(mixed.stars, ['sssss1']);
+  assert.equal(mixed.units, 3);
+  const three = star({ positions: [pos('aaaaa1', 'over'), pos('aaaaa2', 'over'), pos('sssss1', 'over')] });
+  assert.equal(three.units, 4);
+  // Flat or moved against, opposed by an ordinary wallet: the star still sizes.
+  const flat = star({ positions: [pos('aaaaa1', 'over', -2), pos('ccccc1', 'under', -2)] });
+  assert.equal(flat.units, 3);
+  // It replaces what arrived.
+  assert.equal(star({ positions: [pos('aaaaa1', 'over'), pos('aaaaa2', 'over')], units: 1 }).unitsPre, 1);
+}));
+
+test('star ladder: a totals star on the other side leaves the one size', () => withEnv({}, () => {
+  const p = star({ positions: [pos('aaaaa1', 'over'), pos('aaaaa2', 'over'), pos('sssss1', 'under')] });
+  assert.equal(p.margin, 2);
+  assert.deepEqual(p.stars, ['aaaaa1', 'aaaaa2']);
+  assert.deepEqual(p.starsAgainst, ['sssss1']);
+  assert.equal(p.units, 2);
+  assert.equal(p.reason, 'ahead_read');
+}));
+
+test('star ladder: a star opens nothing the count and the read do not', () => withEnv({}, () => {
+  // A star with no list wallet ahead.
+  const alone = star({ positions: [pos('sssss1', 'over')] });
+  assert.equal(alone.units, 0);
+  assert.equal(alone.reason, 'no_list_wallet_no_stake');
+  assert.deepEqual(alone.stars, ['sssss1']);
+  // Count level.
+  assert.equal(star({ positions: [pos('aaaaa1', 'over'), pos('bbbbb1', 'under')] }).reason, 'not_ahead_no_stake');
+  // No read, 8% steam, juice, a manual stake against.
+  assert.equal(star({ positions: [pos('aaaaa1', 'over', null), pos('aaaaa2', 'over', null)] }).units, 0);
+  const heavy = star({ positions: [pos('aaaaa1', 'over', 9), pos('aaaaa2', 'over', 9)] });
+  assert.equal(heavy.units, 0);
+  assert.equal(heavy.rung, 1);
+  assert.equal(star({ positions: [pos('aaaaa1', 'over'), pos('aaaaa2', 'over')], odds: -430 }).reason, 'juice_no_stake');
+  assert.equal(star({ positions: [pos('aaaaa1', 'over')], manualAgainst: true }).reason, 'manual_against_no_stake');
+  assert.equal(star({ positions: [pos('aaaaa1', 'over')], manual: true, units: 5 }).action, 'EXEMPT');
+  const base = { pickDate: ONE, sport: 'NBA', side: 'over', list: STARS };
+  assert.equal(trustedTotalOpensSide({ ...base, positions: [pos('sssss1', 'over')] }), false);
+  assert.equal(trustedTotalOpensSide({ ...base, positions: [pos('aaaaa1', 'over')] }), true);
+}));
+
+test('star ladder: the record is the sport on the position, and a wallet on both sides counts once', () => withEnv({}, () => {
+  // An NBA star is nobody on an NHL total.
+  const nhl = star({ sport: 'NHL', positions: [pos('aaaaa1', 'over', 3, { sport: 'NHL' })] });
+  assert.equal(nhl.units, 0);
+  assert.deepEqual(nhl.stars, []);
+  // Its larger ticket is the under: a star against, none for.
+  const p = star({
+    positions: [pos('bbbbb1', 'over'), pos('aaaaa2', 'over'), pos('aaaaa1', 'over', 3, { invested: 100 }), pos('aaaaa1', 'under', 3, { invested: 900 })],
+  });
+  assert.deepEqual(p.stars, ['aaaaa2']);
+  assert.deepEqual(p.starsAgainst, ['aaaaa1']);
+  assert.equal(p.units, 2);
+}));
+
+test('star ladder: the day before reads the steam ladder, and the stars are still stamped', () => withEnv({}, () => {
+  const before = run({ pickDate: '2026-12-30', list: STARS, positions: [pos('aaaaa1', 'over'), pos('aaaaa2', 'over')] });
+  assert.equal(before.units, 3);
+  assert.equal(before.reason, 'unopposed');
+  assert.deepEqual(before.stars, ['aaaaa1', 'aaaaa2']);
+  const stamp = trustedTotalStamp(star({ positions: [pos('aaaaa1', 'over'), pos('aaaaa2', 'over'), pos('ccccc1', 'under')] }));
+  assert.deepEqual(Object.keys(stamp).sort(), [...TRUSTED_TOTAL_STAMP_FIELDS].sort());
+  assert.equal(stamp.v8_trustedTotalReason, 'ahead_read_two_stars');
+  assert.equal(stamp.v8_trustedTotalUnits, 4);
+  assert.equal(stamp.v8_trustedTotalRung, 4);
+  assert.deepEqual(stamp.v8_trustedTotalStars, ['aaaaa1', 'aaaaa2']);
+  assert.deepEqual(stamp.v8_trustedTotalStarsAgainst, []);
+  const pass = trustedTotalStamp(star({ positions: [pos('sssss1', 'under')] }));
+  assert.deepEqual(pass.v8_trustedTotalStars, []);
+  assert.deepEqual(pass.v8_trustedTotalStarsAgainst, ['sssss1']);
+}));
+
+test('star ladder: the rollback switch leaves the one size, and the one-size rollback ends both', () => {
+  const positions = [pos('aaaaa1', 'over'), pos('aaaaa2', 'over')];
+  withEnv({ TRUSTED_TOTAL_STAR_LADDER: '0' }, () => {
+    assert.equal(trustedTotalStarLadder(ONE), false);
+    const p = star({ positions });
+    assert.equal(p.units, 2);
+    assert.equal(p.reason, 'ahead_read');
+    assert.deepEqual(p.stars, ['aaaaa1', 'aaaaa2']);
+  });
+  withEnv({ TRUSTED_TOTAL_ONE_SIZE: '0' }, () => {
+    assert.equal(trustedTotalStarLadder(ONE), false);
+    assert.equal(star({ positions }).reason, 'unopposed');
+  });
+  withEnv({ TRUSTED_TOTAL_ONE_SIZE: '0', TRUSTED_TOTAL_STAR_LADDER: '1' }, () => {
+    assert.equal(trustedTotalStarLadder(ONE), false);
+    assert.equal(star({ positions }).units, 3);
+    assert.equal(star({ positions }).reason, 'unopposed');
+  });
+  withEnv({}, () => {
+    const read = { margin: 1, listFor: ['a'], listAgainst: [], steam: 2, walletsAgainst: 0, recordLead: 0, starsFor: ['a', 'b'], starsAgainst: [] };
+    assert.deepEqual(trustedTotalRung(read, ONE), { rung: 4, units: 4, reason: 'ahead_read_two_stars' });
+    assert.deepEqual(trustedTotalRung({ ...read, starsFor: ['a'] }, ONE), { rung: 3, units: 3, reason: 'ahead_read_star' });
+    assert.deepEqual(trustedTotalRung({ ...read, starsAgainst: ['z'] }, ONE), { rung: 2, units: 2, reason: 'ahead_read' });
+    assert.deepEqual(trustedTotalRung(read), { rung: 3, units: 3, reason: 'unopposed' });
+  });
 });

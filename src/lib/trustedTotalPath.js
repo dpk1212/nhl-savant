@@ -102,6 +102,42 @@
  *
  * Rollback: TRUSTED_TOTAL_ONE_SIZE_DEFAULT = false, or env
  * TRUSTED_TOTAL_ONE_SIZE=0. The ladder above sizes again.
+ *
+ * The star ladder, on the same date (Dale's call). A totals star is a
+ * wallet at TRUSTED_TOTAL_STAR_LEVEL (1.5) or more on its own totals in
+ * the sport: the sport record the list already carries, 10 or more
+ * graded totals dated before the morning, trusted or not. On a side the
+ * one size stakes, with no totals star on the other side:
+ *
+ *   3u  one totals star on the side
+ *   4u  two or more
+ *   2u  none, or a star on the other side
+ *
+ * A star never opens a side the count and the steam read do not: it
+ * sizes a staked total only. The spread and total star sort still adds
+ * its 1u for a moneyline star, to its own cap of 4u.
+ *
+ * Where it came from (research steps 366 and 367). The count-ahead group
+ * with a read under 8%, stars on the side and none against, flat 1u, on
+ * the period before the path (Sep 1 – Nov 21), the live cards before
+ * the cuts, and the one-size book after the cuts (Nov 23 – Dec 30):
+ *
+ *   no star      147-123, +9.8u    68-62, +2.5u    49-47, −1.8u
+ *   one star     50-38, +7.6u      43-43, −1.4u    28-23, +4.0u
+ *   two or more  9-5, +2.9u        12-7, +4.6u     12-6, +5.6u
+ *
+ * Replayed with the cuts kept: one size +26.9u on 362u; this ladder
+ * +42.0u on 443u (+21.9u, +8.5u, +6.9u, +4.7u), worst day −11.0u.
+ *
+ * What is not proven. Two stars is 33 cards over both periods. One star
+ * did not beat no star on the live cards before the cuts. Outside the
+ * count-ahead group two stars went 3-11, which is why a star opens
+ * nothing. At a level of 1.0 two stars did not carry (14-9, then 19-21).
+ * The research level was built from each wallet's tickets; the live one
+ * is the list's sport record, the same sum on the list's graded bets.
+ *
+ * Rollback: TRUSTED_TOTAL_STAR_LADDER_DEFAULT = false, or env
+ * TRUSTED_TOTAL_STAR_LADDER=0. Every staked total is 2u again.
  */
 
 import {
@@ -131,6 +167,19 @@ export const TRUSTED_TOTAL_ONE_SIZE_FROM = '2026-12-31';
 export const TRUSTED_TOTAL_ONE_SIZE_DEFAULT = true;
 export const TRUSTED_TOTAL_ONE_SIZE_UNITS = 2;
 export const TRUSTED_TOTAL_ONE_SIZE_REASON = 'ahead_read';
+/**
+ * A totals star: a wallet whose own totals in the sport sit this many
+ * luck swings above the prices it paid, on the sport record the list
+ * already carries (10 or more graded totals in the sport, dated before
+ * the morning). Trusted or not, up in units or not.
+ */
+export const TRUSTED_TOTAL_STAR_LEVEL = 1.5;
+/** The star ladder on top of the one size: 3u with one star, 4u with two or more. */
+export const TRUSTED_TOTAL_STAR_LADDER_DEFAULT = true;
+export const TRUSTED_TOTAL_STAR_UNITS = 3;
+export const TRUSTED_TOTAL_TWO_STAR_UNITS = 4;
+export const TRUSTED_TOTAL_STAR_REASON = 'ahead_read_star';
+export const TRUSTED_TOTAL_TWO_STAR_REASON = 'ahead_read_two_stars';
 
 /** True from the first pick date the path owns the stake. */
 export function trustedTotalLive(pickDate) {
@@ -160,6 +209,22 @@ export function trustedTotalOneSize(pickDate) {
     if (v === '1' || v === 'true' || v === 'on' || v === 'yes') return true;
   }
   return TRUSTED_TOTAL_ONE_SIZE_DEFAULT;
+}
+
+/**
+ * True when the star ladder sizes on top of the one size. Env
+ * TRUSTED_TOTAL_STAR_LADDER=0 leaves every staked total at the one size
+ * and =1 forces the ladder. It never runs where the one size does not.
+ */
+export function trustedTotalStarLadder(pickDate) {
+  if (!trustedTotalOneSize(pickDate)) return false;
+  const raw = globalThis.process?.env?.TRUSTED_TOTAL_STAR_LADDER ?? null;
+  if (raw != null && raw !== '') {
+    const v = String(raw).trim().toLowerCase();
+    if (v === '0' || v === 'false' || v === 'off' || v === 'no') return false;
+    if (v === '1' || v === 'true' || v === 'on' || v === 'yes') return true;
+  }
+  return TRUSTED_TOTAL_STAR_LADDER_DEFAULT;
 }
 
 function finite(v) {
@@ -201,6 +266,7 @@ function lowerMedian(values) {
  *   listFor: string[], listAgainst: string[], margin: number,
  *   recordFor: number, recordAgainst: number, recordLead: number,
  *   steam: number|null, steamReads: number,
+ *   starsFor: string[], starsAgainst: string[],
  * }}
  */
 export function trustedTotalRead({ side, positions, sport, list = null } = {}) {
@@ -208,6 +274,7 @@ export function trustedTotalRead({ side, positions, sport, list = null } = {}) {
   const out = {
     walletsFor: 0, walletsAgainst: 0, listFor: [], listAgainst: [], margin: 0,
     recordFor: 0, recordAgainst: 0, recordLead: 0, steam: null, steamReads: 0,
+    starsFor: [], starsAgainst: [],
   };
   if (!mySide) return out;
   // One row a wallet: its largest ticket on the game.
@@ -235,16 +302,21 @@ export function trustedTotalRead({ side, positions, sport, list = null } = {}) {
       out.walletsAgainst += 1;
     }
     if (!rec) continue;
+    const star = Number.isFinite(rec.z) && rec.z >= TRUSTED_TOTAL_STAR_LEVEL;
     if (mine) {
       out.recordFor += rec.z;
       if (rec.up) out.listFor.push(wallet);
+      if (star) out.starsFor.push(wallet);
     } else {
       out.recordAgainst += rec.z;
       if (rec.up) out.listAgainst.push(wallet);
+      if (star) out.starsAgainst.push(wallet);
     }
   }
   out.listFor.sort();
   out.listAgainst.sort();
+  out.starsFor.sort();
+  out.starsAgainst.sort();
   out.margin = out.listFor.length - out.listAgainst.length;
   out.recordLead = out.recordFor - out.recordAgainst;
   out.steam = lowerMedian(steams);
@@ -269,6 +341,16 @@ export function trustedTotalRung(read, pickDate = null) {
   if (read.steam == null) return { rung: 0, units: 0, reason: 'no_open_read' };
   if (trustedTotalOneSize(pickDate)) {
     if (read.steam < TRUSTED_TOTAL_STEAM_HEAVY) {
+      // The star ladder: totals stars on this side and none on the other.
+      const stars = trustedTotalStarLadder(pickDate) && !(read.starsAgainst?.length > 0)
+        ? (read.starsFor?.length || 0)
+        : 0;
+      if (stars >= 2) {
+        return { rung: TRUSTED_TOTAL_TWO_STAR_UNITS, units: TRUSTED_TOTAL_TWO_STAR_UNITS, reason: TRUSTED_TOTAL_TWO_STAR_REASON };
+      }
+      if (stars === 1) {
+        return { rung: TRUSTED_TOTAL_STAR_UNITS, units: TRUSTED_TOTAL_STAR_UNITS, reason: TRUSTED_TOTAL_STAR_REASON };
+      }
       return {
         rung: TRUSTED_TOTAL_ONE_SIZE_UNITS,
         units: TRUSTED_TOTAL_ONE_SIZE_UNITS,
@@ -340,6 +422,7 @@ function zero(out, pre, reason, staked = false) {
  *   walletsFor: number, walletsAgainst: number,
  *   recordFor: number|null, recordAgainst: number|null, recordLead: number|null,
  *   steam: number|null, steamReads: number,
+ *   stars: string[], starsAgainst: string[],
  *   odds: number|null, price: number|null,
  * }}
  */
@@ -376,6 +459,8 @@ export function applyTrustedTotalPath({
     recordLead: null,
     steam: null,
     steamReads: 0,
+    stars: [],
+    starsAgainst: [],
     odds: oddsN,
     price: priceN,
   };
@@ -398,6 +483,8 @@ export function applyTrustedTotalPath({
     recordLead: read.recordLead,
     steam: read.steam,
     steamReads: read.steamReads,
+    stars: read.starsFor,
+    starsAgainst: read.starsAgainst,
   };
   const step = trustedTotalRung(read, pickDate);
   out.rung = step.rung;
@@ -426,6 +513,8 @@ export const TRUSTED_TOTAL_STAMP_FIELDS = Object.freeze([
   'v8_trustedTotalRecordLead',
   'v8_trustedTotalSteam',
   'v8_trustedTotalSteamReads',
+  'v8_trustedTotalStars',
+  'v8_trustedTotalStarsAgainst',
   'v8_trustedTotalOdds',
   'v8_unitsPreTrustedTotal',
 ]);
@@ -457,6 +546,8 @@ export function trustedTotalStamp(policy) {
     v8_trustedTotalRecordLead: round2(policy.recordLead),
     v8_trustedTotalSteam: round2(policy.steam),
     v8_trustedTotalSteamReads: policy.steamReads ?? 0,
+    v8_trustedTotalStars: Array.isArray(policy.stars) ? policy.stars : [],
+    v8_trustedTotalStarsAgainst: Array.isArray(policy.starsAgainst) ? policy.starsAgainst : [],
     v8_trustedTotalOdds: policy.odds ?? null,
     v8_unitsPreTrustedTotal: policy.unitsPre,
   };
