@@ -419,6 +419,8 @@ import {
   boardScoreRescued,
   boardScoreStakes,
   boardScoreStamp,
+  boardSpreadRaiseOffFrom,
+  boardSpreadRaises,
   boardStampWallets,
   boardStoredCard,
   boardTrustWallets,
@@ -8987,12 +8989,12 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   // NFL, and CFB from BOARD_SCORE_FROM. It reads each wallet's record on
   // our own graded cards: the best wallet on the card against the best
   // wallet on the other side (the team, both markets, on a spread).
-  //   moneyline  ahead: at least 3u, 1u when the paths left it at 0.
+  //   moneyline  ahead: at least 3u, 2u when the paths left it at 0.
   //              behind: 0.
-  //   spread     ahead: at least 3u, 1u when the paths left it at 0.
-  //              behind: at most 1u.
-  //   total      ahead: 1u when the paths left it at 0.
-  //              level or behind: at most 1u.
+  //   spread     ahead: as the paths left it (no floor and no rescue from
+  //              BOARD_SCORE_SPREAD_RAISE_OFF_FROM). behind: 0.
+  //   total      ahead: 2u when the paths left it at 0.
+  //              level or behind: 0.
   // Then no card is staked against our card on the other team in the
   // sister market, and a moneyline and a spread on one team are at most
   // 6u together. A moneyline is read at the stake the V12+ disable below
@@ -12875,7 +12877,8 @@ async function main() {
     : 'not live'} from ${stSortFrom()}`);
   if (isBoardScoreLive(TARGET_DATE)) {
     console.log(`BOARD SCORE book: ${morning.boardSource}, ${morning.boardWallets ?? 0} wallets on ${morning.boardSides ?? '—'} board sides`
-      + ` · stakes ${boardScoreStakes() ? 'ON' : 'OFF (stamp only)'} from ${boardScoreFrom()}`);
+      + ` · stakes ${boardScoreStakes() ? 'ON' : 'OFF (stamp only)'} from ${boardScoreFrom()}`
+      + ` · spread raise ${boardSpreadRaises(TARGET_DATE) ? 'ON' : `OFF from ${boardSpreadRaiseOffFrom()}`}`);
     if (!(morning.boardWallets > 0)) {
       console.warn('BOARD SCORE book is empty. The rule sizes nothing new this scan and holds what it already did.');
     }

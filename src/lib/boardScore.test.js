@@ -7,6 +7,9 @@ import {
   BOARD_SCORE_DOC_FIELDS,
   BOARD_SCORE_RESCUE_UNITS,
   BOARD_SCORE_RULE_VERSION,
+  BOARD_SCORE_SPREAD_NO_RAISE_REASON,
+  BOARD_SCORE_SPREAD_RAISE_DEFAULT,
+  BOARD_SCORE_SPREAD_RAISE_OFF_FROM,
   applyBoardScore,
   boardGroup,
   boardHeldCard,
@@ -19,6 +22,8 @@ import {
   boardScoreRescued,
   boardScoreStamp,
   boardSideRows,
+  boardSpreadRaiseOffFrom,
+  boardSpreadRaises,
   boardStampWallets,
   boardSplitLoser,
   boardStoredCard,
@@ -563,4 +568,168 @@ test('opposite side', () => {
   assert.equal(boardOppositeSide('home'), 'away');
   assert.equal(boardOppositeSide('over'), 'under');
   assert.equal(boardOppositeSide('draw'), null);
+});
+
+// ── Spread raise off, from BOARD_SCORE_SPREAD_RAISE_OFF_FROM ─────────────
+
+const OFF = BOARD_SCORE_SPREAD_RAISE_OFF_FROM;
+const withEnv = (vars, fn) => {
+  const env = globalThis.process.env;
+  const was = Object.fromEntries(Object.keys(vars).map((k) => [k, env[k]]));
+  try {
+    for (const [k, v] of Object.entries(vars)) { if (v == null) delete env[k]; else env[k] = v; }
+    fn();
+  } finally {
+    for (const [k, v] of Object.entries(was)) { if (v == null) delete env[k]; else env[k] = v; }
+  }
+};
+const clean = { BOARD_SCORE_SPREAD_RAISE: null, BOARD_SCORE_SPREAD_RAISE_OFF_FROM: null };
+
+test('spread raise off: the date, the default, and the day before', () => withEnv(clean, () => {
+  assert.equal(OFF, '2026-12-31');
+  assert.equal(BOARD_SCORE_SPREAD_RAISE_DEFAULT, false);
+  assert.equal(boardSpreadRaiseOffFrom(), OFF);
+  assert.equal(boardSpreadRaises('2026-12-30'), true);
+  assert.equal(boardSpreadRaises(OFF), false);
+  assert.equal(boardSpreadRaises('2027-01-15'), false);
+  // The day before still rescues and floors a spread.
+  let p = size({ pickDate: '2026-12-30', market: 'SPREAD', read: ahead });
+  assert.equal(p.action, 'RESCUE');
+  assert.equal(p.units, 1);
+  p = size({ pickDate: '2026-12-30', market: 'SPREAD', units: 2, read: ahead });
+  assert.equal(p.action, 'FLOOR');
+  assert.equal(p.units, 3);
+}));
+
+test('spread raise off: an ahead spread is left as the ladder sized it', () => withEnv(clean, () => {
+  // No rescue.
+  let p = size({ pickDate: OFF, market: 'SPREAD', read: ahead });
+  assert.equal(p.action, 'PASS');
+  assert.equal(p.rule, 'PASS');
+  assert.equal(p.reason, BOARD_SCORE_SPREAD_NO_RAISE_REASON);
+  assert.equal(p.reason, 'ahead_no_raise');
+  assert.equal(p.units, 0);
+  assert.equal(p.unitsRule, 0);
+  assert.equal(p.rescue, false);
+  assert.equal(p.applied, false);
+  assert.equal(boardScoreRescued(p), false);
+  // No floor.
+  for (const units of [0.75, 1, 2, 2.5]) {
+    p = size({ pickDate: OFF, market: 'SPREAD', units, read: ahead });
+    assert.equal(p.action, 'PASS', String(units));
+    assert.equal(p.reason, 'ahead_no_raise', String(units));
+    assert.equal(p.units, units, String(units));
+    assert.equal(p.applied, false, String(units));
+  }
+  // A spread already at the floor reads as before.
+  p = size({ pickDate: OFF, market: 'SPREAD', units: 3, read: ahead });
+  assert.equal(p.reason, 'ahead');
+  assert.equal(p.units, 3);
+  p = size({ pickDate: OFF, market: 'SPREAD', units: 4, read: ahead });
+  assert.equal(p.units, 4);
+  // The team read still decides: own read behind, team ahead.
+  p = size({ pickDate: OFF, market: 'SPREAD', units: 2, read: { ...behind, teamScore: 6, teamGroup: 'ahead' } });
+  assert.equal(p.reason, 'ahead_no_raise');
+  assert.equal(p.units, 2);
+  // A new card reads the same way.
+  p = size({ pickDate: OFF, market: 'SPREAD', read: ahead, created: true });
+  assert.equal(p.reason, 'ahead_no_raise');
+  assert.equal(p.units, 0);
+  // The stamp says what happened.
+  const s = boardScoreStamp(size({ pickDate: OFF, market: 'SPREAD', units: 1, read: ahead }));
+  assert.equal(s.v8_boardAction, 'PASS');
+  assert.equal(s.v8_boardReason, 'ahead_no_raise');
+  assert.equal(s.v8_boardGroup, 'ahead');
+  assert.equal(s.v8_boardUnitsPre, 1);
+  assert.equal(s.v8_boardUnits, 1);
+  assert.equal(s.v8_boardApplied, false);
+}));
+
+test('spread raise off: the spread cut, the guard, and the cap are unchanged', () => withEnv(clean, () => {
+  let p = size({ pickDate: OFF, market: 'SPREAD', units: 3, read: behind });
+  assert.equal(p.action, 'MUTE');
+  assert.equal(p.reason, 'behind_mute');
+  assert.equal(p.units, 0);
+  assert.equal(boardScoreMuted(p), true);
+  p = size({ pickDate: OFF, market: 'SPREAD', units: 2, read: level });
+  assert.equal(p.action, 'PASS');
+  assert.equal(p.units, 2);
+  // Team cap on a ladder spread.
+  p = size({ pickDate: OFF, market: 'SPREAD', units: 4, read: ahead, peerSame: { units: 4, manual: false, fresh: true } });
+  assert.equal(p.action, 'TRIM');
+  assert.equal(p.units, 2);
+  // Split guard on a ladder spread sized after a staked moneyline on the other team.
+  p = size({
+    pickDate: OFF, market: 'SPREAD', units: 2, read: { ...ahead, teamScore: 9 },
+    peerOpp: { units: 2, unitsRule: 2, rescue: false, manual: false, fresh: true, team: 1 },
+  });
+  assert.equal(p.action, 'SPLIT');
+  assert.equal(p.units, 0);
+  // Manual and killed cards are still exempt.
+  assert.equal(size({ pickDate: OFF, market: 'SPREAD', units: 1, read: ahead, manual: true }).reason, 'manual');
+  assert.equal(size({ pickDate: OFF, market: 'SPREAD', units: 1, read: ahead, killed: true }).reason, 'killed');
+}));
+
+test('spread raise off: moneylines and totals are unchanged', () => withEnv(clean, () => {
+  let p = size({ pickDate: OFF, market: 'ML', read: ahead });
+  assert.equal(p.action, 'RESCUE');
+  assert.equal(p.units, 2);
+  p = size({ pickDate: OFF, market: 'ML', units: 1, read: ahead });
+  assert.equal(p.action, 'FLOOR');
+  assert.equal(p.units, 3);
+  p = size({ pickDate: OFF, market: 'ML', units: 2, read: behind });
+  assert.equal(p.action, 'MUTE');
+  p = size({ pickDate: OFF, market: 'TOTAL', read: ahead });
+  assert.equal(p.action, 'RESCUE');
+  assert.equal(p.units, 2);
+  p = size({ pickDate: OFF, market: 'TOTAL', units: 2, read: level });
+  assert.equal(p.action, 'MUTE');
+  assert.equal(p.units, 0);
+}));
+
+test('spread raise off: with no book a spread raise from before does not hold, a cut does', () => withEnv(clean, () => {
+  const noBook = { ready: false, score: null, group: null, teamScore: null, teamGroup: null };
+  let p = size({ pickDate: OFF, market: 'SPREAD', units: 0, read: noBook, held: { units: 1, unitsPre: 0, unitsRule: 1, rule: 'RESCUE' } });
+  assert.equal(p.action, 'PASS');
+  assert.equal(p.reason, 'no_book');
+  assert.equal(p.units, 0);
+  assert.equal(boardScoreRescued(p), false);
+  p = size({ pickDate: OFF, market: 'SPREAD', units: 2, read: null, held: { units: 3, unitsPre: 2, unitsRule: 3, rule: 'FLOOR' } });
+  assert.equal(p.units, 2);
+  assert.equal(p.action, 'PASS');
+  // A held spread cut still holds.
+  p = size({ pickDate: OFF, market: 'SPREAD', units: 2, read: noBook, held: { units: 0, unitsPre: 2, unitsRule: 0, rule: 'MUTE' } });
+  assert.equal(p.action, 'HOLD');
+  assert.equal(p.units, 0);
+  // A held moneyline rescue still holds, and so does a spread raise dated before the off date.
+  p = size({ pickDate: OFF, market: 'ML', units: 0, read: noBook, held: { units: 2, unitsPre: 0, unitsRule: 2, rule: 'RESCUE' } });
+  assert.equal(p.units, 2);
+  assert.equal(boardScoreRescued(p), true);
+  p = size({ pickDate: '2026-12-30', market: 'SPREAD', units: 0, read: noBook, held: { units: 1, unitsPre: 0, unitsRule: 1, rule: 'RESCUE' } });
+  assert.equal(p.units, 1);
+}));
+
+test('spread raise off: the rollback switch and the date override', () => {
+  withEnv({ ...clean, BOARD_SCORE_SPREAD_RAISE: '1' }, () => {
+    assert.equal(boardSpreadRaises(OFF), true);
+    let p = size({ pickDate: OFF, market: 'SPREAD', read: ahead });
+    assert.equal(p.action, 'RESCUE');
+    assert.equal(p.units, 1);
+    p = size({ pickDate: OFF, market: 'SPREAD', units: 2, read: ahead });
+    assert.equal(p.action, 'FLOOR');
+    assert.equal(p.units, 3);
+  });
+  withEnv({ ...clean, BOARD_SCORE_SPREAD_RAISE: '0' }, () => {
+    assert.equal(boardSpreadRaises(OFF), false);
+    assert.equal(boardSpreadRaises('2026-12-30'), true);
+  });
+  withEnv({ ...clean, BOARD_SCORE_SPREAD_RAISE_OFF_FROM: '2026-12-10' }, () => {
+    assert.equal(boardSpreadRaiseOffFrom(), '2026-12-10');
+    assert.equal(boardSpreadRaises('2026-12-09'), true);
+    assert.equal(boardSpreadRaises('2026-12-10'), false);
+    assert.equal(size({ pickDate: '2026-12-10', market: 'SPREAD', read: ahead }).units, 0);
+  });
+  withEnv({ ...clean, BOARD_SCORE_SPREAD_RAISE_OFF_FROM: 'soon' }, () => {
+    assert.equal(boardSpreadRaiseOffFrom(), OFF);
+  });
 });

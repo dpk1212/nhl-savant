@@ -6,6 +6,42 @@ _Related: [`TAPE_SIZING.md`](./TAPE_SIZING.md) · [`SKILL_FEATURES.md`](./SKILL_
 
 ---
 
+## BOARD SCORE, SPREAD RAISE OFF — the board score no longer raises a spread, from 2026-12-31
+
+_Code: `src/lib/boardScore.js` (`boardSpreadRaises`, `applyBoardScore`) · wired in `scripts/syncPickStateAuthoritative.js` (startup log line only; the rule call is unchanged) · tests `src/lib/boardScore.test.js` · research `research/skill/358a_board_scorecard.py` (the designed window against the live days) · live-function replay `research/skill/360a_parity.mjs`_
+
+**The change (Dale's call, 2026-12-31).** On a spread the board score read as ahead (the team read), the stake stays as the trusted spread path left it. There is no 3u floor and no 1u rescue. The stamp reads `v8_boardAction = PASS`, `v8_boardReason = ahead_no_raise`.
+
+**What does not change.** The spread cut (team read behind → 0), the split guard, the 6u team cap, and every moneyline and total action. The read is still stamped on every spread. Manual stake, operator kill, and the T-15 freeze win as before.
+
+**Knock-on.** The spread and total star sort (`stSort.js`) boosts a staked spread with a moneyline star on the side. A spread the board used to rescue is now at 0, and a star never rescues a card at 0, so that boost no longer lands on a board rescue. Its cancel of a no-star spread rescue has nothing left to cancel on spreads; it still runs on totals.
+
+**Evidence** (research step 358; NHL / NBA / NFL / CFB). The window the rule was designed on (Oct 20 → Nov 30, the 1,755 graded cards the shipped module matched) against the days it ran live (Dec 1 → Dec 29, the stamps on 1,019 graded sides). Every graded side the rule read as ahead, flat 1u at the card price:
+
+| Market | Designed on | Live | Win rate |
+| --- | --- | --- | --- |
+| Moneyline | 141-92, +44.6u | 87-58, +15.3u | 60.5% → 60.0% |
+| Spread (team read) | 95-64, +26.6u | 21-34, −15.6u | 59.7% → 38.2% |
+| Total | 92-59, +27.7u | 31-37, −7.7u | 60.9% → 45.6% |
+
+Spread ahead by period: 69-45 · 26-19 designed, then live 9-8 · 2-6 · 6-7 · 4-13 (Dec 1–12, 13–18, 19–24, 25–29). By sport, designed → live: NBA 26-10 → 7-12 · NHL 17-12 → 10-9 · NFL 12-10 → 3-9 · CFB 40-32 → 1-4. Dec 30 added 0-3.
+
+| Spread action | Designed on | Live |
+| --- | --- | --- |
+| Rescue, as staked | 65-42, +20.3u on 107u | 15-23, −10.9u on 39u |
+| Floor, the units added | 21-13, +8.9u on 46u | 0-4, −7.0u on 7u |
+| Cut, the stake removed (kept) | 25-28, −19.7u on 132u | 12-11, +5.1u on 62u |
+
+**The live function on the December cards** (`360a_parity.mjs`, 268 graded pool-sport spread sides Dec 1 → Dec 30, each card's stamped read and ladder stake). With the rollback on it reproduces the stamped rule on 268 of 268. With the raise off, 49 rescues and 7 floors become `PASS` at the ladder's stake and no other rule changes. On the book as it ran: **+19.9u on 48u less stake** (+2.1 · +2.5 · +1.2 · +14.1 by period, the last one Dec 25–30), better on 17 days, worse on 7, worst day −1.4u. Most of that is already live: from 2026-12-29 the star sort cancels a spread rescue with no star (14-22, −9.3u on 36u of the rescues above). What this change adds on top is the floor (0-4, −7.0u) and the star-boosted rescues (0-2, −4.0u on 4u since Dec 29), about six cards a month.
+
+**What is not proven.** The live window is 30 days and 58 ahead spreads. It shows the designed result did not carry to spreads; it does not show ahead spreads will keep losing at this rate. The replay reads each card at its last stored state and does not rebuild the split guard or the team cap, so a card those took to 0 is counted at the stake it ended with.
+
+**Rollback.** Env `BOARD_SCORE_SPREAD_RAISE=1` on the sync workflows, or `BOARD_SCORE_SPREAD_RAISE_DEFAULT = true`. The floor and the rescue come back on the next scan. `BOARD_SCORE_SPREAD_RAISE_OFF_FROM` (constant or env, `YYYY-MM-DD`) moves the first date.
+
+**Merge day.** A spread the board raised earlier on the merge date goes back to the ladder's stake on the first scan after the merge, unless it is inside T-15. A moneyline on the other team that was waiting behind that spread settles one scan later.
+
+---
+
 ## SPREAD AND TOTAL STAR SORT — staked spreads and totals sorted by the moneyline star on the side, last step, from 2026-12-29
 
 _Code: `src/lib/stSort.js` (rule, star read, stamp) · the star level in `src/lib/trustedList.js` (`mlStarLevel`) · wired in `scripts/syncPickStateAuthoritative.js` (reconcile + create, last on a spread or a total; the write guard that drops a board rescue drops its boost with it) · `src/lib/boardScore.js` (`boardStoredCard`: a rescue this rule cancelled does not hold the other team's card) · tests `src/lib/stSort.test.js` · research `research/skill/344a_st_levels.py`, `344b_st_gates.py`, `344d_earlier.py`, `344e_sport.py` · live-function replay `research/skill/345b_parity.mjs`_
@@ -334,7 +370,7 @@ _Code: `src/lib/boardScore.js` (score, read, rule) · book built in `scripts/lib
 | Market | Ahead | Level | Behind |
 | --- | --- | --- | --- |
 | Moneyline | at least 3u · a 0 goes to 2u | no change | 0 |
-| Spread (team read) | at least 3u · a 0 goes to 1u | no change | 0 |
+| Spread (team read) | to 2026-12-30: at least 3u · a 0 goes to 1u. From 2026-12-31: no change (spread raise off, top of this file) | no change | 0 |
 | Total | a 0 goes to 2u | 0 | 0 |
 
 **Sizes changed on 2026-12-01 (Dale's call, rule version 2, `v8_boardVersion`).** The rule went live that morning with every rescue at 1u and a 1u cap on a spread behind and a total level or behind. On the test the rescues earned +66.9u on 343u (+19.5%, both halves) and the capped cards lost 18.5u on 107u, so the same day moneyline and total rescues went to 2u and the capped cards went to 0. The spread rescue stayed 1u because its evidence is the thinnest.
