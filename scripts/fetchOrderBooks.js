@@ -20,6 +20,9 @@ import {
   walkAsks,
   bookRead,
   appendInsideTape,
+  polyResting,
+  kalshiResting,
+  appendOpenTape,
 } from '../src/lib/orderBookLiquidity.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -118,6 +121,10 @@ async function kalshiBook(ticker) {
   return {
     yes: asksFromKalshiNoBids(book.no_dollars || book.no || []),
     no: asksFromKalshiNoBids(book.yes_dollars || book.yes || []),
+    // Dollars bid for Yes back this market's team. Dollars bid for No back the other one.
+    rest: book.yes_dollars || book.no_dollars
+      ? { yes: kalshiResting(book.yes_dollars), no: kalshiResting(book.no_dollars) }
+      : null,
   };
 }
 
@@ -140,10 +147,25 @@ function tickerForTeam(markets, team) {
   return loose?.ticker || null;
 }
 
+// Open-order money seen on each Polymarket book this run, by token.
+const polyRest = new Map();
+
 async function polyAsks(tokenId) {
   if (!tokenId) return [];
   const data = await getJson(`${CLOB}/book?token_id=${encodeURIComponent(tokenId)}`);
+  const rest = polyResting(data);
+  if (rest) polyRest.set(String(tokenId), rest);
   return asksFromPoly(data?.asks);
+}
+
+// Open-order money is recorded for games from six hours after the start
+// back to 36 hours before it. A game with no start time is recorded.
+const OPEN_BEFORE_MS = 36 * 60 * 60 * 1000;
+const OPEN_AFTER_MS = 6 * 60 * 60 * 1000;
+function inOpenWindow(startIso, now) {
+  const t = Date.parse(startIso || '');
+  if (!Number.isFinite(t)) return true;
+  return t - now <= OPEN_BEFORE_MS && now - t <= OPEN_AFTER_MS;
 }
 
 function prevGame(prev, sport, gameKey) {
@@ -157,6 +179,8 @@ async function main() {
   const pinn = readJson('pinnacle_history.json') || {};
   const prev = readJson('orderbook_liquidity.json') || {};
   const games = {};
+  const openGames = {};
+  const nowS = Math.floor(now / 1000);
   let books = 0;
   let failed = 0;
 
@@ -205,13 +229,16 @@ async function main() {
         console.warn(`  kalshi ${id} event: ${err.message}`);
       }
     }
+    const kRest = { away: null, home: null };
     if (awayTicker) {
       const book = await take(`kalshi ${id} ML away`, () => kalshiBook(awayTicker));
       mlVenues.away.kalshi = book?.yes || [];
+      kRest.away = book?.rest || null;
     }
     if (homeTicker) {
       const book = await take(`kalshi ${id} ML home`, () => kalshiBook(homeTicker));
       mlVenues.home.kalshi = book?.yes || [];
+      kRest.home = book?.rest || null;
     }
     const tokens = p?.polyMl?.tokenIds;
     if (Array.isArray(tokens) && tokens[0]) {
@@ -304,6 +331,36 @@ async function main() {
     if (row.ml.away || row.ml.home || row.spreads.length || row.totals.length) {
       games[id] = row;
     }
+
+    // Open-order money behind each side, one point a cycle. Its own block
+    // in the file, so nothing the play cards read changes.
+    if (inOpenWindow(p?.commence || pin?.commence || pin?.commenceTime, now)) {
+      const was = prev?.open?.games?.[id] || null;
+      const open = {};
+      const ml = {};
+      if (kRest.away || kRest.home) {
+        const a = (kRest.away?.yes || 0) + (kRest.home?.no || 0);
+        const h = (kRest.home?.yes || 0) + (kRest.away?.no || 0);
+        const tape = appendOpenTape(was?.ml?.kalshi, [nowS, a, h], nowS);
+        if (tape.length) ml.kalshi = tape;
+      }
+      const r0 = Array.isArray(tokens) && tokens[0] ? polyRest.get(String(tokens[0])) : null;
+      if (r0) {
+        const t0Away = p.polyMl.token0IsAway !== false;
+        const tape = appendOpenTape(was?.ml?.poly, [nowS, t0Away ? r0.own : r0.other, t0Away ? r0.other : r0.own], nowS);
+        if (tape.length) ml.poly = tape;
+      }
+      if (ml.kalshi || ml.poly) open.ml = ml;
+      // Spread and total points are in the exchange's own order: first outcome, second outcome.
+      for (const [name, m] of [['spread', polySpread], ['total', polyTotal]]) {
+        const r = Array.isArray(m?.tokenIds) && m.tokenIds[0] ? polyRest.get(String(m.tokenIds[0])) : null;
+        if (!r) continue;
+        const same = was?.[name] && was[name].line === m.line;
+        const tape = appendOpenTape(same ? was[name].poly : null, [nowS, r.own, r.other], nowS);
+        if (tape.length) open[name] = { line: m.line, poly: tape };
+      }
+      if (Object.keys(open).length) openGames[id] = open;
+    }
   }
 
   const novig = process.env.NOVIG_CLIENT_ID && process.env.NOVIG_CLIENT_SECRET;
@@ -317,9 +374,11 @@ async function main() {
       prophetx: prophet ? 'credentials-present' : 'no-credentials',
     },
     games,
+    open: { keep: 'one point a cycle, [seconds, first side, second side] in dollars', games: openGames },
   };
   writeFileSync(OUT, JSON.stringify(out));
   console.log(`Wrote ${Object.keys(games).length} games, ${books} books, ${failed} misses → ${OUT}`);
+  console.log(`Open-order money recorded for ${Object.keys(openGames).length} games`);
   if (!novig) console.log('Novig book skipped — set NOVIG_CLIENT_ID and NOVIG_CLIENT_SECRET');
   if (!prophet) console.log('ProphetX book skipped — set PROPHETX_ACCESS_KEY and PROPHETX_SECRET_KEY');
 }

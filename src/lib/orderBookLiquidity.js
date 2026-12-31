@@ -131,6 +131,77 @@ export function appendInsideTape(prev, point, now = Date.now()) {
   return { tape: trimmed, hourAgoProb: hourAgo?.insideProb ?? null };
 }
 
+/* ───────────── Open-order money, recorded over the day ─────────────
+ * How many dollars are resting in the book behind each side. An order to
+ * buy a side backs that side. An order to sell it backs the other one,
+ * for what the seller stands to lose. One point is written each cycle so
+ * the Signals page can show the money building.
+ */
+export const OPEN_NEAR = 0.05;
+export const OPEN_KEEP = 48;
+export const OPEN_MAX_AGE_S = 24 * 60 * 60;
+export const OPEN_REPLACE_S = 8 * 60;
+
+/**
+ * Polymarket book for one token. `own` backs that token's side, `other`
+ * backs the opposite side. `Near` counts only orders within 5 cents of
+ * the middle of the book.
+ */
+export function polyResting(book, near = OPEN_NEAR) {
+  const rows = (list) => (Array.isArray(list) ? list : [])
+    .map((r) => ({ p: Number(r?.price), s: Number(r?.size) }))
+    .filter((r) => r.p > 0 && r.p < 1 && r.s > 0);
+  const bids = rows(book?.bids);
+  const asks = rows(book?.asks);
+  if (bids.length === 0 && asks.length === 0) return null;
+  const bid = bids.length ? Math.max(...bids.map((r) => r.p)) : null;
+  const ask = asks.length ? Math.min(...asks.map((r) => r.p)) : null;
+  const mid = bid != null && ask != null ? (bid + ask) / 2 : bid ?? ask;
+  let own = 0; let other = 0; let ownNear = 0; let otherNear = 0;
+  for (const r of bids) {
+    const usd = r.p * r.s;
+    own += usd;
+    if (r.p >= mid - near) ownNear += usd;
+  }
+  for (const r of asks) {
+    const usd = (1 - r.p) * r.s;
+    other += usd;
+    if (r.p <= mid + near) otherNear += usd;
+  }
+  return {
+    own: Math.round(own), other: Math.round(other),
+    ownNear: Math.round(ownNear), otherNear: Math.round(otherNear),
+    bid, ask, mid: +mid.toFixed(4),
+  };
+}
+
+/** Kalshi bids on one side of one market, [[price, count]], in dollars. */
+export function kalshiResting(rows) {
+  let usd = 0;
+  for (const r of Array.isArray(rows) ? rows : []) {
+    const price = Number(r?.[0]);
+    const count = Number(r?.[1]);
+    if (price > 0 && price < 1 && count > 0) usd += price * count;
+  }
+  return Math.round(usd);
+}
+
+/**
+ * Add one [seconds, first side, second side] point. A point within eight
+ * minutes of the last one replaces it, so a restarted job does not double
+ * up. Keeps the last 48 points and nothing older than a day.
+ */
+export function appendOpenTape(prev, point, nowS = Math.floor(Date.now() / 1000)) {
+  const ok = (p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && Number.isFinite(p[2]);
+  const tape = (Array.isArray(prev) ? prev : []).filter((p) => ok(p) && p[0] >= nowS - OPEN_MAX_AGE_S && p[0] <= nowS);
+  if (ok(point) && (point[1] > 0 || point[2] > 0)) {
+    const last = tape[tape.length - 1];
+    if (last && point[0] - last[0] < OPEN_REPLACE_S) tape.pop();
+    tape.push([Math.round(point[0]), Math.round(point[1]), Math.round(point[2])]);
+  }
+  return tape.slice(-OPEN_KEEP);
+}
+
 export function pickCardBook(doc, { sport, gameKey, marketType, side, line } = {}) {
   const g = doc?.games?.[`${sport}|${gameKey}`];
   if (!g || !side) return null;

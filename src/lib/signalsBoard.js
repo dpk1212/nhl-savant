@@ -364,6 +364,10 @@ function mlRead(game, pinn, poly, live, names) {
     market: 'ml', available: true, sides, lean, checks, books,
     colA: names.away, colB: names.home,
     flow: flowOk ? { trades: game.totalTrades, cash: game.totalCash, source: 'both exchanges' } : null,
+    // The exchange market this read belongs to, and which side its first token is.
+    book: !threeWay && !suspect && Array.isArray(tok) && tok[0]
+      ? { token: String(tok[0]), first: poly.polyMl.token0IsAway !== false ? 'away' : 'home', rawLine: null, line: null }
+      : null,
     chart: {
       name: (L || sides[0]).name,
       sharp: { points: series.map((p) => p.v), start: fmtOdds(side === 'away' ? opn?.away : opn?.home), end: fmtOdds(side === 'away' ? cur?.away : cur?.home), unit: 'odds' },
@@ -490,6 +494,9 @@ function spreadRead(game, pinn, live, names) {
     market: 'spread', available: true, sides, lean, checks, books,
     colA: names.away, colB: names.home,
     flow: null,
+    book: Array.isArray(tok) && tok[0] && side0
+      ? { token: String(tok[0]), first: side0, rawLine: psLine, line: exNear ? null : `${side0 === 'away' ? names.away : names.home} ${fmtLine(psLine)}` }
+      : null,
     chart: {
       name: (L || sides[0]).name,
       sharp: { points: pts, start: pts.length ? fmtLine(pts[0]) : null, end: pts.length ? fmtLine(pts[pts.length - 1]) : null, unit: 'line' },
@@ -621,6 +628,9 @@ function totalRead(game, pinn, kalshi, live) {
     market: 'total', available: true, sides, lean, checks, books,
     colA: 'Over', colB: 'Under',
     flow: flowOk ? { trades: tf.tradeCount, cash: tf.sampleCash, source: 'Kalshi' } : null,
+    book: Array.isArray(tok) && tok[0]
+      ? { token: String(tok[0]), first: overFirst ? 'over' : 'under', rawLine: exLine, line: exNear || exLine == null ? null : `Total ${fmtTotalLine(exLine)}` }
+      : null,
     chart: {
       name: 'the total',
       sharp: { points: pts, start: pts.length ? fmtTotalLine(pts[0]) : null, end: pts.length ? fmtTotalLine(pts[pts.length - 1]) : null, unit: 'line' },
