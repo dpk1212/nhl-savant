@@ -20,6 +20,8 @@ import LockedFilterBar from '../sharpFlow/LockedFilterBar';
 import { defaultLockedFilter, describeLockedSlate } from '../../lib/lockedFilter.js';
 import { normalizeWalletShort } from '../../lib/mySharps.js';
 import { shortTeamNick } from '../../utils/teamIdentity.js';
+import SignalsBoard from '../sharpFlow/signals/SignalsBoard.jsx';
+import { buildGameData } from '../../lib/marketGames.js';
 
 const tape = (day, marks) => marks.split('').map((mark, i) => ({
   date: `2026-10-${String(day + i).padStart(2, '0')}`,
@@ -977,6 +979,36 @@ function MyFlowPreview() {
   );
 }
 
+/**
+ * The Signals page on the published market files
+ * (#/locked-card-states?view=signals, add &frame=phone for the phone page).
+ */
+function SignalsPreview({ phone }) {
+  const [data, setData] = useState(null);
+  const [tab, setTab] = useState('signals');
+  useEffect(() => {
+    const get = (f) => fetch(`${import.meta.env.BASE_URL}${f}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    Promise.all([get('polymarket_data.json'), get('kalshi_data.json'), get('pinnacle_history.json')])
+      .then(([polyData, kalshiData, pinnacleHistory]) => setData({ polyData, kalshiData, pinnacleHistory }));
+  }, []);
+  const games = useMemo(() => (data ? buildGameData(data.polyData, data.kalshiData) : []), [data]);
+  const board = data ? <SignalsBoard games={games} pinnacleHistory={data.pinnacleHistory} polyData={data.polyData} kalshiData={data.kalshiData} /> : null;
+  if (phone) {
+    return (
+      <div className="sf-locktop-page" style={{ minHeight: '100vh', background: '#0B0F1F' }}>
+        <Navigation />
+        <div style={{ padding: '1rem', paddingBottom: 96 }}>{board}</div>
+        <SharpFlowMobileNav enabled viewMode={tab} onViewMode={setTab} />
+      </div>
+    );
+  }
+  return (
+    <div style={{ minHeight: '100vh', background: '#0B0F1F', padding: '1.5rem 1rem' }}>
+      <div style={{ maxWidth: 1168, margin: '0 auto' }}>{board}</div>
+    </div>
+  );
+}
+
 // The Sharp Ladder card in every state (#/locked-card-states?view=ladder).
 // Local preview only: it is left out of the published site.
 const SharpLadderPreview = import.meta.env.DEV ? lazy(() => import('./SharpLadderPreview.jsx')) : null;
@@ -988,6 +1020,8 @@ export default function LockedCardStates() {
   const paywall = typeof window !== 'undefined' && /[?&]view=paywall/.test(window.location.hash);
   const phone = typeof window !== 'undefined' && /[?&]view=phone/.test(window.location.hash);
   const myflow = typeof window !== 'undefined' && /[?&]view=myflow/.test(window.location.hash);
+  const signals = typeof window !== 'undefined' && /[?&]view=signals/.test(window.location.hash);
+  const phoneFrame = typeof window !== 'undefined' && /[?&]frame=phone/.test(window.location.hash);
   // The new face reads our own record from the same file the live page loads.
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}sharp-flow-pnl.json`)
@@ -997,6 +1031,7 @@ export default function LockedCardStates() {
   }, []);
   if (ladder && SharpLadderPreview) return <Suspense fallback={null}><SharpLadderPreview /></Suspense>;
   if (myflow) return <MyFlowPreview />;
+  if (signals) return <SignalsPreview phone={phoneFrame} />;
   if (paywall) return <PaywallPreview />;
   if (phone) return <PhonePreview />;
   if (college) {
