@@ -201,7 +201,7 @@ export default function SignalCard({ row, market, onMarket, at, linesAt, now, li
           </section>
         ) : null}
 
-        {read.book ? <SignalLiquidity key={`${row.key}_${shownMarket}`} row={row} read={read} live={live} /> : null}
+        {read.book ? <SignalLiquidity key={`liq_${row.key}_${shownMarket}`} row={row} read={read} live={live} /> : null}
 
         {read.checks.length > 0 ? (
           <section className="sfs-sec">
