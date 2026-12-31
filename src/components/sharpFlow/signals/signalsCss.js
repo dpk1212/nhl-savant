@@ -223,6 +223,7 @@ const CSS = `
   .sfs-seg { max-width: none; }
   .sfs-charts { grid-template-columns: minmax(0, 1fr); }
   .sfs-liq .pair .v { font-size: 19px; }
+  .sfs-liq .pair .s { white-space: normal; }
   .sfs-liq .key { grid-template-columns: minmax(0, 1fr); }
   .sfs-liq .rows .n { max-width: 110px; }
   .sfs-tiles .v { font-size: 17px; }
