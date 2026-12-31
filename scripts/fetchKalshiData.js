@@ -17,6 +17,7 @@ import { parseOddsTrader } from '../src/utils/oddsTraderParser.js';
 import { makeNFLGameKey } from './lib/nflTeams.js';
 import { makeWNBAGameKey } from './lib/wnbaTeams.js';
 import { makeCFBGameKey } from './lib/cfbTeams.js';
+import { KALSHI_WHALE_MIN, addTrades, flowSplit, newFlow, topBigTrades } from './lib/kalshiTradeFlow.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -905,37 +906,14 @@ async function run() {
         ? extractTotalData(totalEvent.markets)
         : null;
 
-      // Fetch ALL trades for both away and home tickers → per-team flow + whales
-      let tradeFlow = null;
+      // Moneyline trades make the moneyline split. Spread trades make the
+      // spread split. They are kept apart: a bet on a team to cover is not
+      // a bet on that team to win.
       let kalshiWhales = null;
-      const WHALE_MIN = 100;
-      let awayTickets = 0, homeTickets = 0;
-      let awayCash = 0, homeCash = 0;
       const bigTrades = [];
-
-      const processTrades = (trades, yeaTeam, nayTeam) => {
-        for (const t of trades) {
-          const count = parseFloat(t.count_fp || '0');
-          const yesPrice = parseFloat(t.yes_price_dollars || '0');
-          const noPrice = parseFloat(t.no_price_dollars || '0');
-          const isYes = t.taker_side === 'yes';
-          const cash = isYes ? count * yesPrice : count * noPrice;
-          const team = isYes ? yeaTeam : nayTeam;
-
-          if (team === 'away') { awayTickets++; awayCash += cash; }
-          else { homeTickets++; homeCash += cash; }
-
-          if (cash >= WHALE_MIN) {
-            bigTrades.push({
-              amount: Math.round(cash),
-              side: 'BUY',
-              outcome: team === 'away' ? awayRaw : homeRaw,
-              price: Math.round((isYes ? yesPrice : noPrice) * 100),
-              ts: t.created_time ? new Date(t.created_time).getTime() : null,
-            });
-          }
-        }
-      };
+      const mlFlow = newFlow();
+      const spreadFlow = newFlow();
+      const named = { awayName: awayRaw, homeName: homeRaw, big: bigTrades };
 
       // Game-winner (moneyline) tickers
       if (gameProbs?.awayTicker || gameProbs?.homeTicker) {
@@ -943,16 +921,17 @@ async function run() {
           await sleep(150);
           const trades = await fetchAllTrades(gameProbs.awayTicker);
           console.log(`   🎯 ML trades (${awayRaw}): ${trades.length} from ${gameProbs.awayTicker}`);
-          processTrades(trades, 'away', 'home');
+          addTrades(mlFlow, trades, 'away', named);
         }
         if (gameProbs.homeTicker) {
           await sleep(150);
           const trades = await fetchAllTrades(gameProbs.homeTicker);
           console.log(`   🎯 ML trades (${homeRaw}): ${trades.length} from ${gameProbs.homeTicker}`);
-          processTrades(trades, 'home', 'away');
+          addTrades(mlFlow, trades, 'home', named);
         }
       }
-      // Also fetch spread market trades (always, for additional flow data)
+      // Spread markets, into their own tally. Yes on "Team wins by over X"
+      // is that team covering. No is the other team getting the points.
       if (spreadEvent?.markets?.length > 0) {
         const nAway = normalize(awayRaw);
         const nHome = normalize(homeRaw);
@@ -962,28 +941,17 @@ async function run() {
           const favorsHome = sub.includes(nHome) || (nHome.length > 3 && sub.includes(nHome.slice(0, 4)));
           const yeaTeam = favorsAway ? 'away' : favorsHome ? 'home' : null;
           if (!yeaTeam || !m.ticker) continue;
-          const nayTeam = yeaTeam === 'away' ? 'home' : 'away';
           await sleep(150);
           const trades = await fetchAllTrades(m.ticker);
           if (trades.length > 0) {
             console.log(`   📊 Spread trades: ${m.yes_sub_title} → ${trades.length} trades`);
           }
-          processTrades(trades, yeaTeam, nayTeam);
+          addTrades(spreadFlow, trades, yeaTeam, { ...named, marketType: 'spread' });
         }
       }
 
-      const totalTickets = awayTickets + homeTickets;
-      const totalCash = awayCash + homeCash;
-      if (totalTickets > 0) {
-        tradeFlow = {
-          awayTicketPct: Number((awayTickets / totalTickets * 100).toFixed(1)),
-          homeTicketPct: Number((homeTickets / totalTickets * 100).toFixed(1)),
-          awayMoneyPct: totalCash > 0 ? Number((awayCash / totalCash * 100).toFixed(1)) : 0,
-          homeMoneyPct: totalCash > 0 ? Number((homeCash / totalCash * 100).toFixed(1)) : 0,
-          tradeCount: totalTickets,
-          sampleCash: Math.round(totalCash),
-        };
-      }
+      const tradeFlow = flowSplit(mlFlow);
+      const spreadTradeFlow = flowSplit(spreadFlow);
 
       // ── Totals O/U trade flow (SEPARATE from ML away/home tradeFlow) ────
       // Kalshi total markets are binary YES=Over / NO=Under for a line
@@ -1006,7 +974,7 @@ async function run() {
           const outcome = isYes ? 'Over' : 'Under';
           if (isYes) { overTickets++; overCash += cash; }
           else { underTickets++; underCash += cash; }
-          if (cash >= WHALE_MIN) {
+          if (cash >= KALSHI_WHALE_MIN) {
             totalBigTrades.push({
               amount: Math.round(cash),
               side: 'BUY',
@@ -1053,16 +1021,13 @@ async function run() {
       if (bigTrades.length > 0) {
         bigTrades.sort((a, b) => b.amount - a.amount);
         const whaleCash = bigTrades.reduce((s, t) => s + t.amount, 0);
-        // Keep ML + O/U whales both visible — a pure top-10 would drop all
-        // Over/Under when moneyline whales dominate (common on MLB).
-        const mlTop = bigTrades.filter((t) => t.marketType !== 'total').slice(0, 10);
-        const ouTop = bigTrades.filter((t) => t.marketType === 'total').slice(0, 10);
-        const mixed = [...mlTop, ...ouTop].sort((a, b) => b.amount - a.amount);
+        // The ten largest of each market, so a busy moneyline cannot push
+        // the spread and Over/Under trades off the list.
         kalshiWhales = {
           count: bigTrades.length,
           totalCash: whaleCash,
           largest: bigTrades[0].amount,
-          topTrades: mixed.slice(0, 20),
+          topTrades: topBigTrades(bigTrades),
         };
       }
 
@@ -1096,7 +1061,10 @@ async function run() {
         priceMove24h: gameProbs?.priceMove24h ?? null,
         priceHistory,
         volume24h: totalVolume,
+        // Moneyline trades only.
         tradeFlow,
+        // Spread trades only, every spread line on the game.
+        spreadTradeFlow,
         // O/U-only flow from KX*TOTAL markets — never fold into tradeFlow.
         totalTradeFlow,
         whales: kalshiWhales,
