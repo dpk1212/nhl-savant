@@ -511,8 +511,11 @@ import {
   TRUSTED_TOTAL_RESCUED_BY,
   TRUSTED_TOTAL_STAKE_TIER,
   applyTrustedTotalPath,
+  trustedTotalOneSize,
+  trustedTotalOneSizeFrom,
   trustedTotalOpensSide,
   trustedTotalStamp,
+  trustedTotalStarLadder,
 } from '../src/lib/trustedTotalPath.js';
 import { isSportDoorLive, trustedCountStamp } from '../src/lib/trustedList.js';
 import {
@@ -5392,12 +5395,14 @@ async function createMissingLockedPicks({
       }
 
       // Trusted total path. Last on a total, every sport from 2026-11-23.
-      // It owns the stake: list wallets ahead by 1 or more and steam of 1%
-      // or more at first sight is 3u or 2u by its ladder, and every other
-      // side is 0, whatever the rungs before it wrote. A morning with no
-      // list is 0. The v12 score is not read. An operator kill stays. The
-      // T-15 freeze already returned. Always evaluated so the stamp is
-      // current.
+      // It owns the stake. From TRUSTED_TOTAL_ONE_SIZE_FROM: list wallets
+      // ahead by 1 or more and a first-sight steam read under 8% is 2u,
+      // 3u with one totals star on the side, 4u with two (none against).
+      // Before it: steam of 1% or more was 3u or 2u by the ladder. Every
+      // other side is 0, whatever the rungs before it wrote. A morning
+      // with no list is 0. The v12 score is not read. An operator kill
+      // stays. The T-15 freeze already returned. Always evaluated so the
+      // stamp is current.
       if (marketType === 'TOTAL') {
         const killedCreate = isOperatorKilled({ _id: docId }, side, null);
         trustedTotalCreate = applyTrustedTotalPath({
@@ -8950,10 +8955,12 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   }
 
   // Trusted total path. Last on a total, every sport from 2026-11-23. It
-  // owns the stake: list wallets ahead by 1 or more and steam of 1% or
-  // more at first sight is 3u or 2u by its ladder, and every other side
-  // is 0, whatever the rungs before it wrote. A morning with no list is
-  // 0. The v12 score is not read. Manual stake and an operator kill stay.
+  // owns the stake. From TRUSTED_TOTAL_ONE_SIZE_FROM: list wallets ahead
+  // by 1 or more and a first-sight steam read under 8% is 2u, 3u with one
+  // totals star on the side, 4u with two (none against). Before it:
+  // steam of 1% or more was 3u or 2u by the ladder. Every other side is
+  // 0, whatever the rungs before it wrote. A morning with no list is 0.
+  // The v12 score is not read. Manual stake and an operator kill stay.
   // The T-15 freeze already returned. Always evaluated so the stamp is
   // current.
   let trustedTotalPolicy = null;
@@ -12887,7 +12894,8 @@ async function main() {
     console.log(`TRUSTED list: ${morning.trustedSource}, ML ${morning.trustedMl ?? 0} · spread ${morning.trustedSpread ?? 0} · total ${morning.trustedTotal ?? 0} wallets`
       + ` · profitable on 10+ bets in a sport: ML ${morning.countingMl ?? 0} · spread ${morning.countingSpread ?? 0}`
       + ` · spread records: ${morning.recordsSpread ?? 0} wallets`
-      + ` · total sport records: ${morning.recordsTotalSport ?? 0} wallets, ${morning.listTotalSport ?? 0} up`);
+      + ` · total sport records: ${morning.recordsTotalSport ?? 0} wallets, ${morning.listTotalSport ?? 0} up`
+      + ` · total path ${trustedTotalOneSize(TARGET_DATE) ? `one size from ${trustedTotalOneSizeFrom()}, star ladder ${trustedTotalStarLadder(TARGET_DATE) ? 'ON' : 'OFF'}` : 'steam ladder'}`);
     if (isSportDoorLive(TARGET_DATE)) {
       const bySport = Object.entries(morning.sportDoorSports || {})
         .sort(([a], [b]) => a.localeCompare(b))
