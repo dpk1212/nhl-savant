@@ -580,6 +580,18 @@ import {
   mlSortStampMoved,
 } from '../src/lib/mlSort.js';
 import {
+  ML_CONSENSUS_STAMP_FIELDS,
+  applyMlConsensus,
+  isMlConsensusLive,
+  mlConsensusCapOn,
+  mlConsensusFloorOn,
+  mlConsensusFrom,
+  mlConsensusMoved,
+  mlConsensusStakes,
+  mlConsensusStamp,
+  mlConsensusStampMoved,
+} from '../src/lib/mlConsensus.js';
+import {
   ST_SORT_MUTED_BY,
   ST_SORT_REASON,
   ST_SORT_STAMP_FIELDS,
@@ -6550,6 +6562,34 @@ async function createMissingLockedPicks({
             );
           }
           if (mlSortCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlSortStamp(mlSortCreate));
+          // Moneyline consensus tier, last on a new moneyline. NHL, NBA,
+          // NFL, CFB, and CS2: a side with fewer than 3 trusted wallets
+          // net (no sport filter) is written at most 2u, and a staked
+          // side with 4 or more net is written at least 3u under the dog
+          // cap. A 0 stays 0. An operator kill stays.
+          const mlConsensusCreate = applyMlConsensus({
+            units: peakUnitsApplied,
+            pickDate: TARGET_DATE,
+            sport,
+            market: marketType,
+            side,
+            positions,
+            odds: stakeOdds ?? odds ?? null,
+            killed: isOperatorKilled({ _id: docId }, side, null),
+          });
+          if (mlConsensusMoved(mlConsensusCreate)) {
+            peakUnitsApplied = mlConsensusCreate.units;
+            peakSnapshot.units = peakUnitsApplied;
+            peakSnapshot.unitTier = unitTierLabel(peakUnitsApplied);
+            if (v8Stamps.v8_agsUnitsApplied != null) v8Stamps.v8_agsUnitsApplied = peakUnitsApplied;
+            if (v8Stamps.v8_agsV12UnitsApplied != null) v8Stamps.v8_agsV12UnitsApplied = peakUnitsApplied;
+            console.log(
+              `  ML-CONSENSUS: ${docId} ${side} ${mlConsensusCreate.action}/${mlConsensusCreate.reason}`
+              + ` (trusted ${mlConsensusCreate.for.length}-${mlConsensusCreate.against.length})`
+              + ` ${mlConsensusCreate.unitsPre}u → ${mlConsensusCreate.units}u`,
+            );
+          }
+          if (mlConsensusCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlConsensusStamp(mlConsensusCreate));
         }
         // Spread and total star sort, last on a new spread or total. A
         // staked card with a moneyline star in the sport on the side and
@@ -11925,6 +11965,65 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
     for (const field of ML_SORT_STAMP_FIELDS) patch[field] = admin.firestore.FieldValue.delete();
   }
 
+  // Moneyline consensus tier — last on every moneyline, from
+  // ML_CONSENSUS_FROM (mlConsensus.js). It reads the stake the pile sort
+  // leaves and the trusted wallets on each side of the live moneyline
+  // positions with no sport filter: every wallet trusted on this
+  // morning's moneyline list counts, whatever it has bet in the sport.
+  // NHL, NBA, NFL, CFB, and CS2:
+  //   Under +3 net: at most 2u. That holds the wallet count floor, the
+  //   agreement press, the star boost and rescue, and the pile boost.
+  //   +3 net: left.
+  //   +4 or more net, on a staked card: at least 3u under the dog cap.
+  // It does not open a side, rescue a 0, or take a stake to 0. Manual
+  // stake and an operator kill stay. The T-15 freeze already returned.
+  // Always evaluated so the stamp is current: a floor or a cap the
+  // positions no longer back falls away on the next scan, and the lock
+  // follows the bet.
+  let mlConsensusPolicy = null;
+  if (mkt === 'ML') {
+    mlConsensusPolicy = applyMlConsensus({
+      units: finalUnitsApplied,
+      pickDate,
+      sport: pick.sport,
+      market: mkt,
+      side,
+      positions: group,
+      odds: stakeOdds,
+      manual: skipManualFlinch,
+      killed: operatorKilled,
+    });
+  }
+  const mlConsensusApplied = mlConsensusMoved(mlConsensusPolicy);
+  if (mlConsensusApplied) {
+    finalUnitsApplied = mlConsensusPolicy.units;
+    patch.finalUnits = finalUnitsApplied;
+    patch.v8_agsUnitsApplied = finalUnitsApplied;
+    patch.v8_agsV12UnitsApplied = finalUnitsApplied;
+  }
+  // Moneyline consensus stamp: the count and what the rule did on every
+  // moneyline side from the first live date. A change line is logged when
+  // the rule moved the stake, or the action, the reason, or the count moved.
+  if (mlConsensusPolicy && mlConsensusPolicy.action !== 'EXEMPT') {
+    Object.assign(patch, mlConsensusStamp(mlConsensusPolicy));
+    const consensusTxt = `trusted ${mlConsensusPolicy.for.length}-${mlConsensusPolicy.against.length}`
+      + ` (net ${mlConsensusPolicy.margin >= 0 ? '+' : ''}${mlConsensusPolicy.margin})`;
+    if (mlConsensusApplied) {
+      if (sd.v8_mlConsensusAction !== mlConsensusPolicy.action
+          || Number(sd.v8_mlConsensusUnits) !== mlConsensusPolicy.units
+          || Number(sd.v8_unitsPreMlConsensus) !== mlConsensusPolicy.unitsPre) {
+        changes.push(`ML-CONSENSUS: ${mlConsensusPolicy.action}/${mlConsensusPolicy.reason} ${consensusTxt} ${mlConsensusPolicy.unitsPre}u → ${mlConsensusPolicy.units}u`);
+      }
+    } else if (mlConsensusStampMoved(sd, mlConsensusPolicy)) {
+      changes.push(
+        `ML-CONSENSUS: ${sd.v8_mlConsensusAction ?? '∅'}/${sd.v8_mlConsensusReason ?? '∅'} → ${mlConsensusPolicy.action}/${mlConsensusPolicy.reason} ${consensusTxt}`
+        + `${mlConsensusPolicy.shadow ? ` (stamp only: ${mlConsensusPolicy.unitsPre}u would be ${mlConsensusPolicy.unitsRule}u)` : ' (stamp)'}`,
+      );
+    }
+  } else if (sd.v8_mlConsensusAction != null) {
+    for (const field of ML_CONSENSUS_STAMP_FIELDS) patch[field] = admin.firestore.FieldValue.delete();
+  }
+
   // Spread and total star sort — last on every spread and total, from
   // ST_SORT_FROM (stSort.js). It reads the stake the steps before leave
   // and the moneyline star levels of the wallets holding this market.
@@ -12056,6 +12155,9 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
         // The same for the pile sort's boost and cancel.
         || mlSortBoost || mlSortCancel
         || sd.v8_mlSortAction === 'BOOST' || sd.v8_mlSortAction === 'CANCEL'
+        // The same for the consensus tier's floor and cap.
+        || mlConsensusApplied
+        || sd.v8_mlConsensusAction === 'FLOOR' || sd.v8_mlConsensusAction === 'CAP'
         // The same for the spread and total star sort.
         || stSortBoost || stSortCancel
         || sd.v8_stSortAction === 'BOOST' || sd.v8_stSortAction === 'CANCEL')) {
@@ -12877,6 +12979,11 @@ async function main() {
       ? `ON (boost ${mlSortBoostOn() ? 'on' : 'off'}, cancel ${mlSortCancelOn() ? 'on' : 'off'})`
       : 'OFF (stamp only)'}`
     : 'not live'} from ${mlSortFrom()}`);
+  console.log(`ML CONSENSUS: ${isMlConsensusLive(TARGET_DATE, 'ML')
+    ? `stakes ${mlConsensusStakes()
+      ? `ON (cap ${mlConsensusCapOn() ? 'on' : 'off'}, floor ${mlConsensusFloorOn() ? 'on' : 'off'})`
+      : 'OFF (stamp only)'}`
+    : 'not live'} from ${mlConsensusFrom()}`);
   console.log(`ST SORT: ${isStSortLive(TARGET_DATE, 'SPREAD')
     ? `stakes ${stSortStakes()
       ? `ON (boost ${stSortBoostOn() ? 'on' : 'off'}, cancel ${stSortCancelOn() ? 'on' : 'off'})`
@@ -13590,6 +13697,13 @@ async function main() {
               patch.v8_mlSortUnits = 0;
               patch.v8_unitsPreMlSort = 0;
             }
+          }
+          if (patch.v8_mlConsensusAction === 'FLOOR' || patch.v8_mlConsensusAction === 'CAP') {
+            // The consensus tier's size on a rung held here goes with it.
+            patch.v8_mlConsensusReason = patch.v8_mlConsensusAction === 'FLOOR' ? 'four_plus_no_stake' : 'under_three_no_stake';
+            patch.v8_mlConsensusAction = 'PASS';
+            patch.v8_mlConsensusUnits = 0;
+            patch.v8_unitsPreMlConsensus = 0;
           }
           const opp = oppOf[side];
           console.log(`  OPP hold: ${col}/${docId} ${side} (pick on ${opp})`);
