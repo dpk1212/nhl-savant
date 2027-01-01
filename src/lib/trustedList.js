@@ -1159,9 +1159,16 @@ function throughDoor(info, sport) {
  * Trusted, and profitable on 10 or more bets in this sport and market.
  * `wide` drops the profit: trusted with 10 or more bets there. A wallet
  * through the sport door in this sport stands where a trusted one does.
+ * `any` drops the sport as well: a trusted wallet counts in every sport,
+ * whatever it has bet there, and a door wallet counts as on the wide count.
  */
-function countsIn(info, sport, wide = false) {
+function countsIn(info, sport, wide = false, any = false) {
   const sp = normTrustedSport(sport);
+  if (any === true) {
+    if (!sp) return false;
+    if (info?.trusted === true) return true;
+    return Array.isArray(info?.played) && info.played.includes(sp) && throughDoor(info, sp);
+  }
   const where = wide ? info?.played : info?.sports;
   if (!sp || !Array.isArray(where) || !where.includes(sp)) return false;
   return info?.trusted === true || throughDoor(info, sp);
@@ -1179,12 +1186,14 @@ export function isTrustedWalletOn(market, wallet, sport, list = null) {
  * that is not this market is skipped. A wallet on both sides counts on
  * its larger ticket. A wallet counts only where it is profitable: the
  * row's sport, or `sport` when the row carries none. With `wide`, a
- * trusted wallet with 10 or more bets there counts, up or down.
+ * trusted wallet with 10 or more bets there counts, up or down. With
+ * `any`, every trusted wallet counts, whatever it has bet in the sport
+ * (mlConsensus.js).
  *
  * @returns {{ for: string[], against: string[], margin: number }}
  */
 export function trustedSideCount({
-  market, side, positions, sport = null, list = null, wide = false,
+  market, side, positions, sport = null, list = null, wide = false, any = false,
 } = {}) {
   const index = list instanceof Map ? list : listIndex;
   const mkt = normTrustedMarket(market);
@@ -1198,7 +1207,7 @@ export function trustedSideCount({
     const wallet = trustedWalletId(raw);
     const rowSide = String(raw?.side || '').toLowerCase();
     if (!wallet || !rowSide) continue;
-    if (!countsIn(index.get(listKey(mkt, wallet)), raw?.sport || sport, wide === true)) continue;
+    if (!countsIn(index.get(listKey(mkt, wallet)), raw?.sport || sport, wide === true, any === true)) continue;
     const invested = Number(raw?.invested ?? raw?.size);
     const size = invested > 0 ? invested : 0;
     if (!held.has(wallet)) held.set(wallet, new Map());
