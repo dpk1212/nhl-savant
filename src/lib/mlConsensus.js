@@ -1,89 +1,107 @@
 /**
  * Moneyline consensus tier. From 2027-01-01 (Dale's call).
  *
- * The top sizes on a moneyline go to the sides the trusted wallets are
- * stacked on. The count is every wallet on this morning's moneyline list
- * that is trusted, on this side of the live moneyline positions, minus
- * the ones on the other side (trustedList.js, trustedSideCount with
- * `any`). It has no sport filter: a trusted wallet counts whatever it
- * has bet in the sport. That is wider than the ladder's count
- * (v8_v13MlMargin, 10 or more moneyline bets in the sport) and the list
- * count (v8_trustedListMargin, also up in units there). A wallet on both
+ * 4u and up on a moneyline has two doors: the ladder sized the card
+ * there itself, or the trusted wallets are stacked on the side.
+ *
+ * The count is every wallet on this morning's moneyline list that is
+ * trusted, on this side of the live moneyline positions, minus the ones
+ * on the other side (trustedList.js, trustedSideCount with `any`). It
+ * has no sport filter: a trusted wallet counts whatever it has bet in
+ * the sport. That is wider than the ladder's count (v8_v13MlMargin, 10
+ * or more moneyline bets in the sport) and the list count
+ * (v8_trustedListMargin, also up in units there). A wallet on both
  * sides counts on its larger ticket.
  *
  * NHL, NBA, NFL, CFB, and CS2 moneylines only.
  *
- *   Net under +3      at most 2u.
- *   Net +3            left as it is.
- *   Net +4 or more    at least 3u on a staked card, under the dog cap
- *                     (oddsCap.js).
+ *   UP     Net +4 or more on a staked card: at least 4u, under the dog
+ *          cap (oddsCap.js). It never lowers a stake.
+ *   HOLD   Net under +4, the card is at 4u or more, and the ladder
+ *          itself (v13MlPath.js, v8_v13MlUnits) staked it under 4u: 3u.
+ *          The steps after the ladder lifted it there: the board score,
+ *          the wallet count, the agreement press, the star sort, the
+ *          pile sort.
+ *   LEFT   Everything else: a card the ladder sized at 4u or more, every
+ *          card under 4u with a net under +4, every card at 0.
  *
- * It does not open a side, rescue a 0, take a stake to 0, or push a card
- * past 3u. It runs last on a moneyline, after the pile sort, on the
- * stake every step before it leaves, so the cap also holds the wallet
- * count floor, the agreement press, the star boost and rescue, and the
- * pile boost to 2u on a side under +3. Manual stake, an operator kill,
+ * It does not open a side, rescue a 0, or take a stake to 0. It runs
+ * last on a moneyline, after the pile sort, on the stake every step
+ * before it leaves. The steps before it keep running and keep their
+ * stamps; this step is their ceiling. Manual stake, an operator kill,
  * and the T-15 freeze win. Spreads and totals are not read. CBB, tennis,
  * soccer, and every other sport are read, stamped, and left. A morning
  * the list did not build moves nothing.
  *
- * Where it came from (research steps 378 to 380). Every moneyline side a
- * tracked wallet bet, Oct 1 – Dec 30, at the price the wallets paid,
- * tickets first seen 15 minutes or more before the start, wins above
- * the price per 100 sides (pt):
+ * Where it came from (research steps 378 to 385).
  *
- *   NHL, NBA, NFL, CFB together      Oct 1–Nov 19 | Nov 20–Dec 12 | Dec 13–30
- *     net +1          372-313,  +1pt     +4pt | −6pt | +5pt
- *     net +2          189-158,  −1pt     +1pt | +4pt | −10pt
- *     net +3           87-54,   +7pt     +2pt | +15pt | +9pt
- *     net +4 or more   67-23,  +17pt    +18pt | +15pt | +16pt
- *     net −3 or worse  71-147, −12pt     −8pt | −17pt | −14pt
- *   CS2 net +3 or more 21-9, +10pt. Soccer 26-17, −6pt (it runs the
- *   other way). Tennis reached +3 on 2 sides.
+ * Every moneyline side a tracked wallet bet, Oct 1 – Dec 30, at the
+ * price the wallets paid, NHL, NBA, NFL, and CFB, wins above the price
+ * per 100 sides (pt), Oct 1–Nov 19 | Nov 20–Dec 12 | Dec 13–30:
+ *     net +4 or more   67-23, +17pt    +18pt | +15pt | +16pt
+ *     net +3           87-54,  +7pt     +2pt | +15pt | +9pt
+ *     net +1           372-313, +1pt    +4pt | −6pt | +5pt
  *
- *   A wallet's own record in the sport, its star level, steam, and the
- *   dollars behind the side did not sort these sides on top of the
- *   count. The trusted wallets the sport filter drops do: sides where
- *   they are net +2 or more went 45-26, +12pt (NHL and NBA).
+ * Our staked moneyline cards, the five sports, Nov 23 – Dec 30, flat.
+ * Three counts, because the live count cannot be re-run: an estimate of
+ * this count (the stamped ladder wallets plus the trusted tickets the
+ * sport filter dropped), the ladder's stamped count, the research
+ * ticket count:
+ *     net +4 or more   33-6 | 26-2 | 29-7
+ *     net +3           24-25 | 29-26 | 19-11
+ *     net +2           60-45 | 54-43 | 37-29
+ *     net +1           54-34 | 68-42 | 50-35
+ *   and on the count the confirmation stamps live (v8_mlConfirmLead,
+ *   any sport, Dec 22 – 31): net +4 or more 5-2.
+ *   Under +4 the count does not sort our staked cards. A 2u cap on
+ *   every card under +3 was built first and dropped: against the steps
+ *   that now size those cards it was −18.6u to −22.7u on the replay.
  *
- * Replayed on the book as it ran, moneyline cards Nov 23 – Dec 30, with
- * an estimate of this count (the stamped ladder wallets plus the trusted
- * tickets the sport filter dropped), Nov 23–Dec 12 | Dec 13–30:
+ * The two moves on three books (research/skill/385a_top_tier_design.py):
+ * the cards as they ran Nov 23 – Dec 30, the same games under today's
+ * full chain (step 343 replay, to Dec 27), and the live count on the
+ * cards as they ran Dec 22 – 31. Estimate | stamped | tickets:
  *
- *   NHL, NBA, NFL, CFB, CS2   116 cards moved, +13.3u on 97u less staked
- *                             (+4.7u | +8.6u). Rule days 20 up, 14 down,
- *                             worst −3.5u.
- *     3u or more, as ran      73-43, +36.9u on 402u
- *     3u or more, this rule   41-10, +60.6u on 172u
- *   By sport: NBA +6.3u, CS2 +5.9u, NHL +5.3u, NFL −0.9u (7 cards),
- *   CFB −3.3u (10 cards).
- *   Flat on those cards by this count: +4 or more 46-11; +3 47-37;
- *   +1 and +2 194-135 (−1pt). Our 3u-or-more cards: +4 or more 17-4,
- *   +38.2u on 72u; +3 8-5, +2.7u on 50u; under +3 48-34, −4.0u on 281u.
+ *   UP      as ran          +22.2u | +17.4u | +14.9u  (27 cards, 25-2)
+ *           today's chain    +4.9u |  +4.6u |  +2.0u
+ *           live count       +3.5u  (4 cards, 4-0)
+ *   HOLD    as ran           +2.2u |  +1.5u |  +1.8u  (14 cards, 8-6)
+ *           today's chain    −5.2u | −10.0u |  −7.0u
+ *           live count       +1.9u  (12 cards, 6-6)
+ *   BOTH    as ran          +24.4u | +18.9u | +16.6u
+ *           today's chain    −0.3u |  −5.4u |  −5.0u
+ *           live count       +5.4u
  *
- * What is not proven. The replay is on the same games the count was
- * read on. The count in the replay is an estimate, not a re-run: it
- * includes tickets first seen in the last 15 to 20 minutes, which the
- * last scan before the freeze does not see, and about one in ten of the
- * trusted tickets on a side was not on the card's live count for other
- * reasons (a hidden market-maker or trader wallet, a position missing at
- * the scan). On the ladder's own stamped count the same rule is +8.0u
- * (+0.8u | +7.2u), and on the research ticket count, which this code
- * reproduces card for card, it is +5.8u (−3.8u | +9.6u). The three
- * counts bracket what the live count will do.
- * The gain is from Dec 13 on: before that the cap gives back what the
- * ladder's 3u and 4u favorites with one wallet ahead were winning.
- * Football is in on the every-game record (NFL 15-7, CFB 18-7 at +3 or
- * more); on our 17 football cards the rule is −4.2u, and it is red on
- * all three counts (−4.2u, −5.0u, −6.4u). The line at +4 for
- * the floor and +3 for the cap was read on the same data. NHL and NBA
- * sides at +3 or more on the ticket count that we had at 4u or more went
- * 4-4, which is why the floor is 3u.
- * Tennis and soccer are left: the rule there is −19.6u.
+ *   4u and up, as ran (estimate)   31-13, +24.7u on 182u → 48-9, +87.1u
+ *                                  on 234u
+ *   4u and up, live count          9-8, −8.4u on 71u → 7-2, +13.3u on 39u
+ *   Who was at 4u and up as ran: ladder-sized 21-6, +30.3u on 113u;
+ *   lifted there with net +4 or more 2-1; lifted there under +4 8-6,
+ *   −8.6u on 56u. Moneylines at 4u and up Nov 20 – Dec 31, every sport:
+ *   ladder-sized 43-17, +45.3u on 246u; lifted 12-10, −10.0u on 88.5u
+ *   (step 373).
+ *
+ * What is not proven. Every number is on the games the lines were read
+ * on. The hold is split: up on the cards as they ran and on the live
+ * count, down on the replay of today's chain, which grades the lifting
+ * rules on the games they were fitted on. The held cards land at 3u and
+ * the best 3u cards are promoted out, so the 3u to 3.5u tier reads
+ * worse after this rule (live count: 12-9, −2.3u to 14-15, −18.6u); 3u
+ * and up together on the live count goes from −10.7u to −5.3u. The +4
+ * edge was thinner in the last window (every card at +4 or more:
+ * 24-4 | 14-3 | 8-4 over Nov 23–Dec 12 | Dec 13–21 | Dec 22–30). About
+ * half the cards UP raises are favorites of −201 or heavier (13-1 on
+ * the estimate); a 4u loss there costs three wins. Cards at +4 or more
+ * that the system left at 0 were flat (13-5 at heavy prices, +1pt), so
+ * a 0 is not opened. Football is in on Dale's call: 7-1 at +4 or more
+ * on the estimate. Tennis and soccer are left: soccer runs the other
+ * way. The 6u team cap (spread plus moneyline on one team) is applied
+ * by the spread step on the next scan, the same as the wallet count
+ * floor.
  *
  * Rollback: ML_CONSENSUS_STAKES_DEFAULT = false, or env
  * ML_CONSENSUS_STAKES=0. The count keeps stamping and no stake moves.
- * One half alone: ML_CONSENSUS_CAP=0 or ML_CONSENSUS_FLOOR=0 (or the two
+ * One move alone: ML_CONSENSUS_UP=0 or ML_CONSENSUS_HOLD=0 (or the two
  * _DEFAULT constants).
  */
 
@@ -100,17 +118,15 @@ export const ML_CONSENSUS_FROM = '2027-01-01';
 export const ML_CONSENSUS_MARKET = 'ML';
 /** Sports the rule sizes. Every other sport is read, stamped, and left. */
 export const ML_CONSENSUS_SPORTS = Object.freeze(['NHL', 'NBA', 'NFL', 'CFB', 'CS2']);
-/** A side with a net count under this is capped. */
-export const ML_CONSENSUS_MIN = 3;
-/** A staked side with a net count of this or more is floored. */
+/** A side with a net count of this or more is the top tier. */
 export const ML_CONSENSUS_TOP = 4;
-/** At most this on a moneyline under ML_CONSENSUS_MIN. */
-export const ML_CONSENSUS_CAP_UNITS = 2;
-/** At least this on a staked moneyline at ML_CONSENSUS_TOP or more, under the dog cap. */
-export const ML_CONSENSUS_FLOOR_UNITS = 3;
+/** The top tier: at least this on a staked side at ML_CONSENSUS_TOP or more, under the dog cap. */
+export const ML_CONSENSUS_TOP_UNITS = 4;
+/** A lifted card under ML_CONSENSUS_TOP is held here. */
+export const ML_CONSENSUS_HOLD_UNITS = 3;
 export const ML_CONSENSUS_STAKES_DEFAULT = true;
-export const ML_CONSENSUS_CAP_DEFAULT = true;
-export const ML_CONSENSUS_FLOOR_DEFAULT = true;
+export const ML_CONSENSUS_UP_DEFAULT = true;
+export const ML_CONSENSUS_HOLD_DEFAULT = true;
 export const ML_CONSENSUS_REASON = 'ml_consensus';
 
 function envSwitch(name, fallback) {
@@ -134,14 +150,14 @@ export function mlConsensusStakes() {
   return envSwitch('ML_CONSENSUS_STAKES', ML_CONSENSUS_STAKES_DEFAULT);
 }
 
-/** False leaves the cap stamping only. */
-export function mlConsensusCapOn() {
-  return envSwitch('ML_CONSENSUS_CAP', ML_CONSENSUS_CAP_DEFAULT);
+/** False leaves the move up stamping only. */
+export function mlConsensusUpOn() {
+  return envSwitch('ML_CONSENSUS_UP', ML_CONSENSUS_UP_DEFAULT);
 }
 
-/** False leaves the floor stamping only. */
-export function mlConsensusFloorOn() {
-  return envSwitch('ML_CONSENSUS_FLOOR', ML_CONSENSUS_FLOOR_DEFAULT);
+/** False leaves the hold stamping only. */
+export function mlConsensusHoldOn() {
+  return envSwitch('ML_CONSENSUS_HOLD', ML_CONSENSUS_HOLD_DEFAULT);
 }
 
 export function isMlConsensusLive(pickDate, market) {
@@ -150,24 +166,28 @@ export function isMlConsensusLive(pickDate, market) {
     && normTrustedMarket(market) === ML_CONSENSUS_MARKET;
 }
 
-/** The floor for a price: 3u, or what the dog cap allows when that is less. */
-export function mlConsensusFloor(odds = null) {
+/** The top tier size for a price: 4u, or what the dog cap allows when that is less. */
+export function mlConsensusTopUnits(odds = null) {
   const american = odds == null || odds === '' ? NaN : Number(odds);
-  return oddsCap(ML_CONSENSUS_FLOOR_UNITS, american);
+  return oddsCap(ML_CONSENSUS_TOP_UNITS, american);
 }
 
 /**
- * `units` is the stake as the pile sort left it.
+ * `units` is the stake as the pile sort left it. `ladderUnits` is the
+ * stake the moneyline ladder itself set (what the card carries as
+ * v8_v13MlUnits: 0 when the ladder did not stake the side). With no
+ * ladder number the hold does not act.
  *
  * @returns {{
- *   action: 'FLOOR'|'CAP'|'PASS'|'EXEMPT', applied: boolean, reason: string,
- *   level: 'UNDER'|'THREE'|'TOP'|null,
+ *   action: 'UP'|'HOLD'|'PASS'|'EXEMPT', applied: boolean, reason: string,
+ *   level: 'TOP'|'UNDER'|null, ladderUnits: number|null,
  *   units: number, unitsPre: number, unitsRule: number, shadow: boolean,
  *   for: string[], against: string[], margin: number,
  * }}
  */
 export function applyMlConsensus({
   units = 0,
+  ladderUnits = null,
   pickDate = null,
   sport = null,
   market = null,
@@ -179,9 +199,13 @@ export function applyMlConsensus({
   list = null,
 } = {}) {
   const pre = Number.isFinite(Number(units)) ? Math.max(0, Number(units)) : 0;
+  const ladder = ladderUnits == null || ladderUnits === '' || !Number.isFinite(Number(ladderUnits))
+    ? null
+    : Math.max(0, Number(ladderUnits));
   const base = {
     applied: false,
     level: null,
+    ladderUnits: ladder,
     units: pre,
     unitsPre: pre,
     unitsRule: pre,
@@ -200,40 +224,41 @@ export function applyMlConsensus({
     market: ML_CONSENSUS_MARKET, side: mySide, positions, sport: sp, list, any: true,
   });
   const top = tally.margin >= ML_CONSENSUS_TOP;
-  const under = tally.margin < ML_CONSENSUS_MIN;
-  const level = top ? 'TOP' : under ? 'UNDER' : 'THREE';
-  const label = top ? 'four_plus' : under ? 'under_three' : 'three';
+  const label = top ? 'four_plus' : 'under_four';
   const read = {
-    ...base, level, for: tally.for, against: tally.against, margin: tally.margin,
+    ...base, level: top ? 'TOP' : 'UNDER', for: tally.for, against: tally.against, margin: tally.margin,
   };
   if (!ML_CONSENSUS_SPORTS.includes(sp)) return { ...read, action: 'PASS', reason: `${label}_sport_left` };
-  if (level === 'THREE') return { ...read, action: 'PASS', reason: 'three_left' };
-  // The floor never lowers a stake: a dog the cap holds under 3u keeps what it has.
+  if (!top) {
+    // Under +4 the only card this step moves is one lifted to 4u or more.
+    if (pre < ML_CONSENSUS_TOP_UNITS) return { ...read, action: 'PASS', reason: 'under_four_left' };
+    if (ladder == null) return { ...read, action: 'PASS', reason: 'under_four_no_ladder' };
+    if (ladder >= ML_CONSENSUS_TOP_UNITS) return { ...read, action: 'PASS', reason: 'under_four_ladder_sized' };
+  }
+  // The move up never lowers a stake: a dog the cap holds under 4u keeps what it has.
   const want = top
-    ? (pre > 0 ? Math.max(pre, mlConsensusFloor(odds)) : pre)
-    : Math.min(pre, ML_CONSENSUS_CAP_UNITS);
+    ? (pre > 0 ? Math.max(pre, mlConsensusTopUnits(odds)) : pre)
+    : ML_CONSENSUS_HOLD_UNITS;
   const rule = { ...read, unitsRule: want };
   if (manual === true) return { ...rule, action: 'PASS', reason: `${label}_manual_stake` };
   if (killed === true) return { ...rule, action: 'PASS', reason: `${label}_operator_kill` };
   if (!(pre > 0)) return { ...rule, action: 'PASS', reason: `${label}_no_stake` };
-  if (want === pre) {
-    return { ...rule, action: 'PASS', reason: top ? 'four_plus_at_floor' : 'under_three_at_cap' };
-  }
-  if (!mlConsensusStakes() || !(top ? mlConsensusFloorOn() : mlConsensusCapOn())) {
+  if (want === pre) return { ...rule, action: 'PASS', reason: 'four_plus_at_size' };
+  if (!mlConsensusStakes() || !(top ? mlConsensusUpOn() : mlConsensusHoldOn())) {
     return { ...rule, action: 'PASS', reason: `${label}_stamp_only`, shadow: true };
   }
   return {
     ...rule,
     applied: true,
     units: want,
-    action: top ? 'FLOOR' : 'CAP',
-    reason: label,
+    action: top ? 'UP' : 'HOLD',
+    reason: top ? 'four_plus' : 'under_four_lifted',
   };
 }
 
 /** True when the rule moved the stake this scan. */
 export function mlConsensusMoved(policy) {
-  return policy?.applied === true && (policy.action === 'FLOOR' || policy.action === 'CAP');
+  return policy?.applied === true && (policy.action === 'UP' || policy.action === 'HOLD');
 }
 
 export const ML_CONSENSUS_STAMP_FIELDS = Object.freeze([
@@ -242,6 +267,7 @@ export const ML_CONSENSUS_STAMP_FIELDS = Object.freeze([
   'v8_mlConsensusFor',
   'v8_mlConsensusAgainst',
   'v8_mlConsensusMargin',
+  'v8_mlConsensusLadderUnits',
   'v8_mlConsensusUnits',
   'v8_unitsPreMlConsensus',
 ]);
@@ -255,6 +281,7 @@ export function mlConsensusStamp(policy) {
     v8_mlConsensusFor: Array.isArray(policy.for) ? policy.for : [],
     v8_mlConsensusAgainst: Array.isArray(policy.against) ? policy.against : [],
     v8_mlConsensusMargin: Number.isFinite(Number(policy.margin)) ? Number(policy.margin) : 0,
+    v8_mlConsensusLadderUnits: policy.ladderUnits ?? null,
     v8_mlConsensusUnits: policy.units,
     v8_unitsPreMlConsensus: policy.unitsPre,
   };

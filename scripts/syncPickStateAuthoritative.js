@@ -583,13 +583,13 @@ import {
   ML_CONSENSUS_STAMP_FIELDS,
   applyMlConsensus,
   isMlConsensusLive,
-  mlConsensusCapOn,
-  mlConsensusFloorOn,
   mlConsensusFrom,
+  mlConsensusHoldOn,
   mlConsensusMoved,
   mlConsensusStakes,
   mlConsensusStamp,
   mlConsensusStampMoved,
+  mlConsensusUpOn,
 } from '../src/lib/mlConsensus.js';
 import {
   ST_SORT_MUTED_BY,
@@ -6563,12 +6563,15 @@ async function createMissingLockedPicks({
           }
           if (mlSortCreate.action !== 'EXEMPT') Object.assign(v8Stamps, mlSortStamp(mlSortCreate));
           // Moneyline consensus tier, last on a new moneyline. NHL, NBA,
-          // NFL, CFB, and CS2: a side with fewer than 3 trusted wallets
-          // net (no sport filter) is written at most 2u, and a staked
-          // side with 4 or more net is written at least 3u under the dog
-          // cap. A 0 stays 0. An operator kill stays.
+          // NFL, CFB, and CS2: a staked side with 4 or more trusted
+          // wallets net (no sport filter) is written at least 4u under
+          // the dog cap, and a side under +4 that the steps after the
+          // ladder lifted to 4u or more is written at 3u. A card the
+          // ladder itself sized at 4u or more is left. A 0 stays 0. An
+          // operator kill stays.
           const mlConsensusCreate = applyMlConsensus({
             units: peakUnitsApplied,
+            ladderUnits: v13MlCreate?.action === 'STAKE' ? (Number(v13MlCreate.units) || 0) : 0,
             pickDate: TARGET_DATE,
             sport,
             market: marketType,
@@ -11970,20 +11973,26 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   // leaves and the trusted wallets on each side of the live moneyline
   // positions with no sport filter: every wallet trusted on this
   // morning's moneyline list counts, whatever it has bet in the sport.
-  // NHL, NBA, NFL, CFB, and CS2:
-  //   Under +3 net: at most 2u. That holds the wallet count floor, the
-  //   agreement press, the star boost and rescue, and the pile boost.
-  //   +3 net: left.
-  //   +4 or more net, on a staked card: at least 3u under the dog cap.
+  // NHL, NBA, NFL, CFB, and CS2. 4u and up has two doors: the ladder
+  // sized the card there itself, or the net is +4 or more.
+  //   UP    +4 or more net, on a staked card: at least 4u under the dog
+  //         cap.
+  //   HOLD  Under +4 net, at 4u or more, and the ladder itself staked
+  //         the side under 4u (the board score, the wallet count, the
+  //         agreement press, the star sort, or the pile sort lifted it):
+  //         3u.
+  //   Everything else is left, a ladder-sized 4u or 5u card included.
   // It does not open a side, rescue a 0, or take a stake to 0. Manual
   // stake and an operator kill stay. The T-15 freeze already returned.
-  // Always evaluated so the stamp is current: a floor or a cap the
-  // positions no longer back falls away on the next scan, and the lock
-  // follows the bet.
+  // Always evaluated so the stamp is current: a move the positions no
+  // longer back falls away on the next scan, and the lock follows the
+  // bet.
   let mlConsensusPolicy = null;
   if (mkt === 'ML') {
     mlConsensusPolicy = applyMlConsensus({
       units: finalUnitsApplied,
+      // The ladder's own stake, the number the card carries as v8_v13MlUnits.
+      ladderUnits: v13MlPolicy?.action === 'STAKE' ? (Number(v13MlPolicy.units) || 0) : 0,
       pickDate,
       sport: pick.sport,
       market: mkt,
@@ -12155,9 +12164,9 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
         // The same for the pile sort's boost and cancel.
         || mlSortBoost || mlSortCancel
         || sd.v8_mlSortAction === 'BOOST' || sd.v8_mlSortAction === 'CANCEL'
-        // The same for the consensus tier's floor and cap.
+        // The same for the consensus tier's move up and hold.
         || mlConsensusApplied
-        || sd.v8_mlConsensusAction === 'FLOOR' || sd.v8_mlConsensusAction === 'CAP'
+        || sd.v8_mlConsensusAction === 'UP' || sd.v8_mlConsensusAction === 'HOLD'
         // The same for the spread and total star sort.
         || stSortBoost || stSortCancel
         || sd.v8_stSortAction === 'BOOST' || sd.v8_stSortAction === 'CANCEL')) {
@@ -12981,7 +12990,7 @@ async function main() {
     : 'not live'} from ${mlSortFrom()}`);
   console.log(`ML CONSENSUS: ${isMlConsensusLive(TARGET_DATE, 'ML')
     ? `stakes ${mlConsensusStakes()
-      ? `ON (cap ${mlConsensusCapOn() ? 'on' : 'off'}, floor ${mlConsensusFloorOn() ? 'on' : 'off'})`
+      ? `ON (up ${mlConsensusUpOn() ? 'on' : 'off'}, hold ${mlConsensusHoldOn() ? 'on' : 'off'})`
       : 'OFF (stamp only)'}`
     : 'not live'} from ${mlConsensusFrom()}`);
   console.log(`ST SORT: ${isStSortLive(TARGET_DATE, 'SPREAD')
@@ -13698,9 +13707,9 @@ async function main() {
               patch.v8_unitsPreMlSort = 0;
             }
           }
-          if (patch.v8_mlConsensusAction === 'FLOOR' || patch.v8_mlConsensusAction === 'CAP') {
+          if (patch.v8_mlConsensusAction === 'UP' || patch.v8_mlConsensusAction === 'HOLD') {
             // The consensus tier's size on a rung held here goes with it.
-            patch.v8_mlConsensusReason = patch.v8_mlConsensusAction === 'FLOOR' ? 'four_plus_no_stake' : 'under_three_no_stake';
+            patch.v8_mlConsensusReason = patch.v8_mlConsensusAction === 'UP' ? 'four_plus_no_stake' : 'under_four_no_stake';
             patch.v8_mlConsensusAction = 'PASS';
             patch.v8_mlConsensusUnits = 0;
             patch.v8_unitsPreMlConsensus = 0;
