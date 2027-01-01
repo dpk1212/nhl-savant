@@ -67,11 +67,15 @@
  * last scan before the freeze does not see, and about one in ten of the
  * trusted tickets on a side was not on the card's live count for other
  * reasons (a hidden market-maker or trader wallet, a position missing at
- * the scan). On the ladder's own stamped count the same rule is +8.0u.
+ * the scan). On the ladder's own stamped count the same rule is +8.0u
+ * (+0.8u | +7.2u), and on the research ticket count, which this code
+ * reproduces card for card, it is +5.8u (−3.8u | +9.6u). The three
+ * counts bracket what the live count will do.
  * The gain is from Dec 13 on: before that the cap gives back what the
  * ladder's 3u and 4u favorites with one wallet ahead were winning.
  * Football is in on the every-game record (NFL 15-7, CFB 18-7 at +3 or
- * more); on our 17 football cards the rule is −4.2u. The line at +4 for
+ * more); on our 17 football cards the rule is −4.2u, and it is red on
+ * all three counts (−4.2u, −5.0u, −6.4u). The line at +4 for
  * the floor and +3 for the cap was read on the same data. NHL and NBA
  * sides at +3 or more on the ticket count that we had at 4u or more went
  * 4-4, which is why the floor is 3u.
