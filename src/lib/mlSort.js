@@ -1,6 +1,17 @@
 /**
  * Moneyline pile sort. From 2026-12-29 (Dale's call).
  *
+ * STAKES OFF from 2027-01-01 (Dale's call): ML_SORT_STAKES_DEFAULT is
+ * false, so the rule keeps stamping what it would do and no stake
+ * moves. Five sizing rules shipped Dec 27 – 29 on replays of the same
+ * five weeks of games, and on the cards since, together, they were
+ * −16.5u through Dec 31 (research/skill/373b_rules.py). Too few days
+ * to judge any one of them, so all five record only and come back one
+ * at a time on live results. This one, Dec 29 – 31:
+ *   +0.9u (one boost that won; two cancels, 1-1).
+ * Turn it back on with ML_SORT_STAKES_DEFAULT = true or env
+ * ML_SORT_STAKES=1.
+ *
  * The moneylines the steps before this one leave at 1u to 3u are most of
  * the moneyline stake and returned less than half of what the plays over
  * 3u did. This step sorts the single-wallet part of that pile by whether
@@ -101,7 +112,7 @@ export const ML_SORT_BOOST_MAX = 4;
 export const ML_SORT_CANCEL_UNITS = 1;
 /** A no-star pile card in one of these sports is cancelled at any pile stake. */
 export const ML_SORT_CANCEL_SPORTS = Object.freeze(['CS2']);
-export const ML_SORT_STAKES_DEFAULT = true;
+export const ML_SORT_STAKES_DEFAULT = false;
 export const ML_SORT_BOOST_DEFAULT = true;
 export const ML_SORT_CANCEL_DEFAULT = true;
 export const ML_SORT_REASON = 'ml_sort';

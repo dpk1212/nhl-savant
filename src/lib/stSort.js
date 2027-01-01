@@ -1,6 +1,18 @@
 /**
  * Spread and total star sort. From 2026-12-29 (Dale's call).
  *
+ * STAKES OFF from 2027-01-01 (Dale's call): ST_SORT_STAKES_DEFAULT is
+ * false, so the rule keeps stamping what it would do and no stake
+ * moves. Five sizing rules shipped Dec 27 – 29 on replays of the same
+ * five weeks of games, and on the cards since, together, they were
+ * −16.5u through Dec 31 (research/skill/373b_rules.py). Too few days
+ * to judge any one of them, so all five record only and come back one
+ * at a time on live results. This one, Dec 29 – 31:
+ *   −9.1u (spread boosts 0-2, −2.0u; total boost 0-1, −1.0u; total
+ *   cancels took off 6u that went 3-0, +6.1u).
+ * Turn it back on with ST_SORT_STAKES_DEFAULT = true or env
+ * ST_SORT_STAKES=1.
+ *
  * The moneyline star (mlStar.js: a wallet's level of 2 or more on the
  * sport's moneylines, trusted or not, read from the morning list) also
  * sorts the spreads and totals we stake. This step runs last on every
@@ -96,7 +108,7 @@ export const ST_SORT_LIST_TIERS = Object.freeze({
 export const ST_SORT_BOOST_UNITS = 1;
 /** The boost stops here, under the dog cap. */
 export const ST_SORT_BOOST_MAX = 4;
-export const ST_SORT_STAKES_DEFAULT = true;
+export const ST_SORT_STAKES_DEFAULT = false;
 export const ST_SORT_BOOST_DEFAULT = true;
 export const ST_SORT_CANCEL_DEFAULT = true;
 export const ST_SORT_REASON = 'st_sort';

@@ -20,6 +20,14 @@ import {
   stSortStampMoved,
 } from './stSort.js';
 
+// The five add-on sizing rules record only by default from 2027-01-01.
+// These tests exercise the rules switched on.
+process.env.ML_WALLET_COUNT_STAKES = '1';
+process.env.ML_AGREE_STAKES = '1';
+process.env.ML_STAR_STAKES = '1';
+process.env.ML_SORT_STAKES = '1';
+process.env.ST_SORT_STAKES = '1';
+
 const DAY = ST_SORT_FROM;
 
 /**
@@ -318,4 +326,18 @@ test('a rescue the rule cancelled does not hold the other team\'s card off the b
   assert.equal(cut.units, 0);
   assert.equal(cut.unitsRule, 0);
   assert.equal(cut.rescue, false);
+});
+
+test('stakes are off by default: the rule records and moves nothing', async () => {
+  const mod = await import('./stSort.js');
+  assert.equal(mod.ST_SORT_STAKES_DEFAULT, false);
+  const prev = process.env.ST_SORT_STAKES;
+  delete process.env.ST_SORT_STAKES;
+  try {
+    assert.equal(mod.stSortStakes(), false);
+    process.env.ST_SORT_STAKES = '1';
+    assert.equal(mod.stSortStakes(), true);
+  } finally {
+    process.env.ST_SORT_STAKES = prev;
+  }
 });

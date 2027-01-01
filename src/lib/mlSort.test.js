@@ -19,6 +19,14 @@ import {
 } from './mlSort.js';
 import { ML_STAR_HOLD_MUTED_BY, ML_STAR_MUTED_BY, applyMlStar } from './mlStar.js';
 
+// The five add-on sizing rules record only by default from 2027-01-01.
+// These tests exercise the rules switched on.
+process.env.ML_WALLET_COUNT_STAKES = '1';
+process.env.ML_AGREE_STAKES = '1';
+process.env.ML_STAR_STAKES = '1';
+process.env.ML_SORT_STAKES = '1';
+process.env.ST_SORT_STAKES = '1';
+
 const DAY = ML_SORT_FROM;
 
 /**
@@ -314,4 +322,18 @@ test('the stamp carries the group and what the rule did', () => {
   assert.equal(mlSortStampMoved({}, out), true);
   assert.equal(mlSortStampMoved({ ...stamp, v8_mlSortReason: 'boost_at_cap' }, out), true);
   assert.equal(mlSortStampMoved({}, { action: 'EXEMPT' }), false);
+});
+
+test('stakes are off by default: the rule records and moves nothing', async () => {
+  const mod = await import('./mlSort.js');
+  assert.equal(mod.ML_SORT_STAKES_DEFAULT, false);
+  const prev = process.env.ML_SORT_STAKES;
+  delete process.env.ML_SORT_STAKES;
+  try {
+    assert.equal(mod.mlSortStakes(), false);
+    process.env.ML_SORT_STAKES = '1';
+    assert.equal(mod.mlSortStakes(), true);
+  } finally {
+    process.env.ML_SORT_STAKES = prev;
+  }
 });

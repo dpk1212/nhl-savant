@@ -15,6 +15,14 @@ import {
   mlAgreeTape,
 } from './mlAgree.js';
 
+// The five add-on sizing rules record only by default from 2027-01-01.
+// These tests exercise the rules switched on.
+process.env.ML_WALLET_COUNT_STAKES = '1';
+process.env.ML_AGREE_STAKES = '1';
+process.env.ML_STAR_STAKES = '1';
+process.env.ML_SORT_STAKES = '1';
+process.env.ST_SORT_STAKES = '1';
+
 const DAY = ML_AGREE_FROM;
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
@@ -365,7 +373,7 @@ test('the off switch stamps the reads and moves no stake', () => {
     assert.equal(out.unitsRule, 3);
     assert.equal(mlAgreeStamp(out).v8_mlAgreeScore, 2);
   } finally {
-    delete process.env.ML_AGREE_STAKES;
+    process.env.ML_AGREE_STAKES = '1';
   }
 });
 
@@ -431,4 +439,18 @@ test('the stamp carries the reads, and moves only when a read, the tier, or the 
   assert.equal(mlAgreeStampMoved({}, out), true);
   assert.equal(mlAgreeStampMoved({ ...stamp, v8_mlAgreeLine: 0 }, out), true);
   assert.equal(mlAgreeStampMoved({ ...stamp, v8_mlAgreeEntryMove: 1.3 }, out), false);
+});
+
+test('stakes are off by default: the rule records and moves nothing', async () => {
+  const mod = await import('./mlAgree.js');
+  assert.equal(mod.ML_AGREE_STAKES_DEFAULT, false);
+  const prev = process.env.ML_AGREE_STAKES;
+  delete process.env.ML_AGREE_STAKES;
+  try {
+    assert.equal(mod.mlAgreeStakes(), false);
+    process.env.ML_AGREE_STAKES = '1';
+    assert.equal(mod.mlAgreeStakes(), true);
+  } finally {
+    process.env.ML_AGREE_STAKES = prev;
+  }
 });

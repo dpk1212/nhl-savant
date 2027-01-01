@@ -1,6 +1,18 @@
 /**
  * Moneyline wallet count. From 2026-12-27 (Dale's call).
  *
+ * STAKES OFF from 2027-01-01 (Dale's call): ML_WALLET_COUNT_STAKES_DEFAULT is
+ * false, so the rule keeps stamping what it would do and no stake
+ * moves. Five sizing rules shipped Dec 27 – 29 on replays of the same
+ * five weeks of games, and on the cards since, together, they were
+ * −16.5u through Dec 31 (research/skill/373b_rules.py). Too few days
+ * to judge any one of them, so all five record only and come back one
+ * at a time on live results. This one, Dec 27 – 31:
+ *   −3.2u (the floor added 5-5, −0.2u on 12u; the cap took off 5.5u
+ *   that went 4-1, +2.9u).
+ * Turn it back on with ML_WALLET_COUNT_STAKES_DEFAULT = true or env
+ * ML_WALLET_COUNT_STAKES=1.
+ *
  * The size of a staked moneyline follows how many trusted wallets are on
  * the side. The count is the one the card already carries as
  * v8_trustedListFor (trustedList.js, trustedSideCount): wallets on this
@@ -70,7 +82,7 @@ export const ML_WALLET_COUNT_MIN = 2;
 export const ML_WALLET_COUNT_CAP_UNITS = 2;
 /** At least this on a staked moneyline with two or more, under the dog cap. */
 export const ML_WALLET_COUNT_FLOOR_UNITS = 3;
-export const ML_WALLET_COUNT_STAKES_DEFAULT = true;
+export const ML_WALLET_COUNT_STAKES_DEFAULT = false;
 export const ML_WALLET_COUNT_REASON = 'ml_wallet_count';
 
 /** ML_WALLET_COUNT_FROM, or env ML_WALLET_COUNT_FROM (YYYY-MM-DD) for a dry run on an earlier slate. */
