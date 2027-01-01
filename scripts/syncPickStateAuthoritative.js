@@ -556,9 +556,12 @@ import {
   ML_STAR_STAMP_FIELDS,
   applyMlStar,
   isMlStarLive,
+  isMlStarNetRescueLive,
   mlStarBoosted,
   mlStarCancelled,
   mlStarFrom,
+  mlStarNetRescue,
+  mlStarNetRescueFrom,
   mlStarRescued,
   mlStarStakes,
   mlStarStamp,
@@ -6476,6 +6479,7 @@ async function createMissingLockedPicks({
           // reconcile on the next scan. An operator kill stays.
           const mlStarCreate = applyMlStar({
             units: peakUnitsApplied,
+            ladderUnits: v13MlCreate?.action === 'STAKE' ? (Number(v13MlCreate.units) || 0) : 0,
             pickDate: TARGET_DATE,
             sport,
             market: marketType,
@@ -11757,12 +11761,21 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   // returned. Always evaluated so the stamp is current: a rescue or a
   // boost the positions no longer back falls away on the next scan, and
   // the lock follows the bet.
+  // From 2027-01-01 those four moves record only (ML_STAR_STAKES off) and
+  // one narrower move is live: the star + net rescue. A card at 0 the
+  // ladder left at 0, with a star on the side, none against, and the
+  // trusted wallets net for it by 1 or more (no sport filter), is 2u
+  // under the dog cap, in NHL, NBA, NFL, CFB, and CS2, with the same
+  // board, pick-against, and new-card guards. The consensus tier below
+  // leaves a card it opened at that size.
   let mlStarPolicy = null;
   if (mkt === 'ML') {
     const sideOffBoard = patch.superseded === true
       || (sd.superseded === true && patch.superseded !== false);
     mlStarPolicy = applyMlStar({
       units: finalUnitsApplied,
+      // The ladder's own stake: the star + net rescue only opens a card the ladder left at 0.
+      ladderUnits: v13MlPolicy?.action === 'STAKE' ? (Number(v13MlPolicy.units) || 0) : 0,
       pickDate,
       sport: pick.sport,
       market: mkt,
@@ -12001,6 +12014,8 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
       odds: stakeOdds,
       manual: skipManualFlinch,
       killed: operatorKilled,
+      // A card the star + net rescue opened this scan stays at its size.
+      rescued: mlStarRescue,
     });
   }
   const mlConsensusApplied = mlConsensusMoved(mlConsensusPolicy);
@@ -12976,7 +12991,10 @@ async function main() {
     : 'not live'} from ${mlAgreeFrom()}`);
   if (isMlStarLive(TARGET_DATE, 'ML')) {
     console.log(`ML STAR: ${morning.mlStarWallets ?? 0} wallets with a level, ${morning.mlStarOver ?? 0} wallet-sports at a star`
-      + ` · stakes ${mlStarStakes() ? 'ON' : 'OFF (stamp only)'} from ${mlStarFrom()}`);
+      + ` · stakes ${mlStarStakes() ? 'ON' : 'OFF (stamp only)'} from ${mlStarFrom()}`
+      + ` · star + net rescue ${isMlStarNetRescueLive(TARGET_DATE)
+        ? (mlStarNetRescue() ? 'ON (2u)' : 'OFF (stamp only)')
+        : 'not read'} from ${mlStarNetRescueFrom()}`);
     if (!(morning.mlStarWallets > 0)) {
       console.warn('ML STAR: the list carries no star level. The rule moves no moneyline stake this scan.');
     }

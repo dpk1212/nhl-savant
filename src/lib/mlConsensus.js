@@ -23,7 +23,9 @@
  *          the wallet count, the agreement press, the star sort, the
  *          pile sort.
  *   LEFT   Everything else: a card the ladder sized at 4u or more, every
- *          card under 4u with a net under +4, every card at 0.
+ *          card under 4u with a net under +4, every card at 0, and a
+ *          card the star + net rescue opened this scan (mlStar.js),
+ *          which stays at its 2u whatever the net.
  *
  * It does not open a side, rescue a 0, or take a stake to 0. It runs
  * last on a moneyline, after the pile sort, on the stake every step
@@ -196,6 +198,7 @@ export function applyMlConsensus({
   odds = null,
   manual = false,
   killed = false,
+  rescued = false,
   list = null,
 } = {}) {
   const pre = Number.isFinite(Number(units)) ? Math.max(0, Number(units)) : 0;
@@ -235,6 +238,8 @@ export function applyMlConsensus({
     if (ladder == null) return { ...read, action: 'PASS', reason: 'under_four_no_ladder' };
     if (ladder >= ML_CONSENSUS_TOP_UNITS) return { ...read, action: 'PASS', reason: 'under_four_ladder_sized' };
   }
+  // A card the star + net rescue opened this scan stays at the rescue's size.
+  if (top && rescued === true) return { ...read, action: 'PASS', reason: 'four_plus_rescue_left' };
   // The move up never lowers a stake: a dog the cap holds under 4u keeps what it has.
   const want = top
     ? (pre > 0 ? Math.max(pre, mlConsensusTopUnits(odds)) : pre)
