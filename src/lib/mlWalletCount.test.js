@@ -13,6 +13,14 @@ import {
 } from './mlWalletCount.js';
 import { trustedCountStamp } from './trustedList.js';
 
+// The five add-on sizing rules record only by default from 2027-01-01.
+// These tests exercise the rules switched on.
+process.env.ML_WALLET_COUNT_STAKES = '1';
+process.env.ML_AGREE_STAKES = '1';
+process.env.ML_STAR_STAKES = '1';
+process.env.ML_SORT_STAKES = '1';
+process.env.ST_SORT_STAKES = '1';
+
 const DAY = ML_WALLET_COUNT_FROM;
 
 /** A moneyline list: `{ id: ['NBA', ...] }` are trusted wallets and the sports they count in. */
@@ -283,4 +291,18 @@ test('the stamp carries the count and both stakes', () => {
   assert.equal(stamp.v8_mlWalletCountFor, 1);
   assert.equal(stamp.v8_mlWalletCountUnits, 2);
   assert.equal(stamp.v8_unitsPreMlWalletCount, 4);
+});
+
+test('stakes are off by default: the rule records and moves nothing', async () => {
+  const mod = await import('./mlWalletCount.js');
+  assert.equal(mod.ML_WALLET_COUNT_STAKES_DEFAULT, false);
+  const prev = process.env.ML_WALLET_COUNT_STAKES;
+  delete process.env.ML_WALLET_COUNT_STAKES;
+  try {
+    assert.equal(mod.mlWalletCountStakes(), false);
+    process.env.ML_WALLET_COUNT_STAKES = '1';
+    assert.equal(mod.mlWalletCountStakes(), true);
+  } finally {
+    process.env.ML_WALLET_COUNT_STAKES = prev;
+  }
 });

@@ -1,6 +1,18 @@
 /**
  * Moneyline star sort. From 2026-12-28 (Dale's call).
  *
+ * STAKES OFF from 2027-01-01 (Dale's call): ML_STAR_STAKES_DEFAULT is
+ * false, so the rule keeps stamping what it would do and no stake
+ * moves. Five sizing rules shipped Dec 27 – 29 on replays of the same
+ * five weeks of games, and on the cards since, together, they were
+ * −16.5u through Dec 31 (research/skill/373b_rules.py). Too few days
+ * to judge any one of them, so all five record only and come back one
+ * at a time on live results. This one, Dec 28 – 31:
+ *   −4.6u (rescues 2-2, −1.7u on 11.5u; two-plus boost 1-3, −1.9u;
+ *   single-wallet boost 1-2, −0.8u; one cancel that won).
+ * Turn it back on with ML_STAR_STAKES_DEFAULT = true or env
+ * ML_STAR_STAKES=1.
+ *
  * The moneylines with at most one trusted wallet on the side are sorted
  * by how good the wallet behind them is in that sport. A wallet's level
  * in a sport is how far its graded moneyline results there sit above the
@@ -145,7 +157,7 @@ export const ML_STAR_TWO_PLUS_DEFAULT = true;
 export const ML_STAR_MIN_ODDS = -425;
 /** ...through here. */
 export const ML_STAR_MAX_ODDS = 200;
-export const ML_STAR_STAKES_DEFAULT = true;
+export const ML_STAR_STAKES_DEFAULT = false;
 export const ML_STAR_REASON = 'ml_star';
 export const ML_STAR_RESCUED_BY = 'ml-star';
 export const ML_STAR_MUTED_BY = 'ml-weak-record';

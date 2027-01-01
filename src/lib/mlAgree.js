@@ -1,6 +1,17 @@
 /**
  * Moneyline agreement press. From 2026-12-28 (Dale's call).
  *
+ * STAKES OFF from 2027-01-01 (Dale's call): ML_AGREE_STAKES_DEFAULT is
+ * false, so the rule keeps stamping what it would do and no stake
+ * moves. Five sizing rules shipped Dec 27 – 29 on replays of the same
+ * five weeks of games, and on the cards since, together, they were
+ * −16.5u through Dec 31 (research/skill/373b_rules.py). Too few days
+ * to judge any one of them, so all five record only and come back one
+ * at a time on live results. This one, Dec 28 – 31:
+ *   −0.5u (2 cards, 1-1).
+ * Turn it back on with ML_AGREE_STAKES_DEFAULT = true or env
+ * ML_AGREE_STAKES=1.
+ *
  * Three reads of whether sharp money agreed with the side after our
  * trusted wallets got on it. Each is +1 (agrees), −1 (disagrees), or
  * 0 (silent). The score is the three added up, from −3 to +3.
@@ -89,7 +100,7 @@ export const ML_AGREE_SCORE = 2;
 export const ML_AGREE_MIN_WALLETS = 2;
 export const ML_AGREE_ADD_UNITS = 1;
 export const ML_AGREE_MAX_UNITS = 5;
-export const ML_AGREE_STAKES_DEFAULT = true;
+export const ML_AGREE_STAKES_DEFAULT = false;
 export const ML_AGREE_REASON = 'ml_agree';
 
 /** ML_AGREE_FROM, or env ML_AGREE_FROM (YYYY-MM-DD) for a dry run on an earlier slate. */

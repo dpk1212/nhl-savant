@@ -37,6 +37,14 @@ import {
   setTrustedList,
 } from './trustedList.js';
 
+// The five add-on sizing rules record only by default from 2027-01-01.
+// These tests exercise the rules switched on.
+process.env.ML_WALLET_COUNT_STAKES = '1';
+process.env.ML_AGREE_STAKES = '1';
+process.env.ML_STAR_STAKES = '1';
+process.env.ML_SORT_STAKES = '1';
+process.env.ST_SORT_STAKES = '1';
+
 const DAY = ML_STAR_FROM;
 
 /**
@@ -302,7 +310,7 @@ test('the switch off stamps what the rule would do and moves nothing', () => {
     assert.equal(boost.units, 2);
     assert.equal(boost.unitsRule, 3);
   } finally {
-    delete process.env.ML_STAR_STAKES;
+    process.env.ML_STAR_STAKES = '1';
   }
 });
 
@@ -525,7 +533,7 @@ test('two-plus: manual stake, operator kill, and the switches', () => {
     assert.equal(off.units, 3);
     assert.equal(off.unitsRule, 4);
   } finally {
-    delete process.env.ML_STAR_STAKES;
+    process.env.ML_STAR_STAKES = '1';
   }
   process.env.ML_STAR_TWO_PLUS = '0';
   try {
@@ -543,4 +551,18 @@ test('two-plus: manual stake, operator kill, and the switches', () => {
   assert.equal(stamp.v8_mlStarReason, 'two_plus_star');
   assert.equal(stamp.v8_mlStarUnits, 4);
   assert.equal(stamp.v8_unitsPreMlStar, 3);
+});
+
+test('stakes are off by default: the rule records and moves nothing', async () => {
+  const mod = await import('./mlStar.js');
+  assert.equal(mod.ML_STAR_STAKES_DEFAULT, false);
+  const prev = process.env.ML_STAR_STAKES;
+  delete process.env.ML_STAR_STAKES;
+  try {
+    assert.equal(mod.mlStarStakes(), false);
+    process.env.ML_STAR_STAKES = '1';
+    assert.equal(mod.mlStarStakes(), true);
+  } finally {
+    process.env.ML_STAR_STAKES = prev;
+  }
 });
