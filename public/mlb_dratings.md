@@ -1,24 +1,14 @@
 # MLB Baseball Predictions
 
-Updated 63 days ago
+Updated 64 days ago
 
-- [Completed](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798751771204#scroll-completed)
-- [Season](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798751771204#scroll-season)
-- [Simulation](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798751771204#scroll-simulation)
-- [Methodology](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798751771204#scroll-methodology)
-- [Related](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798751771204#scroll-related)
-
-## Upcoming Games for December 31, 2026
+## Upcoming Games for January 1, 2027
 
 There are no games on the schedule today.
 
-Games for Dec 30, 2026
-
-Games for Jan 1, 2027
-
 ## Completed Games
 
-[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798751771204#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798751771204#)
+[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798839530152#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798839530152#)
 
 | Time | Teams | Win | Best<br>ML | Best<br>Spread | Final<br>Runs | Sportsbook<br>Log Loss | DRatings<br>Log Loss |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -39,36 +29,12 @@ Games for Jan 1, 2027
 | [10/12/2026\<br>\<br>05:04 PM](https://www.dratings.com/predictor/mlb-baseball-predictions/058fa34b-8198-5629-9f7c-465101127a9f) | [Los Angeles Dodgers](https://www.dratings.com/teams/mlb-baseball-ratings/28-los-angeles-dodgers)<br>[Milwaukee Brewers](https://www.dratings.com/teams/mlb-baseball-ratings/23-milwaukee-brewers) | 49.6%<br>50.4% | -130<br>+120<br>-125<br>+121 | -1½+141<br>+1½-155<br>-1½+135<br>+1½-150 | 4<br>7 | -0.80802-0.80100 | -0.68538 |
 | [10/11/2026\<br>\<br>08:15 PM](https://www.dratings.com/predictor/mlb-baseball-predictions/11db6f45-d1e3-5c3e-9d99-166c236e3bf1) | [Los Angeles Dodgers](https://www.dratings.com/teams/mlb-baseball-ratings/28-los-angeles-dodgers)<br>[Milwaukee Brewers](https://www.dratings.com/teams/mlb-baseball-ratings/23-milwaukee-brewers) | 42.8%<br>57.2% | -105<br>-103<br>-105<br>+100 | -1½+173<br>+1½-195 | 1<br>2 | -0.69788-0.70528 | -0.55940 |
 
-[Load More Games](https://www.dratings.com/predictor/mlb-baseball-predictions/completed/2#scroll-completed)
-
 ## Season Prediction Results
 
 Time Period
 
-[Previous column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798751771204#) [Next column](https://www.dratings.com/predictor/mlb-baseball-predictions/?_=1798751771204#)
-
-|  | Games | Record (Pct) | No Pick |  | +/- |
+|  | Games | Record (Pct) | No Pick | Log Loss<br>#### Log Loss<br>Log loss is used to determine the accuracy of a model.<br>[More on Log Loss](https://www.dratings.com/explaining-log-loss/) Close | +/- |
 | --- | --- | --- | --- | --- | --- |
 | **Sportsbooks** | 0 | 0-0 (0.000) | 0 |  |  |
 | **Sportsbooks** | 0 | 0-0 (0.000) | 0 |  |  |
 | **DRatings** | 0 | 0-0 (0.000) | 0 |  |  |
-
-## Predictions Methodology
-
-Here we use computer estimates from the Inference Index to predict future Major League baseball games. We use previous score and pitcher data to best attempt to estimate the results of each game. The predictions do not account for injuries, or any other factors that may cause the outcome to be swayed in one direction or another. There is a lot of randomness, particularly in baseball, so there will always be some error in the prediction.
-
-Beginning in the 2014 season, we have begun including probable starting pitcher into the calculation. If there is a late change in the starting pitcher for a team and it is not reflected below then the projections will not be an accurate assessment on the game. The current projection system for Major League Baseball games is at [Level 3](https://www.dratings.com/about/predictions-disclaimer), our highest level of analysis. The Predictor should be used for entertainment purposes only.
-
-## Related Blog Posts
-
-[**Best Offshore Rewards Programs: Bovada vs. BetOnline vs. bet105** Dec 14, 2026\
-\
-We priced the rewards programs to find which one pays you back the most.](https://www.dratings.com/best-offshore-rewards-programs-bovada-vs-betonline-vs-bet105/) [**How to Maximize Your Casino Rewards Program** Nov 4, 2026\
-\
-A statistician explains how casinos score players](https://www.dratings.com/how-to-maximize-your-casino-rewards-program/) [**BetOnline vs. SportsBetting.ag: Which Should You Pick?** Oct 29, 2026\
-\
-We compare BetOnline and SportsBetting.ag head to head and tell you which one account to open.](https://www.dratings.com/betonline-vs-sportsbetting-ag-which-should-you-pick/) [**Where Should You Bet on Sports in 2026?** Oct 15, 2026\
-\
-We weigh the pros and cons of all four ways to bet on sports in 2026.](https://www.dratings.com/offshore-vs-state-licensed-vs-prediction-markets/) [**Bovada vs. BetOnline: Which Sportsbook Wins in 2026?** Oct 14, 2026\
-\
-We put them head to head on odds, limits, payouts, bonuses, mobile and more.](https://www.dratings.com/bovada-vs-betonline-which-sportsbook-wins-in-2026/) [All Blog Posts](https://www.dratings.com/blog)
