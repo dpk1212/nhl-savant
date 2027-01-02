@@ -90,6 +90,12 @@
  * was one the confirmation would have cancelled. No ladder stake another
  * step took to 0 was reopened.
  *
+ * That 9-2 is the high reading. On four of the 11 (all wins) the star
+ * replay lists the star wallet on both sides of the game, and its
+ * tickets are on our side only. A star on both sides counts on neither,
+ * so if the live positions read it as the replay did, those four would
+ * not reopen and the record is 5-2, +2.7u on 13.5u.
+ *
  * What is not proven. It is 11 cards, read on the games the levels and
  * the bar were set on. Ten were NBA (8-2) and one was NHL (1-0), and
  * the first card it reads live is an NHL one. NHL sides with a star on
