@@ -187,6 +187,21 @@ export function mlConfirmMuted(policy) {
   return policy?.action === 'CANCEL';
 }
 
+/**
+ * True when the rule cancels this card, or would if it held a stake: it
+ * read a card at 0 that is not confirmed, in a sport it acts in, under
+ * the ladder stake it keeps, with its stakes on. The star + net rescue
+ * reads this so it does not reopen a board-muted card the confirmation
+ * would take straight back to 0 (mlStar.js).
+ */
+export function mlConfirmWouldCancel(policy) {
+  if (policy?.action === 'CANCEL') return true;
+  return policy?.action === 'PASS'
+    && typeof policy.reason === 'string'
+    && policy.reason.endsWith('_no_stake')
+    && mlConfirmStakes();
+}
+
 export const ML_CONFIRM_STAMP_FIELDS = Object.freeze([
   'v8_mlConfirmAction',
   'v8_mlConfirmReason',

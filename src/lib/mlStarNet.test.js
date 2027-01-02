@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  ML_STAR_NET_REOPEN_DEFAULT,
+  ML_STAR_NET_REOPEN_FROM,
   ML_STAR_NET_RESCUE_DEFAULT,
   ML_STAR_NET_RESCUE_FROM,
   ML_STAR_NET_RESCUE_MIN,
@@ -9,19 +11,25 @@ import {
   ML_STAR_STAKES_DEFAULT,
   ML_STAR_STAMP_FIELDS,
   applyMlStar,
+  isMlStarNetReopenLive,
   isMlStarNetRescueLive,
+  mlStarNetReopen,
   mlStarNetRescue,
   mlStarNetRescueUnits,
   mlStarRescued,
   mlStarStamp,
 } from './mlStar.js';
 import { applyMlConsensus } from './mlConsensus.js';
+import { mlConfirmWouldCancel } from './mlConfirm.js';
 
 // The star + net rescue is the one live move of the star rule while its
 // stakes are off. These tests run with the defaults: ML_STAR_STAKES unset.
 delete process.env.ML_STAR_STAKES;
 delete process.env.ML_STAR_NET_RESCUE;
 delete process.env.ML_STAR_NET_RESCUE_FROM;
+delete process.env.ML_STAR_NET_REOPEN;
+delete process.env.ML_STAR_NET_REOPEN_FROM;
+delete process.env.ML_CONFIRM_STAKES;
 
 const DAY = ML_STAR_NET_RESCUE_FROM;
 
@@ -312,4 +320,159 @@ test('the consensus tier leaves a card this rescue opened at its size', () => {
   assert.equal(left.reason, 'four_plus_rescue_left');
   assert.equal(left.units, 2);
   assert.equal(left.applied, false);
+});
+
+// ─── Board-cut reopen, from 2027-01-02 ─────────────────────────────────
+// The rescue also reads a card the ladder staked and the board score
+// muted to 0. Same star, same net, same 2u.
+
+const REOPEN_DAY = ML_STAR_NET_REOPEN_FROM;
+
+/** A 3u ladder stake the board score muted this scan. */
+function cut(over = {}) {
+  return run({ positions: STAR_NET_1, ladderUnits: 3, boardCut: true, pickDate: REOPEN_DAY, ...over });
+}
+
+test('the reopen constants are the ones Dale set', () => {
+  assert.equal(ML_STAR_NET_REOPEN_FROM, '2027-01-02');
+  assert.equal(ML_STAR_NET_REOPEN_DEFAULT, true);
+  assert.equal(mlStarNetReopen(), true);
+  assert.equal(isMlStarNetReopenLive('2027-01-02'), true);
+  assert.equal(isMlStarNetReopenLive('2027-01-01'), false);
+});
+
+test('a ladder stake the board score muted, a star and the net for it: 2u, not the ladder stake', () => {
+  const out = cut();
+  assert.equal(out.action, 'RESCUE');
+  assert.equal(out.reason, 'star_net_board_cut');
+  assert.equal(out.applied, true);
+  assert.equal(out.units, 2);
+  assert.equal(out.unitsPre, 0);
+  assert.equal(out.net, 1);
+  assert.equal(mlStarRescued(out), true);
+  // Whatever the ladder had on it.
+  for (const ladderUnits of [1, 2.5, 4, 5]) assert.equal(cut({ ladderUnits }).units, 2, `ladder ${ladderUnits}`);
+  // The Jan 2 Blue Jackets card: NHL, -132, one star, two trusted for, none against.
+  const cbj = cut({
+    sport: 'NHL', odds: -132,
+    positions: [pos('star11', 'home', 100, 'NHL'), pos('tr2222', 'home', 100, 'NHL'), pos('tr3333', 'home', 100, 'NHL')],
+  });
+  assert.equal(cbj.action, 'RESCUE');
+  assert.equal(cbj.units, 2);
+  assert.equal(cbj.net, 2);
+  // A card the ladder left at 0 is still the plain rescue.
+  assert.equal(run({ positions: STAR_NET_1, pickDate: REOPEN_DAY }).reason, 'star_net');
+});
+
+test('a ladder stake another step took to 0 stays there', () => {
+  const other = cut({ boardCut: false });
+  assert.equal(other.action, 'PASS');
+  assert.equal(other.reason, 'star_net_ladder_cut');
+  assert.equal(other.units, 0);
+  // Not before its first date.
+  const early = cut({ pickDate: '2027-01-01' });
+  assert.equal(early.reason, 'star_net_ladder_cut');
+  assert.equal(early.units, 0);
+  // An unknown ladder stake is not read.
+  assert.equal(cut({ ladderUnits: null }).reason, 'star_net_no_ladder');
+});
+
+test('the reopen needs the same star and the same net', () => {
+  const noNet = cut({ positions: [pos('star11', 'home'), pos('tr2222', 'home'), pos('tr3333', 'away')] });
+  assert.notEqual(noNet.action, 'RESCUE');
+  assert.equal(noNet.units, 0);
+  const against = cut({ positions: [pos('star11', 'home'), pos('tr2222', 'away'), pos('tr3333', 'away')] });
+  assert.notEqual(against.action, 'RESCUE');
+  assert.equal(against.units, 0);
+  const noStar = cut({ positions: [pos('tr2222', 'home'), pos('tr3333', 'home'), pos('lowlvl', 'home')] });
+  assert.notEqual(noStar.action, 'RESCUE');
+  assert.equal(noStar.units, 0);
+  const starAgainst = cut({ positions: [...STAR_NET_1, pos('starag', 'away')] });
+  assert.equal(starAgainst.reason, 'star_net_star_against');
+  assert.equal(starAgainst.units, 0);
+  const cbb = cut({ sport: 'CBB', positions: [pos('star11', 'home', 100, 'CBB'), pos('tr2222', 'home', 100, 'CBB')] });
+  assert.notEqual(cbb.action, 'RESCUE');
+  assert.equal(cbb.units, 0);
+});
+
+test('the reopen keeps every guard and the dog cap', () => {
+  assert.equal(cut({ odds: 175 }).units, 1.5);
+  assert.equal(cut({ odds: 250 }).reason, 'star_net_price_out');
+  assert.equal(cut({ odds: -500 }).reason, 'star_net_price_out');
+  assert.equal(cut({ odds: null }).reason, 'star_net_no_price');
+  for (const [over, reason] of [
+    [{ opponentUnits: 2 }, 'star_net_pick_against'],
+    [{ shipping: false }, 'star_net_off_board'],
+    [{ created: true }, 'star_net_new_card'],
+    [{ manual: true }, 'star_net_manual_stake'],
+    [{ killed: true }, 'star_net_operator_kill'],
+  ]) {
+    const out = cut(over);
+    assert.equal(out.action, 'PASS', reason);
+    assert.equal(out.reason, reason);
+    assert.equal(out.units, 0, reason);
+    assert.equal(out.applied, false, reason);
+  }
+  // A card that still holds a stake is not read by the rescue at all.
+  const staked = cut({ units: 3 });
+  assert.notEqual(staked.action, 'RESCUE');
+  assert.equal(staked.units, 3);
+});
+
+test('the reopen switch: off stamps what it would do, and the rescue switch covers both', () => {
+  withEnv({ ML_STAR_NET_REOPEN: '0' }, () => {
+    const out = cut();
+    assert.equal(out.action, 'PASS');
+    assert.equal(out.reason, 'star_net_board_cut_stamp_only');
+    assert.equal(out.shadow, true);
+    assert.equal(out.units, 0);
+    assert.equal(out.unitsRule, 2);
+    // The plain rescue is not touched by it.
+    assert.equal(run({ positions: STAR_NET_1, pickDate: REOPEN_DAY }).action, 'RESCUE');
+  });
+  withEnv({ ML_STAR_NET_RESCUE: '0' }, () => {
+    const out = cut();
+    assert.equal(out.action, 'PASS');
+    assert.equal(out.reason, 'star_net_stamp_only');
+    assert.equal(out.units, 0);
+  });
+  withEnv({ ML_STAR_NET_REOPEN_FROM: '2027-02-01' }, () => {
+    assert.equal(cut().reason, 'star_net_ladder_cut');
+  });
+  withEnv({ ML_STAR_STAKES: '1' }, () => {
+    assert.equal(isMlStarNetReopenLive(REOPEN_DAY), false);
+  });
+  assert.equal(cut().action, 'RESCUE');
+});
+
+test('the reopen stamp and the consensus tier', () => {
+  const stamp = mlStarStamp(cut());
+  assert.equal(stamp.v8_mlStarAction, 'RESCUE');
+  assert.equal(stamp.v8_mlStarReason, 'star_net_board_cut');
+  assert.equal(stamp.v8_mlStarUnits, 2);
+  assert.equal(stamp.v8_unitsPreMlStar, 0);
+  for (const key of Object.keys(stamp)) assert.ok(ML_STAR_STAMP_FIELDS.includes(key), key);
+  // Four more trusted wallets for than against: the consensus tier leaves the reopened card at 2u.
+  const list = listOf({ trusted: { c1: [], c2: [], c3: [], c4: [], c5: [] } });
+  const positions = ['c1', 'c2', 'c3', 'c4', 'c5'].map((id) => pos(id, 'home'));
+  const left = applyMlConsensus({
+    units: 2, ladderUnits: 3, pickDate: REOPEN_DAY, sport: 'NBA', market: 'ML', side: 'home', positions, odds: -150, list,
+    rescued: true,
+  });
+  assert.equal(left.action, 'PASS');
+  assert.equal(left.units, 2);
+});
+
+test('the caller holds back a card the confirmation would cancel at a stake', () => {
+  assert.equal(mlConfirmWouldCancel({ action: 'CANCEL', reason: 'plain' }), true);
+  assert.equal(mlConfirmWouldCancel({ action: 'PASS', reason: 'plain_no_stake' }), true);
+  assert.equal(mlConfirmWouldCancel({ action: 'PASS', reason: 'opposed_no_stake' }), true);
+  assert.equal(mlConfirmWouldCancel({ action: 'PASS', reason: 'confirmed' }), false);
+  assert.equal(mlConfirmWouldCancel({ action: 'PASS', reason: 'plain_sport_left' }), false);
+  assert.equal(mlConfirmWouldCancel({ action: 'PASS', reason: 'plain_ladder_stake' }), false);
+  assert.equal(mlConfirmWouldCancel({ action: 'EXEMPT', reason: 'no_list' }), false);
+  assert.equal(mlConfirmWouldCancel(null), false);
+  withEnv({ ML_CONFIRM_STAKES: '0' }, () => {
+    assert.equal(mlConfirmWouldCancel({ action: 'PASS', reason: 'plain_no_stake' }), false);
+  });
 });
