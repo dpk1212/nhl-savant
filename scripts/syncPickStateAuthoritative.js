@@ -534,6 +534,7 @@ import {
   isMlConfirmLive,
   mlConfirmFrom,
   mlConfirmMuted,
+  mlConfirmWouldCancel,
   mlConfirmStakes,
   mlConfirmStamp,
 } from '../src/lib/mlConfirm.js';
@@ -556,10 +557,13 @@ import {
   ML_STAR_STAMP_FIELDS,
   applyMlStar,
   isMlStarLive,
+  isMlStarNetReopenLive,
   isMlStarNetRescueLive,
   mlStarBoosted,
   mlStarCancelled,
   mlStarFrom,
+  mlStarNetReopen,
+  mlStarNetReopenFrom,
   mlStarNetRescue,
   mlStarNetRescueFrom,
   mlStarRescued,
@@ -6480,6 +6484,7 @@ async function createMissingLockedPicks({
           const mlStarCreate = applyMlStar({
             units: peakUnitsApplied,
             ladderUnits: v13MlCreate?.action === 'STAKE' ? (Number(v13MlCreate.units) || 0) : 0,
+            boardCut: boardScoreMuted(boardCreate) && !mlConfirmWouldCancel(mlConfirmCreate),
             pickDate: TARGET_DATE,
             sport,
             market: marketType,
@@ -11768,14 +11773,22 @@ function reconcileSide({ sd, side, pick, mkt, group, walletProfiles, now, force,
   // under the dog cap, in NHL, NBA, NFL, CFB, and CS2, with the same
   // board, pick-against, and new-card guards. The consensus tier below
   // leaves a card it opened at that size.
+  // From 2027-01-02 the same rescue reopens, at the same 2u, a card the
+  // ladder staked and the board score muted, under the same star and net
+  // test. The board score mutes it again on the next scan and this step
+  // reopens it after, for as long as the read holds.
   let mlStarPolicy = null;
   if (mkt === 'ML') {
     const sideOffBoard = patch.superseded === true
       || (sd.superseded === true && patch.superseded !== false);
     mlStarPolicy = applyMlStar({
       units: finalUnitsApplied,
-      // The ladder's own stake: the star + net rescue only opens a card the ladder left at 0.
+      // The ladder's own stake: the star + net rescue opens a card the ladder left at 0...
       ladderUnits: v13MlPolicy?.action === 'STAKE' ? (Number(v13MlPolicy.units) || 0) : 0,
+      // ...and, from ML_STAR_NET_REOPEN_FROM, a ladder stake the board
+      // score muted this scan, when the board is the only step in its
+      // way: not one the confirmation would have cancelled at a stake.
+      boardCut: boardMuted && !mlConfirmWouldCancel(mlConfirmPolicy),
       pickDate,
       sport: pick.sport,
       market: mkt,
@@ -12994,7 +13007,10 @@ async function main() {
       + ` · stakes ${mlStarStakes() ? 'ON' : 'OFF (stamp only)'} from ${mlStarFrom()}`
       + ` · star + net rescue ${isMlStarNetRescueLive(TARGET_DATE)
         ? (mlStarNetRescue() ? 'ON (2u)' : 'OFF (stamp only)')
-        : 'not read'} from ${mlStarNetRescueFrom()}`);
+        : 'not read'} from ${mlStarNetRescueFrom()}`
+      + ` · board-cut reopen ${isMlStarNetReopenLive(TARGET_DATE)
+        ? (mlStarNetRescue() && mlStarNetReopen() ? 'ON (2u)' : 'OFF (stamp only)')
+        : 'not read'} from ${mlStarNetReopenFrom()}`);
     if (!(morning.mlStarWallets > 0)) {
       console.warn('ML STAR: the list carries no star level. The rule moves no moneyline stake this scan.');
     }

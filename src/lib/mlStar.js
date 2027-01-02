@@ -27,7 +27,8 @@
  * the card is on the board, nothing is staked against it, a new card
  * waits for the next scan, and a manual stake, an operator kill, and the
  * T-15 freeze win. A card the ladder staked and a later step took to 0
- * is not put back. The consensus tier does not raise a card this rescue
+ * is not put back (from 2027-01-02 with one exception, the board-cut
+ * reopen below). The consensus tier does not raise a card this rescue
  * opened: it stays at 2u.
  *
  * Why it is narrower than the rescue above. That rescue opened a side on
@@ -53,6 +54,58 @@
  * Rollback: ML_STAR_NET_RESCUE_DEFAULT = false, or env
  * ML_STAR_NET_RESCUE=0. It is not read while the full rule's stakes are
  * on (ML_STAR_STAKES=1): the 3u rescue above covers those cards.
+ *
+ * BOARD-CUT REOPEN, live from 2027-01-02 (Dale's call, "yes").
+ * The same rescue also reads one kind of card the ladder did stake:
+ *
+ *   A moneyline the ladder staked and the board score muted to 0, with
+ *   a star on the side, no star against, and the trusted wallets net
+ *   FOR the side by 1 or more, is 2u under the dog cap. It comes back at
+ *   the rescue's 2u, not at the ladder's stake.
+ *
+ * Every other guard is the rescue's. A ladder stake a different step
+ * took to 0 (the confirmation cancel, the ladder's own mute) is still
+ * not put back, and the caller does not pass a board-muted card the
+ * confirmation would have cancelled at a stake (mlConfirmWouldCancel):
+ * the board has to be the only step in the way.
+ * The board score mutes the card again on every scan and
+ * this step reopens it after, so the card holds at 2u while the read
+ * holds and falls back to the board's mute when it does not.
+ *
+ * Where it came from (research/skill/397_cut_star_net.py). Graded
+ * moneylines the ladder staked and the board score muted, five sports,
+ * Nov 23 – Dec 29, flat 1u at our price, on three counts of the net
+ * (live estimate / research tickets / the ladder's stamp):
+ *
+ *   all of them                      26-27, -7.8u
+ *   star on the side, net +1 or more 9-3 / 9-2 / 9-3, +4.4u / +5.4u / +4.4u
+ *     to Dec 21 6-2 / 6-1 / 6-2, Dec 22 on 3-1
+ *   no star, net +1 or more          15-18 / 15-16 / 15-19
+ *   star, net 0 or worse             0-2 / 0-3 / 0-2
+ *
+ * This function on those cards, Nov 23 – Dec 27, tickets as the
+ * positions (research/skill/398c_parity.mjs): 49 ladder stakes the
+ * board muted, 11 reopened, 9-2, +10.0u on 21.5u at the rule's size.
+ * Nov 23 – Dec 8 1-0 | Dec 9 – 21 5-1 | Dec 22 – 27 3-1. None of the 11
+ * was one the confirmation would have cancelled. No ladder stake another
+ * step took to 0 was reopened.
+ *
+ * That 9-2 is the high reading. On four of the 11 (all wins) the star
+ * replay lists the star wallet on both sides of the game, and its
+ * tickets are on our side only. A star on both sides counts on neither,
+ * so if the live positions read it as the replay did, those four would
+ * not reopen and the record is 5-2, +2.7u on 13.5u.
+ *
+ * What is not proven. It is 11 cards, read on the games the levels and
+ * the bar were set on. Ten were NBA (8-2) and one was NHL (1-0), and
+ * the first card it reads live is an NHL one. NHL sides with a star on
+ * them were 14-13 on every side and 3-5 from Dec 22. Net +3 or more was
+ * the weaker end here (5-2) and net +1 and +2 were 4-0. The 2u size is
+ * the rescue's.
+ *
+ * Rollback: ML_STAR_NET_REOPEN_DEFAULT = false, or env
+ * ML_STAR_NET_REOPEN=0. The card keeps the board's mute and the stamp
+ * says what the reopen would have done.
  *
  * The moneylines with at most one trusted wallet on the side are sorted
  * by how good the wallet behind them is in that sport. A wallet's level
@@ -217,6 +270,10 @@ export const ML_STAR_NET_RESCUE_MIN = 1;
 /** The rescued card, under the dog cap. */
 export const ML_STAR_NET_RESCUE_UNITS = 2;
 
+/** Board-cut reopen: the rescue also reads a ladder stake the board score muted. */
+export const ML_STAR_NET_REOPEN_FROM = '2027-01-02';
+export const ML_STAR_NET_REOPEN_DEFAULT = true;
+
 /** ML_STAR_FROM, or env ML_STAR_FROM (YYYY-MM-DD) for a dry run on an earlier slate. */
 export function mlStarFrom() {
   const raw = globalThis.process?.env?.ML_STAR_FROM ?? null;
@@ -254,6 +311,28 @@ export function mlStarNetRescue() {
 /** True when the star + net rescue reads this date. The full rule's 3u rescue covers the cards when its stakes are on. */
 export function isMlStarNetRescueLive(pickDate) {
   return typeof pickDate === 'string' && pickDate >= mlStarNetRescueFrom() && !mlStarStakes();
+}
+
+/** ML_STAR_NET_REOPEN_FROM, or env ML_STAR_NET_REOPEN_FROM (YYYY-MM-DD). */
+export function mlStarNetReopenFrom() {
+  const raw = globalThis.process?.env?.ML_STAR_NET_REOPEN_FROM ?? null;
+  return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.trim()) ? raw.trim() : ML_STAR_NET_REOPEN_FROM;
+}
+
+/** False leaves a ladder stake the board score muted at 0 and stamps what the reopen would do. */
+export function mlStarNetReopen() {
+  const raw = globalThis.process?.env?.ML_STAR_NET_REOPEN ?? null;
+  if (typeof raw === 'string' && raw.trim() !== '') {
+    const v = raw.trim().toLowerCase();
+    if (v === '0' || v === 'false' || v === 'off') return false;
+    if (v === '1' || v === 'true' || v === 'on') return true;
+  }
+  return ML_STAR_NET_REOPEN_DEFAULT;
+}
+
+/** True when the star + net rescue also reads a ladder stake the board score muted on this date. */
+export function isMlStarNetReopenLive(pickDate) {
+  return isMlStarNetRescueLive(pickDate) && pickDate >= mlStarNetReopenFrom();
 }
 
 /** The star + net rescue size for a price: 2u, or what the dog cap allows when that is less. */
@@ -306,7 +385,9 @@ const round2 = (v) => (Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
  * `units` is the stake as every other moneyline step left it.
  * `ladderUnits` is what the moneyline ladder itself staked on the card
  * (0 when it did not stake it, null when that is not known): the star +
- * net rescue only opens a card the ladder left at 0.
+ * net rescue opens a card the ladder left at 0, and from
+ * ML_STAR_NET_REOPEN_FROM a card the ladder staked when `boardCut` is
+ * true: the board score muted that stake to 0 this scan.
  * `opponentUnits` is the stake on the other side of the game.
  * `shipping` is true when the card is on the board: lock stage LOCKED
  * and not superseded. `created` is true on a card written for the first
@@ -324,6 +405,7 @@ const round2 = (v) => (Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
 export function applyMlStar({
   units = 0,
   ladderUnits = null,
+  boardCut = false,
   pickDate = null,
   sport = null,
   market = null,
@@ -385,11 +467,12 @@ export function applyMlStar({
     against: starsAgainst.map((r) => r.wallet),
   };
 
-  // Star + net rescue. A card at 0 the ladder left at 0, a star on the
-  // side, none against, and the trusted wallets net for it: 2u under the
-  // dog cap. Read before the trusted count, so a side with two or more
-  // trusted wallets at 0 is read too. A card it does not read falls
-  // through to the record-only rule below.
+  // Star + net rescue. A card at 0 the ladder left at 0, or one the
+  // ladder staked and the board score muted, a star on the side, none
+  // against, and the trusted wallets net for it: 2u under the dog cap.
+  // Read before the trusted count, so a side with two or more trusted
+  // wallets at 0 is read too. A card it does not read falls through to
+  // the record-only rule below.
   if (!(pre > 0) && isMlStarNetRescueLive(pickDate) && ML_STAR_NET_RESCUE_SPORTS.includes(sp)
       && starsFor.length > 0 && net >= ML_STAR_NET_RESCUE_MIN) {
     const american = odds == null || odds === '' ? NaN : Number(odds);
@@ -400,7 +483,12 @@ export function applyMlStar({
       : Math.max(0, Number(ladderUnits));
     if (starsAgainst.length > 0) return { ...read, action: 'PASS', reason: 'star_net_star_against' };
     if (ladder == null) return { ...rule, unitsRule: 0, action: 'PASS', reason: 'star_net_no_ladder' };
-    if (ladder > 0) return { ...rule, unitsRule: 0, action: 'PASS', reason: 'star_net_ladder_cut' };
+    // A ladder stake another step took to 0 stays there, except the one
+    // the board score muted, from ML_STAR_NET_REOPEN_FROM.
+    const reopen = ladder > 0;
+    if (reopen && !(boardCut === true && isMlStarNetReopenLive(pickDate))) {
+      return { ...rule, unitsRule: 0, action: 'PASS', reason: 'star_net_ladder_cut' };
+    }
     if (!Number.isFinite(american)) return { ...rule, unitsRule: 0, action: 'PASS', reason: 'star_net_no_price' };
     if (american < ML_STAR_MIN_ODDS || american > ML_STAR_MAX_ODDS || !(want > 0)) {
       return { ...rule, unitsRule: 0, action: 'PASS', reason: 'star_net_price_out' };
@@ -411,7 +499,12 @@ export function applyMlStar({
     if (shipping !== true) return { ...rule, unitsRule: 0, action: 'PASS', reason: 'star_net_off_board' };
     if (created === true) return { ...rule, action: 'PASS', reason: 'star_net_new_card' };
     if (!mlStarNetRescue()) return { ...rule, action: 'PASS', reason: 'star_net_stamp_only', shadow: true };
-    return { ...rule, applied: true, units: want, action: 'RESCUE', reason: 'star_net' };
+    if (reopen && !mlStarNetReopen()) {
+      return { ...rule, action: 'PASS', reason: 'star_net_board_cut_stamp_only', shadow: true };
+    }
+    return {
+      ...rule, applied: true, units: want, action: 'RESCUE', reason: reopen ? 'star_net_board_cut' : 'star_net',
+    };
   }
   if (trusted > ML_STAR_MAX_TRUSTED) {
     // Two or more trusted wallets. A staked card with a star on the side
