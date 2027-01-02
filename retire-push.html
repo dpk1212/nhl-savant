@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Sharp Flow</title>
+    <style>
+      html, body { height: 100%; margin: 0; background: #0A0E27; color: #B4BAD4; }
+      body { display: flex; align-items: center; justify-content: center; font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      a { color: #F5B82E; }
+    </style>
+  </head>
+  <body>
+    <p>Finishing up. One moment&hellip; <noscript><a href="https://sharpflowhq.com/">Continue to Sharp Flow</a></noscript></p>
+    <!--
+      Switches off this browser's old lock-alert subscription, then goes back.
+
+      The site moved from nhlsavant.com to sharpflowhq.com. Push belongs to the
+      address, and each address has its own OneSignal app, so a member who turns
+      alerts on at the new address in a browser that already had them here gets
+      every alert twice. Only a page on this address can switch off this
+      address's subscription, so the new site sends the browser here once, right
+      after alerts are confirmed on there.
+
+      Nothing else loads on this page: no app, no OneSignal, no analytics.
+      It acts only on nhlsavant.com and only when sent by sharpflowhq.com.
+    -->
+    <script id="retire-push">
+      (function () {
+        var NEW_ORIGIN = 'https://sharpflowhq.com';
+        var OLD_HOSTS = { 'nhlsavant.com': 1, 'www.nhlsavant.com': 1 };
+        var NEW_HOSTS = { 'sharpflowhq.com': 1, 'www.sharpflowhq.com': 1 };
+        var GIVE_UP_MS = 4000;
+        var loc = window.location;
+        var left = false;
+
+        function returnHash() {
+          var h = String(loc.hash || '');
+          return /^#\/[A-Za-z0-9\/_-]{0,80}$/.test(h) ? h : '#/account';
+        }
+
+        // Always ends here, exactly once.
+        function back(result) {
+          if (left) return;
+          left = true;
+          loc.replace(NEW_ORIGIN + '/?sfretired=' + result + returnHash());
+        }
+
+        try {
+          // The same file is copied to the new address. Never touch push there.
+          if (!OLD_HOSTS[loc.hostname]) {
+            left = true;
+            loc.replace(NEW_ORIGIN + '/');
+            return;
+          }
+          // Only when our own site sent the browser here.
+          var sentByUs = false;
+          try {
+            sentByUs = !!NEW_HOSTS[new URL(document.referrer).hostname];
+          } catch (e) { sentByUs = false; }
+          if (!sentByUs) { back('r'); return; }
+
+          var sw = window.navigator && window.navigator.serviceWorker;
+          if (!sw || typeof sw.getRegistrations !== 'function') { back('0'); return; }
+
+          window.setTimeout(function () { back('t'); }, GIVE_UP_MS);
+
+          sw.getRegistrations().then(function (regs) {
+            var jobs = [];
+            for (var i = 0; i < regs.length; i++) {
+              (function (reg) {
+                var off = Promise.resolve(false);
+                if (reg.pushManager && typeof reg.pushManager.getSubscription === 'function') {
+                  off = reg.pushManager.getSubscription().then(function (sub) {
+                    return sub ? sub.unsubscribe() : false;
+                  });
+                }
+                // Remove the worker too, so nothing here can subscribe again.
+                jobs.push(off.then(function (wasOn) {
+                  return Promise.resolve(reg.unregister()).then(
+                    function () { return wasOn === true; },
+                    function () { return wasOn === true; }
+                  );
+                }));
+              })(regs[i]);
+            }
+            return Promise.all(jobs);
+          }).then(function (results) {
+            var any = false;
+            for (var j = 0; j < results.length; j++) if (results[j] === true) any = true;
+            back(any ? '1' : '0');
+          }, function () { back('e'); });
+        } catch (e) {
+          back('e');
+        }
+      })();
+    </script>
+  </body>
+</html>
