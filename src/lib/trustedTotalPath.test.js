@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  TRUSTED_TOTAL_ALONE_DEFAULT,
+  TRUSTED_TOTAL_ALONE_FROM,
+  TRUSTED_TOTAL_ALONE_REASON,
+  TRUSTED_TOTAL_ALONE_UNITS,
   TRUSTED_TOTAL_FROM,
   TRUSTED_TOTAL_HEAVY_STAKES,
   TRUSTED_TOTAL_ONE_SIZE_DEFAULT,
@@ -12,6 +16,8 @@ import {
   TRUSTED_TOTAL_STAMP_FIELDS,
   applyTrustedTotalPath,
   firstSightSteam,
+  trustedTotalAlone,
+  trustedTotalAloneFrom,
   trustedTotalLive,
   trustedTotalOneSize,
   trustedTotalOneSizeFrom,
@@ -478,7 +484,7 @@ test('every line: a first-half or team total never reaches the path, near or far
 // ─── One size, from TRUSTED_TOTAL_ONE_SIZE_FROM ────────────────────────────
 
 const ONE = TRUSTED_TOTAL_ONE_SIZE_FROM;
-const ONE_ENV = ['TRUSTED_TOTAL_ONE_SIZE', 'TRUSTED_TOTAL_ONE_SIZE_FROM', 'TRUSTED_TOTAL_STAR_LADDER'];
+const ONE_ENV = ['TRUSTED_TOTAL_ONE_SIZE', 'TRUSTED_TOTAL_ONE_SIZE_FROM', 'TRUSTED_TOTAL_STAR_LADDER', 'TRUSTED_TOTAL_ALONE', 'TRUSTED_TOTAL_ALONE_FROM'];
 const withEnv = (vars, fn) => {
   const saved = {};
   for (const k of ONE_ENV) { saved[k] = process.env[k]; delete process.env[k]; }
@@ -759,5 +765,157 @@ test('star ladder: the rollback switch leaves the one size, and the one-size rol
     assert.deepEqual(trustedTotalRung({ ...read, starsFor: ['a'] }, ONE), { rung: 3, units: 3, reason: 'ahead_read_star' });
     assert.deepEqual(trustedTotalRung({ ...read, starsAgainst: ['z'] }, ONE), { rung: 2, units: 2, reason: 'ahead_read' });
     assert.deepEqual(trustedTotalRung(read), { rung: 3, units: 3, reason: 'unopposed' });
+  });
+});
+
+// ─── One wallet, one unit, from TRUSTED_TOTAL_ALONE_FROM ───────────────────
+
+const ALONE = TRUSTED_TOTAL_ALONE_FROM;
+const alone = (over = {}) => run({ pickDate: ALONE, list: STARS, positions: [pos('bbbbb1', 'over')], ...over });
+
+test('one wallet: the date, the default, and where it runs', () => withEnv({}, () => {
+  assert.equal(TRUSTED_TOTAL_ALONE_FROM, '2027-01-02');
+  assert.equal(TRUSTED_TOTAL_ALONE_DEFAULT, true);
+  assert.equal(TRUSTED_TOTAL_ALONE_UNITS, 1);
+  assert.equal(TRUSTED_TOTAL_ALONE_REASON, 'ahead_read_alone');
+  assert.equal(trustedTotalAloneFrom(), '2027-01-02');
+  assert.equal(trustedTotalAlone('2027-01-01'), false);
+  assert.equal(trustedTotalAlone('2027-01-02'), true);
+  assert.equal(trustedTotalAlone('2027-02-10'), true);
+  assert.equal(trustedTotalAlone(ONE), false);
+  assert.equal(trustedTotalAlone(null), false);
+  assert.equal(trustedTotalAlone(''), false);
+}));
+
+test('one wallet: the list wallet alone on the side is 1u', () => withEnv({}, () => {
+  const p = alone();
+  assert.equal(p.action, 'STAKE');
+  assert.equal(p.units, 1);
+  assert.equal(p.rung, 1);
+  assert.equal(p.reason, 'ahead_read_alone');
+  assert.equal(p.walletsFor, 1);
+  assert.equal(p.margin, 1);
+  // Shortened or not, and whoever is on the other side.
+  for (const steam of [7.99, 3, 0, -4, -20]) {
+    assert.equal(alone({ positions: [pos('bbbbb1', 'over', steam)] }).units, 1, `steam ${steam}`);
+  }
+  const opposed = alone({ positions: [pos('bbbbb1', 'over'), pos('ccccc1', 'under'), pos('zzzzz9', 'under')] });
+  assert.equal(opposed.units, 1);
+  assert.equal(opposed.walletsAgainst, 2);
+  // It replaces what arrived, up or down.
+  for (const units of [0, 2, 3, 5]) {
+    const q = alone({ units });
+    assert.equal(q.units, 1);
+    assert.equal(q.unitsPre, units);
+  }
+  // The day before is the one size.
+  const before = alone({ pickDate: '2027-01-01' });
+  assert.equal(before.units, 2);
+  assert.equal(before.reason, 'ahead_read');
+}));
+
+test('one wallet: a second tracked wallet on the side is 2u, on the list or not', () => withEnv({}, () => {
+  // Two list wallets.
+  const two = run({ pickDate: ALONE, positions: [pos('aaaaa1', 'over'), pos('bbbbb1', 'over')] });
+  assert.equal(two.units, 2);
+  assert.equal(two.reason, 'ahead_read');
+  assert.equal(two.walletsFor, 2);
+  // One list wallet and a wallet with a record that is not up.
+  const down = alone({ positions: [pos('bbbbb1', 'over'), pos('ccccc1', 'over')] });
+  assert.equal(down.margin, 1);
+  assert.equal(down.walletsFor, 2);
+  assert.equal(down.units, 2);
+  // One list wallet and a tracked wallet the list has never seen.
+  const stranger = alone({ positions: [pos('bbbbb1', 'over'), pos('zzzzz9', 'over')] });
+  assert.equal(stranger.walletsFor, 2);
+  assert.equal(stranger.units, 2);
+  assert.equal(stranger.reason, 'ahead_read');
+  // The same wallet on two lines is still one wallet.
+  const twice = alone({ positions: [pos('bbbbb1', 'over', 3, { invested: 500 }), pos('bbbbb1', 'over', 3, { invested: 200 })] });
+  assert.equal(twice.walletsFor, 1);
+  assert.equal(twice.units, 1);
+  // A wallet whose larger ticket is on the other side does not stand with it.
+  const hedged = alone({ positions: [pos('bbbbb1', 'over'), pos('zzzzz9', 'over', 3, { invested: 100 }), pos('zzzzz9', 'under', 3, { invested: 900 })] });
+  assert.equal(hedged.walletsFor, 1);
+  assert.equal(hedged.units, 1);
+}));
+
+test('one wallet: the star rungs are above it', () => withEnv({}, () => {
+  // A lone wallet that is a totals star keeps the 3u rung.
+  const starAlone = alone({ positions: [pos('aaaaa1', 'over')] });
+  assert.equal(starAlone.walletsFor, 1);
+  assert.equal(starAlone.units, 3);
+  assert.equal(starAlone.reason, 'ahead_read_star');
+  const twoStars = alone({ positions: [pos('aaaaa1', 'over'), pos('aaaaa2', 'over')] });
+  assert.equal(twoStars.units, 4);
+  // A star on the other side ends the star rung, and the lone wallet is then 1u.
+  const starAgainst = alone({ positions: [pos('aaaaa1', 'over'), pos('sssss1', 'under')] });
+  assert.equal(starAgainst.margin, 1);
+  assert.equal(starAgainst.units, 1);
+  assert.equal(starAgainst.reason, 'ahead_read_alone');
+  // With the star ladder off a lone star is a lone wallet.
+  withEnv({ TRUSTED_TOTAL_STAR_LADDER: '0' }, () => {
+    assert.equal(alone({ positions: [pos('aaaaa1', 'over')] }).units, 1);
+  });
+}));
+
+test('one wallet: it opens nothing and zeroes nothing', () => withEnv({}, () => {
+  // The count gate, the read, the 8% rung, the price and a manual stake against are as they were.
+  assert.equal(alone({ positions: [pos('bbbbb1', 'over'), pos('aaaaa1', 'under')] }).reason, 'not_ahead_no_stake');
+  assert.equal(alone({ positions: [pos('ccccc1', 'over')] }).reason, 'no_list_wallet_no_stake');
+  assert.equal(alone({ positions: [pos('bbbbb1', 'over', null)] }).reason, 'no_open_read_no_stake');
+  const heavy = alone({ positions: [pos('bbbbb1', 'over', 8)] });
+  assert.equal(heavy.units, 0);
+  assert.equal(heavy.reason, 'heavy_steam_stamp_only_no_stake');
+  assert.equal(alone({ odds: -500 }).reason, 'juice_no_stake');
+  assert.equal(alone({ odds: null }).reason, 'no_price_no_stake');
+  assert.equal(alone({ manualAgainst: true }).reason, 'manual_against_no_stake');
+  assert.equal(alone({ manual: true }).action, 'EXEMPT');
+  assert.equal(alone({ killed: true }).action, 'EXEMPT');
+  // The side still opens: 1u is a stake.
+  assert.equal(trustedTotalOpensSide({ pickDate: ALONE, sport: 'NBA', side: 'over', positions: [pos('bbbbb1', 'over')], list: STARS }), true);
+  // A side the path staked at 2u on an earlier scan goes to 1u, not to a mute.
+  const down = alone({ units: 2, staked: true });
+  assert.equal(down.action, 'STAKE');
+  assert.equal(down.units, 1);
+}));
+
+test('one wallet: the stamp, the rung function, and the rollback', () => {
+  withEnv({}, () => {
+    const stamp = trustedTotalStamp(alone());
+    assert.equal(stamp.v8_trustedTotalAction, 'STAKE');
+    assert.equal(stamp.v8_trustedTotalReason, 'ahead_read_alone');
+    assert.equal(stamp.v8_trustedTotalUnits, 1);
+    assert.equal(stamp.v8_trustedTotalRung, 1);
+    assert.equal(stamp.v8_trustedTotalWalletsFor, 1);
+    for (const key of Object.keys(stamp)) assert.ok(TRUSTED_TOTAL_STAMP_FIELDS.includes(key), key);
+    const read = { margin: 1, listFor: ['a'], listAgainst: [], steam: 2, walletsFor: 1, walletsAgainst: 0, recordLead: 0, starsFor: [], starsAgainst: [] };
+    assert.deepEqual(trustedTotalRung(read, ALONE), { rung: 1, units: 1, reason: 'ahead_read_alone' });
+    assert.deepEqual(trustedTotalRung({ ...read, walletsFor: 2 }, ALONE), { rung: 2, units: 2, reason: 'ahead_read' });
+    assert.deepEqual(trustedTotalRung({ ...read, starsFor: ['a'] }, ALONE), { rung: 3, units: 3, reason: 'ahead_read_star' });
+    assert.deepEqual(trustedTotalRung(read, ONE), { rung: 2, units: 2, reason: 'ahead_read' });
+    // A read with no wallet count is not taken for a lone wallet.
+    const { walletsFor: _drop, ...bare } = read;
+    assert.deepEqual(trustedTotalRung(bare, ALONE), { rung: 2, units: 2, reason: 'ahead_read' });
+  });
+  withEnv({ TRUSTED_TOTAL_ALONE: '0' }, () => {
+    assert.equal(trustedTotalAlone(ALONE), false);
+    const p = alone();
+    assert.equal(p.units, 2);
+    assert.equal(p.reason, 'ahead_read');
+  });
+  withEnv({ TRUSTED_TOTAL_ALONE_FROM: '2027-02-01' }, () => {
+    assert.equal(trustedTotalAloneFrom(), '2027-02-01');
+    assert.equal(alone().units, 2);
+    assert.equal(alone({ pickDate: '2027-02-01' }).units, 1);
+  });
+  withEnv({ TRUSTED_TOTAL_ONE_SIZE: '0' }, () => {
+    assert.equal(trustedTotalAlone(ALONE), false);
+    assert.equal(alone().reason, 'unopposed');
+    assert.equal(alone().units, 3);
+  });
+  withEnv({ TRUSTED_TOTAL_ALONE: '1', TRUSTED_TOTAL_ALONE_FROM: '2027-02-01' }, () => {
+    // The switch does not run it before its first date.
+    assert.equal(trustedTotalAlone(ALONE), false);
   });
 });

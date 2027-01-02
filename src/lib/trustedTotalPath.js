@@ -138,6 +138,51 @@
  *
  * Rollback: TRUSTED_TOTAL_STAR_LADDER_DEFAULT = false, or env
  * TRUSTED_TOTAL_STAR_LADDER=0. Every staked total is 2u again.
+ *
+ * One wallet, one unit, from 2027-01-02 (Dale's call). The 2u size is
+ * one trusted wallet saying yes, and on Jan 2 sixteen of seventeen 2u
+ * CBB totals had that wallet and no other tracked wallet on the side.
+ * For picks dated TRUSTED_TOTAL_ALONE_FROM or later, on a side the one
+ * size stakes:
+ *
+ *   4u  two or more totals stars, none against        (unchanged)
+ *   3u  one totals star, none against                 (unchanged)
+ *   1u  no star rung, and the list wallet is the only tracked wallet on
+ *       the side
+ *   2u  no star rung, and two or more tracked wallets on the side
+ *
+ * "Tracked wallets on the side" is the walletsFor read: every tracked
+ * wallet whose larger ticket is on this side, on the list or not. It
+ * opens nothing and zeroes nothing. The read is live until the T-15
+ * freeze, so a second wallet arriving takes 1u to 2u.
+ *
+ * Where it came from (research steps 400 and 401). Count ahead with a
+ * read under 8%, every graded side, Nov 23 – Jan 1, flat 1u at the lock
+ * price, to Dec 21 | from Dec 22:
+ *
+ *                          CBB                        every sport
+ *   one tracked wallet     21-19, +0.3u (19-14|2-5)   24-26, −3.8u (22-17|2-9)
+ *   two or more            45-31, +11.6u (30-24|15-7) 133-99, +30.0u (92-75|41-24)
+ *
+ * Shipped as it ran, every sport: one 12-13, −1.8u; two or more 37-23,
+ * +12.5u. At 2u on every side the CBB gate is +23.8u on 232u, and with
+ * the lone wallet at 1u +23.5u on 192u. Every sport: +52.4u on 564u,
+ * then +56.2u on 514u. The star rung is left out of both: no star stamp
+ * before Dec 31. This rung function on the stamped reads, stars where
+ * stamped (research/skill/401d_replay.mjs): CBB +25.7u on 236u, then
+ * +25.4u on 196u; every sport +53.2u on 571u, then +57.0u on 521u. It
+ * moved 50 sides from 2u to 1u and changed nothing else.
+ *
+ * What is not proven. Lone-wallet sides won through Dec 21 (CBB by week
+ * 5-3, 4-6, 6-2, 4-3, then 0-2, 2-3). The fall is 7 CBB cards and 11 in
+ * every sport. Outside CBB it is 10 sides (NBA 0-2, NHL 3-5). Counting
+ * list wallets instead of tracked ones does not sort: CBB one 33-26, two
+ * or more 33-24. The wallet's own bet size, its dollars, and its record
+ * did not sort either. It makes the same money on less stake; it is not
+ * shown to make more.
+ *
+ * Rollback: TRUSTED_TOTAL_ALONE_DEFAULT = false, or env
+ * TRUSTED_TOTAL_ALONE=0. A lone wallet is 2u again.
  */
 
 import {
@@ -180,6 +225,14 @@ export const TRUSTED_TOTAL_STAR_UNITS = 3;
 export const TRUSTED_TOTAL_TWO_STAR_UNITS = 4;
 export const TRUSTED_TOTAL_STAR_REASON = 'ahead_read_star';
 export const TRUSTED_TOTAL_TWO_STAR_REASON = 'ahead_read_two_stars';
+/**
+ * One wallet, one unit: a staked total below the star rungs whose list
+ * wallet is the only tracked wallet on the side.
+ */
+export const TRUSTED_TOTAL_ALONE_FROM = '2027-01-02';
+export const TRUSTED_TOTAL_ALONE_DEFAULT = true;
+export const TRUSTED_TOTAL_ALONE_UNITS = 1;
+export const TRUSTED_TOTAL_ALONE_REASON = 'ahead_read_alone';
 
 /** True from the first pick date the path owns the stake. */
 export function trustedTotalLive(pickDate) {
@@ -225,6 +278,31 @@ export function trustedTotalStarLadder(pickDate) {
     if (v === '1' || v === 'true' || v === 'on' || v === 'yes') return true;
   }
   return TRUSTED_TOTAL_STAR_LADDER_DEFAULT;
+}
+
+/** The first one-wallet pick date. Env TRUSTED_TOTAL_ALONE_FROM (YYYY-MM-DD) replaces it. */
+export function trustedTotalAloneFrom() {
+  const raw = globalThis.process?.env?.TRUSTED_TOTAL_ALONE_FROM ?? null;
+  return typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.trim())
+    ? raw.trim()
+    : TRUSTED_TOTAL_ALONE_FROM;
+}
+
+/**
+ * True when a lone wallet is sized at 1u. Env TRUSTED_TOTAL_ALONE=0
+ * leaves it at the one size and =1 forces it. It never runs where the
+ * one size does not, or before its first date.
+ */
+export function trustedTotalAlone(pickDate) {
+  if (!trustedTotalOneSize(pickDate)) return false;
+  if (pickDate.slice(0, 10) < trustedTotalAloneFrom()) return false;
+  const raw = globalThis.process?.env?.TRUSTED_TOTAL_ALONE ?? null;
+  if (raw != null && raw !== '') {
+    const v = String(raw).trim().toLowerCase();
+    if (v === '0' || v === 'false' || v === 'off' || v === 'no') return false;
+    if (v === '1' || v === 'true' || v === 'on' || v === 'yes') return true;
+  }
+  return TRUSTED_TOTAL_ALONE_DEFAULT;
 }
 
 function finite(v) {
@@ -328,7 +406,8 @@ export function trustedTotalRead({ side, positions, sport, list = null } = {}) {
  * The rung a read lands on, before the price. `units` is the stake;
  * `rung` is the ladder size, which is the stake except on the 1u rung
  * while it is stamped only. `pickDate` picks the ladder: one size from
- * TRUSTED_TOTAL_ONE_SIZE_FROM, the steam ladder before it and with no
+ * TRUSTED_TOTAL_ONE_SIZE_FROM (1u for a lone wallet from
+ * TRUSTED_TOTAL_ALONE_FROM), the steam ladder before it and with no
  * date.
  */
 export function trustedTotalRung(read, pickDate = null) {
@@ -350,6 +429,10 @@ export function trustedTotalRung(read, pickDate = null) {
       }
       if (stars === 1) {
         return { rung: TRUSTED_TOTAL_STAR_UNITS, units: TRUSTED_TOTAL_STAR_UNITS, reason: TRUSTED_TOTAL_STAR_REASON };
+      }
+      // One wallet, one unit: the list wallet is the only tracked wallet on the side.
+      if (trustedTotalAlone(pickDate) && read.walletsFor === 1) {
+        return { rung: TRUSTED_TOTAL_ALONE_UNITS, units: TRUSTED_TOTAL_ALONE_UNITS, reason: TRUSTED_TOTAL_ALONE_REASON };
       }
       return {
         rung: TRUSTED_TOTAL_ONE_SIZE_UNITS,
